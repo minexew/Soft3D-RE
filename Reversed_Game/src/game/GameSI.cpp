@@ -1807,7 +1807,7 @@ void GameSI::PlayerPointInside(soft3d::ScriptCommand& command)
         {command.GetArgument(3).GetFixed(), command.GetArgument(4).GetFixed(),
          command.GetArgument(5).GetFixed()}};
     if (command.GetOutput() != nullptr) {
-        command.GetOutput()->SetBool(context.player->IsPointInside(bounds.minimum));
+        command.GetOutput()->SetBool(context.player->IsBoundsInside(bounds));
     }
 }
 
@@ -1819,7 +1819,7 @@ void GameSI::PlayerPointOutside(soft3d::ScriptCommand& command)
         {command.GetArgument(3).GetFixed(), command.GetArgument(4).GetFixed(),
          command.GetArgument(5).GetFixed()}};
     if (command.GetOutput() != nullptr) {
-        command.GetOutput()->SetBool(!context.player->IsPointInside(bounds.minimum));
+        command.GetOutput()->SetBool(!context.player->IsBoundsInside(bounds));
     }
 }
 

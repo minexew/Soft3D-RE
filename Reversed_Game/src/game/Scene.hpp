@@ -25,9 +25,9 @@ public:
 
     void SetUnit(soft3d::Creature* value) { unit = value; }
     const soft3d::Vec3& GetPosition() const override;
-    const soft3d::Vec3& GetRight() const override { return right; }
-    const soft3d::Vec3& GetUp() const override { return up; }
-    const soft3d::Vec3& GetForward() const override { return forward; }
+    const soft3d::Vec3& GetRight() const override;
+    const soft3d::Vec3& GetUp() const override;
+    const soft3d::Vec3& GetForward() const override;
     void SetRight(const soft3d::Vec3& value) override;
     void SetUp(const soft3d::Vec3& value) override;
     void SetForward(const soft3d::Vec3& value) override;

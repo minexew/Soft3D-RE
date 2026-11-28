@@ -228,10 +228,10 @@ protected:
     Fixed friction = 0x8000;
     ObjectBounds secondaryLocalBounds;
     ObjectBounds secondaryCollisionBounds;
-    std::unique_ptr<BspTraceResult> groundTrace;
+    std::unique_ptr<BspTraceResult> movementTrace;
     Bsp* bsp;
     GameUnitManager* unitManager = nullptr;
-    std::unique_ptr<BspTraceResult> shadowTrace;
+    std::unique_ptr<BspTraceResult> groundTrace;
     UnitQueryResult unitQueryResult;
     bool unitCollision = false;
     std::array<bool, 3> axisCollision{};

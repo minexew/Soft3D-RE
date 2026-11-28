@@ -158,12 +158,14 @@ void Raster::SetBackBufferPtr(uint32_t* address)
 void Raster::SelectShader(BasicShader* shader)
 {
     activeShader = shader != nullptr ? shader : (fogEnabled ? &fogShader : &basicShader);
+    activeShader->SetEnabled(shaderEnabled);
 }
 
 void Raster::SetOrientation(int orientation)
 {
+    shaderEnabled = orientation;
     if (activeShader != nullptr) {
-        activeShader->SetEnabled(orientation);
+        activeShader->SetEnabled(shaderEnabled);
     }
 }
 

@@ -208,8 +208,8 @@ All handlers use the standard `(arguments, argumentCount, output)` convention. I
 | 121 | `0x67ba4` `GameSI_TeleportPlayer` | Sets XYZ, snaps to ground, translates collision bounds. |
 | 122 | `0x67cb0` `GameSI_NavigatePlayer` | Three fixed XYZ; returns navigation arrival. |
 | 123 | `0x67da8` `GameSI_PlayerHearSound` | XYZ plus fixed range; position-based hearing ID -1. |
-| 124 | `0x67e94` `GameSI_PlayerPointInside` | Six fixed values form bounds, but original virtual selection tests only the minimum point. |
-| 125 | `0x67fa8` `GameSI_PlayerPointOutside` | Same six arguments and point test, negated. |
+| 124 | `0x67e94` `GameSI_PlayerPointInside` | Six fixed values form a full ObjectBounds; Player virtual `+0x60` tests bounds intersection. |
+| 125 | `0x67fa8` `GameSI_PlayerPointOutside` | Same full-bounds intersection, negated. |
 | 126 | `0x680c0` `GameSI_PlayerHearEnemy` | Enemy ID and range; missing unit returns false. |
 | 127 | `0x68174` `GameSI_PlayerHearThing` | Thing ID and range; uses the ID-based hearing path. |
 | 128 | `0x68228` `GameSI_PlayerAttack` | Zero directly enters `A1`; nonzero directly enters `C1`. |
@@ -258,11 +258,11 @@ All handlers use the standard `(arguments, argumentCount, output)` convention. I
 Exact default dummy-presented FNV-1a hashes over 320×240 XRGB pixels are:
 
 ```text
-stand  0xe1deedfd
-run    0x44975ebd
-attack 0x53f96a45
-hurt   0xc915d9f5
-QTE    0x9d488425
+stand  0x8bd5b43d
+run    0x471ffcc5
+attack 0x5695efa5
+hurt   0x8bcb8d15
+QTE    0xbb178ee5
 ```
 
-At stage-4 completion, all **32 default** tests and all **25 SDL-independent core**, logging, host-math, WAR, and ASan/UBSan tests passed. After stage 9, all 36 default, logging, host-math, and WAR tests and all 29 core and ASan/UBSan tests pass serially. The frame hashes above include the stage-8 HUD and were rebased after the ARM-confirmed global-light negation fix; map-only UI hashes remained unchanged. The real `day1/ep0` application path executes input command 47 and continues through the running script; real map-2008 engine frames also exercise ItemTrigger registration, `Player_UseItem`, and common enemy combat. Stage 15 provides directed synthetic coverage for every player command and every other callback.
+At stage-4 completion, all **32 default** tests and all **25 SDL-independent core**, logging, host-math, WAR, and ASan/UBSan tests passed. After stage 9, all 36 default, logging, host-math, and WAR tests and all 29 core and ASan/UBSan tests pass serially. The frame hashes above include the stage-8 HUD and were rebased again after the ARM-confirmed CameraSpot/orbit-clipping and ground/movement-trace corrections; map-only UI hashes remained unchanged. The real `day1/ep0` application path executes input command 47 and continues through the running script; real map-2008 engine frames also exercise ItemTrigger registration, `Player_UseItem`, and common enemy combat. Stage 15 provides directed synthetic coverage for every player command and every other callback.

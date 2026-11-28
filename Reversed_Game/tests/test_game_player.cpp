@@ -521,7 +521,14 @@ void TestPlayerCommands()
         Argument::Fixed(bounds.maximum.x), Argument::Fixed(bounds.maximum.y),
         Argument::Fixed(bounds.maximum.z)};
     const int inside = fixture.Execute(124, point, true);
-    CHECK(fixture.Execute(125, point, true) == !inside);
+    CHECK(inside == 1);
+    CHECK(fixture.Execute(125, point, true) == 0);
+    const std::vector<Argument> outside = {
+        Argument::Fixed(bounds.minimum.x + 0x1000000), Argument::Fixed(bounds.minimum.y + 0x1000000),
+        Argument::Fixed(bounds.minimum.z + 0x1000000), Argument::Fixed(bounds.maximum.x + 0x1000000),
+        Argument::Fixed(bounds.maximum.y + 0x1000000), Argument::Fixed(bounds.maximum.z + 0x1000000)};
+    CHECK(fixture.Execute(124, outside, true) == 0);
+    CHECK(fixture.Execute(125, outside, true) == 1);
     CHECK(fixture.Execute(126, {Argument::Short(1), Argument::Fixed(1)}, true) == 0);
     CHECK(fixture.Execute(127, {Argument::Short(1), Argument::Fixed(1)}, true) == 0);
     fixture.Execute(128, {Argument::Int(0)});
@@ -632,11 +639,11 @@ void TestEngineInputAndFrames()
     player->BeginQTE(1, 10, 1);
     const uint32_t qte = fixture.FrameHash();
     CHECK(player->GetCurrentStateId() == game::PlayerQTE);
-    CHECK(stand == 0xe1deedfdU);
-    CHECK(run == 0x44975ebdU);
-    CHECK(attack == 0x53f96a45U);
-    CHECK(hurt == 0xc915d9f5U);
-    CHECK(qte == 0x9d488425U);
+    CHECK(stand == 0x8bd5b43dU);
+    CHECK(run == 0x471ffcc5U);
+    CHECK(attack == 0x5695efa5U);
+    CHECK(hurt == 0x8bcb8d15U);
+    CHECK(qte == 0xbb178ee5U);
 
     auto& controls = fixture.engine.GetControlMap();
     auto& input = fixture.engine.GetInput();

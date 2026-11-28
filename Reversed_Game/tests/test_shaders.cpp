@@ -239,9 +239,14 @@ void TestFade()
 
     soft3d::FadeShader lateBound(1, 1);
     lateBound.SetRenderer(&renderer);
+    renderer.SetOrientation(2);
     lateBound.StartFade(1, 0, 1, 1);
     CHECK(renderer.GetActiveShader() == &lateBound);
+    CHECK(lateBound.enabled == 2);
     lateBound.Complete();
+    CHECK(renderer.GetActiveShader()->enabled == 2);
+    renderer.SetFogEnabled(true);
+    CHECK(renderer.GetActiveShader()->enabled == 2);
     renderer.SelectShader(nullptr);
 }
 

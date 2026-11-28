@@ -807,6 +807,11 @@ void TestRealStartupControlAndPickup()
     CHECK(!fixture.scene->GetUnitManager()->IsPaused());
     CHECK(fixture.scene->GetPlayer()->GetGroundTrace().startSolid);
     CHECK(fixture.Ui().GetInteractionPrompt() == 0);
+    auto* visibleLetter = dynamic_cast<game::Pickable*>(fixture.scene->GetUnitManager()->FindUnit(2, 9999));
+    CHECK(visibleLetter != nullptr);
+    CHECK(visibleLetter->GetObject()->GetPosition().x == visibleLetter->GetPosition().x &&
+          visibleLetter->GetObject()->GetPosition().y == visibleLetter->GetPosition().y &&
+          visibleLetter->GetObject()->GetPosition().z == visibleLetter->GetPosition().z);
     fixture.Click();
     fixture.RunFrames(3);
     CHECK(fixture.Ui().IsDialogActive() && !fixture.scene->GetPlayer()->HasItem(1005));
@@ -830,6 +835,30 @@ void TestRealStartupControlAndPickup()
     const soft3d::Vec3 moved = fixture.scene->GetPlayer()->GetPosition();
     CHECK((moved.x != initial.x || moved.z != initial.z));
     CHECK(soft3d::AbsFixed(soft3d::SubtractFixed(moved.y, initial.y)) <= 0x4000);
+}
+
+void TestRealProximityEvent()
+{
+    GameFixture fixture;
+    fixture.engine.StartNewGame();
+    fixture.RunFrames(57);
+    fixture.scene->LoadNextLevel(1013, 1013);
+    for (int frame = 0; frame < 50 && !fixture.scene->IsMapLoaded(); ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->IsMapLoaded());
+    for (int frame = 0; frame < 50 && fixture.scene->GetTransitionStage() != 0; ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->GetTransitionStage() == 0);
+    CHECK(!fixture.scene->GetEventFlag(54));
+    const soft3d::Vec3 position{16 * soft3d::fixedOne + 0x8000, -30 * soft3d::fixedOne,
+                                122 * soft3d::fixedOne + 0x8000};
+    fixture.scene->GetPlayer()->SetPosition(position);
+    fixture.scene->GetPlayer()->SetCollisionBounds(soft3d::Translate(
+        fixture.scene->GetPlayer()->GetLocalBounds(), position));
+    fixture.RunFrames(1);
+    CHECK(fixture.scene->GetEventFlag(54));
 }
 
 void TestRealStartupBoundary()
@@ -863,6 +892,7 @@ int main()
         TestRealMapItems();
         TestStage7EngineIntegration();
         TestRealStartupControlAndPickup();
+        TestRealProximityEvent();
         TestRealStartupBoundary();
         std::cout << "game trigger tests passed\n";
         return 0;

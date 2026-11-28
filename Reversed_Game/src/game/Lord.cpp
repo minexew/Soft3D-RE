@@ -906,12 +906,12 @@ void Lord::UpdateLeap()
         physicsFlags |= soft3d::PhysicKeepDirection | soft3d::PhysicSeparateAxisCollision;
         physicsFlags &= ~(soft3d::PhysicSimpleMovement | soft3d::PhysicStepOffset |
                           soft3d::PhysicStepMovement);
-        shadowTrace->startSolid = false;
+        groundTrace->startSolid = false;
         return;
     }
     physicsFlags |= soft3d::PhysicStepMovement;
     if (leapPhase == 1) {
-        if (velocity.y <= 0 && shadowTrace->startSolid) {
+        if (velocity.y <= 0 && groundTrace->startSolid) {
             leapPhase = 2;
             velocity = {};
             PlayEquipmentAnimation(bodyAnimations[10], swordAnimations[11], shieldAnimations[9], false);

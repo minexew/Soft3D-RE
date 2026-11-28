@@ -286,7 +286,7 @@ public:
     void ForceEquipment(int32_t value) { equipmentStage = value; }
     void ForceLeapPhase(int32_t value) { leapPhase = value; }
     void ForceVerticalVelocity(soft3d::Fixed value) { velocity.y = value; }
-    void ForceShadowCollision(bool value) { shadowTrace->startSolid = value; }
+    void ForceGroundCollision(bool value) { groundTrace->startSolid = value; }
     void ForceHaste(int32_t value) { haste = value; }
 };
 
@@ -1751,7 +1751,7 @@ void TestLordEncounter()
     lord.UpdateLeap();
     CHECK(lord.GetLeapPhase() == 1 && lord.GetVelocity().y != 0);
     lord.ForceVerticalVelocity(-1);
-    lord.ForceShadowCollision(true);
+    lord.ForceGroundCollision(true);
     lord.UpdateLeap();
     CHECK(lord.GetLeapPhase() == 2 && lord.GetStateTime() == 0);
     lord.ForceFinished(true);

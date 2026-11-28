@@ -30,6 +30,24 @@ const soft3d::Vec3& SceneCameraSpot::GetPosition() const
     return unit != nullptr ? unit->GetPosition() : empty;
 }
 
+const soft3d::Vec3& SceneCameraSpot::GetRight() const
+{
+    const auto* spot = dynamic_cast<const soft3d::CameraSpot*>(unit);
+    return spot != nullptr ? spot->GetRight() : right;
+}
+
+const soft3d::Vec3& SceneCameraSpot::GetUp() const
+{
+    const auto* spot = dynamic_cast<const soft3d::CameraSpot*>(unit);
+    return spot != nullptr ? spot->GetUp() : up;
+}
+
+const soft3d::Vec3& SceneCameraSpot::GetForward() const
+{
+    const auto* spot = dynamic_cast<const soft3d::CameraSpot*>(unit);
+    return spot != nullptr ? spot->GetForward() : forward;
+}
+
 void SceneCameraSpot::SetRight(const soft3d::Vec3& value)
 {
     right = value;
@@ -796,7 +814,7 @@ void Scene::PrepareRender()
     soft3d::Camera& camera = engine.GetCamera();
     soft3d::BspRenderState state;
     state.cameraPosition = camera.GetPosition();
-    state.worldToCamera = camera.GetWorldToCamera();
+    state.worldToCamera = engine.GetRenderer().GetViewMatrix();
     state.projection = camera.GetProjection();
     state.screenScaleX = camera.GetScreenScaleX();
     state.screenScaleY = camera.GetScreenScaleY();

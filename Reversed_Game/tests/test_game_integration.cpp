@@ -2,6 +2,7 @@
 #include "game/GameUiController.hpp"
 #include "game/Scene.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
+#include "soft3d/GameUIDlg.hpp"
 
 #include <algorithm>
 #include <array>
@@ -148,7 +149,14 @@ struct GameFixture {
 
     void RunFrames(int count)
     {
-        for (int index = 0; index < count; ++index) CHECK(engine.RunFrame());
+        for (int index = 0; index < count; ++index) {
+            CHECK(engine.RunFrame());
+            const auto* ui = engine.GetGameUi();
+            if (engine.IsInGame() && ui->IsDialogActive() && ui->GetDialogKind() != 1) {
+                CHECK(engine.GetBaseFont()->GetString(static_cast<uint32_t>(ui->GetDialogTextId())) != nullptr);
+                CHECK(ui->GetDialogLineCount() > 0 && ui->GetDialogTextLine() < ui->GetDialogLineCount());
+            }
+        }
     }
 
     soft3d::GameEngine engine;

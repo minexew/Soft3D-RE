@@ -665,9 +665,9 @@ int VisUnit::GetCurrentObjectIndex() const
 PhysicUnit::PhysicUnit(s3dResManager* resources, int level, Renderer* objectRenderer,
                        AudioManager* audio, Bsp* map)
     : VisUnit(resources, level, objectRenderer, audio)
-    , groundTrace(std::make_unique<BspTraceResult>())
+    , movementTrace(std::make_unique<BspTraceResult>())
     , bsp(map)
-    , shadowTrace(std::make_unique<BspTraceResult>())
+    , groundTrace(std::make_unique<BspTraceResult>())
 {
     unitType = 2;
 }
@@ -789,12 +789,12 @@ void PhysicUnit::MoveSlide()
     for (int iteration = 0; iteration < 5; ++iteration) {
         const Vec3 target = Add(position, Scale(velocity, remaining));
         if (bsp != nullptr) {
-            *groundTrace = bsp->Trace(position, target, localBounds);
+            *movementTrace = bsp->Trace(position, target, localBounds);
         } else {
-            *groundTrace = BspTraceResult{};
-            groundTrace->endPosition = target;
+            *movementTrace = BspTraceResult{};
+            movementTrace->endPosition = target;
         }
-        const BspTraceResult& trace = *groundTrace;
+        const BspTraceResult& trace = *movementTrace;
         if (trace.allSolid) {
             velocity.y = 0;
             return;
@@ -838,16 +838,18 @@ void PhysicUnit::CheckGround()
 
 void PhysicUnit::UpdateShadow()
 {
-    if (!shadowEnabled || bsp == nullptr) {
+    if (bsp == nullptr) {
         return;
     }
     Vec3 start = position;
     start.y = AddFixed(start.y, 0x20000);
     Vec3 end = position;
     end.y = SubtractFixed(end.y, 0x140000);
-    *shadowTrace = bsp->Trace(start, end, localBounds);
-    if (shadowTrace->planeNormal.x != 0 || shadowTrace->planeNormal.y != 0 ||
-        shadowTrace->planeNormal.z != 0) {
+    const BspTraceResult trace = bsp->Trace(start, end, localBounds);
+    if (!shadowEnabled) {
+        return;
+    }
+    if (trace.planeNormal.x != 0 || trace.planeNormal.y != 0 || trace.planeNormal.z != 0) {
         Vec3 direction{0, fixedOne, 0};
         if (shadowObject != nullptr) {
             direction = renderer->GetGlobalLightDirection();
@@ -856,8 +858,7 @@ void PhysicUnit::UpdateShadow()
             direction.z >>= 1;
             direction = Normalize(direction);
         }
-        UpdateShadowTransform(ShadowMatrix(direction, shadowTrace->planeNormal,
-                                          shadowTrace->planeDistance));
+        UpdateShadowTransform(ShadowMatrix(direction, trace.planeNormal, trace.planeDistance));
     }
 }
 
@@ -945,7 +946,9 @@ void PhysicUnit::Update()
     if (primaryObject != nullptr && bsp != nullptr) {
         primaryObject->SetObjectIntensity(SubtractFixed(bsp->GetLightIntensity(position), 0x4ccc));
     }
-    UpdateShadow();
+    if (shadowEnabled) {
+        UpdateShadow();
+    }
     collisionBounds = Translate(localBounds, position);
     secondaryCollisionBounds = Translate(secondaryLocalBounds, position);
 }
@@ -1330,9 +1333,9 @@ void Creature::SnapToGround()
     if (bsp != nullptr) {
         Vec3 end = position;
         end.y = SubtractFixed(end.y, 0xa0000);
-        *groundTrace = bsp->Trace(position, end, localBounds);
-        if (groundTrace->startSolid) {
-            position = groundTrace->endPosition;
+        *movementTrace = bsp->Trace(position, end, localBounds);
+        if (movementTrace->startSolid) {
+            position = movementTrace->endPosition;
         }
     }
     previousPosition = position;

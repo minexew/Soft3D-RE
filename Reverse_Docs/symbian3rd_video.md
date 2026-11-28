@@ -167,10 +167,11 @@ Its enabled path loops over `y` outside and `x` inside. For a 320×240 source it
 | `+0x1a7c` | `BasicShader *` | Active presenter selected by `Raster_SelectShader`. |
 | `+0x1a80` | `BasicShader *` | Default 0x14-byte shader. |
 | `+0x1a84` | `FogShader *` | Optional 0x38-byte depth-fog shader. |
+| `+0x1a88` | `int32_t` | Persistent presentation orientation, applied whenever the active shader changes. |
 
 `Renderer_Present` (`0x000f3794`) calls `Raster_Present` (`0x000ca118`). The latter obtains `currentTexture->pixels` and invokes the active shader's virtual slot `+0x08` with the source texture pixels and destination back-buffer address. `VidImpl_Update` then presents that destination through `EndUpdate`. The original path therefore has two distinct stages: software texture-to-back-buffer composition, followed by platform presentation.
 
-`Raster_SelectShader` (`0x00031dc4`) chooses the default or fog shader when passed null, or an explicit `BasicShader` otherwise. `BasicShader_Render` (`0x000aec98`) is the default virtual implementation. Internal pixels carry RGB565 in the low 16 bits and depth in the high 16 bits. The presenter writes `0x00RRGGBB` without channel-bit replication. See `gameengine_api.md` for the complete queue-to-raster path.
+`Raster_SelectShader` (`0x00031dc4`) chooses the default or fog shader when passed null, or an explicit `BasicShader` otherwise, then applies the persistent orientation word at `+0x1a88` to the newly active shader. `Raster_SetFogEnabled` performs the same propagation; `Raster_SetShaderEnabled` updates both the stored word and current shader. Omitting this call left a newly selected Fade shader at the default orientation after right-handed menu startup. `BasicShader_Render` (`0x000aec98`) is the default virtual implementation. Internal pixels carry RGB565 in the low 16 bits and depth in the high 16 bits. The presenter writes `0x00RRGGBB` without channel-bit replication. See `gameengine_api.md` for the complete queue-to-raster path.
 
 ## Software effects
 

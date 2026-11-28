@@ -672,10 +672,9 @@ void CameraController::UpdateOrbitFollow(bool immediate)
         if (soft3d::AbsFixed(offset.x) > 0x1999 || soft3d::AbsFixed(offset.z) > 0x1999) {
             offset = soft3d::Normalize(offset);
         }
-        desiredPosition = soft3d::Add(target, soft3d::Scale(offset, horizontal));
-        desiredPosition.y = soft3d::AddFixed(desiredPosition.y, heightDelta);
-        previousDesiredTarget = desiredPosition;
-        direction = soft3d::Normalize(soft3d::Subtract(previousBoundPosition, desiredPosition));
+        previousDesiredTarget = soft3d::Add(target, soft3d::Scale(offset, horizontal));
+        previousDesiredTarget.y = soft3d::AddFixed(previousDesiredTarget.y, heightDelta);
+        direction = soft3d::Normalize(soft3d::Subtract(previousBoundPosition, previousDesiredTarget));
     }
     desiredTarget = previousBoundPosition;
     ClipCamera();
@@ -788,16 +787,16 @@ void CameraController::ClipCamera()
     if (!collisionEnabled || bsp == nullptr) {
         return;
     }
-    if (mode == OrbitFollow && Near(desiredPosition, previousDesiredPosition)) {
+    if (mode == OrbitFollow && Near(previousDesiredTarget, previousPosition)) {
         return;
     }
     const soft3d::ObjectBounds bounds{{-soft3d::fixedOne, -soft3d::fixedOne, -soft3d::fixedOne},
                                       {soft3d::fixedOne, soft3d::fixedOne, soft3d::fixedOne}};
-    soft3d::BspTraceResult forward = bsp->Trace(desiredTarget, desiredPosition, bounds);
+    soft3d::BspTraceResult forward = bsp->Trace(desiredTarget, previousDesiredTarget, bounds);
     if (!forward.startSolid) {
-        desiredPosition = forward.endPosition;
+        desiredPosition = previousDesiredTarget;
     } else {
-        soft3d::BspTraceResult backward = bsp->Trace(desiredPosition, desiredTarget, bounds);
+        soft3d::BspTraceResult backward = bsp->Trace(previousDesiredTarget, desiredTarget, bounds);
         const Fixed normals = soft3d::AbsFixed(soft3d::Dot(forward.planeNormal, backward.planeNormal));
         if (normals > 0xe666) {
             desiredPosition = forward.endPosition;
@@ -811,7 +810,7 @@ void CameraController::ClipCamera()
                 normal = soft3d::Scale(soft3d::Normalize(normal), 0x80000);
             }
             Vec3 candidate = soft3d::Add(forward.endPosition, normal);
-            backward = bsp->Trace(desiredPosition, candidate, bounds);
+            backward = bsp->Trace(previousDesiredTarget, candidate, bounds);
             if (!backward.startSolid) {
                 backward = bsp->Trace(desiredTarget, candidate, bounds);
                 if (!backward.startSolid) {

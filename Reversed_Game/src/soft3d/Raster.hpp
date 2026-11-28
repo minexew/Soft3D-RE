@@ -103,6 +103,7 @@ private:
     BasicShader basicShader;
     FogShader fogShader;
     BasicShader* activeShader;
+    int shaderEnabled = 1;
 
     AttributeDeltas ComputeAttributeDeltas(const Vertex& first, const Vertex& second,
                                            const Vertex& third, int32_t area) const;

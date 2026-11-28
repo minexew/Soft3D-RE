@@ -282,6 +282,12 @@ struct ManagedUnit : soft3d::GameUnit {
     int* destructions;
 };
 
+struct TestPhysicUnit : soft3d::PhysicUnit {
+    using soft3d::PhysicUnit::PhysicUnit;
+    using soft3d::PhysicUnit::CheckGround;
+    using soft3d::PhysicUnit::IsOnGround;
+};
+
 void TestManager()
 {
     soft3d::GameUnitManager manager;
@@ -424,7 +430,7 @@ void TestPhysics()
     soft3d::Renderer renderer(32, 32);
     std::unique_ptr<soft3d::Bsp> bsp = LoadSynthetic(archive, resources, renderer);
 
-    soft3d::PhysicUnit unit(nullptr, 3, nullptr, nullptr, bsp.get());
+    TestPhysicUnit unit(nullptr, 3, nullptr, nullptr, bsp.get());
     unit.SetPosition({-0x20000, 0, 0});
     unit.SetVelocity({0x40000, 0, 0});
     unit.MoveSimple();
@@ -432,9 +438,12 @@ void TestPhysics()
 
     unit.SetPosition({-0x20000, 0, 0});
     unit.SetVelocity({0x40000, 0, 0});
+    unit.CheckGround();
+    CHECK(!unit.IsOnGround() && !unit.GetGroundTrace().startSolid);
     unit.MoveSlide();
     CHECK(unit.GetPosition().x < -0x10000 && unit.GetPosition().x > -0x11000);
     CHECK(unit.GetVelocity().x <= 0);
+    CHECK(!unit.IsOnGround() && !unit.GetGroundTrace().startSolid);
 
     unit.SetPhysicsFlags(soft3d::PhysicSlideMovement);
     unit.SetLocalBounds({{-0x1000, -0x1000, -0x1000}, {0x1000, 0x1000, 0x1000}});
