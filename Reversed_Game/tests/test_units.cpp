@@ -460,10 +460,20 @@ void TestPhysics()
     units.AddUnit(&blocker, 0);
     unit.SetUnitManager(&units);
     unit.SetPosition({-0x20000, 0, 0});
-    unit.SetVelocity({0x40000, 0, 0});
+    unit.SetVelocity({0x20000, 0, 0});
     unit.MoveSimple();
     CHECK(unit.GetVelocity().x == 0 && unit.GetPosition().x == -0x20000);
     CHECK(unit.HasUnitCollision());
+
+    blocker.SetCollisionBounds({{0x8f000, -0x1000, -0x1000}, {0x91000, 0x1000, 0x1000}});
+    unit.SetPosition({0x40000, 0, 0});
+    unit.SetCollisionBounds(soft3d::Translate(unit.GetLocalBounds(), unit.GetPosition()));
+    unit.SetBsp(nullptr);
+    unit.SetVelocity({0x10000, 0, 0});
+    unit.MoveSimple();
+    CHECK(!unit.HasUnitCollision() && unit.GetPosition().x == 0x50000);
+    CHECK(unit.GetMovementTrace().fraction == soft3d::fixedOne);
+    CHECK(unit.GetCollisionBounds().minimum.x == 0x4f000);
 
     units.AddUnit(new soft3d::Things(nullptr, 3, nullptr, nullptr, bsp.get()), 2);
     soft3d::Things* thing = static_cast<soft3d::Things*>(units.GetFirstUnit(2));

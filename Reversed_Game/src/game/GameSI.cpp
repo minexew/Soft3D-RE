@@ -1524,10 +1524,7 @@ void GameSI::SetThingAnimation(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 5);
     soft3d::Things& thing = RequireThing(command);
-    if (thing.LoadAnimation(command.GetArgument(1).GetString().c_str(), nullptr) != soft3d::S3D_OK) {
-        throw GameSIError(command.GetId(), GetArmHandlerAddress(command.GetId()),
-                          "animation resource could not be loaded");
-    }
+    thing.LoadAnimation(command.GetArgument(1).GetString().c_str(), nullptr);
     thing.SetAnimationPlayback(static_cast<int8_t>(command.GetArgument(3).GetInt()),
         command.GetArgument(4).GetInt() != 0, command.GetArgument(2).GetInt());
 }

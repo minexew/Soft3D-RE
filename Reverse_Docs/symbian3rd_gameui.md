@@ -2,14 +2,14 @@
 
 ## Evidence and portable ownership
 
-This document records game-completion stage 8 from the ARMv5 Symbian binary. Function addresses are the Ghidra display addresses used throughout the project. When checking those addresses against the extracted image, account for the **0x8000 memory-base displacement**.
+This document records game-completion stage 8 from the ARMv5 Symbian binary. Addresses are native offsets in the corrected `out.bin` program, despite its reported image base of `0x8000`; do not add another bias when resolving them.
 
 The implementation is split without creating a second UI system:
 
 - `src/soft3d/GameUIDlg.*` retains the existing SDT dialog, menu/input state, native overlay state, and resource acquisition.
 - `src/game/GameUiController.*` supplies concrete gameplay drawing, player/content synchronization, item operations, map projection, and item-model submission.
 - `GameUiController` implements the existing `TriggerUiHost`; `Scene` owns it and installs it as the manager's real interaction UI. The old `InteractionState` remains useful as a standalone test/fallback host, but is not the application's production substitute.
-- `Scene_SubmitRenderables` (`0x0002f088`) calls the GameUI item-model preparation hook before day-title drawing. `GameEngine_PrepareRender` does not call it. This native placement lets the later BSP preparation preserve the map during menu sliding instead of leaving it cleared behind the briefly visible models. Item preparation also replaces the renderer's current view matrix in modes 1/2/6/10/14; native BSP projection consumes that renderer matrix, not a forced world-camera matrix. Portable `Scene::PrepareRender` now preserves this distinction, so settled inventory does not incorrectly retain the world backdrop. Inventory and About use the same controller-owned `Object` array.
+- `Scene_SubmitRenderables` (`0x0002f088`) calls the GameUI item-model preparation hook before day-title drawing. `GameEngine_PrepareRender` does not call it. This native placement lets the later BSP preparation preserve the map during menu sliding instead of leaving it cleared behind the briefly visible models. Item preparation also replaces the renderer's current view matrix in modes 1/2/6/10/14; native BSP projection consumes that renderer matrix, not a forced world-camera matrix. Portable `Scene::PrepareRender` now skips world BSP/object rendering in those opaque model-view modes, preventing queued world props from surviving the black clear; slide modes 0/11 retain the backdrop. This is an intentional portable integration guard, not an invented native branch. Item models already queued by `Scene_SubmitRenderables` remain intact. Inventory and About use the same controller-owned `Object` array.
 - Stage 13 implements full scene save records and script sidecars. The stage-8 save menu invokes the real slot callback and `Scene::SaveSaveSlot` writes the complete scene; `LoadDlg` continues to use the 44-byte header only for display. See `symbian3rd_savegame.md`.
 
 ## Native `GameUIDlg` layout
@@ -89,7 +89,7 @@ The existing native `Player` functions remain authoritative:
 
 The previous hook calls passed item IDs. The portable hooks now pass the selected native slot, and the controller forwards to these player functions. Inventory/action/combination screens draw `nameString`; examine mode draws `descriptionString`. Error text uses string 14 in red, and selecting the same combination slot uses string 26.
 
-Item IDs below 1001 update model unlock progression. Notes 1001–2000 update documents, and 2001 upward update photos. The portable `GameConfiguration` remains the persistent unlock owner, while `GameContent` mirrors current player inventory/notes for the existing dialogs. The files screen lists documents and photos, supports scrolling and close/reopen, and honors player-selected note/document slots.
+Item IDs below 1001 update model unlock progression. Notes 1001–2000 update documents, and 2001 upward update photos. The portable `GameConfiguration` remains the persistent unlock owner, while `GameContent` mirrors current player inventory/notes for the existing dialogs. The files screen lists documents and photos, supports scrolling and close/reopen, and honors player-selected note/document slots. A freshly picked-up document keeps `player.selectedNote` non-`-1` while open. Soft-right then clears that sentinel and returns directly to gameplay through the document-close hook, rather than entering Files and the main menu. The real map-2008 pickup test checks that one press clears the sentinel and unpauses the manager.
 
 `HelpDlg` consumes item uses, kills, elapsed seconds, deaths, files, and secrets. The former `nPlayerCounter710` is now `nKillCount` in Ghidra and `killCount` in portable code. Secret count is the number of set scene events in this 22-entry table at `0x001414e8`:
 
@@ -144,7 +144,7 @@ Commands 104/105 also write/clear the eight custom descriptor records in GameUI.
 - inventory uses cache level 2, an 18-unit distant look-at camera, and a nine-cell grid;
 - examine uses cache level 3, distance 8, and translation `(1.5,1,0)`;
 - About uses cache level 1 and its existing zoom/16-frame direction transition;
-- selected inventory items rotate by `0xcc` in the relevant modes;
+- inventory rotates the selected item by `0xcc` exactly once in modes 2/10/14, but not in mode 1; examine rotates once independently. The portable preparation helper takes the rotation decision as an argument, avoiding the former second rotation in the grid.
 - all paths apply the recovered `0xfc00` X rotation and submit to render queue 3.
 
 ## Recovered commands
@@ -180,10 +180,10 @@ simple         bd1b5935    choice         44f34135
 menu sliding   87ea1e15
 timed          77ff721d    QTE            c0033efd
 QTE failure    01e6b495    subtitle       004063cd
-hide mask      c2af2b05    menu           bd0cd14d
-inventory      f0801085    item actions   403fa5cd
-item examine   375e0015    map            ac605735
-map/other hand 96792195     About model    d21cc8dd
+hide mask      c2af2b05    menu           d421c2c5
+inventory      9c640105    item actions   e0153c3d
+item examine   262f8d8d    map            ac605735
+map/other hand 96792195     About model    8b5ff76d
 ```
 
 The event baseline includes visible dialogue text after correcting localized day-font loading and the accept/number-6 action bindings. HUD checks also assert that the danger animation remains at time zero at full health and advances at 10 HP.

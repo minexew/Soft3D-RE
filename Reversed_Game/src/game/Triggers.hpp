@@ -188,13 +188,10 @@ public:
     void SetOptionCount(int32_t value);
     void SetString(int32_t index, int32_t textId);
     void SetCameraVectors(const soft3d::Vec3& position, const soft3d::Vec3& target);
-    void SetTitleId(int32_t value) { titleId = value; }
-    void SetReserved5c(int32_t value) { reserved5c = value; }
     void ClearSelection() { selection = -1; }
     int32_t GetSelection() const { return selection; }
     int32_t GetOptionCount() const { return optionCount; }
     int32_t GetTitleId() const { return titleId; }
-    int32_t GetReserved5c() const { return reserved5c; }
     int32_t GetOptionId(int32_t index) const;
     const soft3d::Vec3& GetCameraPosition() const { return cameraPosition; }
     const soft3d::Vec3& GetCameraTarget() const { return cameraTarget; }
@@ -213,9 +210,8 @@ private:
     TriggerUiHost* ui;
     int32_t enabled = 1;
     int32_t optionCount = 0;
-    int32_t reserved5c = 0;
+    std::array<int32_t, 4> optionIds{};
     int32_t titleId = 0;
-    std::array<int32_t, 3> optionIds{};
     int32_t dialogActive = 0;
     int32_t selection = 0;
     int32_t promptActive = 0;

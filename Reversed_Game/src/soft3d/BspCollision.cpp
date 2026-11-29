@@ -438,7 +438,7 @@ Fixed Bsp::GetLightIntensity(const Vec3& position) const
     uint8_t sample = 0;
     Fixed intensity = 0;
     if (!nodes.empty() && SampleLightFace(*this, 0, position, end, sample) >= 0) {
-        intensity = sample;
+        intensity = ShiftLeftFixed(sample, 16);
     }
     for (const BspDynamicLight* light = dynamicLights; light != nullptr; light = light->next) {
         const Vec3 delta = Subtract(position, light->plane.normal);

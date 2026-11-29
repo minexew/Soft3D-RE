@@ -127,8 +127,8 @@ soft3d::State<Player>* PlayerStateSet::CRun::Update(Player* player)
 
     soft3d::ObjectBounds query = player->GetCollisionBounds();
     query.minimum.x -= 0xfd70;
-    query.maximum.x -= 0xfd70;
-    query.minimum.z += 0xfd70;
+    query.maximum.x += 0xfd70;
+    query.minimum.z -= 0xfd70;
     query.maximum.z += 0xfd70;
     const auto& hits = player->scene->GetUnitManager()->QueryBounds(query, 2, nullptr);
     if (hits.count != 1 || hits.units[0]->GetUnitType() != 0x1d) return nullptr;
@@ -136,7 +136,7 @@ soft3d::State<Player>* PlayerStateSet::CRun::Update(Player* player)
     if (target == nullptr || !target->CanBePushed()) return nullptr;
     const soft3d::Vec3 delta = soft3d::Subtract(hits.units[0]->GetPosition(), player->GetPosition());
     if (soft3d::AbsFixed(delta.x) >= 0x20000 && soft3d::AbsFixed(delta.z) >= 0x20000) return nullptr;
-    const soft3d::Vec3 direction = soft3d::Normalize(player->GetForward());
+    const soft3d::Vec3 direction = soft3d::Normalize(player->GetVelocity());
     const soft3d::Vec3 normalized = soft3d::Normalize(delta);
     if (soft3d::Dot(direction, normalized) <= 0x9999) return nullptr;
     player->pushTarget = hits.units[0];

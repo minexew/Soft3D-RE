@@ -1881,8 +1881,10 @@ void TestStage12EngineFrames()
     const soft3d::Vec3 origin = fixture.scene->GetPlayer()->GetPosition();
     const int types[] = {8, 11, 12, 14, 15, 16};
     for (int index = 0; index < 6; ++index) {
-        fixture.Add(1200 + index, types[index], -1,
-                    origin.x + (index + 1) * 0x40000, origin.z + 0x40000);
+        const soft3d::Fixed x = types[index] == 12
+            ? origin.x - 0x100000
+            : origin.x + (index + 1) * 0x40000;
+        fixture.Add(1200 + index, types[index], -1, x, origin.z + 0x40000);
         CHECK(manager->FindEnemy(1200 + index) != nullptr);
     }
     CHECK(manager->GetBucketCount(0) == 6);

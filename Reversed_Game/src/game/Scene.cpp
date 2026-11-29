@@ -822,6 +822,18 @@ void Scene::PrepareRender()
     state.screenCenterY = camera.GetHeight() << 15;
     state.inverseScreenScaleX = camera.GetInverseScreenScaleX();
     state.inverseScreenScaleY = camera.GetInverseScreenScaleY();
+    if (GetGameUi() != nullptr && GetGameUi()->IsMenuOpen()) {
+        switch (GetGameUi()->GetMode()) {
+        case 1:
+        case 2:
+        case 6:
+        case 10:
+        case 14:
+            return;
+        default:
+            break;
+        }
+    }
     bsp->PrepareRender(state);
     bsp->Render();
     bsp->SubmitVisibleEntities(engine.GetRenderQueues());

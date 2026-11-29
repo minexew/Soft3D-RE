@@ -208,6 +208,10 @@ void TestAddVariantsAndBasicCommands()
     CHECK(thing.GetAnimation() != nullptr);
     CHECK(thing.GetObject(0)->GetAnimationSpeed() == 300);
     CHECK(!thing.GetObject(0)->IsAnimationLooping());
+    fixture.Execute(228, {Argument::Short(1), Argument::String("r_bug_stand_a"),
+                          Argument::Int(123), Argument::Int(1), Argument::Int(1)});
+    CHECK(thing.GetObject(0)->GetAnimationSpeed() == 123);
+    CHECK(thing.GetObject(0)->IsAnimationLooping());
     fixture.Execute(229, {Argument::Short(1), Argument::Bool(true)});
     CHECK(fixture.Execute(230, {Argument::Short(1)}, true) == 1);
     fixture.Execute(231, {Argument::Short(1), Argument::Int(5)});
@@ -325,6 +329,7 @@ void TestBreakPushAndOrientation()
 
     fixture.Execute(221, AddArguments(12, 2, -1));
     auto& pushable = dynamic_cast<game::Pushable&>(*manager->FindUnit(2, 12));
+    const soft3d::Vec3 pushableStart = pushable.GetPosition();
     game::Player* player = fixture.scene->GetPlayer();
     player->SetPosition({1, 2, 3});
     player->Update();
@@ -333,6 +338,9 @@ void TestBreakPushAndOrientation()
     pushable.Update();
     CHECK(pushable.GetVelocity().x == 0x10000 && pushable.GetVelocity().y == 0x20000 &&
           pushable.GetVelocity().z == 0x30000);
+    CHECK(pushable.GetPosition().x == pushableStart.x + 0x10000 &&
+          pushable.GetPosition().y == pushableStart.y + 0x20000 &&
+          pushable.GetPosition().z == pushableStart.z + 0x30000);
     CHECK(pushable.GetCurrentLeaf() == -1);
 
     fixture.Execute(221, AddArguments(13, 0, -1));

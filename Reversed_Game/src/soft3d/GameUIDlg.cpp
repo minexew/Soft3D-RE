@@ -636,7 +636,10 @@ void GameUIDlg::RenderFiles()
         }
         if (Back(input) || controls.ActionClick(input, 7, false) ||
             controls.ActionClick(input, 5, false)) {
-            viewingDocument = false;
+            if (!engine.GetGameplayHooks().closeGameplayDocument ||
+                !engine.GetGameplayHooks().closeGameplayDocument()) {
+                viewingDocument = false;
+            }
             Sound(engine, 4);
         }
         return;

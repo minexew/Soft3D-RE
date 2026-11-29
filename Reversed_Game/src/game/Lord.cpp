@@ -189,8 +189,8 @@ void Lord::Spawn(const soft3d::Vec3& value)
         ActTrigger* trigger = manager->AddActTrigger(definition.id,
             Bounds(definition.minimum, definition.maximum));
         trigger->SetOptionCount(1);
-        trigger->SetTitleId(definition.id == 0 ? 39 : 103);
-        trigger->SetReserved5c(1);
+        trigger->SetString(0, definition.id == 0 ? 39 : 103);
+        trigger->SetString(1, 1);
         if (definition.id != 0) trigger->SetEnabled(false);
     }
     renderActive = 1;

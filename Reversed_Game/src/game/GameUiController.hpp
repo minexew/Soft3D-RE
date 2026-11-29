@@ -55,7 +55,7 @@ private:
     void LoadMapTexture(int32_t mapId);
     soft3d::TextureRes* LoadTexture(const char16_t* name, int32_t cacheLevel = 3,
                                     bool english = true);
-    soft3d::Object& PrepareObject(int32_t itemId, int32_t cacheLevel);
+    soft3d::Object& PrepareObject(int32_t itemId, int32_t cacheLevel, bool rotate = true);
 
     Scene& scene;
     soft3d::GameEngine& engine;

@@ -211,6 +211,7 @@ public:
     const Vec3& GetVelocity() const;
     uint16_t GetYawVelocity() const { return yawVelocity; }
     const BspTraceResult& GetGroundTrace() const;
+    const BspTraceResult& GetMovementTrace() const { return *movementTrace; }
     const UnitQueryResult& GetUnitQueryResult() const;
     bool HasUnitCollision() const;
     const std::array<bool, 3>& GetAxisCollisionFlags() const;

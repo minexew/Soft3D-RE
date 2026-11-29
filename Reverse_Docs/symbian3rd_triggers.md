@@ -104,8 +104,7 @@ Door persistence (`0x00076518`/`0x000765cc`) includes resource index, next map/e
 | `0x00` | `GameUnit base` |
 | `0x54` | Enabled word |
 | `0x58` | Option count |
-| `0x5c` | Reserved word written by command index 1 and persistence |
-| `0x60`–`0x68` | Three option text IDs |
+| `0x5c`–`0x68` | Four option text IDs |
 | `0x6c` | Dialog title text ID |
 | `0x70` | Prompt-active word |
 | `0x74` | Dialog-active word |
@@ -113,13 +112,13 @@ Door persistence (`0x00076518`/`0x000765cc`) includes resource index, next map/e
 | `0x7c`, `0x80`, `0x84` | Player, controls, and GameUI pointers |
 | `0x88`, `0x94` | Optional camera position and target |
 
-There are **three** option strings followed by a separate dialog title. `GameSI_SetActTriggerString` indices have the native meanings 0 = option 0 alias, 1 = reserved `0x5c`, 2–4 = options 0–2, 5 = title, and 6 = prompt-active. The `0x5c` word has no other recovered consumer, so its purpose is left unnamed rather than invented.
+There are **four** option strings followed by a separate dialog title. `GameSI_SetActTriggerString` (`0x000694b8`) uses 0 = title, 1–4 = options 0–3, 5 = title alias, and 6 = prompt-active. ARM writes index 0 directly to title `+0x6c`; other nonzero indices write `+0x58 + 4*index`. `ActTrigger_Update` supplies choice `i` from `+0x5c + 4*i`, so the decompiler's apparent `aOptionIds[i - 1]` was an array-base artifact, not a native off-by-one. Shipped `day1/ep2008.sst` uses title 15 and choices 3/4 (Yes/No). The former mapping dropped index 1, leaving an empty title and shifted/missing labels.
 
 `ActTrigger_Update` (`0x0008ae18`) shows prompt 3 unless `ActTrigger_IsSuppressed` (`0x0008b308`) finds an attacking enemy while option count is zero. A nonzero option count permits interaction during that combat condition. Action 5 opens a kind-3 simple message for zero options or a choice dialog otherwise.
 
 Different camera position/target components select fixed mode, normalize target-minus-position, freeze and immediately update the camera, and hide the player. On a non-pending dialog result, the trigger unfreezes the camera, resets the scene's camera-warmup counter, requests instant mode, and restores player visibility when not in FPS mode, stores result + 1, and clears dialog-active state. This field is not the audio-listener selector. `ActTrigger_SetEnabled` (`0x0008ada4`) clears both camera vectors on every enable or disable call.
 
-Act persistence (`0x0008b35c`/`0x0008b3f8`) stores enabled, option count, reserved `0x5c`, all three option strings, and title in that order. Selection, prompt/dialog state, and camera vectors are transient.
+Act persistence (`0x0008b35c`/`0x0008b3f8`) stores enabled, option count, all four option strings, and title in that order. Selection, prompt/dialog state, and camera vectors are transient. The four options occupy consecutive words `+0x5c` through `+0x68`; no reserved word is serialized between them.
 
 ### `HideTriggerLayout` — 0x90 bytes
 

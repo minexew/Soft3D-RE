@@ -399,6 +399,56 @@ void TestLightmapAndPVS()
     CHECK(pixels[5 * 8 + 3] == 0);
 }
 
+void TestPVSLeafMarks()
+{
+    Chunks chunks = OneFaceChunks();
+    chunks[soft3d::SbpLeaves][32 + 12] = 1;
+    chunks[soft3d::SbpPVS] = Record32({2, 12, 13});
+    chunks[soft3d::SbpPVS].insert(chunks[soft3d::SbpPVS].end(), {3, 3});
+    TempArchive archive({
+        {".\\common\\test.sbp", MakeSbp(chunks)},
+        {".\\common\\tex.stx", MakeStx()},
+    });
+    soft3d::s3dResManager manager;
+    CHECK(soft3d::OpenGameResourceArchive(&manager, archive.path.u16string().c_str()) ==
+          soft3d::S3D_OK);
+    soft3d::Renderer renderer(8, 8);
+    soft3d::Bsp bsp(&renderer, &manager);
+    CHECK(soft3d::LoadSbpMapChunks(&bsp, u".\\common\\", u"test.sbp", nullptr) == soft3d::S3D_OK);
+    bsp.PrepareRender(RenderState(8, 8));
+    CHECK(bsp.GetCurrentCluster() == 1);
+    CHECK(bsp.GetLeaves()[0].cluster == 0);
+    CHECK(bsp.IsLeafVisible(0) && bsp.IsLeafVisible(1));
+    CHECK(!bsp.IsLeafVisible(-1) && !bsp.IsLeafVisible(2));
+}
+
+void TestLightIntensitySampling()
+{
+    Chunks chunks = OneFaceChunks();
+    chunks[soft3d::SbpVertices].clear();
+    AppendVertex(chunks[soft3d::SbpVertices], 0, 0, 0);
+    AppendVertex(chunks[soft3d::SbpVertices], 1, 0, 0);
+    AppendVertex(chunks[soft3d::SbpVertices], 1, 0, 1);
+    AppendVertex(chunks[soft3d::SbpVertices], 0, 0, 1);
+    Write32(chunks[soft3d::SbpPlanes], 12, 0);
+    Write32(chunks[soft3d::SbpPlanes], 16, 1);
+    Write32(chunks[soft3d::SbpTexInfo], 20, 0);
+    Write32(chunks[soft3d::SbpTexInfo], 24, 0x3f800000);
+    Write32(chunks[soft3d::SbpFaces], 16, 1);
+    chunks[soft3d::SbpLightmapData].assign(64, 128);
+    TempArchive archive({
+        {".\\common\\test.sbp", MakeSbp(chunks)},
+        {".\\common\\tex.stx", MakeStx()},
+    });
+    soft3d::s3dResManager manager;
+    CHECK(soft3d::OpenGameResourceArchive(&manager, archive.path.u16string().c_str()) ==
+          soft3d::S3D_OK);
+    soft3d::Renderer renderer(8, 8);
+    soft3d::Bsp bsp(&renderer, &manager);
+    CHECK(soft3d::LoadSbpMapChunks(&bsp, u".\\common\\", u"test.sbp", nullptr) == soft3d::S3D_OK);
+    CHECK(bsp.GetLightIntensity({0x8000, 0x10000, 0x8000}) == 0x8000);
+}
+
 void TestReciprocalDepthOcclusion()
 {
     TempArchive archive({
@@ -618,6 +668,8 @@ int main()
     try {
         TestBloodSplat();
         TestLightmapAndPVS();
+        TestPVSLeafMarks();
+        TestLightIntensitySampling();
         TestReciprocalDepthOcclusion();
         TestFaceVisibility();
         TestRealStyleResource();

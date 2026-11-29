@@ -266,6 +266,7 @@ public:
     void SubmitVisibleEntities(RenderQueues& queues);
 
     int32_t FindLeaf(const Vec3& position) const;
+    bool IsLeafVisible(int32_t leafIndex) const;
     BspTraceResult Trace(const Vec3& start, const Vec3& end,
                          const ObjectBounds& bounds = {}) const;
     const BspPathNode* FindNearestPathNode(const Vec3& position, const ObjectBounds& bounds,

@@ -838,6 +838,13 @@ void Bsp::Render()
     }
 }
 
+bool Bsp::IsLeafVisible(int32_t leafIndex) const
+{
+    return leafIndex >= 0 && static_cast<std::size_t>(leafIndex) < leaves.size() &&
+           leaves[static_cast<std::size_t>(leafIndex)].renderMarker ==
+               static_cast<int32_t>(leafMarkCounter);
+}
+
 int32_t Bsp::GetCurrentCluster() const { return currentCluster; }
 uint32_t Bsp::GetFrameCounter() const { return frameCounter; }
 const std::vector<uint8_t>& Bsp::GetDecompressedPVS() const { return decompressedPVS; }

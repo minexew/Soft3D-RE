@@ -106,6 +106,18 @@ void GameUiController::InstallHooks()
     };
     hooks.synchronizeContent = [this] { SynchronizeContent(); };
     hooks.setGamePaused = [this](bool paused) { scene.GetUnitManager()->SetPaused(paused); };
+    hooks.closeGameplayDocument = [this] {
+        Player* player = scene.GetPlayer();
+        if (player->GetSelectedNoteSlot() < 0) return false;
+        player->ClearSelectedNote();
+        ui->menuOpen = false;
+        ui->mode = -1;
+        ui->selection = 0;
+        engine.SetPrepareEnabled(true);
+        scene.GetUnitManager()->SetPaused(false);
+        engine.GetAudioManager().SetMusicVolume(255);
+        return true;
+    };
     hooks.canOpenGameMenu = [this] { return CanOpenMenu(); };
     hooks.prepareGameModels = [this](int32_t mode, int32_t selection) {
         PrepareModels(mode, selection);
@@ -221,7 +233,6 @@ void GameUiController::RenderHud()
     Player* player = scene.GetPlayer();
     if (player->GetSelectedNoteSlot() >= 0) {
         ui->OpenDocument(player->GetSelectedNoteSlot());
-        player->ClearSelectedNote();
     } else if (player->GetSelectedItemSlot() >= 0 &&
                player->GetInventoryItem(static_cast<std::size_t>(player->GetSelectedItemSlot())) > 0) {
         ui->OpenItemDescription(player->GetSelectedItemSlot());
@@ -722,7 +733,7 @@ void GameUiController::RenderMap(int32_t mapId)
     }
 }
 
-soft3d::Object& GameUiController::PrepareObject(int32_t itemId, int32_t cacheLevel)
+soft3d::Object& GameUiController::PrepareObject(int32_t itemId, int32_t cacheLevel, bool rotate)
 {
     if (itemId < 0 || itemId >= static_cast<int32_t>(itemObjects.size())) {
         throw std::out_of_range("GameUI item model index");
@@ -735,7 +746,7 @@ soft3d::Object& GameUiController::PrepareObject(int32_t itemId, int32_t cacheLev
     const std::u16string& name = engine.GetContent().items[itemId].modelName;
     object.Load(&engine.GetResourceManager(), name.c_str(), cacheLevel);
     object.LoadMaterials(&engine.GetResourceManager(), cacheLevel);
-    object.RotateY(0xcc);
+    if (rotate) object.RotateY(0xcc);
     object.UpdateTransform();
     soft3d::Matrix4 matrix = soft3d::Multiply(object.GetModelMatrix(), RotateXMatrix(0xfc00));
     object.SetModelMatrix(matrix);
@@ -791,8 +802,7 @@ void GameUiController::PrepareModels(int32_t mode, int32_t selection)
     for (int32_t slot = 0; slot < 9; ++slot) {
         const int32_t itemId = engine.GetContent().inventory[slot];
         if (itemId <= 0) continue;
-        soft3d::Object& object = PrepareObject(itemId, 2);
-        if (selection == slot && mode != 1) object.RotateY(0xcc);
+        soft3d::Object& object = PrepareObject(itemId, 2, selection == slot && mode != 1);
         object.UpdateTransform();
         soft3d::Matrix4 matrix = soft3d::Multiply(object.GetModelMatrix(), RotateXMatrix(0xfc00));
         const soft3d::Fixed x = soft3d::SubtractFixed(

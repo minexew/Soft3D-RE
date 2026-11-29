@@ -568,6 +568,38 @@ void TestPlayerCommands()
     CHECK(fixture.Execute(256, {Argument::Short(2)}, true) == 0);
 }
 
+void TestPushDetection()
+{
+    GameFixture fixture;
+    auto* player = fixture.scene->GetPlayer();
+    auto* manager = fixture.scene->GetUnitManager();
+    TestPushable target(fixture.scene->GetResources(), &fixture.engine.GetRenderer());
+    target.SetUnitId(77);
+    manager->AddUnit(&target, 2);
+    player->SetPosition({});
+    player->SetCollisionBounds({{-0x1000, -0x1000, -0x1000}, {0x1000, 0x1000, 0x1000}});
+    auto* camera = fixture.scene->GetCameraController();
+    camera->SetInstant(true);
+    camera->SetMode(game::CameraController::FixedMode, {}, {0, 0, -soft3d::fixedOne},
+                    0, nullptr, 0, true, 0);
+    fixture.engine.GetControlMap().SetBinding(1, static_cast<uint32_t>(soft3d::Key::Up));
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Up);
+    target.SetPosition({0, 0, -0x10000});
+    target.SetCollisionBounds(soft3d::Translate({{-0x1000, -0x1000, -0x1000},
+        {0x1000, 0x1000, 0x1000}}, target.GetPosition()));
+    player->SetVelocity({0, 0, -soft3d::fixedOne});
+    CHECK(player->GetState(game::PlayerRun)->Update(player) == player->GetState(game::PlayerPush));
+
+    camera->SetMode(game::CameraController::FixedMode, {}, {soft3d::fixedOne, 0, 0},
+                    0, nullptr, 0, true, 0);
+    target.SetPosition({0x10000, 0, 0});
+    target.SetCollisionBounds(soft3d::Translate({{-0x1000, -0x1000, -0x1000},
+        {0x1000, 0x1000, 0x1000}}, target.GetPosition()));
+    player->SetVelocity({soft3d::fixedOne, 0, 0});
+    CHECK(player->GetState(game::PlayerRun)->Update(player) == player->GetState(game::PlayerPush));
+    manager->RemoveUnit(&target, 2, false);
+}
+
 void TestRecoveredPlayerApis()
 {
     GameFixture fixture;
@@ -686,6 +718,7 @@ int main()
         TestHurtDeathQteHideAndPush();
         TestInventoryAndPersistence();
         TestPlayerCommands();
+        TestPushDetection();
         TestRecoveredPlayerApis();
         TestEngineInputAndFrames();
         std::cout << "game player tests passed\n";

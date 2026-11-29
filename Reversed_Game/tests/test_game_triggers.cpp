@@ -426,9 +426,9 @@ void TestActTrigger()
         Argument::Fixed(0), Argument::Fixed(0), Argument::Fixed(0), Argument::Fixed(0)});
 
     fixture.Execute(161, {Argument::Short(40), Argument::Int(5), Argument::Short(200)});
-    fixture.Execute(161, {Argument::Short(40), Argument::Int(2), Argument::Short(201)});
-    fixture.Execute(161, {Argument::Short(40), Argument::Int(3), Argument::Short(202)});
-    fixture.Execute(161, {Argument::Short(40), Argument::Int(0), Argument::Short(299)});
+    fixture.Execute(161, {Argument::Short(40), Argument::Int(1), Argument::Short(3)});
+    fixture.Execute(161, {Argument::Short(40), Argument::Int(2), Argument::Short(4)});
+    fixture.Execute(161, {Argument::Short(40), Argument::Int(0), Argument::Short(15)});
     fixture.Execute(161, {Argument::Short(40), Argument::Int(6), Argument::Short(205)});
     fixture.Execute(160, {Argument::Short(40), Argument::Int(2)});
     fixture.Execute(164, {Argument::Short(40), Argument::Fixed(0), Argument::Fixed(0),
@@ -437,9 +437,9 @@ void TestActTrigger()
     CHECK(trigger->IsPromptActive() && fixture.Ui().GetInteractionPrompt() == 3);
     fixture.Click();
     manager->Update();
-    CHECK(trigger->IsDialogActive() && fixture.Ui().GetDialogTextId() == 200);
-    CHECK(fixture.Ui().GetDialogOptionCount() == 2 && fixture.Ui().GetDialogOption(0) == 299);
-    CHECK(fixture.Ui().GetDialogOption(1) == 202);
+    CHECK(trigger->IsDialogActive() && fixture.Ui().GetDialogTextId() == 15);
+    CHECK(fixture.Ui().GetDialogOptionCount() == 2 && fixture.Ui().GetDialogOption(0) == 3);
+    CHECK(fixture.Ui().GetDialogOption(1) == 4);
     CHECK(fixture.scene->GetCameraController()->IsFrozen() && !fixture.scene->GetPlayer()->IsVisible());
     fixture.Ui().CloseDialog(); fixture.Ui().SetDialogResult(1);
     manager->Update();
@@ -488,9 +488,10 @@ void TestActTrigger()
     CHECK(simple->IsPromptActive());
     game::ActTrigger restored;
     CheckSecondSave(*simple, restored);
-    CHECK(restored.GetReserved5c() == 401 && restored.GetTitleId() == 405);
-    CHECK(restored.GetOptionId(0) == 402 && restored.GetOptionId(2) == 404);
-    CHECK(restored.GetOptionId(3) == -1 && !restored.IsPromptActive());
+    CHECK(restored.GetTitleId() == 405);
+    CHECK(restored.GetOptionId(0) == 401 && restored.GetOptionId(1) == 402);
+    CHECK(restored.GetOptionId(2) == 403 && restored.GetOptionId(3) == 404);
+    CHECK(restored.GetOptionId(4) == -1 && !restored.IsPromptActive());
 }
 
 void TestHideTrigger()
@@ -812,6 +813,9 @@ void TestRealStartupControlAndPickup()
     CHECK(visibleLetter->GetObject()->GetPosition().x == visibleLetter->GetPosition().x &&
           visibleLetter->GetObject()->GetPosition().y == visibleLetter->GetPosition().y &&
           visibleLetter->GetObject()->GetPosition().z == visibleLetter->GetPosition().z);
+    soft3d::RenderQueues letterQueues;
+    visibleLetter->SubmitRenderables(letterQueues);
+    CHECK(letterQueues.GetCount(3) + letterQueues.GetCount(4) == 1);
     fixture.Click();
     fixture.RunFrames(3);
     CHECK(fixture.Ui().IsDialogActive() && !fixture.scene->GetPlayer()->HasItem(1005));
@@ -821,11 +825,14 @@ void TestRealStartupControlAndPickup()
     CHECK(!fixture.scene->GetUnitManager()->IsPaused());
     fixture.RunFrames(1);
     CHECK(fixture.scene->GetPlayer()->HasItem(1005));
-    if (fixture.Ui().IsMenuOpen()) {
-        fixture.Ui().CloseMenu();
-        fixture.RunFrames(12);
-    }
+    CHECK(fixture.scene->GetPlayer()->GetSelectedNoteSlot() >= 0);
+    CHECK(fixture.Ui().IsMenuOpen() && fixture.Ui().GetMode() == 4);
+    fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
+    fixture.RunFrames(1);
+    CHECK(fixture.scene->GetPlayer()->GetSelectedNoteSlot() == -1);
     CHECK(!fixture.Ui().IsMenuOpen());
+    CHECK(!fixture.scene->GetUnitManager()->IsPaused());
 
     const soft3d::Vec3 initial = fixture.scene->GetPlayer()->GetPosition();
     fixture.engine.GetInput().KeyDown(soft3d::Key::Left);

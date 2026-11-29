@@ -530,13 +530,9 @@ void ActTrigger::SetOptionCount(int32_t value)
 
 void ActTrigger::SetString(int32_t index, int32_t textId)
 {
-    if (index == 0) {
-        optionIds[0] = textId;
-    } else if (index == 1) {
-        reserved5c = textId;
-    } else if (index >= 2 && index <= 4) {
-        optionIds[static_cast<std::size_t>(index - 2)] = textId;
-    } else if (index == 5) {
+    if (index >= 1 && index <= 4) {
+        optionIds[static_cast<std::size_t>(index - 1)] = textId;
+    } else if (index == 0 || index == 5) {
         titleId = textId;
     } else if (index == 6) {
         promptActive = textId;
@@ -638,7 +634,6 @@ void ActTrigger::SaveState(soft3d::OutputStream& stream) const
     GameUnit::SaveState(stream);
     stream.WriteInt32(enabled);
     stream.WriteInt32(optionCount);
-    stream.WriteInt32(reserved5c);
     for (const int32_t optionId : optionIds) {
         stream.WriteInt32(optionId);
     }
@@ -650,7 +645,6 @@ void ActTrigger::LoadState(soft3d::InputStream& stream)
     GameUnit::LoadState(stream);
     stream.ReadInt32(enabled);
     stream.ReadInt32(optionCount);
-    stream.ReadInt32(reserved5c);
     for (int32_t& optionId : optionIds) {
         stream.ReadInt32(optionId);
     }

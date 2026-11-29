@@ -412,6 +412,8 @@ void TestExactRendering()
     hashes[index++] = {"menu", fixture.FrameHash()};
     fixture.Click();
     hashes[index++] = {"inventory", fixture.FrameHash()};
+    CHECK(fixture.engine.GetRenderQueues().GetCount(3) == 1);
+    CHECK(fixture.scene->GetUiController()->GetItemObject(2) != nullptr);
     fixture.Click();
     hashes[index++] = {"item_actions", fixture.FrameHash()};
     fixture.Click(soft3d::Key::Right);
@@ -435,7 +437,7 @@ void TestExactRendering()
     constexpr std::array<uint32_t, 13> expected = {
         0x276e7625U, 0x0d5aa33dU, 0xbd1b5935U, 0x44f34135U,
         0x77ff721dU, 0xc0033efdU, 0x01e6b495U, 0x004063cdU,
-        0xc2af2b05U, 0xbd0cd14dU, 0xf0801085U, 0x403fa5cdU, 0x375e0015U,
+        0xc2af2b05U, 0xd421c2c5U, 0x9c640105U, 0xe0153c3dU, 0x262f8d8dU,
     };
     bool hashesMatch = true;
     for (std::size_t index = 0; index < hashes.size(); ++index) {
@@ -448,7 +450,7 @@ void TestExactRendering()
     CHECK(hashesMatch);
     CHECK(map == 0xac605735U);
     CHECK(mapOtherOrientation == 0x96792195U);
-    CHECK(about == 0xd21cc8ddU);
+    CHECK(about == 0x8b5ff76dU);
 }
 
 } // namespace

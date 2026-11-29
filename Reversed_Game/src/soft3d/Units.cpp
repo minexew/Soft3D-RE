@@ -705,7 +705,7 @@ bool PhysicUnit::IsVelocityNearlyZero() const
 void PhysicUnit::QueryUnitCollision()
 {
     if (unitManager != nullptr) {
-        unitQueryResult = unitManager->QueryPoint(position, -1, this);
+        unitQueryResult = unitManager->QueryBounds(collisionBounds, -1, this);
     } else {
         unitQueryResult = {};
     }
@@ -717,25 +717,25 @@ void PhysicUnit::MoveSimple()
     if (IsVelocityNearlyZero()) {
         return;
     }
+    const Vec3 target = Add(position, velocity);
     if (unitManager != nullptr) {
-        const ObjectBounds query = Translate(collisionBounds, Add(position, velocity));
-        unitQueryResult = unitManager->QueryBounds(query, -1, this);
-        unitCollision = unitQueryResult.count > 0;
+        collisionBounds = Translate(localBounds, target);
+        QueryUnitCollision();
         if (unitCollision) {
             velocity = {};
             return;
         }
     }
-    const Vec3 target = Add(position, velocity);
     if (bsp != nullptr) {
-        const BspTraceResult trace = bsp->Trace(position, target, localBounds);
-        if (trace.startSolid) {
-            velocity = {};
-        }
-        position = trace.endPosition;
+        *movementTrace = bsp->Trace(position, target, localBounds);
     } else {
-        position = target;
+        *movementTrace = BspTraceResult{};
+        movementTrace->endPosition = target;
     }
+    if (movementTrace->startSolid) {
+        velocity = {};
+    }
+    position = movementTrace->endPosition;
 }
 
 void PhysicUnit::MoveSlide()
@@ -753,9 +753,12 @@ void PhysicUnit::MoveSlide()
             }
             Vec3 candidate = position;
             (&candidate.x)[axis] = AddFixed((&candidate.x)[axis], (&referenceVelocity.x)[axis]);
+            velocity = referenceVelocity;
+            for (unsigned other = 0; other < 3; ++other) {
+                if (other != axis) (&velocity.x)[other] = 0;
+            }
             collisionBounds = Translate(localBounds, candidate);
-            unitQueryResult = unitManager->QueryBounds(collisionBounds, -1, this);
-            unitCollision = unitQueryResult.count > 0;
+            QueryUnitCollision();
             hits[axis] = unitCollision;
         }
         velocity = referenceVelocity;
@@ -921,9 +924,9 @@ void PhysicUnit::Update()
                     stepBounds.minimum.z = AddFixed(stepBounds.minimum.z, 0x28f);
                     stepBounds.maximum.x = SubtractFixed(stepBounds.maximum.x, 0x28f);
                     stepBounds.maximum.z = SubtractFixed(stepBounds.maximum.z, 0x28f);
-                    const BspTraceResult trace = bsp->Trace(position, end, stepBounds);
-                    if (trace.startSolid) {
-                        position = trace.endPosition;
+                    *movementTrace = bsp->Trace(position, end, stepBounds);
+                    if (movementTrace->startSolid) {
+                        position = movementTrace->endPosition;
                     }
                 }
             }
@@ -982,8 +985,7 @@ void Things::SubmitRenderables(RenderQueues& queues)
 {
     if (!destroying) {
         const bool visibleLeaf = currentLeaf < 0 || bsp == nullptr ||
-            (static_cast<std::size_t>(currentLeaf) < bsp->GetLeaves().size() &&
-             bsp->GetLeaves()[currentLeaf].cluster == bsp->GetCurrentCluster());
+            bsp->IsLeafVisible(currentLeaf);
         const soft3d::ObjectRenderMode renderMode = primaryObject != nullptr
             ? primaryObject->GetRenderMode() : soft3d::ObjectRenderMode::Normal;
         if (renderMode != soft3d::ObjectRenderMode::Normal || visibleLeaf) {

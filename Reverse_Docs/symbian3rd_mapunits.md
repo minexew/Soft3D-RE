@@ -108,7 +108,7 @@ All handlers have the standard `(arguments, argumentCount, output)` script dispa
 | 225 | `0x6c4c0` `GameSI_SetThingIntensityBounce` | ID, fixed minimum/maximum, short period. |
 | 226 | `0x6c564` `GameSI_SetThingVisible` | ID and visibility boolean. |
 | 227 | `0x6c5cc` `GameSI_IsThingVisible` | ID; returns visibility. |
-| 228 | `0x6c63c` `GameSI_SetThingAnimation` | ID, animation name, integer speed, signed-byte direction and loop flag; loads the resource and applies playback/speed to every LOD and optional shadow object. |
+| 228 | `0x6c63c` `GameSI_SetThingAnimation` | ID, animation name, integer speed, signed-byte direction and loop flag; loads the resource and applies playback/speed to every LOD and optional shadow object. A missing resource is nonfatal in ARM; no exception is raised. Map 1010 requests `r_bug_stand_a`/`r_bug_run_a`, whereas the shipped resources omit `_a`; the native call does not alias them. |
 | 229 | `0x6c718` `GameSI_SetThingAnimationPaused` | ID and paused boolean for every LOD object. |
 | 230 | `0x6c788` `GameSI_IsThingAnimationPaused` | ID; returns object zero's paused state. |
 | 231 | `0x6c7ec` `GameSI_SetThingAnimationTime` | ID and integer time for every LOD and optional shadow object. |
@@ -138,7 +138,7 @@ All handlers have the standard `(arguments, argumentCount, output)` script dispa
 
 ## Verification
 
-`Reversed_Game/tests/test_game_mapunits.cpp` covers every command above, all four AddThing variants, break hit latching and weapon gates, push velocity and threshold behavior, pickup and spawn-record clearing, trap entry/exit/removal, destruction/removal, animation state, rotations and all magic-cube orientations, movement/bounds asymmetry, lighting/depth/texture state, ElectricSaw expansion, StayBox defaults/restoration, allowed/denied regions, enemy attachment, spawn/despawn, and persistence second-save equality.
+`Reversed_Game/tests/test_game_mapunits.cpp` covers every command above, all four AddThing variants, break hit latching and weapon gates, push velocity and threshold behavior, pickup and spawn-record clearing, trap entry/exit/removal, destruction/removal, animation state, rotations and all magic-cube orientations, movement/bounds asymmetry, lighting/depth/texture state, ElectricSaw expansion, StayBox defaults/restoration, allowed/denied regions, enemy attachment, spawn/despawn, and persistence second-save equality. The command-228 regression also calls `r_bug_stand_a`, verifies that missing animation remains nonfatal, and checks that speed 123 and looping playback are still applied.
 
 Real map 2008 creates 15 `BspUnit` instances and exercises opaque/transparent submission. Real map 2009 creates and submits its shipped lensflare. Both paths run through incremental loading and the real engine frame loop, followed by teardown. At stage-5 completion, the real `day1/ep0` startup advanced to stage-6 command 159 (`GameSI_AddActTrigger`, `0x0006934c`); after stages 6–8 it passed those commands and reached then-unimplemented input command 47 (`0x00065560`); stage 15 implements that query and continues through the running script.
 

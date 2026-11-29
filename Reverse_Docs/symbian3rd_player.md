@@ -105,7 +105,7 @@ The usual interrupt priority is death, hurt 1, hurt 2, hurt 3, hurt 4. `CHurt2` 
 
 `CStand` selects action 0, looped. `CRun` selects action 1, sets physics step-offset bit `0x10`, and loops sound 21 (`c_ken_run`); exit clears the bit and stops the sound. Either state enters run on horizontal velocity or nonzero yaw velocity. With a weapon and attacks enabled, action 5 click selects `A1`, except type 4 selects `C1`; action 5 press selects `B1`, except type 3 selects `C1`.
 
-`CRun` also queries thing bucket 2. Exactly one hit of type `0x1d`, with push enabled, X or Z displacement below `0x20000`, and normalized forward dot product greater than `0x9999`, selects `CPush` and stores the target.
+`CRun` also queries thing bucket 2 using the current collision bounds expanded by `0xfd70`: minimum X/Z decrease and maximum X/Z increase. Exactly one hit of type `0x1d`, with push enabled, X or Z displacement below `0x20000`, and a dot product between normalized **velocity** and normalized target displacement greater than `0x9999`, selects `CPush` and stores the target. The direction input is velocity, not `GetForward`; `test_game_player.cpp` checks both axes through real mapped input.
 
 ## Attacks and damage
 
