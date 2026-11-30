@@ -38,7 +38,7 @@ Resource and renderer pointers are non-owning. The original objects retain both 
 
 ### Projection and depth
 
-`Renderer_ProjectPoint` (`0x000b3bb4`) transforms by model-view-projection and rejects Z below 1.0. It computes reciprocal depth with numerator `0x1000000` (256.0), applies viewport X/Y scales, and shifts reciprocal depth right by eight. Viewport centers include the original `-0x8000` half-pixel adjustment.
+`Renderer_ProjectPoint` (`0x000b3bb4`) uses the view-projection matrix at renderer `+0x114` **without multiplying by the current model matrix**. X/Y come from rows 0/1, while depth is homogeneous W from row 3 (`m3*x + m7*y + m11*z + m15`), not row-2 Z. It rejects W below 1.0, computes reciprocal depth with numerator `0x1000000` (256.0), applies viewport X/Y scales, and shifts reciprocal depth right by eight. Viewport centers include the original `-0x8000` half-pixel adjustment. The earlier model-view-projection/row-2 description was wrong; including the last rendered object's model matrix made lens-flare visibility depend on queue history.
 
 `Lensflare_Render` requires integer screen X/Y inside the target and:
 
@@ -53,7 +53,7 @@ elementX = projectedX + (centerX - projectedX) * element.offset
 elementY = projectedY + (centerY - projectedY) * element.offset
 ```
 
-The texture is centered by subtracting half its integer width and height. The portable blitter receives mode 1 explicitly instead of mutating and restoring blitter field `+0x1c`; output is identical.
+The flare interpolation center is exactly `(width >> 1) << 16` and `(height >> 1) << 16`, with no half-pixel subtraction; the adjusted center belongs only to projection. Each texture is centered by subtracting half its integer width and height. The portable blitter receives mode 1 explicitly instead of mutating and restoring blitter field `+0x1c`; output is identical. A real map-2009 regression evaluates the production scene queues before UI: the flare changes the frame at player position `(-3195786,-606950,10534562)` and is off-screen with no frame change at `(-2372128,-606963,8467798)`.
 
 ## BillboardGroup
 

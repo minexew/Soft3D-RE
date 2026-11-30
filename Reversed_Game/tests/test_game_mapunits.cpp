@@ -622,6 +622,144 @@ void TestRealCameraTriggers()
     CHECK(count == 2);
 }
 
+void TestParallelTraceGround()
+{
+    GameFixture fixture;
+    LoadRealMap(fixture, 2019);
+    const soft3d::ObjectBounds bounds{{-163840, -292847, -443787}, {163840, 292847, 116107}};
+    const soft3d::Vec3 start{-6524810, -623347, 8820009};
+    const soft3d::Vec3 end{-6524810, -656115, 8820009};
+    const soft3d::BspTraceResult trace = fixture.scene->GetBsp()->Trace(start, end, bounds);
+    CHECK(trace.startSolid && !trace.allSolid && !trace.brushStartSolid);
+    CHECK(trace.fraction == 2620);
+    CHECK(trace.planeNormal.x == 0 && trace.planeNormal.y == soft3d::fixedOne &&
+          trace.planeNormal.z == 0);
+    CHECK(trace.planeDistance == 917504);
+    CHECK(trace.endPosition.x == start.x && trace.endPosition.y == start.y &&
+          trace.endPosition.z == start.z);
+}
+
+void TestRealLensflare()
+{
+    GameFixture fixture;
+    LoadRealMap(fixture, 2009);
+    for (int frame = 0; frame < 50 && fixture.scene->GetTransitionStage() != 0; ++frame) {
+        fixture.RunFrames(1);
+    }
+    auto* flare = fixture.scene->GetUnitManager()->GetLensflare(0);
+    CHECK(flare != nullptr);
+    CHECK(flare->GetSource().x == -3637248 && flare->GetSource().y == 163840 &&
+          flare->GetSource().z == 10059776);
+    const auto hash = [&fixture] {
+        const uint32_t* pixels = reinterpret_cast<const uint32_t*>(
+            fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+        uint32_t value = 2166136261U;
+        for (int index = 0; index < 320 * 240; ++index) {
+            value = (value ^ pixels[index]) * 16777619U;
+        }
+        return value;
+    };
+    const std::array<soft3d::Vec3, 2> positions{{
+        {-3195786, -606950, 10534562},
+        {-2372128, -606963, 8467798},
+    }};
+    for (std::size_t caseIndex = 0; caseIndex < positions.size(); ++caseIndex) {
+        fixture.scene->GetPlayer()->SetPosition(positions[caseIndex]);
+        fixture.RunFrames(3);
+        flare->ClearElements();
+        fixture.engine.GetRenderQueues().Clear();
+        fixture.scene->PrepareRender();
+        fixture.engine.GetRenderQueues().SortSceneQueues(false);
+        fixture.engine.GetRenderQueues().RenderSceneQueues();
+        CHECK(flare->LoadElement(0, u"guangyun_a", 0) == soft3d::S3D_OK);
+        CHECK(flare->LoadElement(1, u"guangyun_b", 0x4ccc) == soft3d::S3D_OK);
+        CHECK(flare->LoadElement(2, u"guangyun_c", 0x9999) == soft3d::S3D_OK);
+        soft3d::Vec3 projected;
+        CHECK(fixture.engine.GetRenderer().ProjectPoint(flare->GetSource(), projected));
+        const uint32_t before = hash();
+        flare->Render();
+        const uint32_t after = hash();
+        if (caseIndex == 0) {
+            CHECK((projected.x >> 16) >= 0 && (projected.x >> 16) < 320 &&
+                  (projected.y >> 16) >= 0 && (projected.y >> 16) < 240);
+            CHECK(before != after);
+        } else {
+            CHECK((projected.x >> 16) < 0 || (projected.x >> 16) >= 320);
+            CHECK(before == after);
+        }
+    }
+}
+
+void TestRealWallSlide()
+{
+    GameFixture fixture;
+    LoadRealMap(fixture, 2019);
+    fixture.engine.GetScriptEngine().Unload();
+    fixture.engine.GetScriptEngine().SetState(soft3d::ScriptState::Initialized);
+    game::Player* player = fixture.scene->GetPlayer();
+    const soft3d::Vec3 start{-4994391, -606963, 9532184};
+    player->SetPosition(start);
+    player->ResetForMap();
+    player->SetPosition(start);
+    CHECK((player->GetPhysicsFlags() & soft3d::PhysicUseMoveSlide) != 0);
+    player->SetVelocity({});
+    player->PhysicUnit::Update();
+    CHECK(player->GetGroundTrace().startSolid);
+    player->SetPosition(start);
+    player->SetVelocity({-0xcccc, 0, 0x4000});
+    player->PhysicUnit::Update();
+    CHECK(player->GetPosition().x == -4992678);
+    CHECK(player->GetPosition().y == start.y);
+    CHECK(player->GetPosition().z == 9586205);
+    CHECK(player->GetVelocity().x == 1757 && player->GetVelocity().y == 0 &&
+          player->GetVelocity().z == 54986);
+}
+
+void TestRealPushablePuzzle()
+{
+    GameFixture fixture;
+    fixture.engine.SetInGame(true);
+    CHECK(fixture.scene->LoadDay(1) == soft3d::S3D_OK);
+    fixture.RunFrames(56);
+    fixture.scene->LoadNextLevel(2019, 2019);
+    fixture.RunFrames(120);
+    CHECK(fixture.scene->GetMapId() == 2019 && fixture.scene->GetMapProgress() == -1);
+    game::Player* player = fixture.scene->GetPlayer();
+    auto* pushable = dynamic_cast<game::Pushable*>(fixture.scene->GetUnitManager()->FindUnit(2, 1));
+    CHECK(pushable != nullptr);
+    const soft3d::Vec3 initial = pushable->GetPosition();
+    fixture.engine.GetScriptEngine().Unload();
+    fixture.engine.GetScriptEngine().SetState(soft3d::ScriptState::Initialized);
+    fixture.scene->GetUnitManager()->SetPaused(false);
+    player->ResetForMap();
+    player->SetPosition({-6525664, -606963, 8879168});
+    player->StartPush(pushable);
+    CHECK(player->GetCurrentStateId() == game::PlayerPush);
+    CHECK(pushable->GetPusher() == player);
+    const auto pushStep = [&] {
+        player->SetVelocity({});
+        player->PhysicUnit::Update();
+        soft3d::Vec3 next = player->GetPosition();
+        next.z = soft3d::SubtractFixed(next.z, 0x4000);
+        player->SetPosition(next);
+        pushable->Update();
+    };
+    pushStep();
+    CHECK(pushable->GetPosition().x != initial.x || pushable->GetPosition().y != initial.y ||
+          pushable->GetPosition().z != initial.z);
+    const soft3d::Vec3 afterFirstPush = pushable->GetPosition();
+    for (int frame = 0; frame < 18; ++frame) pushStep();
+    CHECK(pushable->GetPosition().z < afterFirstPush.z);
+    player->ChangeState(game::PlayerStand);
+    CHECK(pushable->GetPusher() == nullptr);
+    CHECK(pushable->GetVelocity().x == 0 && pushable->GetVelocity().y == 0 &&
+          pushable->GetVelocity().z == 0);
+    const soft3d::Vec3 stopped = pushable->GetPosition();
+    for (int frame = 0; frame < 20; ++frame) pushable->Update();
+    CHECK(pushable->GetPosition().x == stopped.x && pushable->GetPosition().y == stopped.y &&
+          pushable->GetPosition().z == stopped.z);
+}
+
 } // namespace
 
 int main()
@@ -634,6 +772,10 @@ int main()
         TestStayBoxCommands();
         TestRealMapEntities();
         TestRealCameraTriggers();
+        TestParallelTraceGround();
+        TestRealLensflare();
+        TestRealWallSlide();
+        TestRealPushablePuzzle();
         std::cout << "game map-unit tests passed\n";
         return 0;
     } catch (const std::exception& error) {

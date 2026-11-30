@@ -342,14 +342,14 @@ void Renderer::SetGlobalLightDirection(const Vec3& direction)
     globalLightDirection = direction;
 }
 
-void Renderer::SetAmbientIntensity(Fixed intensity)
+void Renderer::SetDirectionalLightScale(Fixed intensity)
 {
-    ambientIntensity = intensity;
+    globalDirectionalScale = intensity;
 }
 
-Fixed Renderer::GetAmbientIntensity() const
+Fixed Renderer::GetDirectionalLightScale() const
 {
-    return ambientIntensity;
+    return globalDirectionalScale;
 }
 
 const Vec3& Renderer::GetGlobalLightDirection() const
@@ -437,7 +437,8 @@ Renderer::Vertex Renderer::TransformVertex(const SojVertices& vertices, uint32_t
         result.intensity = static_cast<Fixed>(source.color);
     } else if ((format & 2) != 0 && lightingEnabled) {
         Fixed base = AddFixed(AddFixed(objectIntensity, animatedIntensity), ambientIntensity);
-        const Fixed directional = FixedMultiply(Dot(lightDirection, source.normal), directionalScale);
+        const Fixed directional = FixedMultiply(Dot(lightDirection, source.normal),
+            FixedMultiply(directionalScale, globalDirectionalScale));
         if (directional > 0) {
             base = AddFixed(base, directional);
         }
@@ -778,8 +779,11 @@ void Renderer::Present()
 
 bool Renderer::ProjectPoint(const Vec3& point, Vec3& projected) const
 {
-    const Matrix4 transform = Multiply(modelMatrix, viewProjectionMatrix);
-    const Vec3 camera = Transform(transform, point);
+    Vec3 camera = Transform(viewProjectionMatrix, point);
+    camera.z = AddFixed(AddFixed(AddFixed(
+        FixedMultiply(viewProjectionMatrix.values[3], point.x),
+        FixedMultiply(viewProjectionMatrix.values[7], point.y)),
+        FixedMultiply(viewProjectionMatrix.values[11], point.z)), viewProjectionMatrix.values[15]);
     if (camera.z < fixedOne) {
         return false;
     }

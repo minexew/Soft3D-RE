@@ -466,7 +466,7 @@ void TestReciprocalDepthOcclusion()
     CHECK(bsp.GetVisibleFaces() == std::vector<uint32_t>({0, 1}));
     bsp.Render();
     const uint32_t* pixels = reinterpret_cast<const uint32_t*>(renderer.GetCurrentTexture()->GetPixels());
-    const uint32_t center = pixels[4 * 8 + 4];
+    const uint32_t center = pixels[3 * 8 + 4];
     CHECK(static_cast<uint16_t>(center) == 0);
     CHECK((center >> 16) > 0x7000);
 }
@@ -523,19 +523,39 @@ void TestFaceVisibility()
     state.inverseScreenScaleX = camera.GetInverseScreenScaleX();
     state.inverseScreenScaleY = camera.GetInverseScreenScaleY();
     bsp.PrepareRender(state);
+    CHECK(bsp.GetVisibleFaces() == std::vector<uint32_t>({0}));
+}
+
+void TestNativeSpanEdges()
+{
+    Chunks chunks = OneFaceChunks();
+    chunks[soft3d::SbpVertices].clear();
+    AppendVertex(chunks[soft3d::SbpVertices], -1, -1, 1);
+    AppendVertex(chunks[soft3d::SbpVertices], 1, -1, 1);
+    AppendVertex(chunks[soft3d::SbpVertices], 1, 1, 1);
+    AppendVertex(chunks[soft3d::SbpVertices], -1, 1, 1);
+    chunks[soft3d::SbpEdges] = Record16({0, 0, 0, 1, 1, 2, 2, 3, 3, 0});
+    chunks[soft3d::SbpFaceEdges] = Record32({1, 2, 3, 4});
+    chunks[soft3d::SbpPlanes] = Plane(0, 0, -1, 1);
+    Write32(chunks[soft3d::SbpFaces], 8, 0x0000ffff);
+    TempArchive archive({
+        {".\\common\\test.sbp", MakeSbp(chunks)},
+        {".\\common\\tex.stx", MakeStx()},
+    });
+    soft3d::s3dResManager manager;
+    CHECK(soft3d::OpenGameResourceArchive(&manager, archive.path.u16string().c_str()) ==
+          soft3d::S3D_OK);
+    soft3d::Renderer renderer(320, 240);
+    renderer.Clear(0x1234);
+    soft3d::Bsp bsp(&renderer, &manager);
+    CHECK(soft3d::LoadSbpMapChunks(&bsp, u".\\common\\", u"test.sbp", nullptr) == soft3d::S3D_OK);
+    bsp.PrepareRender(RenderState(320, 240));
+    CHECK(bsp.GetVisibleFaces() == std::vector<uint32_t>({0}));
     bsp.Render();
     const uint32_t* pixels = reinterpret_cast<const uint32_t*>(
         renderer.GetCurrentTexture()->GetPixels());
-    CHECK(bsp.GetVisibleFaces() == std::vector<uint32_t>({0}));
-    CHECK(pixels[120 * 320] == 0x00010000);
-    CHECK(pixels[120 * 320 + 319] == 0x00010000);
-    for (int x = 0; x < 320; ++x) {
-        CHECK(pixels[x] == 0x00010000);
-        CHECK(pixels[239 * 320 + x] == 0x00010000);
-    }
-    for (int y = 0; y < 240; ++y) {
-        CHECK(pixels[y * 320] == 0x00010000);
-        CHECK(pixels[y * 320 + 319] == 0x00010000);
+    for (int index = 0; index < 320 * 240; ++index) {
+        CHECK(pixels[index] == 0x00010000);
     }
 }
 
@@ -656,8 +676,8 @@ void TestRealMenuRender()
     CHECK(engine.GetVideo().Update());
     CHECK(dummy->GetPresentedPixels().size() == 320 * 240);
     const uint32_t presentedHash = HashPixels(dummy->GetPresentedPixels().data(), 320 * 240);
-    CHECK(frameHash == 0x7d7b433c);
-    CHECK(presentedHash == 0x98a24acd);
+    CHECK(frameHash == 0xc7b1bda5);
+    CHECK(presentedHash == 0xf2f9cf55);
 #endif
 }
 
@@ -672,6 +692,7 @@ int main()
         TestLightIntensitySampling();
         TestReciprocalDepthOcclusion();
         TestFaceVisibility();
+        TestNativeSpanEdges();
         TestRealStyleResource();
         TestRealMenuRender();
         std::cout << "BSP render tests passed\n";

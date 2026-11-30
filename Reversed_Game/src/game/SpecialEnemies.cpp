@@ -115,7 +115,7 @@ void Worm::BeginAttack()
     Enemy::BeginAttack();
     physicsFlags |= soft3d::PhysicKeepDirection;
     physicsFlags &= ~soft3d::PhysicStepOffset;
-    physicsFlags &= ~soft3d::PhysicSimpleMovement;
+    physicsFlags &= ~soft3d::PhysicUseMoveSlide;
 }
 
 bool Worm::TestAttackHit()
@@ -138,7 +138,7 @@ void Worm::UpdateAttack()
         SnapToGround();
         physicsFlags &= ~soft3d::PhysicKeepDirection;
         physicsFlags &= ~soft3d::PhysicSeparateAxisCollision;
-        physicsFlags |= soft3d::PhysicStepOffset | soft3d::PhysicSimpleMovement;
+        physicsFlags |= soft3d::PhysicStepOffset | soft3d::PhysicUseMoveSlide;
         return;
     }
 
@@ -170,7 +170,7 @@ void Worm::UpdateAttack()
     }
     if (IsAnimationFinished()) {
         physicsFlags &= ~soft3d::PhysicKeepDirection;
-        physicsFlags |= soft3d::PhysicStepOffset | soft3d::PhysicSimpleMovement;
+        physicsFlags |= soft3d::PhysicStepOffset | soft3d::PhysicUseMoveSlide;
         SetAnimationByIndex(0, 1, true);
         state = EnemyIdle;
         attackCooldown = attackInterval;
@@ -411,7 +411,7 @@ bool Lamper::ReceivePlayerAttack()
     health -= damage;
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
-    physicsFlags &= ~soft3d::PhysicSimpleMovement;
+    physicsFlags &= ~soft3d::PhysicUseMoveSlide;
     Die();
     stateTime = 0;
     velocity = {};
@@ -472,7 +472,7 @@ bool Weed::ReceivePlayerAttack()
     health -= damage;
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
-    physicsFlags &= ~soft3d::PhysicSimpleMovement;
+    physicsFlags &= ~soft3d::PhysicUseMoveSlide;
     if (health < 1) {
         Die();
     } else {

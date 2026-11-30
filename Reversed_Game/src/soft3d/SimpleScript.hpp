@@ -136,6 +136,8 @@ public:
     result LoadArchive(const char16_t* path, s3dFilePak* archive);
     void Start();
     void StartTasks();
+    void SuspendForMenu();
+    void ResumeAfterMenu();
     void Update();
     void Reset();
     void ClearSharedVariables() { shared.fill(0); }

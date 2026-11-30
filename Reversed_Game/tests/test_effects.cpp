@@ -130,6 +130,7 @@ void TestTextureResize()
 void TestLensflare()
 {
     soft3d::Renderer renderer(16, 16);
+    soft3d::Camera camera(16, 16, &renderer);
     soft3d::ScreenBlitter blitter;
     soft3d::Lensflare flare(&renderer, &blitter);
     auto texture = MakeWhiteTexture();

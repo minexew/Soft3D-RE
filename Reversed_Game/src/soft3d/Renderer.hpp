@@ -50,8 +50,8 @@ public:
                              Fixed objectIntensity = 0, Fixed animatedIntensity = 0,
                              Fixed minimumIntensity = 0);
     void SetGlobalLightDirection(const Vec3& direction);
-    void SetAmbientIntensity(Fixed intensity);
-    Fixed GetAmbientIntensity() const;
+    void SetDirectionalLightScale(Fixed intensity);
+    Fixed GetDirectionalLightScale() const;
     const Vec3& GetGlobalLightDirection() const;
     const Vec3& GetLightDirection() const { return lightDirection; }
     void SetFogEnabled(bool enabled);
@@ -129,6 +129,7 @@ private:
     Fixed minimumIntensity = 0;
     Vec3 lightDirection = {0, 0, fixedOne};
     Vec3 globalLightDirection = {0, 0, fixedOne};
+    Fixed globalDirectionalScale = fixedOne;
     Raster raster;
     Texture frameTexture;
 

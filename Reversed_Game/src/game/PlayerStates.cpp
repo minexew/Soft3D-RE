@@ -191,7 +191,7 @@ soft3d::State<Player>* PlayerStateSet::CAttackB1::Update(Player* player)
         player->sword->BeginHitWindow(); \
         SetFlag(player, soft3d::PhysicStepOffset, true); \
         SetFlag(player, soft3d::PhysicKeepDirection, true); \
-        SetFlag(player, soft3d::PhysicSimpleMovement, false); \
+        SetFlag(player, soft3d::PhysicUseMoveSlide, false); \
         if (player->GetWeapon() == 1) player->PlaySound(22); \
         else if (player->GetWeapon() == 2 || (phase == 1 && player->GetWeapon() == 3)) \
             player->PlaySound(23); \
@@ -205,14 +205,14 @@ void PlayerStateSet::CAttackA2::Exit(Player* player)
 {
     SetFlag(player, soft3d::PhysicStepOffset, false);
     SetFlag(player, soft3d::PhysicKeepDirection, false);
-    SetFlag(player, soft3d::PhysicSimpleMovement, true);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, true);
     player->sword->SetHitActive(false);
 }
 void PlayerStateSet::CAttackB2::Exit(Player* player)
 {
     SetFlag(player, soft3d::PhysicStepOffset, false);
     SetFlag(player, soft3d::PhysicKeepDirection, false);
-    SetFlag(player, soft3d::PhysicSimpleMovement, true);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, true);
     player->sword->SetHitActive(false);
 }
 
@@ -248,13 +248,13 @@ ATTACK_SECOND_UPDATE(CAttackB2, PlayerAttackB3)
         player->SetAction(action, 1, false); \
         SetFlag(player, soft3d::PhysicStepOffset, true); \
         SetFlag(player, soft3d::PhysicKeepDirection, true); \
-        SetFlag(player, soft3d::PhysicSimpleMovement, false); \
+        SetFlag(player, soft3d::PhysicUseMoveSlide, false); \
     } \
     void PlayerStateSet::name::Exit(Player* player) \
     { \
         SetFlag(player, soft3d::PhysicStepOffset, false); \
         SetFlag(player, soft3d::PhysicKeepDirection, false); \
-        SetFlag(player, soft3d::PhysicSimpleMovement, true); \
+        SetFlag(player, soft3d::PhysicUseMoveSlide, true); \
     } \
     soft3d::State<Player>* PlayerStateSet::name::Update(Player* player) \
     { \
@@ -342,14 +342,14 @@ void PlayerStateSet::CAttackC3::Enter(Player* player)
     }
     SetFlag(player, soft3d::PhysicStepOffset, true);
     SetFlag(player, soft3d::PhysicKeepDirection, true);
-    SetFlag(player, soft3d::PhysicSimpleMovement, false);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, false);
 }
 void PlayerStateSet::CAttackC3::Exit(Player* player)
 {
     player->gunAttackActive = 0;
     SetFlag(player, soft3d::PhysicStepOffset, false);
     SetFlag(player, soft3d::PhysicKeepDirection, false);
-    SetFlag(player, soft3d::PhysicSimpleMovement, true);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, true);
 }
 soft3d::State<Player>* PlayerStateSet::CAttackC3::Update(Player* player)
 {
@@ -363,14 +363,14 @@ void PlayerStateSet::CHurt::Enter(Player* player)
     player->FaceAttacker();
     ClearVelocity(player);
     player->SetAction(8, 1, false);
-    SetFlag(player, soft3d::PhysicSimpleMovement, false);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, false);
     SetFlag(player, soft3d::PhysicKeepDirection, true);
     player->hurtRequest = 0;
     player->PlaySound(25);
 }
 void PlayerStateSet::CHurt::Exit(Player* player)
 {
-    SetFlag(player, soft3d::PhysicSimpleMovement, true);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, true);
     SetFlag(player, soft3d::PhysicKeepDirection, false);
 }
 soft3d::State<Player>* PlayerStateSet::CHurt::Update(Player* player)
@@ -384,14 +384,14 @@ void PlayerStateSet::CHurt2::Enter(Player* player)
 {
     ClearVelocity(player);
     player->SetAction(11, 1, false);
-    SetFlag(player, soft3d::PhysicSimpleMovement, false);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, false);
     SetFlag(player, soft3d::PhysicKeepDirection, true);
     player->physicsFlags |= 0xe0;
     player->PlaySound(25);
 }
 void PlayerStateSet::CHurt2::Exit(Player* player)
 {
-    SetFlag(player, soft3d::PhysicSimpleMovement, true);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, true);
     SetFlag(player, soft3d::PhysicKeepDirection, false);
     player->physicsFlags &= ~0xe0U;
     player->hurt2Request = 0;
@@ -409,14 +409,14 @@ void PlayerStateSet::CHurt3::Enter(Player* player)
     player->SetVelocity(soft3d::Scale(forward, -player->knockbackSpeed));
     player->knockbackVelocity = player->GetVelocity();
     player->SetAction(12, 1, false);
-    SetFlag(player, soft3d::PhysicSimpleMovement, false);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, false);
     SetFlag(player, soft3d::PhysicKeepDirection, true);
     player->PlaySound(25);
     player->stateTimer = 0;
 }
 void PlayerStateSet::CHurt3::Exit(Player* player)
 {
-    SetFlag(player, soft3d::PhysicSimpleMovement, true);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, true);
     SetFlag(player, soft3d::PhysicKeepDirection, false);
     player->hurt3Request = 0;
 }
@@ -441,14 +441,14 @@ void PlayerStateSet::CHurt4::Enter(Player* player)
     ClearVelocity(player);
     player->SetAction(12, 1, true);
     player->stateTimer = 24;
-    SetFlag(player, soft3d::PhysicSimpleMovement, false);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, false);
     SetFlag(player, soft3d::PhysicKeepDirection, true);
     player->physicsFlags |= 0xe0;
 }
 void PlayerStateSet::CHurt4::Exit(Player* player)
 {
     player->hurt4Request = 0;
-    SetFlag(player, soft3d::PhysicSimpleMovement, true);
+    SetFlag(player, soft3d::PhysicUseMoveSlide, true);
     SetFlag(player, soft3d::PhysicKeepDirection, false);
     player->physicsFlags &= ~0xe0U;
 }

@@ -163,6 +163,7 @@ void GameUIDlg::SetPaused(bool paused)
 void GameUIDlg::OpenMenu()
 {
     SynchronizeContent();
+    engine.GetScriptEngine().SuspendForMenu();
     menuOpen = true;
     mode = 0;
     selection = 0;
@@ -228,6 +229,7 @@ void GameUIDlg::OpenItemDescription(int32_t itemSlot)
 void GameUIDlg::CloseMenu()
 {
     if (!menuOpen) return;
+    engine.GetScriptEngine().ResumeAfterMenu();
     mode = 11;
     SetPaused(false);
     engine.GetAudioManager().SetMusicVolume(255);
@@ -280,6 +282,7 @@ int GameUIDlg::Render(uint32_t context)
             (Accept(engine.GetInput()) || engine.GetControlMap().ActionClick(
                 engine.GetInput(), 6, false)))) {
             if (directMap) {
+                engine.GetScriptEngine().ResumeAfterMenu();
                 menuOpen = false;
                 mode = -1;
                 directMap = 0;
@@ -748,6 +751,7 @@ void GameUIDlg::RenderSaveMenu()
             saveStatus = 0;
         }
     } else if (Back(input) || controls.ActionClick(input, 7, false)) {
+        engine.GetScriptEngine().ResumeAfterMenu();
         menuOpen = false;
         mode = -1;
         selection = 0;

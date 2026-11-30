@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 #include <new>
 #include <stdexcept>
 #include <utility>
@@ -108,12 +109,6 @@ uint32_t PerspectiveReciprocal(Fixed depth)
         value >>= 16;
     }
     return (ReciprocalTable(value) >> ((16 - normalization) & 0xff)) << 5;
-}
-
-int64_t Edge(Fixed ax, Fixed ay, Fixed bx, Fixed by, int64_t x, int64_t y)
-{
-    return (x - ax) * static_cast<int64_t>(by - ay) -
-           (y - ay) * static_cast<int64_t>(bx - ax);
 }
 
 struct ClipVertex {
@@ -711,15 +706,21 @@ std::vector<Bsp::ProjectedVertex> Bsp::ProjectFace(const BspFace& face, uint32_t
     }
     std::vector<ProjectedVertex> projected;
     projected.reserve(polygon.size());
+    const Fixed maximumX = SubtractFixed(AddFixed(renderState.screenCenterX,
+        renderState.screenCenterX), 0x8000);
+    const Fixed maximumY = SubtractFixed(AddFixed(renderState.screenCenterY,
+        renderState.screenCenterY), 0x8000);
     for (const ClipVertex& vertex : polygon) {
         const Fixed z = std::max(vertex.camera.z, fixedOne);
         const uint32_t reciprocal = PerspectiveReciprocal(z);
-        const Fixed x = AddFixed(FixedMultiply(
+        Fixed x = AddFixed(FixedMultiply(
             FixedMultiply(vertex.camera.x, static_cast<Fixed>(reciprocal)) >> 8,
             renderState.screenScaleX), renderState.screenCenterX);
-        const Fixed y = SubtractFixed(renderState.screenCenterY, FixedMultiply(
+        Fixed y = SubtractFixed(renderState.screenCenterY, FixedMultiply(
             FixedMultiply(vertex.camera.y, static_cast<Fixed>(reciprocal)) >> 8,
             renderState.screenScaleY));
+        x = std::clamp(x, static_cast<Fixed>(-0x8000), maximumX);
+        y = std::clamp(y, static_cast<Fixed>(-0x8000), maximumY);
         projected.push_back({vertex.world, x, y, static_cast<Fixed>(reciprocal >> 8)});
     }
     return projected;
@@ -748,36 +749,55 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
     const Fixed depthY = -FixedMultiply(FixedMultiply(rotatedNormal.y, reciprocal),
                                         renderState.inverseScreenScaleY);
     const Fixed depthBase = FixedMultiply(rotatedNormal.z, reciprocal);
-    for (std::size_t triangle = 1; triangle + 1 < polygon.size(); ++triangle) {
-        const ProjectedVertex& first = polygon[0];
-        const ProjectedVertex& second = polygon[triangle];
-        const ProjectedVertex& third = polygon[triangle + 1];
-        const int minX = std::max(0, static_cast<int>(std::min({first.x, second.x, third.x}) >> 16));
-        const int maxX = std::min(width - 1,
-            static_cast<int>(std::max({first.x, second.x, third.x}) >> 16));
-        const int minY = std::max(0, static_cast<int>(std::min({first.y, second.y, third.y}) >> 16));
-        const int maxY = std::min(height - 1,
-            static_cast<int>(std::max({first.y, second.y, third.y}) >> 16));
-        const int64_t area = Edge(first.x, first.y, second.x, second.y, third.x, third.y);
-        if (area == 0) {
+    struct WalkEdge {
+        int firstY;
+        int lastY;
+        Fixed x;
+        Fixed step;
+    };
+    std::vector<WalkEdge> edges;
+    edges.reserve(polygon.size());
+    for (std::size_t index = 0; index < polygon.size(); ++index) {
+        const ProjectedVertex& first = polygon[index];
+        const ProjectedVertex& second = polygon[(index + 1) % polygon.size()];
+        const int firstCeil = FixedToIntCeil(first.y);
+        const int secondCeil = FixedToIntCeil(second.y);
+        if (firstCeil == secondCeil) {
             continue;
         }
-        for (int y = minY; y <= maxY; ++y) {
-            for (int x = minX; x <= maxX; ++x) {
-                const int64_t sampleX = static_cast<int64_t>(x) << 16;
-                const int64_t sampleY = static_cast<int64_t>(y) << 16;
-                const int64_t w0 = Edge(second.x, second.y, third.x, third.y, sampleX, sampleY);
-                const int64_t w1 = Edge(third.x, third.y, first.x, first.y, sampleX, sampleY);
-                const int64_t w2 = Edge(first.x, first.y, second.x, second.y, sampleX, sampleY);
-                if (area < 0) {
-                    if (w0 > 0 || w1 > 0 || w2 > 0) {
-                        continue;
-                    }
-                } else if (w0 < 0 || w1 < 0 || w2 < 0) {
-                    continue;
-                }
-                const Fixed dx = static_cast<Fixed>(sampleX) - renderState.screenCenterX;
-                const Fixed dy = static_cast<Fixed>(sampleY) - renderState.screenCenterY;
+        const ProjectedVertex& top = first.y < second.y ? first : second;
+        const ProjectedVertex& bottom = first.y < second.y ? second : first;
+        const Fixed reciprocal = FixedReciprocalUnsigned17(SubtractFixed(bottom.y, top.y));
+        const Fixed step = FixedMultiply(SubtractFixed(bottom.x, top.x), reciprocal);
+        const int firstY = std::min(firstCeil, secondCeil);
+        const int lastY = std::max(firstCeil, secondCeil) - 1;
+        const Fixed y = ShiftLeftFixed(firstY, 16);
+        const Fixed x = AddFixed(AddFixed(top.x,
+            FixedMultiply(SubtractFixed(y, top.y), step)), 0xffff);
+        edges.push_back({firstY, lastY, x, step});
+    }
+    std::vector<WalkEdge*> active;
+    active.reserve(edges.size());
+    for (int y = 0; y < height; ++y) {
+        active.clear();
+        Fixed left = std::numeric_limits<Fixed>::max();
+        Fixed right = std::numeric_limits<Fixed>::min();
+        for (WalkEdge& edge : edges) {
+            if (edge.firstY > y || edge.lastY < y) {
+                continue;
+            }
+            active.push_back(&edge);
+            left = std::min(left, edge.x);
+            right = std::max(right, edge.x);
+        }
+        if (active.size() >= 2) {
+            const int firstX = std::max(0, static_cast<int>(left >> 16));
+            const int lastX = std::min(width, static_cast<int>(right >> 16));
+            const Fixed sampleY = static_cast<Fixed>(y << 16);
+            for (int x = firstX; x < lastX; ++x) {
+                const Fixed sampleX = static_cast<Fixed>(x << 16);
+                const Fixed dx = sampleX - renderState.screenCenterX;
+                const Fixed dy = sampleY - renderState.screenCenterY;
                 const Fixed depth = AddFixed(depthBase, AddFixed(FixedMultiply(dx, depthX),
                                                                   FixedMultiply(dy, depthY)));
                 if (depth <= 0) {
@@ -804,15 +824,19 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
                 u = std::clamp(u, 0, mapping.maxU);
                 v = std::clamp(v, 0, mapping.maxV);
                 const uint32_t mask = ~0U << face.lightmapWidthShift;
-                const int32_t index = static_cast<int32_t>(
+                const int32_t lightmapIndex = static_cast<int32_t>(
                     (mask & static_cast<uint32_t>(v >> (16 - face.lightmapWidthShift))) +
                     static_cast<uint32_t>(u >> 16));
-                if (index < 0 || static_cast<std::size_t>(index) >= face.lightmapPixels.size()) {
+                if (lightmapIndex < 0 ||
+                    static_cast<std::size_t>(lightmapIndex) >= face.lightmapPixels.size()) {
                     continue;
                 }
-                pixel = static_cast<uint32_t>(face.lightmapPixels[index]) |
+                pixel = static_cast<uint32_t>(face.lightmapPixels[lightmapIndex]) |
                         (static_cast<uint32_t>(depth16) << 16);
             }
+        }
+        for (WalkEdge* edge : active) {
+            edge->x = AddFixed(edge->x, edge->step);
         }
     }
 }

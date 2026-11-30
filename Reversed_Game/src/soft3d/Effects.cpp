@@ -109,8 +109,8 @@ void Lensflare::Render()
         renderer->GetDepth(screenX, screenY) > projected.z + 100) {
         return;
     }
-    const Fixed centerX = ((renderer->GetWidth() >> 1) << 16) - 0x8000;
-    const Fixed centerY = ((renderer->GetHeight() >> 1) << 16) - 0x8000;
+    const Fixed centerX = (renderer->GetWidth() >> 1) << 16;
+    const Fixed centerY = (renderer->GetHeight() >> 1) << 16;
     const Fixed deltaX = SubtractFixed(centerX, projected.x);
     const Fixed deltaY = SubtractFixed(centerY, projected.y);
     blitter->SetTexture(renderer->GetCurrentTexture());

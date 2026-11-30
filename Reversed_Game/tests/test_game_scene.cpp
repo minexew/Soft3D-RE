@@ -425,6 +425,14 @@ void TestRealNewGameHandshake()
     CHECK(mapWords[5] == (199 << 16));
 
     fixture.RunFrames(40);
+    const uint32_t* startupFrame = reinterpret_cast<const uint32_t*>(
+        fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+    int startupTop = 0;
+    int startupLeft = 0;
+    for (int x = 0; x < 320; ++x) startupTop += (startupFrame[x] >> 16) != 0;
+    for (int y = 0; y < 240; ++y) startupLeft += (startupFrame[y * 320] >> 16) != 0;
+    CHECK(startupTop == 320);
+    CHECK(startupLeft > 0);
     CHECK(fixture.scene->GetMapProgress() == -1);
     CHECK(fixture.engine.GetScriptEngine().GetState() == soft3d::ScriptState::Running);
     fixture.engine.ReturnToMainMenu();
@@ -655,6 +663,7 @@ void TestDoorTransitionFrames()
     CHECK(fixture.scene->GetDoorModel()->GetObjectCount() == 1);
     CHECK(fixture.scene->GetDoorModel()->GetAnimation() != nullptr);
     CHECK(fixture.scene->GetDoorModel()->GetObject(0)->GetMaterialTexture(0) != nullptr);
+    CHECK(!fixture.scene->GetDoorModel()->GetObject(0)->IsLightingEnabled());
     fixture.RunFrames(16);
     CHECK(fixture.scene->GetTransitionStage() == 3);
     CHECK(fixture.scene->GetTransitionTimer() == 24);

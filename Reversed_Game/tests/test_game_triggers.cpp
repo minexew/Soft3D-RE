@@ -827,11 +827,28 @@ void TestRealStartupControlAndPickup()
     CHECK(fixture.scene->GetPlayer()->HasItem(1005));
     CHECK(fixture.scene->GetPlayer()->GetSelectedNoteSlot() >= 0);
     CHECK(fixture.Ui().IsMenuOpen() && fixture.Ui().GetMode() == 4);
+    CHECK(fixture.engine.GetScriptEngine().GetState() == soft3d::ScriptState::Initialized);
     fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
     fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
     fixture.RunFrames(1);
     CHECK(fixture.scene->GetPlayer()->GetSelectedNoteSlot() == -1);
     CHECK(!fixture.Ui().IsMenuOpen());
+    CHECK(!fixture.scene->GetUnitManager()->IsPaused());
+    CHECK(fixture.engine.GetScriptEngine().GetState() == soft3d::ScriptState::Running);
+    CHECK(!fixture.Ui().IsDialogActive());
+    fixture.RunFrames(1);
+    CHECK(fixture.Ui().IsDialogActive() && fixture.Ui().GetDialogKind() == 0 &&
+          fixture.Ui().GetDialogTextId() == 48);
+    for (int frame = 0; frame < 16 && fixture.Ui().GetDialogTextId() != 72; ++frame) {
+        fixture.Click();
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.Ui().IsDialogActive() && fixture.Ui().GetDialogTextId() == 72);
+    for (int frame = 0; frame < 16 && fixture.Ui().IsDialogActive(); ++frame) {
+        fixture.Click();
+        fixture.RunFrames(1);
+    }
+    CHECK(!fixture.Ui().IsDialogActive());
     CHECK(!fixture.scene->GetUnitManager()->IsPaused());
 
     const soft3d::Vec3 initial = fixture.scene->GetPlayer()->GetPosition();
@@ -842,6 +859,7 @@ void TestRealStartupControlAndPickup()
     const soft3d::Vec3 moved = fixture.scene->GetPlayer()->GetPosition();
     CHECK((moved.x != initial.x || moved.z != initial.z));
     CHECK(soft3d::AbsFixed(soft3d::SubtractFixed(moved.y, initial.y)) <= 0x4000);
+
 }
 
 void TestRealProximityEvent()

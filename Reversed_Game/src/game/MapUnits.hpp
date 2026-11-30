@@ -43,7 +43,11 @@ public:
 
     bool CanBePushed() const override { return pushEnabled; }
     soft3d::AudioData* GetPushSound() const override { return pushSound; }
-    void SetPusher(Player* player) override { pusher = player; }
+    void SetPusher(Player* player) override
+    {
+        pusher = player;
+        if (pusher == nullptr) velocity = {};
+    }
     void SetPushEnabled(bool enabled) { pushEnabled = enabled; }
     void SetPushSound(const char16_t* name);
     Player* GetPusher() const { return pusher; }

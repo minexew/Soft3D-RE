@@ -171,7 +171,7 @@ protected:
 enum PhysicUnitFlags : uint32_t {
     PhysicApplyFriction = 1U << 0,
     PhysicSlideMovement = 1U << 1,
-    PhysicSimpleMovement = 1U << 2,
+    PhysicUseMoveSlide = 1U << 2,
     PhysicStepMovement = 1U << 3,
     PhysicStepOffset = 1U << 4,
     PhysicRestoreX = 1U << 5,

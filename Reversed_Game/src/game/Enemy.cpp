@@ -390,7 +390,7 @@ void Enemy::StopSound()
 
 void Enemy::StopMotion()
 {
-    physicsFlags &= ~soft3d::PhysicSimpleMovement;
+    physicsFlags &= ~soft3d::PhysicUseMoveSlide;
     physicsFlags &= ~soft3d::PhysicStepOffset;
     velocity = {};
     SetAnimationByIndex(0, 1, true);
@@ -515,7 +515,7 @@ void Enemy::BeginChase()
     }
     physicsFlags &= ~soft3d::PhysicKeepDirection;
     physicsFlags &= ~0xe0U;
-    physicsFlags |= soft3d::PhysicSimpleMovement | soft3d::PhysicStepOffset;
+    physicsFlags |= soft3d::PhysicUseMoveSlide | soft3d::PhysicStepOffset;
     state = EnemyChase;
     SetAnimationByIndex(2, 1, true);
     if (player != nullptr) {
@@ -569,7 +569,7 @@ void Enemy::UpdateAlertDelay()
     if (waitTimer != 0) {
         return;
     }
-    physicsFlags |= soft3d::PhysicSimpleMovement | soft3d::PhysicStepOffset;
+    physicsFlags |= soft3d::PhysicUseMoveSlide | soft3d::PhysicStepOffset;
     state = EnemyAlert;
     SetAnimationByIndex(1, 1, true);
     waitTimer = -1;
@@ -795,7 +795,7 @@ void Enemy::Damage(int32_t amount)
     health -= amount;
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
-    physicsFlags &= ~soft3d::PhysicSimpleMovement;
+    physicsFlags &= ~soft3d::PhysicUseMoveSlide;
     if (health < 1) {
         Die();
     } else {
@@ -961,7 +961,7 @@ void Enemy::UpdateHurt()
         stateTime = 0;
         velocity = {};
         physicsFlags &= ~soft3d::PhysicKeepDirection;
-        physicsFlags |= soft3d::PhysicSimpleMovement;
+        physicsFlags |= soft3d::PhysicUseMoveSlide;
         SetAnimationByIndex(0, 1, true);
         state = EnemyIdle;
     }
@@ -977,7 +977,7 @@ void Enemy::UpdateKnockback()
         stateTime = 0;
         velocity = {};
         physicsFlags &= ~soft3d::PhysicKeepDirection;
-        physicsFlags |= soft3d::PhysicSimpleMovement;
+        physicsFlags |= soft3d::PhysicUseMoveSlide;
         SetAnimationByIndex(0, 1, true);
         state = EnemyIdle;
     }

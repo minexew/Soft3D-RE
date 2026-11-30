@@ -317,16 +317,16 @@ void Scene::BeginMapLoad()
             player->SetDirection({0, 0, soft3d::fixedOne});
             playerSpot.SetForward({0, 0, soft3d::fixedOne});
             transitionCameraPosition = soft3d::Subtract(player->GetPosition(),
-                soft3d::Scale(playerSpot.GetForward(), 0x90000));
+                soft3d::Scale(player->GetForward(), 0x90000));
         } else {
             transitionCameraPosition = player->GetPosition();
         }
         const soft3d::Fixed halfHeight = soft3d::SubtractFixed(
             player->GetLocalBounds().maximum.y, player->GetLocalBounds().minimum.y) >> 1;
         transitionCameraPosition.y = soft3d::AddFixed(transitionCameraPosition.y, halfHeight);
-        transitionCameraPosition = soft3d::Add(transitionCameraPosition, playerSpot.GetForward());
+        transitionCameraPosition = soft3d::Subtract(transitionCameraPosition, player->GetForward());
         transitionCameraTarget = soft3d::Add(transitionCameraPosition,
-                                             soft3d::Scale(playerSpot.GetForward(), 0x20000));
+                                             soft3d::Scale(player->GetForward(), 0x20000));
         cameraController.SetCurrentTarget(transitionCameraTarget);
         transitionCameraSpeed = soft3d::Length(soft3d::Subtract(
             transitionCameraPosition, cameraController.GetPosition())) >> 3;
@@ -335,7 +335,7 @@ void Scene::BeginMapLoad()
     }
     engine.GetRenderer().SetLightingEnabled(true);
     engine.GetRenderer().SetGlobalLightDirection(soft3d::Normalize({0xa666, -0x10000, 0xcccc}));
-    engine.GetRenderer().SetAmbientIntensity(0xb333);
+    engine.GetRenderer().SetDirectionalLightScale(0xb333);
     engine.GetRenderer().SetFogEnabled(false);
     engine.GetControlMap().SetEnabled(true, &engine.GetInput());
     if (!fadeShader.IsActive()) {
@@ -570,13 +570,14 @@ void Scene::UpdateTransition()
                 RequireStatus(doorModel->LoadObjects(resource.modelName.data(), nullptr, 1),
                               "Scene transition door model");
                 RequireStatus(doorModel->LoadMaterials(), "Scene transition door materials");
+                doorModel->GetObject(0)->SetLightingEnabled(false);
                 RequireStatus(doorModel->LoadAnimation(
                     unitManager->GetData().GetAnimationName(238 + doorResourceIndex), nullptr),
                     "Scene transition door animation");
                 doorModel->SetAnimation(doorModel->GetAnimation(), 1, false);
                 doorModel->SetPosition(soft3d::Add(transitionCameraTarget,
-                    soft3d::Scale(playerSpot.GetForward(), 0x140000)));
-                doorModel->SetDirection(playerSpot.GetForward());
+                    soft3d::Scale(player->GetForward(), 0x140000)));
+                doorModel->SetDirection(player->GetForward());
             }
             fadeShader.StartFade(0, transitionColor, 4, 1);
             if (restoreSavedState == 0) {
@@ -588,9 +589,9 @@ void Scene::UpdateTransition()
             }
             if (standardDoor) {
                 transitionCameraPosition = soft3d::Subtract(doorModel->GetPosition(),
-                    soft3d::Scale(playerSpot.GetForward(), doorResourceIndex == 0 ? 0x40000 : 0xa0000));
+                    soft3d::Scale(player->GetForward(), doorResourceIndex == 0 ? 0x40000 : 0xa0000));
                 transitionCameraTarget = soft3d::Add(transitionCameraPosition,
-                    soft3d::Scale(playerSpot.GetForward(), 0x20000));
+                    soft3d::Scale(player->GetForward(), 0x20000));
                 cameraController.SetCurrentTarget(transitionCameraTarget);
                 transitionCameraSpeed = soft3d::FixedDivide(soft3d::Length(soft3d::Subtract(
                     transitionCameraPosition, cameraController.GetPosition())), 0x140000);

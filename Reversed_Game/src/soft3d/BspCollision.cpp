@@ -212,8 +212,8 @@ void TraceNode(TraceContext& context, int32_t nodeIndex, Fixed firstFraction,
         leave = FixedMultiply(SubtractFixed(first, offset), reciprocal);
     } else if (difference < 0x100) {
         side = 0;
-        enter = fixedOne;
-        leave = 0;
+        enter = 0;
+        leave = fixedOne;
     } else {
         side = 0;
         const Fixed reciprocal = TraceReciprocal(difference);

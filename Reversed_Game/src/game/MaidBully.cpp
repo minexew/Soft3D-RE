@@ -669,7 +669,7 @@ bool BullyDay3::ReceivePlayerAttack()
 
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
-    physicsFlags &= ~soft3d::PhysicSimpleMovement;
+    physicsFlags &= ~soft3d::PhysicUseMoveSlide;
     auto* manager = static_cast<MyGameUnitMgr*>(unitManager);
     const int32_t random = manager != nullptr ? static_cast<int32_t>(manager->NextRandom()) : 0;
     if (random % 1000 < knockbackChance) {
@@ -732,7 +732,7 @@ void BullyDay3::UpdateCharge()
         chargePhase = 1;
         PlaySound(extraSounds[2], true);
         SetAnimation(extraAnimations[2], 1, true);
-        physicsFlags &= ~soft3d::PhysicSimpleMovement;
+        physicsFlags &= ~soft3d::PhysicUseMoveSlide;
         physicsFlags &= ~soft3d::PhysicStepOffset;
         velocity = soft3d::Scale(GetForward(), encounterMode == 0 ? 0x3333 : 0x6666);
         groundTrace->startSolid = false;
@@ -1229,7 +1229,7 @@ bool BullyDay5::ReceivePlayerAttack()
     stateTime = 0;
     knockbackPending = 1;
     physicsFlags |= soft3d::PhysicKeepDirection;
-    physicsFlags &= ~soft3d::PhysicSimpleMovement;
+    physicsFlags &= ~soft3d::PhysicUseMoveSlide;
     state = EnemyHurt;
     SetAnimationByIndex(4, 1, false);
     FacePlayer();
@@ -1300,7 +1300,7 @@ void BullyDay5::UpdateChargeAttack()
         chargePhase = 2;
         PlaySound(extraSounds[2], true);
         SetAnimation(extraAnimations[2], 1, true);
-        physicsFlags &= ~soft3d::PhysicSimpleMovement;
+        physicsFlags &= ~soft3d::PhysicUseMoveSlide;
         physicsFlags &= ~soft3d::PhysicStepOffset;
         groundTrace->startSolid = false;
     }

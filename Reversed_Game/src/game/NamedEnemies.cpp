@@ -143,7 +143,7 @@ bool Victor::ReceivePlayerAttack()
     stateTime = 0;
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
-    physicsFlags &= ~soft3d::PhysicSimpleMovement;
+    physicsFlags &= ~soft3d::PhysicUseMoveSlide;
     state = EnemyHurt;
     SetAnimationByIndex(4, 1, false);
     SetDirection(soft3d::Subtract(player->GetPosition(), position));
@@ -238,7 +238,7 @@ void Victor::UpdateLeap()
         leapPhase = 1;
         PlaySound(leapSounds[2], false);
         SetAnimation(leapAnimations[1], 1, false);
-        physicsFlags &= ~soft3d::PhysicSimpleMovement;
+        physicsFlags &= ~soft3d::PhysicUseMoveSlide;
         physicsFlags &= ~soft3d::PhysicStepOffset;
         groundTrace->startSolid = false;
     }

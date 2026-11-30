@@ -130,19 +130,19 @@ use-player-direction flag, position, fixed light direction
 
 ## Scene transitions and presentation
 
-`Scene_BeginMapLoad` (`0x0002ca50`) sets the transition camera, renderer direction `Normalize({0xa666,-0x10000,0xcccc})`, ambient `0xb333`, fog off, global controls to native zero (enabled), and an eight-frame fade-in when no fade is active. Door index zero has special initial framing; other door indices start from the player position. A high `0x10000` index selects the GameUI special-door path, whose actual dialog rendering belongs to stage 8.
+`Scene_BeginMapLoad` (`0x0002ca50`) sets the transition camera, renderer direction `Normalize({0xa666,-0x10000,0xcccc})`, the global directional-light scale `0xb333` (stored in the structure historically named FogParameters), fog off, global controls to native zero (enabled), and an eight-frame fade-in when no fade is active. Camera and door vectors are obtained from `VisUnit_GetForward(player)`, not from a separately cached spot; the initial half-height offset is followed by **subtracting** one forward vector. Door index zero has special initial framing; other door indices start from the player position. A high `0x10000` index selects the GameUI special-door path, whose actual dialog rendering belongs to stage 8.
 
 The 22 model/sound records from `Scene_InitializeDoorResources` (`0x0002b554`) are already tabulated in `ResourceNames.cpp` and `game_data_tables.md`. Standard transitions use these exact update numbers:
 
 | Timer | Recovered action |
 |---:|---|
-| 8 | Load door model, **materials**, and animation entries 238+index; position model at target + forward×20; fade out over 4; stop sounds; choose door-specific camera; play open sound; enter stage 2. |
+| 8 | Load door model and **materials**, disable lighting on door object 0, and load animation entry 238+index; position model at target + player-forward×20; fade out over 4; stop sounds; choose door-specific camera; play open sound; enter stage 2. |
 | 24 | Apply spawn position/direction when not restoring; clear special-door UI state; fade in over 4; enter stage 3. |
 | 28 | Hide player and rebind the player spot. |
 | 31 | Fade out over 8; enter stage 4; play close sound when positive. |
 | 36 | Clear transition and restore-saved words and reset timer. |
 
-Camera speed before stage 2 is `distance / 8`; after door creation it is `distance / 20`. Door model update occurs in stages 2–3 and post-update only before timer 29. Door submission is restricted to stages 2–3 before timer 29; stage 1 with a negative door index instead submits the player. Map-chunk loading and finalization continue in the same update, so `Player_ResetForMap` can make the player visible again after frame 28. Tests must not treat intermediate visibility as a standalone transition rule.
+Camera speed before stage 2 is `distance / 8`; after door creation it is `distance / 20`. Door model update occurs in stages 2–3 and post-update only before timer 29. Door submission is restricted to stages 2–3 before timer 29; stage 1 with a negative door index instead submits the player. The timer-8 `Object_SetLightingEnabled(false)` call is essential: transition doors use the unshaded texture palette, so their brightness does not depend on model orientation or the previous map. Leaving lighting enabled caused both the dark door and direction-dependent lighting. Map-chunk loading and finalization continue in the same update, so `Player_ResetForMap` can make the player visible again after frame 28. Tests must not treat intermediate visibility as a standalone transition rule.
 
 `Scene_FinishMapLoad` (`0x0002d018`) resets the player/camera, forces an immediate update, finalizes manager content, clears input, and starts script tasks. It calls `Player_EnterFPS` only when the post-reset `nFpsActive` flag is nonzero; ordinary map starts must not force first-person mode or hide the player. `Scene_LoadNextLevel` clears triggers and unfreezes before queuing script/map state.
 

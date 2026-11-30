@@ -899,10 +899,10 @@ void PhysicUnit::Update()
             (physicsFlags & PhysicStepOffset) != 0) {
             position.y = AddFixed(position.y, 0x4000);
         }
-        if ((physicsFlags & PhysicSimpleMovement) != 0) {
-            MoveSimple();
-        } else {
+        if ((physicsFlags & PhysicUseMoveSlide) != 0) {
             MoveSlide();
+        } else {
+            MoveSimple();
         }
         if ((physicsFlags & PhysicRestoreX) != 0) {
             position.x = previousPosition.x;

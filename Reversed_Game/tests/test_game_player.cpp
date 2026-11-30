@@ -671,11 +671,11 @@ void TestEngineInputAndFrames()
     player->BeginQTE(1, 10, 1);
     const uint32_t qte = fixture.FrameHash();
     CHECK(player->GetCurrentStateId() == game::PlayerQTE);
-    CHECK(stand == 0x8bd5b43dU);
-    CHECK(run == 0x471ffcc5U);
-    CHECK(attack == 0x5695efa5U);
-    CHECK(hurt == 0x8bcb8d15U);
-    CHECK(qte == 0xbb178ee5U);
+    CHECK(stand == 0x5f479d45U);
+    CHECK(run == 0xb9c5111dU);
+    CHECK(attack == 0x23600cd5U);
+    CHECK(hurt == 0xa1e688d5U);
+    CHECK(qte == 0x940dd665U);
 
     auto& controls = fixture.engine.GetControlMap();
     auto& input = fixture.engine.GetInput();

@@ -1238,7 +1238,7 @@ void TestWormColorsAndAttack()
     enemy.ForceDistance(0x20000);
     enemy.BeginAttack();
     CHECK((enemy.GetPhysicsFlags() & soft3d::PhysicKeepDirection) != 0);
-    CHECK((enemy.GetPhysicsFlags() & soft3d::PhysicSimpleMovement) == 0);
+    CHECK((enemy.GetPhysicsFlags() & soft3d::PhysicUseMoveSlide) == 0);
     enemy.ForceStateTime(13);
     enemy.UpdateAttack();
     CHECK(enemy.GetStateTime() == 14 && enemy.GetVelocity().y == 0xcccc);
@@ -1562,7 +1562,7 @@ void TestVictorSamAndPrisoner()
     victor.ForceFinished(true);
     victor.UpdateLeap();
     CHECK(victor.GetLeapPhase() == 1);
-    CHECK((victor.GetPhysicsFlags() & soft3d::PhysicSimpleMovement) == 0);
+    CHECK((victor.GetPhysicsFlags() & soft3d::PhysicUseMoveSlide) == 0);
     victor.ForceUnitCollision();
     victor.UpdateLeap();
     CHECK(victor.GetLeapPhase() == 2 && victor.GetVelocity().x == 0 && victor.GetVelocity().z == 0);

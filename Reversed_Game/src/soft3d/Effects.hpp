@@ -22,6 +22,7 @@ public:
     void SetElement(uint32_t index, const Texture* texture, Fixed offset);
     void ClearElements();
     bool IsElementEnabled(uint32_t index) const;
+    const Vec3& GetSource() const { return source; }
     void Render() override;
 
 private:

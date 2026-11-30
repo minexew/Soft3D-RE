@@ -43,7 +43,7 @@ Those bounds combine current collision bounds with the player's local bounds beh
 
 ### Jump attack and death
 
-`Worm_BeginAttack` (`0x0001073c`) uses common entry, then sets `PhysicKeepDirection` and clears `PhysicStepOffset` and `PhysicSimpleMovement`.
+`Worm_BeginAttack` (`0x0001073c`) uses common entry, then sets `PhysicKeepDirection` and clears `PhysicStepOffset` and `PhysicUseMoveSlide`.
 
 `Worm_TestAttackHit` (`0x0001079c`) checks whether the last unit-query result is the player and sets the latch; it does not damage directly. `Worm_UpdateAttack` (`0x00010864`) implements the jump:
 

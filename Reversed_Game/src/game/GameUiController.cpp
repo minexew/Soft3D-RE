@@ -109,6 +109,7 @@ void GameUiController::InstallHooks()
     hooks.closeGameplayDocument = [this] {
         Player* player = scene.GetPlayer();
         if (player->GetSelectedNoteSlot() < 0) return false;
+        ui->CloseMenu();
         player->ClearSelectedNote();
         ui->menuOpen = false;
         ui->mode = -1;
@@ -231,13 +232,6 @@ void GameUiController::RenderHud()
 {
     SynchronizeContent();
     Player* player = scene.GetPlayer();
-    if (player->GetSelectedNoteSlot() >= 0) {
-        ui->OpenDocument(player->GetSelectedNoteSlot());
-    } else if (player->GetSelectedItemSlot() >= 0 &&
-               player->GetInventoryItem(static_cast<std::size_t>(player->GetSelectedItemSlot())) > 0) {
-        ui->OpenItemDescription(player->GetSelectedItemSlot());
-        player->ClearSelectedItem();
-    }
     if (player->IsDeathComplete()) {
         ui->RenderElementAtTime(7, 1, 0);
         ui->RenderElementAtTime(7, 2, 0);
@@ -249,6 +243,13 @@ void GameUiController::RenderHud()
     RenderDialog();
     RenderHealth();
     RenderGunHud();
+    if (player->GetSelectedNoteSlot() >= 0) {
+        ui->OpenDocument(player->GetSelectedNoteSlot());
+    } else if (player->GetSelectedItemSlot() >= 0 &&
+               player->GetInventoryItem(static_cast<std::size_t>(player->GetSelectedItemSlot())) > 0) {
+        ui->OpenItemDescription(player->GetSelectedItemSlot());
+        player->ClearSelectedItem();
+    }
     RenderSubtitle();
 }
 

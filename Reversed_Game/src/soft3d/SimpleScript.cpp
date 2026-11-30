@@ -723,6 +723,17 @@ void SimpleScript::StartTasks()
     Update();
 }
 
+void SimpleScript::SuspendForMenu()
+{
+    previousState = state;
+    state = ScriptState::Initialized;
+}
+
+void SimpleScript::ResumeAfterMenu()
+{
+    state = previousState;
+}
+
 void SimpleScript::Update()
 {
     if (scriptInterface == nullptr) {

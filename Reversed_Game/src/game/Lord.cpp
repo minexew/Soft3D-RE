@@ -839,7 +839,7 @@ bool Lord::ReceivePlayerAttack()
     stateTime = 0;
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
-    physicsFlags &= ~soft3d::PhysicSimpleMovement;
+    physicsFlags &= ~soft3d::PhysicUseMoveSlide;
     SetAnimationByIndex(4, 1, false);
     if (state == EnemyAttack) {
         knockbackPending = 1;
@@ -904,7 +904,7 @@ void Lord::UpdateLeap()
         leapPhase = 1;
         PlayEquipmentAnimation(bodyAnimations[9], swordAnimations[10], shieldAnimations[8], false);
         physicsFlags |= soft3d::PhysicKeepDirection | soft3d::PhysicSeparateAxisCollision;
-        physicsFlags &= ~(soft3d::PhysicSimpleMovement | soft3d::PhysicStepOffset |
+        physicsFlags &= ~(soft3d::PhysicUseMoveSlide | soft3d::PhysicStepOffset |
                           soft3d::PhysicStepMovement);
         groundTrace->startSolid = false;
         return;

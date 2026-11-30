@@ -258,11 +258,11 @@ All handlers use the standard `(arguments, argumentCount, output)` convention. I
 Exact default dummy-presented FNV-1a hashes over 320×240 XRGB pixels are:
 
 ```text
-stand  0x8bd5b43d
-run    0x471ffcc5
-attack 0x5695efa5
-hurt   0x8bcb8d15
-QTE    0xbb178ee5
+stand  0x5f479d45
+run    0xb9c5111d
+attack 0x23600cd5
+hurt   0xa1e688d5
+QTE    0x940dd665
 ```
 
-At stage-4 completion, all **32 default** tests and all **25 SDL-independent core**, logging, host-math, WAR, and ASan/UBSan tests passed. After stage 9, all 36 default, logging, host-math, and WAR tests and all 29 core and ASan/UBSan tests pass serially. The frame hashes above include the stage-8 HUD and were rebased again after the ARM-confirmed CameraSpot/orbit-clipping and ground/movement-trace corrections; map-only UI hashes remained unchanged. The real `day1/ep0` application path executes input command 47 and continues through the running script; real map-2008 engine frames also exercise ItemTrigger registration, `Player_UseItem`, and common enemy combat. Stage 15 provides directed synthetic coverage for every player command and every other callback.
+At stage-4 completion, all **32 default** tests and all **25 SDL-independent core**, logging, host-math, WAR, and ASan/UBSan tests passed. After stage 9, all 36 default, logging, host-math, and WAR tests and all 29 core and ASan/UBSan tests pass serially. The frame hashes above include the stage-8 HUD and were rebased after the ARM-confirmed CameraSpot/orbit-clipping, ground/movement-trace, slide-dispatch, and global directional-scale corrections; map-only UI hashes remained unchanged. The real `day1/ep0` application path executes input command 47 and continues through the running script; real map-2008 engine frames also exercise ItemTrigger registration, `Player_UseItem`, and common enemy combat. Stage 15 provides directed synthetic coverage for every player command and every other callback.

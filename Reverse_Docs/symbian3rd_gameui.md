@@ -89,7 +89,7 @@ The existing native `Player` functions remain authoritative:
 
 The previous hook calls passed item IDs. The portable hooks now pass the selected native slot, and the controller forwards to these player functions. Inventory/action/combination screens draw `nameString`; examine mode draws `descriptionString`. Error text uses string 14 in red, and selecting the same combination slot uses string 26.
 
-Item IDs below 1001 update model unlock progression. Notes 1001–2000 update documents, and 2001 upward update photos. The portable `GameConfiguration` remains the persistent unlock owner, while `GameContent` mirrors current player inventory/notes for the existing dialogs. The files screen lists documents and photos, supports scrolling and close/reopen, and honors player-selected note/document slots. A freshly picked-up document keeps `player.selectedNote` non-`-1` while open. Soft-right then clears that sentinel and returns directly to gameplay through the document-close hook, rather than entering Files and the main menu. The real map-2008 pickup test checks that one press clears the sentinel and unpauses the manager.
+Item IDs below 1001 update model unlock progression. Notes 1001–2000 update documents, and 2001 upward update photos. The portable `GameConfiguration` remains the persistent unlock owner, while `GameContent` mirrors current player inventory/notes for the existing dialogs. The files screen lists documents and photos, supports scrolling and close/reopen, and honors player-selected note/document slots. A freshly picked-up document keeps `player.selectedNote` non-`-1` while open. Soft-right then clears that sentinel and returns directly to gameplay through the document-close hook, rather than entering Files and the main menu. Opening a GameUI menu also saves the current script state and switches it to 3 (initializer complete), so script tasks do not run behind the menu; closing restores the previous state. The HUD renders the active dialog before processing selected documents/items, in native order. The real map-2008 pickup test verifies the script-state transition and the complete follow-up sequence: dialog 48 appears after the letter closes, then dialog 72, then player control resumes. Previously the script continued running behind the document, causing dialog 48 to be rejected by the menu guard and incorrectly skipping directly to 72.
 
 `HelpDlg` consumes item uses, kills, elapsed seconds, deaths, files, and secrets. The former `nPlayerCounter710` is now `nKillCount` in Ghidra and `killCount` in portable code. Secret count is the number of set scene events in this 22-entry table at `0x001414e8`:
 
@@ -175,18 +175,18 @@ The real `day1/ep0` path passes command 102 and executes input query ID 47 (`0x0
 Exact FNV-1a dummy-presented frame baselines are:
 
 ```text
-HUD            276e7625    event          0d5aa33d
-simple         bd1b5935    choice         44f34135
-menu sliding   87ea1e15
-timed          77ff721d    QTE            c0033efd
-QTE failure    01e6b495    subtitle       004063cd
-hide mask      c2af2b05    menu           d421c2c5
-inventory      9c640105    item actions   e0153c3d
-item examine   262f8d8d    map            ac605735
-map/other hand 96792195     About model    8b5ff76d
+HUD            5e1ac8f5    event          96c8a6cd
+simple         888d2ad5    choice         7054de2d
+menu sliding   80d8ebad
+timed          7df20895    QTE            d6ca0d05
+QTE failure    9da898bd    subtitle       c957d6c5
+hide mask      e9f70ef5    menu           0c79fcfd
+inventory      6662fab5    item actions   2af2cddd
+item examine   c225b01d    map            ac605735
+map/other hand 96792195     About model    4bf02b9d
 ```
 
-The event baseline includes visible dialogue text after correcting localized day-font loading and the accept/number-6 action bindings. HUD checks also assert that the danger animation remains at time zero at full health and advances at 10 HP.
+The event baseline includes visible dialogue text after correcting localized day-font loading and the accept/number-6 action bindings. HUD checks also assert that the danger animation remains at time zero at full health and advances at 10 HP. Lit-model baselines include the native material-scale × global-directional-scale multiplication; the two map-only hashes are unchanged.
 
 At stage-8 completion, all 35 default tests passed serially. STDIO logging and host-math variants each passed 35; core and combined ASan/UBSan builds passed 28; the WAR-nibble variant passed 35. After stage 9, the corresponding current counts are 36 for default/logging/math/WAR and 29 for core/ASan-UBSan. These builds use separate directories and serial CTest execution.
 

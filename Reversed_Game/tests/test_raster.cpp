@@ -484,6 +484,9 @@ void TestGlobalLightDirectionSign()
     renderer.DrawIndexed(vertices, indices, 4, 0, 1);
     CHECK(renderer.GetLightDirection().x == -soft3d::fixedOne);
     CHECK(renderer.GetLightDirection().z == 0);
+    CHECK(renderer.GetDirectionalLightScale() == soft3d::fixedOne);
+    renderer.SetDirectionalLightScale(0xb333);
+    CHECK(renderer.GetDirectionalLightScale() == 0xb333);
 }
 
 void TestOffscreenSpanClipping()
