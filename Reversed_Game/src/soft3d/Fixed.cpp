@@ -180,18 +180,18 @@ Fixed FixedTan(uint16_t angle)
     return (angle & 0x800) == 0 ? value : NegateFixed(value);
 }
 
-uint16_t FixedArcTangent(Fixed value)
+int16_t FixedArcTangent(Fixed value)
 {
     if (value > fixedOne) {
-        return static_cast<uint16_t>(0x800 - FixedArcTangentUnit(FixedDivide(fixedOne, value)));
+        return static_cast<int16_t>(0x800 - FixedArcTangentUnit(FixedDivide(fixedOne, value)));
     }
     if (value < -fixedOne) {
-        return static_cast<uint16_t>(-0x800 - FixedArcTangentUnit(FixedDivide(fixedOne, value)));
+        return static_cast<int16_t>(-0x800 - FixedArcTangentUnit(FixedDivide(fixedOne, value)));
     }
-    return FixedArcTangentUnit(value);
+    return static_cast<int16_t>(FixedArcTangentUnit(value));
 }
 
-uint16_t FixedArcSine(Fixed input)
+int16_t FixedArcSine(Fixed input)
 {
     const Fixed value = std::clamp(input, -fixedOne, fixedOne);
     const Fixed squared = FixedMultiply(value, value);
@@ -206,14 +206,14 @@ uint16_t FixedArcSine(Fixed input)
     }
     const int16_t angle = FixedToAngle(FixedMultiply(result, 0x0517cc18));
     if (input < 0) {
-        return static_cast<uint16_t>((static_cast<uint16_t>(angle) & 0x1fff) - 0x2000);
+        return static_cast<int16_t>((static_cast<uint16_t>(angle) & 0x1fff) - 0x2000);
     }
-    return static_cast<uint16_t>(angle) & 0x1fff;
+    return static_cast<int16_t>(static_cast<uint16_t>(angle) & 0x1fff);
 }
 
-uint16_t FixedArcCosine(Fixed input)
+int16_t FixedArcCosine(Fixed input)
 {
-    return static_cast<uint16_t>(0x800 - FixedArcSine(input));
+    return static_cast<int16_t>(0x800 - FixedArcSine(input));
 }
 
 Vec3 RotateX(const Vec3& value, uint16_t angle)

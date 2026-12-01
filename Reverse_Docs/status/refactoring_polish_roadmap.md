@@ -126,6 +126,11 @@ inventory is already closed.
 **Exit:** every current scalar fixed-point helper has native evidence and exhaustive practical
 boundary coverage; host-math remains an explicitly nonfaithful variant.
 
+**Status:** The current scalar helpers have ARM-derived entries in `portable_parity_ledger.md`, with
+native divider, shift-count, and signed-angle corrections plus the full validation matrix. Two
+imported-runtime zero-divisor outcomes remain explicitly unresolved and bookmarked; no gameplay issue
+is claimed fixed by this scoped audit.
+
 ### Base IO, streams, archives, resources, and images
 
 Audit `s3dBase`, narrow/wide IO, file and memory streams, SPK layouts, resource ownership/cache

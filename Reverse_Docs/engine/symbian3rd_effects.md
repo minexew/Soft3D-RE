@@ -202,8 +202,11 @@ polynomial through x^21. Coefficients are:
 ```
 
 The final multiplier is `0x0517cc18`. In particular, `FixedArcTangent(0x10000)` is `0x41d`, not an
-idealized `0x400`. `Fixed.cpp` and `FixedSinTable.inc` preserve these values directly rather than
-relying on host floating-point trigonometry.
+idealized `0x400`. The native function takes a fixed pointer and returns signed short. Within [-1,1],
+the 13-bit mask produces positive modulo-`0x2000` angles even for negative inputs; the separate branch
+below -1 returns a negative signed angle. Portable `int16_t` preserves both cases. `Fixed.cpp` and
+`FixedSinTable.inc` preserve the polynomial and table values directly rather than relying on host
+floating-point trigonometry.
 
 `FixedVec3_RotateX/Y/Z` (`0x001281b4`, `0x001282cc`, `0x001283e4`) and `FixedVec3_RotateEuler`
 (`0x001284fc`) preserve original multiplication order and intermediate truncation. `Matrix4_RotateY`

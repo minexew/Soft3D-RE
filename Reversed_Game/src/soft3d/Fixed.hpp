@@ -21,7 +21,28 @@ inline Fixed FixedDivide(Fixed numerator, Fixed denominator)
     if (denominator == 0) {
         return 0;
     }
-    return static_cast<Fixed>((static_cast<int64_t>(numerator) * 0x10000) / denominator);
+    const int64_t scaled = static_cast<int64_t>(numerator) * 0x10000;
+    const uint64_t numeratorMagnitude = static_cast<uint64_t>(scaled < 0 ? -scaled : scaled);
+    const uint64_t denominatorMagnitude = static_cast<uint64_t>(
+        denominator < 0 ? -static_cast<int64_t>(denominator) : denominator);
+    uint64_t quotient = numeratorMagnitude / denominatorMagnitude;
+    if (quotient == 1) {
+        uint64_t numeratorBits = numeratorMagnitude;
+        uint64_t denominatorBits = denominatorMagnitude;
+        while (numeratorBits > 1 && denominatorBits > 1) {
+            numeratorBits >>= 1;
+            denominatorBits >>= 1;
+        }
+        if (numeratorBits == denominatorBits) {
+            quotient = 0;
+        }
+    }
+    uint32_t folded = static_cast<uint32_t>(quotient) |
+                      static_cast<uint32_t>(quotient >> 32);
+    if ((numerator < 0) != (denominator < 0)) {
+        folded = 0U - folded;
+    }
+    return static_cast<Fixed>(folded);
 }
 
 inline Fixed AddFixed(Fixed left, Fixed right)
@@ -74,7 +95,20 @@ inline Fixed AbsFixed(Fixed value)
 
 inline Fixed ShiftLeftFixed(Fixed value, unsigned shift)
 {
-    return static_cast<Fixed>(static_cast<uint32_t>(value) << (shift & 0xff));
+    shift &= 0xff;
+    if (shift >= 32) {
+        return 0;
+    }
+    return static_cast<Fixed>(static_cast<uint32_t>(value) << shift);
+}
+
+inline Fixed ShiftRightFixed(Fixed value, unsigned shift)
+{
+    shift &= 0xff;
+    if (shift >= 32) {
+        return value < 0 ? -1 : 0;
+    }
+    return value >> shift;
 }
 
 inline Fixed FixedSqrt(Fixed value)
@@ -203,7 +237,8 @@ inline Vec3 ShiftLeft(const Vec3& value, unsigned shift)
 
 inline Vec3 ShiftRight(const Vec3& value, unsigned shift)
 {
-    return {value.x >> (shift & 0xff), value.y >> (shift & 0xff), value.z >> (shift & 0xff)};
+    return {ShiftRightFixed(value.x, shift), ShiftRightFixed(value.y, shift),
+            ShiftRightFixed(value.z, shift)};
 }
 
 inline Fixed Dot(const Vec3& left, const Vec3& right)
@@ -256,19 +291,19 @@ inline Vec3 Normalize(const Vec3& value)
     const Vec3 scaled = ShiftRight(value, shift);
     Fixed squaredLength = SquaredLength(scaled);
     if (squaredLength < 0x4000) {
-        squaredLength = FixedInverseSqrt(ShiftLeftFixed(squaredLength, 12)) >> (shift & 0xff);
+        squaredLength = ShiftRightFixed(FixedInverseSqrt(ShiftLeftFixed(squaredLength, 12)), shift);
         return Scale(ShiftLeft(value, 6), squaredLength);
     }
-    squaredLength = FixedInverseSqrt(squaredLength) >> (shift & 0xff);
+    squaredLength = ShiftRightFixed(FixedInverseSqrt(squaredLength), shift);
     return Scale(value, squaredLength);
 }
 
 Fixed FixedSin(uint16_t angle);
 Fixed FixedCos(int16_t angle);
 Fixed FixedTan(uint16_t angle);
-uint16_t FixedArcTangent(Fixed value);
-uint16_t FixedArcSine(Fixed value);
-uint16_t FixedArcCosine(Fixed value);
+int16_t FixedArcTangent(Fixed value);
+int16_t FixedArcSine(Fixed value);
+int16_t FixedArcCosine(Fixed value);
 Vec3 RotateX(const Vec3& value, uint16_t angle);
 Vec3 RotateY(const Vec3& value, uint16_t angle);
 Vec3 RotateZ(const Vec3& value, uint16_t angle);

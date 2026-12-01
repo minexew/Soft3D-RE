@@ -55,6 +55,66 @@ void TestScalars()
     CHECK(soft3d::IntPow(0x10000, -2) == 0);
     CHECK(soft3d::IntPow(0x10001, 2) == 0x20001);
 
+    CHECK(soft3d::AddFixed(std::numeric_limits<int32_t>::max(), 1) ==
+          std::numeric_limits<int32_t>::min());
+    CHECK(soft3d::SubtractFixed(std::numeric_limits<int32_t>::min(), 1) ==
+          std::numeric_limits<int32_t>::max());
+    CHECK(soft3d::NegateFixed(std::numeric_limits<int32_t>::min()) ==
+          std::numeric_limits<int32_t>::min());
+    CHECK(soft3d::AbsFixed(std::numeric_limits<int32_t>::min()) ==
+          std::numeric_limits<int32_t>::min());
+    CHECK(soft3d::FixedMultiply(one, one) == one);
+    CHECK(soft3d::FixedMultiply(0x18000, 0x18000) == 0x24000);
+    CHECK(soft3d::FixedMultiply(-0x18000, 0x18000) == -0x24000);
+    CHECK(soft3d::FixedMultiply(0x12345678, 0x01020304) == 0x58f60ac4);
+    CHECK(soft3d::FixedMultiply(std::numeric_limits<int32_t>::max(),
+                                std::numeric_limits<int32_t>::max()) == -one);
+    CHECK(soft3d::FixedMultiply(std::numeric_limits<int32_t>::min(),
+                                std::numeric_limits<int32_t>::min()) == 0);
+    CHECK(soft3d::FixedMultiply(std::numeric_limits<int32_t>::min(), -1) == 0x8000);
+
+    CHECK(soft3d::FixedDivide(0, 0) == 0);
+    CHECK(soft3d::FixedDivide(1, 0) == 0);
+    CHECK(soft3d::FixedDivide(one, one) == one);
+    CHECK(soft3d::FixedDivide(1, one) == 0);
+    CHECK(soft3d::FixedDivide(1, -one) == 0);
+    CHECK(soft3d::FixedDivide(1, 0xffff) == 1);
+    CHECK(soft3d::FixedDivide(2, 0x10001) == 1);
+    CHECK(soft3d::FixedDivide(2, -0x10001) == -1);
+    CHECK(soft3d::FixedDivide(2, one) == 2);
+    CHECK(soft3d::FixedDivide(3, one) == 3);
+    CHECK(soft3d::FixedDivide(one, 1) == 1);
+    CHECK(soft3d::FixedDivide(one, -1) == -1);
+    CHECK(soft3d::FixedDivide(0x10001, 1) == 0x10001);
+    CHECK(soft3d::FixedDivide(0x10001, -1) == -0x10001);
+    CHECK(soft3d::FixedDivide(0x12345678, 1) == 0x56781234);
+    CHECK(soft3d::FixedDivide(0x40000000, 0x4000) == 1);
+    CHECK(soft3d::FixedDivide(0x4000, 0x40000000) == 0);
+    CHECK(soft3d::FixedDivide(std::numeric_limits<int32_t>::min(), 1) == -0x8000);
+    CHECK(soft3d::FixedDivide(std::numeric_limits<int32_t>::min(), -1) == 0x8000);
+    CHECK(soft3d::FixedDivide(std::numeric_limits<int32_t>::max(), 1) == -32769);
+    CHECK(soft3d::FixedDivide(std::numeric_limits<int32_t>::min(), 0x8000) == -1);
+
+    CHECK(soft3d::ShiftLeftFixed(1, 0) == 1);
+    CHECK(soft3d::ShiftLeftFixed(1, 31) == std::numeric_limits<int32_t>::min());
+    CHECK(soft3d::ShiftLeftFixed(1, 32) == 0);
+    CHECK(soft3d::ShiftLeftFixed(1, 33) == 0);
+    CHECK(soft3d::ShiftLeftFixed(1, 255) == 0);
+    CHECK(soft3d::ShiftLeftFixed(1, 256) == 1);
+    CHECK(soft3d::ShiftLeftFixed(1, 257) == 2);
+    CHECK(soft3d::ShiftLeftFixed(1, 511) == 0);
+    CHECK(soft3d::ShiftLeftFixed(1, 512) == 1);
+    CHECK(soft3d::ShiftLeftFixed(-1, 32) == 0);
+    CHECK(soft3d::ShiftLeftFixed(-1, 257) == -2);
+    CHECK(soft3d::ShiftRightFixed(1, 31) == 0);
+    CHECK(soft3d::ShiftRightFixed(1, 32) == 0);
+    CHECK(soft3d::ShiftRightFixed(-1, 32) == -1);
+    CHECK(soft3d::ShiftRightFixed(-3, 33) == -1);
+    CHECK(soft3d::ShiftRightFixed(-1, 255) == -1);
+    CHECK(soft3d::ShiftRightFixed(-3, 256) == -3);
+    CHECK(soft3d::ShiftRightFixed(-3, 257) == -2);
+    CHECK(soft3d::ShiftRightFixed(-3, 512) == -3);
+
     CHECK(soft3d::FixedToInt(0x18000) == 1);
     CHECK(soft3d::FixedToInt(-0x18000) == -2);
     CHECK(soft3d::FixedToInt(std::numeric_limits<int32_t>::max()) == 32767);
@@ -96,6 +156,20 @@ void TestScalars()
         CHECK(soft3d::FixedReciprocalUnsigned16(inputs[index]) == expected16[index]);
         CHECK(soft3d::FixedReciprocalUnsigned17(inputs[index]) == expected17[index]);
     }
+    CHECK(soft3d::FixedReciprocalUnsigned16(0x10001) == one);
+    CHECK(soft3d::FixedReciprocalUnsigned16(0x40001) == 0x4000);
+    CHECK(soft3d::FixedReciprocalUnsigned16(0x100001) == 0x1000);
+    CHECK(soft3d::FixedReciprocalUnsigned16(0x400001) == 0x400);
+    CHECK(soft3d::FixedReciprocalUnsigned16(0x1000001) == 0x100);
+    CHECK(soft3d::FixedReciprocalUnsigned16(0x4000001) == 0x40);
+    CHECK(soft3d::FixedReciprocalUnsigned17(0x1ffff) == 0x8000);
+    CHECK(soft3d::FixedReciprocalUnsigned17(0x20000) == 0x8000);
+    CHECK(soft3d::FixedReciprocalUnsigned17(0x7ffff) == 0x2000);
+    CHECK(soft3d::FixedReciprocalUnsigned17(0x80000) == 0x2000);
+    CHECK(soft3d::FixedReciprocalUnsigned17(0x1fffff) == 0x800);
+    CHECK(soft3d::FixedReciprocalUnsigned17(0x200000) == 0x800);
+    CHECK(soft3d::FixedReciprocalUnsigned17(0x7fffff) == 0x200);
+    CHECK(soft3d::FixedReciprocalUnsigned17(0x800000) == 0x200);
     CHECK(soft3d::FixedReciprocalSigned16(0) == 4);
     CHECK(soft3d::FixedReciprocalSigned17(0) == 2);
     CHECK(soft3d::FixedReciprocalSigned16(-1) == 0);
@@ -105,13 +179,76 @@ void TestScalars()
     CHECK(soft3d::FixedReciprocalSigned16(std::numeric_limits<int32_t>::min()) == -2097151);
     CHECK(soft3d::FixedReciprocalSigned17(std::numeric_limits<int32_t>::min()) == -16777215);
 
+    struct RootCase {
+        soft3d::Fixed input;
+        soft3d::Fixed sqrt;
+        soft3d::Fixed inverseSqrt;
+    };
+    constexpr RootCase rootCases[] = {
+        {0, 0, 0x1fffc}, {1, 0x100, 0x1fffc}, {0x100, 0x1000, 0x1fffc},
+        {0x4000, 0x8000, 0x1fffc}, {0x4001, 0x8000, 0x1fffc},
+        {0xffff, one, 0x10004}, {one, one, one}, {0x10001, one, one},
+        {0x12345678, 0x444400, 0x3c0}, {0x40000000, 0x800000, 0x200},
+        {0x7fffffff, 0xb50500, 0x168},
+        {std::numeric_limits<int32_t>::min(), 0, 0x1fffc}, {-1, 0, 0x1fffc},
+    };
+    for (const RootCase& test : rootCases) {
+        CHECK(soft3d::FixedSqrt(test.input) == test.sqrt);
+        CHECK(soft3d::FixedInverseSqrt(test.input) == test.inverseSqrt);
+    }
+
+#ifndef SOFT3D_TRIG_USE_MATH
+    CHECK(soft3d::FixedSin(0) == 0);
+    CHECK(soft3d::FixedSin(0x400) == 0xb504);
+    CHECK(soft3d::FixedSin(0x800) == 0xffff);
+    CHECK(soft3d::FixedSin(0xc00) == 0xb504);
+    CHECK(soft3d::FixedSin(0x1000) == 0);
+    CHECK(soft3d::FixedSin(0x1001) == -50);
+    CHECK(soft3d::FixedSin(0x1800) == -65535);
+    CHECK(soft3d::FixedSin(0x2000) == 0);
+    CHECK(soft3d::FixedSin(0x2345) == 0x9949);
+    CHECK(soft3d::FixedSin(0xffff) == -50);
+    CHECK(soft3d::FixedCos(0) == 0xffff);
+    CHECK(soft3d::FixedCos(0x400) == 0xb504);
+    CHECK(soft3d::FixedCos(0x800) == 0);
+    CHECK(soft3d::FixedCos(0xc00) == -0xb504);
+    CHECK(soft3d::FixedCos(0x1000) == -65535);
+    CHECK(soft3d::FixedCos(0x1800) == 0);
+    CHECK(soft3d::FixedCos(0x2000) == 0xffff);
+    CHECK(soft3d::FixedCos(0x2345) == 0xcd08);
+    CHECK(soft3d::FixedCos(static_cast<int16_t>(0xffff)) == 0xffff);
+    CHECK(soft3d::FixedTan(0) == 0);
+    CHECK(soft3d::FixedTan(0x400) == one);
+    CHECK(soft3d::FixedTan(0x800) == std::numeric_limits<int32_t>::min() + 1);
+    CHECK(soft3d::FixedTan(0x801) == static_cast<soft3d::Fixed>(0xfae820f2U));
+    CHECK(soft3d::FixedTan(0xc00) == -one);
+    CHECK(soft3d::FixedTan(0x1000) == 0);
+    CHECK(soft3d::FixedTan(0x1001) == 50);
+    CHECK(soft3d::FixedTan(0x1800) == std::numeric_limits<int32_t>::min() + 1);
+    CHECK(soft3d::FixedTan(0x2345) == 0xbf63);
+    CHECK(soft3d::FixedTan(0xffff) == -50);
+#endif
+
+    CHECK(soft3d::FixedArcTangent(0) == 0);
+    CHECK(soft3d::FixedArcTangent(1) == 0);
+    CHECK(soft3d::FixedArcTangent(-1) == 0x1fff);
+    CHECK(soft3d::FixedArcTangent(0x8000) == 0x25c);
+    CHECK(soft3d::FixedArcTangent(-0x8000) == 0x1da3);
+    CHECK(soft3d::FixedArcTangent(one) == 0x41d);
+    CHECK(soft3d::FixedArcTangent(-one) == 0x1be2);
+    CHECK(soft3d::FixedArcTangent(2 * one) == 0x5a4);
+    CHECK(soft3d::FixedArcTangent(-2 * one) == -9635);
+    CHECK(soft3d::FixedArcTangent(std::numeric_limits<int32_t>::max()) == 0x800);
+    CHECK(soft3d::FixedArcTangent(std::numeric_limits<int32_t>::min()) == -10239);
     CHECK(soft3d::FixedArcSine(0) == 0);
+    CHECK(soft3d::FixedArcSine(1) == 0);
+    CHECK(soft3d::FixedArcSine(-1) == -1);
     CHECK(soft3d::FixedArcSine(0x8000) == 0x2aa);
-    CHECK(soft3d::FixedArcSine(-0x8000) == 0xfd55);
+    CHECK(soft3d::FixedArcSine(-0x8000) == -683);
     CHECK(soft3d::FixedArcSine(one) == 0x716);
-    CHECK(soft3d::FixedArcSine(-one) == 0xf8e9);
+    CHECK(soft3d::FixedArcSine(-one) == -1815);
     CHECK(soft3d::FixedArcSine(2 * one) == 0x716);
-    CHECK(soft3d::FixedArcSine(-2 * one) == 0xf8e9);
+    CHECK(soft3d::FixedArcSine(-2 * one) == -1815);
     CHECK(soft3d::FixedArcCosine(one) == 0xea);
     CHECK(soft3d::FixedArcCosine(-one) == 0xf17);
 }
@@ -186,6 +323,8 @@ void TestVec2AndVec3()
                {4 * one, 5 * one, 6 * one});
     CHECK(soft3d::SquaredDistance({one, 2 * one, 3 * one}, {-one, 0, one}) == 12 * one);
     CHECK(soft3d::SquaredDistance({0x70000000, 0, 0}, {0, 0, 0}) == 0);
+    CHECK_VEC3(soft3d::ShiftRight({-3, 4, -1}, 33), {-1, 0, -1});
+    CHECK_VEC3(soft3d::ShiftRight({-3, 4, -1}, 256), {-3, 4, -1});
 
     matrix = MakeTransform();
     const soft3d::Vec3 vector3{0x8000, 0x4000, 0x2000};
