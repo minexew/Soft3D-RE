@@ -88,7 +88,7 @@ ctest --test-dir Reversed_Game/build/eng-spk --output-on-failure
 
 The total class size is **`0x48` bytes**. This is confirmed independently by the resource-manager allocation: its constructor allocates `0x70` bytes and places the FilePak object at manager offset `+0x28`, leaving exactly `0x48` bytes. `s3dBase` is therefore 8 bytes, `s3dIO` 12 bytes, and `s3dLog` 20 bytes.
 
-The `s3dIO` member is a Soft3D wrapper, not a raw Symbian `RFile`. Its platform pointer refers to a separately allocated 12-byte Symbian file object whose file operations act on the handle at object offset `+0x04`. The Linux reconstruction uses a stdio-backed counterpart in `Reversed_Game/src/platform/linux/File.*`.
+The `s3dIO` member is a Soft3D wrapper, not a raw Symbian `RFile`. Its platform pointer refers to a separately allocated 12-byte Symbian file object whose file operations act on the handle at object offset `+0x04`. The Linux and Windows reconstructions use a stdio-backed counterpart in `Reversed_Game/src/platform/File.*`.
 
 ### Meaning of `allocationBase` in each mode
 
@@ -268,7 +268,7 @@ The normal game resource path uses streaming mode. Memory-resident support is pr
 
 ## C++ reconstruction and verification
 
-The reconstructed classes live in `Reversed_Game/src/soft3d/`: `s3dBase.*`, `s3dIO.*`, `s3dLog.*`, and `s3dFilePak.*`. The Linux file counterpart is in `Reversed_Game/src/platform/linux/File.*`; it accepts the original UTF-16-style path/mode arguments, converts them bytewise, and maps backslashes to POSIX separators.
+The reconstructed classes live in `Reversed_Game/src/soft3d/`: `s3dBase.*`, `s3dIO.*`, `s3dLog.*`, and `s3dFilePak.*`. The shared host file counterpart is in `Reversed_Game/src/platform/File.*`; it accepts the original UTF-16-style path/mode arguments. Linux converts them bytewise and maps backslashes to POSIX separators, while Windows uses wide stdio directly.
 
 `Reversed_Game/tests/test_s3dfilepak.cpp` covers construction, open failures, selection, case-sensitive lookup, seeking/clamping, telling, reading, closing/reopening, both storage modes, selected layout constants/synthetic archive sizes, and the intentional boundary overread. The default build also reads the real 3,322-entry `Reversed_Game/src/resources/res.spk` in both modes. Build and run with:
 

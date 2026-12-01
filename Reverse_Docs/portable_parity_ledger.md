@@ -63,8 +63,8 @@ Every portable implementation file is assigned to at least one audit row. Shared
 
 | Scope ID | Portable files/symbols | Native starting points | Existing test baseline | Matrix state |
 |---|---|---|---|---|
-| P05-A | `s3dBase.*`, `s3dCommon.hpp`, `s3dIO.*`, `s3dLog.*`; Linux `File.*`, `StdioLog.*` | `symbian3rd_io.md`, `symbian3rd_logging.md`, `soft3d_sdk_inventory.md` | `soft3d_io`, `soft3d_log`, `soft3d_stream` | pending Session 05 |
-| P05-B | `Stream.*`, `s3dMemory.hpp`, `s3dMemInfo.hpp`, `s3dExit.hpp`; Linux `Memory.cpp` | `symbian3rd_streams.md`, `symbian3rd_debug.md` | `soft3d_stream`, `soft3d_sdk_consumer` | pending Session 05 |
+| P05-A | `s3dBase.*`, `s3dCommon.hpp`, `s3dIO.*`, `s3dLog.*`; shared host `File.*`, `StdioLog.*` | `symbian3rd_io.md`, `symbian3rd_logging.md`, `soft3d_sdk_inventory.md` | `soft3d_io`, `soft3d_log`, `soft3d_stream` | pending Session 05 |
+| P05-B | `Stream.*`, `s3dMemory.hpp`, `s3dMemInfo.hpp`, `s3dExit.hpp`; Linux/Windows `Memory.cpp` | `symbian3rd_streams.md`, `symbian3rd_debug.md` | `soft3d_stream`, `soft3d_sdk_consumer` | pending Session 05 |
 | P05-C | `s3dFilePak.*`, `s3dResManager.*`, `Resource.*`; both SPK layouts and four cache levels | `filepak_api.md`, `resmanager_api.md` | `soft3d_filepak`, `soft3d_resmanager`, applicable English tests | pending Session 05 |
 | P05-D | `AudioData.*` compressed ownership/decode boundaries; `s3dImageLoader.*` STX/TGA paths | `symbian3rd_audio.md`, `symbian3rd_image.md`, `resource_parsing_api.md` | `soft3d_audio`, `soft3d_image`, WAR variant | pending Session 05; mixer remains P21-A |
 | P05-E | `ObjectRes.*`, `Animation.*`, `TextureRes.*` resource parsing and ownership | `resource_parsing_api.md`, `soft3d_models_animations.md`, `s3dtex_format.md` | `soft3d_effects`, `soft3d_engine`, `soft3d_sdk_resource` | pending Session 05; model/animation behavior remains P19 |
@@ -74,7 +74,7 @@ Every portable implementation file is assigned to at least one audit row. Shared
 | Scope ID | Portable files/symbols | Native starting points | Existing test baseline | Matrix state |
 |---|---|---|---|---|
 | P06-A | `Engine.*`, `GameEngine.*`; construction, new-game/menu/quit/suspend/resume, queues, 17 FPS update order | `gameengine_api.md`, `symbian3rd_game.md`, `symbian3rd_video.md` | `soft3d_engine`, `soft3d_menu`, `game_scene`, app smoke tests | pending Session 06 |
-| P06-B | `Input.*`, `EngineClock.hpp`; Linux `SystemClock.*`; SDL `SdlInput.*`, `SdlClock.*` | `symbian3rd_input.md`, `symbian3rd_video.md`; any-key `0x000ef2a0` | `soft3d_input`, `soft3d_sdl_input`, QTE real frames | pending Session 06 |
+| P06-B | `Input.*`, `EngineClock.hpp`; shared-host `SystemClock.*`; SDL `SdlInput.*`, `SdlClock.*` | `symbian3rd_input.md`, `symbian3rd_video.md`; any-key `0x000ef2a0` | `soft3d_input`, `soft3d_sdl_input`, QTE real frames | pending Session 06 |
 | P06-C | `VID_impl.*`, `Renderable.*` presentation-facing portions; dummy `DummyVideoBackend.*`; SDL `SdlVideoBackend.*` | `symbian3rd_video.md`, `symbian3rd_shaders.md` | `soft3d_vidimpl`, `soft3d_sdl_video`, exact engine frames | pending Session 06; `Renderable` ownership also P19 |
 | P06-D | `src/app/Application.*`, `main.cpp`; resource/setup/orientation/frame-loop host contracts | Native entry/lifecycle references in `entry_point_analysis.md`, `symbian3rd_game.md`; distinguish app conveniences | Five `seven_days_*` smoke tests | pending Session 06 |
 | P21-C | `DebugConsole.*` and its opt-in SceneHost integration | `symbian3rd_debug.md`, native `0x00095730`-`0x000966c7` | `game_scene` real-key tests | scoped native recovery complete; integration revalidation pending with Session 06/Scene |

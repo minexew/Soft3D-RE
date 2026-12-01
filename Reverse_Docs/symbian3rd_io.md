@@ -39,7 +39,7 @@ Three additional routines form a narrow-character counterpart to wide open/reope
 
 The narrow conversion allocates `(length + 1) * 4` bytes even though the wide output uses two-byte characters. This over-allocation is present in the binary and is not evidence of 32-bit wide characters.
 
-The Linux reconstruction exposes both wide and narrow open/reopen overloads. `ConvertAsciiToWide` is public and is shared by the formatter, narrow-path IO, and the SDL application's resource-path setup; the application no longer has a separate widening helper. Session 34 also exposes the independently evidenced `ConvertUtf16ToAscii` (`0x00097614`), which copies the low byte of every UTF-16 code unit including the terminator and returns the output pointer. `tests/test_stream.cpp` exercises narrow write/reopen/read and invalid-mode paths; `test_sdk_consumer.cpp` covers both public conversion directions, including high-byte truncation.
+The Linux and Windows reconstruction exposes both wide and narrow open/reopen overloads. `ConvertAsciiToWide` is public and is shared by the formatter, narrow-path IO, and the SDL application's resource-path setup; the application no longer has a separate widening helper. Session 34 also exposes the independently evidenced `ConvertUtf16ToAscii` (`0x00097614`), which copies the low byte of every UTF-16 code unit including the terminator and returns the output pointer. `tests/test_stream.cpp` exercises narrow write/reopen/read and invalid-mode paths; `test_sdk_consumer.cpp` covers both public conversion directions, including high-byte truncation.
 
 ## Formatted output
 
@@ -123,7 +123,7 @@ Examples confirmed by the reconstruction tests:
 
 The original `%c` path does not visibly append a terminator before field-length calculation, and the literal-percent loop has poorly behaved edge cases. The portable implementation terminates these paths safely; valid supported conversions retain the recovered formatting behavior.
 
-## Linux implementation
+## Portable host implementation
 
 `Reversed_Game/src/soft3d/s3dIO.cpp` now contains:
 
@@ -131,7 +131,7 @@ The original `%c` path does not visibly append a terminator before field-length 
 - public `ConvertAsciiToWide`, `FormatWideString`, and `WideSprintf`;
 - internal equivalents of the format parser, field formatter, and numeric/string converters.
 
-`Reversed_Game/src/platform/linux/File.cpp` adds stdio-backed `File::Write`, returning `0` only when the complete requested byte count was written and `-1` otherwise.
+`Reversed_Game/src/platform/File.cpp` adds stdio-backed `File::Write`, returning `0` only when the complete requested byte count was written and `-1` otherwise. Linux uses narrow stdio paths with backslash conversion; Windows uses `_wfopen` so the original UTF-16-style paths remain wide.
 
 `StdioLog` no longer duplicates a formatter or writes directly with `fopen`. It opens `log.log` through the supplied `s3dIO`, invokes `Printf`/`VPrintf`, and closes it. This makes the optional stdio logger exercise the same reconstructed IO path as the original.
 

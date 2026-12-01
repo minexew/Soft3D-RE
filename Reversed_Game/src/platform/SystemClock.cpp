@@ -1,4 +1,4 @@
-#include "platform/linux/SystemClock.hpp"
+#include "platform/SystemClock.hpp"
 
 #include <chrono>
 #include <thread>

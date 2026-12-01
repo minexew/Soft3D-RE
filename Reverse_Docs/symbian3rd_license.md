@@ -4,7 +4,7 @@
 
 Stage 14 covers the game-owned license state machine and its platform consumers in the ARMv5 Symbian3rd build. The behavioral authority is the current `out.bin`, which is a **cracked build**. Observed crack behavior is preserved separately from inferred pre-crack behavior; no unmodified binary is available to prove the original instruction at the crack site.
 
-Portable protocol/game code is in `Reversed_Game/src/game/License.*`. Platform interfaces are in `src/platform/PlatformServices.hpp`, deterministic backends in `src/platform/dummy/DummyServices.hpp`, Linux host services in `src/platform/linux/LinuxServices.hpp`, and SDL haptics in `src/platform/sdl/SdlVibrationBackend.*`. The recovered DES block implementation and its 512-word SP table are in `License.cpp` and `DesSpTable.inc`; the code carries Eric Young's libdes attribution.
+Portable protocol/game code is in `Reversed_Game/src/game/License.*`. Platform interfaces are in `src/platform/PlatformServices.hpp`, deterministic backends in `src/platform/dummy/DummyServices.hpp`, shared host test services in `src/platform/TestServices.hpp`, and SDL haptics in `src/platform/sdl/SdlVibrationBackend.*`. The recovered DES block implementation and its 512-word SP table are in `License.cpp` and `DesSpTable.inc`; the code carries Eric Young's libdes attribution.
 
 ## Suspected license-check crack
 
@@ -111,11 +111,11 @@ After the sound prompt, native `MainUIDlg_Update` advances from mode 3 directly 
 
 State 2 draws strings 411, 413, and 415 plus retry/elapsed numbers, and has a 2880-frame timeout. Accepting state 1 does not also run a state-2 retry in that frame. On each completed SMS status, the scene checks slot 0. A negative result increments the attempt count and sets the word at `-result`; if the next check returns 1, state 4 is selected and active is cleared. Otherwise another SMS is sent. SMS failure or timeout selects state 5, which draws string 414 and returns to the menu on back. A server-driven state 4 does not by itself clear the active flag; local state-2 success does.
 
-The portable Linux SMS stub completes sends deterministically without claiming to use a modem. With the default cracked helper, successful completion takes nine state-2 updates and reaches attempts 10 while filling words 0–8. With the parameterized comparison helper, an initially empty bitmap completes on the first update.
+The portable host SMS stub completes sends deterministically on Linux and Windows without claiming to use a modem. With the default cracked helper, successful completion takes nine state-2 updates and reaches attempts 10 while filling words 0–8. With the parameterized comparison helper, an initially empty bitmap completes on the first update.
 
 ## Device identity and vibration policy
 
-The default Linux identity provider returns the explicit test IMEI `001001000000007`, which passes the Luhn test. It is not read from the host or presented as a real phone identity. The default network backend remains unsupported. Tests inject deterministic identity, network, and SMS backends for success, malformed response, failure, pending, cancellation, and missing-capability cases.
+The default host test identity provider returns the explicit test IMEI `001001000000007`, which passes the Luhn test. It is not read from the host or presented as a real phone identity. The default network backend remains unsupported. Tests inject deterministic identity, network, and SMS backends for success, malformed response, failure, pending, cancellation, and missing-capability cases.
 
 Native `GameEngine_SetVibrationEnabled` and `GameEngine_IsVibrationEnabled` only persist/read the configuration word at manager `0x2d4`; no native vibration call or HWRM import was found in this binary. The reconstruction therefore does not invent original vibration events. It provides an explicit `Vibrate(duration)` host API, disabled by the same configuration flag, with an unsupported result when no device exists.
 
@@ -130,7 +130,7 @@ SDL3 3.2.10 haptics are available in the build environment. `SdlVibrationBackend
 - MD5 vectors, service/request framing, code-100/101 handling, malformed responses, and session-key installation;
 - cracked, parameterized, and offline-authorized policy differences;
 - SMS success, retry, failure, timeout, pending/cancel, and missing identity/network/SMS support;
-- the Luhn-valid Linux test identity and vibration support results;
+- the Luhn-valid host test identity and vibration support results;
 - real engine-frame day-1 nag, later-day gating, offline contrast, SMS completion/failure, menu connection failure, and exact framebuffer hashes.
 
 Exact hashes are scene prompt/progress `0xd893fa55` (both screens currently produce the same dummy-presented output), scene failure `0xbc523725`, and menu failure `0x4f70a5fd`. The direct menu test clears the framebuffer before entering mode 4 because that mode preserves the previous startup background.

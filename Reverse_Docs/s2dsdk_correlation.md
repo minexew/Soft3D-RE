@@ -59,7 +59,7 @@ This is an exact enum-level match across independently recovered Soft3D loaders.
 
 S2D's `LOG_OUT` macro selects `Log::On`/`Log::Output` or an empty variadic `NullLog`. The Symbian binary contains both sides of the same design: functional `s3dLog::On`/`Output` methods and a 24-byte empty `NullLog` with 43 callers. This is an exact architectural match, not an inference based only on surviving strings.
 
-The implementation changed from static narrow-character functions writing `log.s2dlog` to an `s3dBase`-derived object with embedded `s3dIO`, wide formatting, and UTF-16LE `log.log` output. The general resource/debug macro calls are disabled in the examined release, while one direct `s3dLog::Output` caller remains. See `symbian3rd_logging.md` for addresses, signatures, the formatting chain, and the configurable Linux reconstruction.
+The implementation changed from static narrow-character functions writing `log.s2dlog` to an `s3dBase`-derived object with embedded `s3dIO`, wide formatting, and UTF-16LE `log.log` output. The general resource/debug macro calls are disabled in the examined release, while one direct `s3dLog::Output` caller remains. See `symbian3rd_logging.md` for addresses, signatures, the formatting chain, and the configurable Linux/Windows reconstruction.
 
 ## Input: exact state machine, changed key layout
 

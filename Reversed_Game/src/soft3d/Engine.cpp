@@ -1,6 +1,6 @@
 #include "soft3d/Engine.hpp"
 
-#include "platform/linux/SystemClock.hpp"
+#include "platform/SystemClock.hpp"
 #include "soft3d/s3dIO.hpp"
 
 namespace soft3d {

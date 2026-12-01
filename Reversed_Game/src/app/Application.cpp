@@ -25,6 +25,15 @@ std::string FindResourceArchive(const std::string& configured)
     if (!configured.empty()) {
         return configured;
     }
+
+    std::filesystem::path executableArchive;
+    if (const char* basePath = SDL_GetBasePath()) {
+        executableArchive = std::filesystem::path(basePath) / "res.spk";
+        if (std::filesystem::is_regular_file(executableArchive)) {
+            return executableArchive.string();
+        }
+    }
+
     const std::filesystem::path candidates[] = {
         "res.spk",
         "../src/resources/res.spk",
@@ -34,6 +43,9 @@ std::string FindResourceArchive(const std::string& configured)
         if (std::filesystem::is_regular_file(candidate)) {
             return candidate.string();
         }
+    }
+    if (!executableArchive.empty()) {
+        return executableArchive.string();
     }
     return candidates[1].string();
 }

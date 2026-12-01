@@ -1,7 +1,7 @@
 #include "soft3d/s3dLog.hpp"
 
 #ifdef SOFT3D_LOG_BACKEND_STDIO
-#include "platform/linux/StdioLog.hpp"
+#include "platform/StdioLog.hpp"
 #endif
 
 #include <cstdarg>

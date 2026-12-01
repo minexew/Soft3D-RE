@@ -100,12 +100,12 @@ The following observed calls are now represented by `S3D_LOG` in the correspondi
 
 No new log messages were invented for FilePak or ResManager paths where the binary has no logging call.
 
-## Linux reconstruction
+## Portable host reconstruction
 
 Files:
 
 - `Reversed_Game/src/soft3d/s3dLog.hpp/.cpp`: original object, `On`, `Output`, `NullLog`, `S3D_LOG_ON`, and `S3D_LOG`.
-- `Reversed_Game/src/platform/linux/StdioLog.hpp/.cpp`: stdio backend adapter using the log object's `s3dIO`.
+- `Reversed_Game/src/platform/StdioLog.hpp/.cpp`: stdio backend adapter using the log object's `s3dIO`, shared by Linux and Windows.
 - `Reversed_Game/src/soft3d/s3dIO.cpp`: recovered write and wide-formatting implementation.
 - `Reversed_Game/tests/test_s3dlog.cpp`: backend and integration tests; `test_s3dio.cpp` separately covers IO and formatting.
 
@@ -120,6 +120,6 @@ cmake -S Reversed_Game -B Reversed_Game/build/stdio \
   -DSOFT3D_LOG_BACKEND=STDIO -DSOFT3D_BUILD_APP=OFF
 ```
 
-`STDIO` creates `log.log` in the process working directory, writes the header with `w`, appends messages with `a`, and emits UTF-16LE. It supports the observed conversion set and field widths/precision. Symbian application-path resolution is replaced by the relative Linux path. The backend adds no field to `s3dLog`, so the recovered object layout remains unchanged.
+`STDIO` creates `log.log` in the process working directory, writes the header with `w`, appends messages with `a`, and emits UTF-16LE. It supports the observed conversion set and field widths/precision. Symbian application-path resolution is replaced by the relative host path. The backend adds no field to `s3dLog`, so the recovered object layout remains unchanged.
 
 The tests cover null behavior, initialization, append behavior, signed/unsigned/hex formatting, wide and narrow strings, character output, padding, and a real recovered `Texture::LoadStx` missing-entry path. Both default and `STDIO` suites pass.

@@ -20,7 +20,8 @@ No parent repository, analysis tools, Ghidra installation, or external format do
   - the generic SST script loader, VM, task lifecycle, and host interface;
   - shared fixed-point scalar/vector/matrix operations, recovered Color4/interpolation/quaternion helpers, matrix inversion/rotation/projection and homogeneous project/unproject APIs, plus `Geometry.*` bounds, Plane/Ray/frustum/slide, and owning PointCloud construction/editing/clipping/validation; `Color.hpp` provides RGB565 and `Endian.hpp` raw-byte helpers.
 - `src/game/` — the `seven_days_game` library: checked `itemdata`/`gameitem`/`einfo` parsing, fixed animation/sound/door resource tables, `MyGameUnitMgr`, the eight-mode `CameraController`, map camera/light and all seven script-created interaction triggers, concrete `Scene` loading/lifecycle/transitions/presentation, `Player`/`Sword` and all 20 player states, `MapUnits` (`Breakable`/`Pushable`/`Pickable`/`BspUnit`/`ElectricSaw`/`Trap`/`StayBox`), common `Enemy` AI/pooling/waypoints/combat/state serialization, concrete `MaidBully` classes, `SpecialEnemies` (Worm/Ghost/Lamper/Weed), `NamedEnemies` (Victor/Sam/Prisoner/Kate/DarkKen), the complete `Lord` encounter, and the separate `Boss` sequence controller. `SaveGame.cpp` implements full deterministic scene/slot persistence, typed unit reconstruction, and script sidecars. `License.*` implements recovered DES/MD5 verification, device state, SMS retry/timeout behavior, and default-cracked authorization gates. The directory also contains the complete 218-slot `GameSI` dispatch/context and `GameUiController` with concrete HUD/dialog/QTE/inventory/map/extras behavior. `DebugConsole.*` reconstructs the native dead debug tooling, disabled by default and available only through an explicit scene-host opt-in. Stage 16 deduplicates concrete enemy configuration/resource loading in `Enemy.*` and keeps episode behavior out of the reusable engine.
-- `src/platform/` — device identity, network, SMS, and vibration interfaces; Linux file/clock/logging/memory/test-identity/SMS support, SDL3 video/audio/input/clock/haptic backends, and deterministic dummy video/audio/license/vibration backends.
+- `cmake/` — MinGW-w64 toolchain files for 64-bit and 32-bit Windows cross-builds.
+- `src/platform/` — device identity, network, SMS, and vibration interfaces; shared file/clock/logging/test-identity/SMS support, Linux and Windows memory queries, SDL3 video/audio/input/clock/haptic backends, and deterministic dummy video/audio/license/vibration backends.
 - `src/app/` — the `seven_days` SDL application.
 - `src/resources/res.spk` — the reference resource archive used by the application and real-resource tests.
 - `tests/` — synthetic and real-resource tests, including exact rendering/audio checks.
@@ -29,10 +30,10 @@ The original game resources are proprietary. Preserve any applicable rights and 
 
 ## Requirements
 
-- Linux; the project intentionally rejects other CMake target systems until a platform backend is added.
+- Linux, or a Windows target using MinGW-w64. Other target systems currently lack a platform backend.
 - CMake 3.16 or later.
 - A C++17 compiler.
-- SDL3 with its CMake package configuration when building the application.
+- SDL3 with its CMake package configuration when building the application. MinGW cross-builds need SDL3 development files built for the matching MinGW architecture, not the host Linux package.
 
 The `soft3d` library, dummy backends, and SDL-independent tests do **not** require SDL when the application is disabled.
 
@@ -45,7 +46,7 @@ cmake -S . -B build
 cmake --build build --parallel
 ```
 
-This builds the `soft3d` and `seven_days_game` static libraries, the `seven_days` executable when SDL3 is available, and the test executables.
+This builds the `soft3d` and `seven_days_game` static libraries, the `seven_days` executable when SDL3 is available, and the test executables. Building the application also copies `res.spk` beside the executable.
 
 To build only the engine and SDL-independent tests:
 
@@ -54,9 +55,52 @@ cmake -S . -B build-core -DSOFT3D_BUILD_APP=OFF
 cmake --build build-core --parallel
 ```
 
+### Windows cross-builds with MinGW-w64
+
+Install the MinGW-w64 cross-compilers and obtain an SDL3 MinGW development package. Its architecture-specific prefixes normally end in `x86_64-w64-mingw32` and `i686-w64-mingw32`; each contains `lib/cmake/SDL3`. Set `CMAKE_PREFIX_PATH` to that architecture-specific prefix. The official prebuilt MinGW package may contain only shared SDL3; a `STATIC` build requires an SDL3 installation built with `SDL_SHARED=OFF` and `SDL_STATIC=ON` using the same target architecture.
+
+For a 64-bit executable using dynamic SDL3:
+
+```sh
+cmake -S . -B build-windows-x64-shared \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake \
+  -DCMAKE_PREFIX_PATH=/path/to/SDL3/x86_64-w64-mingw32 \
+  -DSOFT3D_SDL3_LINKAGE=SHARED
+cmake --build build-windows-x64-shared --parallel
+```
+
+For a 32-bit executable using static SDL3:
+
+```sh
+cmake -S . -B build-windows-x86-static \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-i686.cmake \
+  -DCMAKE_PREFIX_PATH=/path/to/SDL3/i686-w64-mingw32 \
+  -DSOFT3D_SDL3_LINKAGE=STATIC
+cmake --build build-windows-x86-static --parallel
+```
+
+Either toolchain can be combined with either `SHARED` or `STATIC`, giving all four architecture/linkage variants. Use separate build directories. The default `AUTO` selects shared SDL3 when available and otherwise static SDL3.
+
+The resulting `seven_days.exe` and a copy of `res.spk` are placed in the selected build directory. A `SHARED` build also copies the matching `SDL3.dll` there. The executable uses that archive by default, regardless of the process working directory. Static SDL3 removes only the `SDL3.dll` dependency; if the MinGW C++/GCC runtime is linked dynamically, its DLLs must also be distributed or made static through the toolchain's linker flags.
+
+To compile the Windows engine and tests without an SDL3 development package:
+
+```sh
+cmake -S . -B build-windows-x64-core \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake \
+  -DSOFT3D_BUILD_APP=OFF
+cmake --build build-windows-x64-core --parallel
+```
+
 ## Run
 
-Supply the included archive explicitly when running from this directory:
+Run the application directly after a build; it first looks for `res.spk` beside the executable:
+
+```sh
+./build/seven_days
+```
+
+The archive location can still be overridden explicitly:
 
 ```sh
 ./build/seven_days --resources src/resources/res.spk
@@ -94,7 +138,7 @@ Automatic orientation presents handedness selection in portrait with direct phon
 
 Choosing **Exit Game** and confirming writes `config.sdt` in the process working directory. The configuration contains sound, vibration, control, and unlock-related state and remains separate from slot progression. In-game saves write `slot%d.sav` plus `spt\\slot%d.sav`; loading reconstructs the full scene, concrete units, player, content, and script task/local state rather than only reading the display header.
 
-License checks default to the recovered cracked-binary behavior. The application uses the explicit test IMEI `001001000000007` and deterministic Linux SMS completion, while network access is unsupported unless a host injects a transport. Menu authorization can be skipped through its native back path. `OfflineAuthorized` is a separate test/host policy, not the default. SDL haptic rumble is used when available; unsupported vibration returns false.
+License checks default to the recovered cracked-binary behavior. The application uses the explicit test IMEI `001001000000007` and deterministic host SMS completion on both Linux and Windows, while network access is unsupported unless a host injects a transport. Menu authorization can be skipped through its native back path. `OfflineAuthorized` is a separate test/host policy, not the default. SDL haptic rumble is used when available; unsupported vibration returns false.
 
 The recovered debug console has no caller in the original build and is disabled by default here as well. Library hosts can opt in with `Scene::SetDebugConsoleEnabled`; the normal SDL application exposes no cheat shortcut.
 
@@ -113,6 +157,7 @@ Pass options with `-DNAME=VALUE` during CMake configuration. Use separate build 
 | Option | Default | Purpose |
 |---|---|---|
 | `SOFT3D_BUILD_APP` | `ON` | Build the SDL3 application. Disable it to remove the SDL dependency. |
+| `SOFT3D_SDL3_LINKAGE` | `AUTO` | Select `SHARED`, `STATIC`, or `AUTO` (shared when available, otherwise static). The selected SDL3 CMake package must provide the requested target. |
 | `BUILD_TESTING` | `ON` through CTest | Build/register the test suite. |
 | `SOFT3D_LOG_BACKEND` | `NULL` | `NULL` preserves release-like disabled logging; `STDIO` writes UTF-16LE `log.log` output. |
 | `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER` | `OFF` | Decode high-nibble-first WAR instead of the default low-nibble-first SAU stream order. Select this only for matching resources. |
@@ -139,9 +184,9 @@ After a default build:
 ctest --test-dir build --output-on-failure
 ```
 
-Run tests serially within each build directory; some tests use fixed temporary filenames and can overwrite one another's files when run in parallel.
+Run tests serially within each build directory; some tests use fixed temporary filenames and can overwrite one another's files when run in parallel. MinGW cross-builds compile Windows test executables, but running them requires Windows or a compatible Wine setup; Linux CTest does not automatically add an emulator.
 
-The default suite has 44 tests, including SDL application smoke tests and a real new-game/map-load run. A `SOFT3D_BUILD_APP=OFF` build has 37 tests. Coverage includes:
+The default suite has 44 tests, including SDL application smoke tests and a real new-game/map-load run. The first application smoke test deliberately omits `--resources` and runs outside the build directory, covering the executable-directory `res.spk` lookup. A `SOFT3D_BUILD_APP=OFF` build has 37 tests. Coverage includes:
 
 - native-derived fixed-point scalar conversions, reciprocal ranges, Color4 operations, Vec2/Vec3/Vec4 transforms/interpolation/normalization, quaternion conversions, matrix determinants/inversion/factories, all projection/sign variants, and project/unproject through `test_math.cpp`;
 - Plane/Ray distances and thresholds, five-plane frusta, slide arithmetic, PointCloud ownership/construction/editing/clipping, degenerate inputs, and every polygon-validation result through `test_geometry.cpp`;

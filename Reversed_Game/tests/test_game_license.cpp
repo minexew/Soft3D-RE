@@ -2,7 +2,7 @@
 #include "game/Scene.hpp"
 #include "platform/dummy/DummyServices.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
-#include "platform/linux/LinuxServices.hpp"
+#include "platform/TestServices.hpp"
 #include "soft3d/MenuDialogs.hpp"
 #include "soft3d/s3dFilePak.hpp"
 
@@ -335,7 +335,7 @@ void TestEngineAuthorizationFlow()
 
 void TestLinuxIdentityAndCancellation()
 {
-    soft3d::platform::LinuxDeviceIdentityProvider provider;
+    soft3d::platform::TestDeviceIdentityProvider provider;
     std::string identity;
     CHECK(provider.GetDeviceIdentity(identity));
     CHECK(identity == "001001000000007");

@@ -4,7 +4,7 @@
 
 namespace soft3d::platform {
 
-class LinuxDeviceIdentityProvider final : public DeviceIdentityProvider {
+class TestDeviceIdentityProvider final : public DeviceIdentityProvider {
 public:
     bool GetDeviceIdentity(std::string& identity) override
     {
@@ -13,7 +13,7 @@ public:
     }
 };
 
-class LinuxSmsSession final : public SmsSession {
+class TestSmsSession final : public SmsSession {
 public:
     bool Send(const std::u16string&, const std::u16string&) override
     {

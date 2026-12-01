@@ -1,6 +1,6 @@
 #include "game/License.hpp"
 
-#include "platform/linux/LinuxServices.hpp"
+#include "platform/TestServices.hpp"
 #include "soft3d/Endian.hpp"
 
 #include <algorithm>
@@ -133,9 +133,9 @@ void Md5Transform(uint32_t state[4], const uint8_t block[64])
 } // namespace
 
 License::License()
-    : identityProvider(std::make_shared<soft3d::platform::LinuxDeviceIdentityProvider>())
+    : identityProvider(std::make_shared<soft3d::platform::TestDeviceIdentityProvider>())
     , network(std::make_shared<soft3d::platform::UnsupportedNetworkSession>())
-    , sms(std::make_shared<soft3d::platform::LinuxSmsSession>())
+    , sms(std::make_shared<soft3d::platform::TestSmsSession>())
 {
     ResetSession();
 }

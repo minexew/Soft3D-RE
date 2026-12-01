@@ -1,6 +1,6 @@
 #include "soft3d/s3dIO.hpp"
 
-#include "platform/linux/File.hpp"
+#include "platform/File.hpp"
 
 #include <cstring>
 #include <new>

@@ -10,7 +10,7 @@ Every stage should include the corresponding Ghidra names/types/comments, Englis
 
 ### Functional foundations already present
 
-- SPK/FilePak, four-level resource cache, `Resource`, Linux file IO, logging, and wide formatting;
+- SPK/FilePak, four-level resource cache, `Resource`, Linux/Windows file IO, logging, and wide formatting;
 - SAU/WAR decoding, the 16-voice mixer, music/SFX/fade controls, positional audio, dummy audio, and SDL audio output;
 - STX loading, SBN fonts/strings and rectangle/range text, generic SDT resource/state tables, all seven dialog runtimes, key interpolation, secondary textures, and every ScreenBlitter mode;
 - SOJ/SAI resource parsing and a functional Object → Renderer → Raster → BasicShader → VID_impl path;
@@ -120,7 +120,7 @@ Therefore S3DSTY and SPL belong with the map/menu milestone, not in an unrelated
 
 **Completion**
 
-`Input.*`, `EngineClock.hpp`, Linux `SystemClock`, SDL `SdlClock`/`SdlInput`, and `test_input.cpp`/`test_sdlinput.cpp` implement and test every item. The app stubs and duplicate limiter are removed, menu selection consumes engine input, and `--show-fps` explicitly restores the base text helper. The recovered frame path has no original `DrawFPS` caller and does not update the real-FPS field; portable zero initialization is a deterministic safety choice, not a recovered FPS calculation. `s3dExit` and `s3dMemInfo` are confirmed empty class shells. Standalone `MemTotal`/`MemRemain` RAM queries were recovered separately and remain uncalled; see `symbian3rd_input.md` and `symbian3rd_debug.md`. All 16 CTest tests and an SDL `--show-fps` smoke run pass.
+`Input.*`, `EngineClock.hpp`, shared-host `SystemClock`, SDL `SdlClock`/`SdlInput`, and `test_input.cpp`/`test_sdlinput.cpp` implement and test every item. The app stubs and duplicate limiter are removed, menu selection consumes engine input, and `--show-fps` explicitly restores the base text helper. The recovered frame path has no original `DrawFPS` caller and does not update the real-FPS field; portable zero initialization is a deterministic safety choice, not a recovered FPS calculation. `s3dExit` and `s3dMemInfo` are confirmed empty class shells. Standalone `MemTotal`/`MemRemain` RAM queries were recovered separately and remain uncalled; see `symbian3rd_input.md` and `symbian3rd_debug.md`. All 16 CTest tests and an SDL `--show-fps` smoke run pass.
 
 ## Stage 5 — Generic SDT dialog behavior — complete
 
@@ -278,7 +278,7 @@ The shared BSP leaf decoding now matches ARM's direct `-child` leaf index, inclu
 
 **Completion**
 
-`Stream.*`, `Units.*`, `SimpleScript.*`, `s3dIO.*`, `s3dMemory.hpp`, `platform/linux/Memory.cpp`, `test_stream.cpp`, and the expanded `test_script.cpp` implement the recovered behavior. All seven stream classes preserve big-endian typed words, raw little-endian UTF-16 payloads, sentinel-inclusive sizes, strict bounds, growth, whole-file input, explicit buffered-file flushing, and truncating `wb` output. Portable checks reject malformed reads and zero the original indeterminate sentinel byte. `GameUnit` omits collision-enabled and consumes type separately; `VisUnit` restores resources and applies the last object's playback record to all objects. `SimpleScript` archives preserve name/shared/global/local/task/call state with working ordinal resolution. Narrow IO and shared byte-to-UTF-16 conversion are implemented, and the SDL app no longer duplicates widening. Standalone Linux RAM queries use 64-bit totals.
+`Stream.*`, `Units.*`, `SimpleScript.*`, `s3dIO.*`, `s3dMemory.hpp`, `platform/linux/Memory.cpp`, `platform/windows/Memory.cpp`, `test_stream.cpp`, and the expanded `test_script.cpp` implement the recovered behavior. All seven stream classes preserve big-endian typed words, raw little-endian UTF-16 payloads, sentinel-inclusive sizes, strict bounds, growth, whole-file input, explicit buffered-file flushing, and truncating `wb` output. Portable checks reject malformed reads and zero the original indeterminate sentinel byte. `GameUnit` omits collision-enabled and consumes type separately; `VisUnit` restores resources and applies the last object's playback record to all objects. `SimpleScript` archives preserve name/shared/global/local/task/call state with working ordinal resolution. Narrow IO and shared byte-to-UTF-16 conversion are implemented, and the SDL app no longer duplicates widening. Standalone Linux and Windows RAM queries use 64-bit totals.
 
 All 26 normal CTest tests, all 20 stdio-logging tests, and all 20 SDL-independent ASan/UBSan tests pass, as do all six standalone SOJ converter tests. Ghidra has saved stream layouts and 82 recovered function documentations, plus the corrected render-mode/external-transform fields and 0x48-byte `ObjectMaterial` layout. See `symbian3rd_streams.md` for exact layouts, addresses, original quirks, portable safety differences, and verification.
 

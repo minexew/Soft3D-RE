@@ -1,10 +1,24 @@
-#include "platform/linux/File.hpp"
+#include "platform/File.hpp"
 
 #include <string>
 
 namespace soft3d::platform {
 namespace {
 
+#ifdef _WIN32
+std::wstring Wide(const char16_t* text, bool path)
+{
+    std::wstring result;
+    for (; *text != u'\0'; ++text) {
+        wchar_t c = static_cast<wchar_t>(*text);
+        if (path && c == L'\\') {
+            c = L'/';
+        }
+        result.push_back(c);
+    }
+    return result;
+}
+#else
 std::string Narrow(const char16_t* text, bool path)
 {
     std::string result;
@@ -17,6 +31,7 @@ std::string Narrow(const char16_t* text, bool path)
     }
     return result;
 }
+#endif
 
 } // namespace
 
@@ -27,7 +42,11 @@ File::~File()
 
 bool File::Open(const char16_t* path, const char16_t* mode)
 {
+#ifdef _WIN32
+    std::FILE* opened = _wfopen(Wide(path, true).c_str(), Wide(mode, false).c_str());
+#else
     std::FILE* opened = std::fopen(Narrow(path, true).c_str(), Narrow(mode, false).c_str());
+#endif
     if (opened == nullptr) {
         handle = nullptr;
         return false;

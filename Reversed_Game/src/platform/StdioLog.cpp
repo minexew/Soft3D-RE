@@ -1,4 +1,4 @@
-#include "platform/linux/StdioLog.hpp"
+#include "platform/StdioLog.hpp"
 
 #include "soft3d/s3dIO.hpp"
 
