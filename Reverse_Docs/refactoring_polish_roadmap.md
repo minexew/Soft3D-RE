@@ -4,7 +4,7 @@
 
 This roadmap follows the completed stage-16 reconstruction. Its purpose is to turn the broad automated coverage into demonstrated gameplay correctness, complete the useful reusable Soft3D surface and remaining game-object APIs, make the source maintainable, and only then add developer and remake-oriented features.
 
-The current scheduling priority is to finish the native SDK and game-object inventories and recover their confirmed missing APIs before extensive revalidation. The reported first-room progression failure remains the first correctness scenario when behavioral validation resumes. A full human playthrough is not a substitute for auditing the portable implementation against ARM, and refactoring before that audit would make regressions difficult to attribute.
+The native SDK and game-object inventories are complete. The first-room blocker was fixed in `92e0cd7` and follow-up fixes through `d5e2fee5d`; the maintainer has completed day 1's main path under human control, but not all optional rooms/pickups or a continuous playthrough. The nearest correctness scenario is now the reproducible day-2 Bully appearance cutscene hang (D2-B001). Known graphics, persistence-format, map-2009 license-nag, and camera/control discrepancies remain open. A full human playthrough is not a substitute for auditing the portable implementation against ARM, and refactoring before that audit would make regressions difficult to attribute.
 
 The faithful configuration remains the compatibility baseline:
 
@@ -48,7 +48,7 @@ A phase is complete only when its gate is met:
 
 ---
 
-## Phase A — Reproduce, observe, and unblock the first room
+## Phase A — Freeze evidence, observe, and unblock the critical path
 
 ### Session 01 — Freeze the baseline and build the validation ledgers
 
@@ -58,13 +58,15 @@ Define a common bug packet: severity, build/resource variant, save before the fa
 
 **Exit:** one deterministic first-room failure packet, a parity-ledger template covering all source subsystems, and a content matrix covering the whole walkthrough.
 
+**Status:** Complete at `d5e2fee5d`, with the obsolete open-first-room requirement replaced by a resolved historical FR-001 packet and an active D2-B001 day-2 Bully blocker packet. `human_validation.md` freezes the build/resource baseline, maintainer-observed day-1 main-path completion, known discrepancies, common bug packet, daily continuation matrix, and whole-walkthrough/extras checklist. `portable_parity_ledger.md` covers every portable source subsystem, defines per-function dispositions, seeds the corrected first-room evidence, and routes all known open divergences. The fresh default suite passes 44/44; this does not close the recorded human-observed issues or the Phase-B parity gate.
+
 ### Session 02 — Add nonintrusive replay and coverage diagnostics
 
 Add an application-level input/event recording and replay facility with a build/version/resource identifier, initial save or new-game state, frame-indexed engine keys, and deterministic termination. Add opt-in tracing for frame, episode, map, script task/command ID, scene transition, player state, and unit creation/destruction. Add dynamic script-command coverage alongside the existing static host-call inventory.
 
 Keep diagnostics out of the default frame path unless explicitly enabled. Use unique per-run output paths. Add replay determinism tests and prove that recording disabled produces the same state/frame results as the uninstrumented baseline. Do not add an ARM emulator dependency merely for tracing; use static ARM comparison and portable traces first.
 
-**Exit:** the first-room failure can be replayed from a small artifact, and the trace identifies the last successful and first divergent script/scene/player operations.
+**Exit:** the active blocker—currently D2-B001, the day-2 Bully appearance cutscene hang—can be replayed from a small artifact, and the trace identifies the last successful and first divergent script/scene/player/enemy operations. Retain FR-SMOKE-01 as a resolved-path regression scenario rather than recreating the old first-room failure.
 
 ### Session 03 — Audit and fix the complete first-room critical path
 
@@ -73,6 +75,8 @@ Trace new-game startup through `ep0`, initial SBP loading, spawn, movement, coll
 Check nearby paths likely to share the defect: input masks, trigger bounding tests, player state transitions, script command argument order, map/door finalization, and fixed-point coordinate conversions. Do not close this session merely because a debug map jump works.
 
 **Exit:** a human can leave the first room through normal controls; the real engine-loop regression passes; all implicated native/portable functions have ledger entries.
+
+**Status:** Complete. Commit `92e0cd7` resolved the reported map-2008 startup blocker, including BSP leaf/collision transcription errors and the timed-message manager pause, and added the real `ep0` ground-movement/item-1005 pickup regression. Follow-up fixes through `d5e2fee5d` corrected ground/slide behavior, script suspension, and the document 1005 → dialog 48 → dialog 72 → control sequence. The maintainer subsequently completed day 1's main path under normal human control. Scoped native/portable evidence is recorded under FR-01–FR-07 in `portable_parity_ledger.md`; optional rooms/pickups and continuous completion remain separate human-validation work.
 
 ---
 
@@ -529,7 +533,7 @@ Add an opt-in loose-file/resource-override provider or mount layer above SPK loo
 ## Recommended execution order and review checkpoints
 
 1. **Sessions 29–34 and 34A first:** close the useful uncalled Soft3D and game-object API surfaces before extensive revalidation, so newly recovered code is audited only once. This maintainer-directed ordering supersedes the original Phase-D placement; it does not waive any phase gate.
-2. **Sessions 01–03 next:** make the first-room failure reproducible and fix it before broad behavioral work.
+2. **Sessions 01–03 complete; D2-B001 next:** the ledgers are frozen and the first-room/day-1 main-path blocker is resolved. Use Session 02's diagnostics and a scoped Session-13-priority native audit to reproduce and fix the day-2 Bully cutscene hang before broad behavioral work. Known nonblocking discrepancies remain tracked in the ledgers.
 3. **Sessions 04–21:** complete the ARM revalidation, including the APIs recovered in Phase D. Human exploratory reports may reprioritize a subsystem, but do not declare completion early.
 4. **Sessions 22–28:** prove completability and all content with humans; fix nonblocking correctness issues before structural churn.
 5. **Sessions 35–42:** perform behavior-preserving cleanup against the strengthened regression suite.
