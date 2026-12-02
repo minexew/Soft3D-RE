@@ -1,10 +1,12 @@
 #include "soft3d/Color.hpp"
 #include "soft3d/Fixed.hpp"
+#include "soft3d/Endian.hpp"
 
 #include <cstdint>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <vector>
 
 namespace {
 
@@ -273,6 +275,43 @@ void TestColors()
     color = {0, 0x4000, 0x8000, 0xc000};
     color = soft3d::Color4Lerp(color, {one, 0xc000, 0, 0x4000}, 0x8000);
     CHECK_VEC4(color, {0x8000, 0x8000, 0x4000, 0x8000});
+
+    color = {-1, 0x8000, 0x10001, 0x20000};
+    CHECK(&soft3d::Color4ClampRGB(color) == &color);
+    CHECK_VEC4(color, {0, 0x8000, one, 0x20000});
+    soft3d::Color4 output{1, 2, 3, 0x12345};
+    const soft3d::Color4 input{0, 0x8000, one, 0x20000};
+    CHECK(&soft3d::Color4NegateRGB(output, input) == &output);
+    CHECK_VEC4(output, {one, 0x8000, 0, 0x12345});
+    soft3d::Color4AdjustContrastRGB(output, {0, 0x4000, 0xc000, 0x4000}, 0x20000);
+    CHECK_VEC4(output, {0, 0, one, 0x12345});
+    soft3d::Color4AdjustSaturation(output, {one, 0, 0, 0x20000}, 0);
+    CHECK_VEC4(output, {0x3666, 0x3666, 0x3666, one});
+    output.w = 0x12345;
+    soft3d::Color4AdjustSaturationRGB(output, {0, one, 0, 0x20000}, 0);
+    CHECK_VEC4(output, {0xb724, 0xb724, 0xb724, 0x12345});
+    output.w = 0x23456;
+    soft3d::Color4LerpRGB(output, {0, 0x4000, 0x8000, 0xc000},
+                          {one, 0xc000, 0, 0x4000}, 0x8000);
+    CHECK_VEC4(output, {0x8000, 0x8000, 0x4000, 0x23456});
+
+    CHECK(soft3d::PackRgb565(0xff, 0xff, 0xff) == 0xffff);
+    CHECK(soft3d::PackRgb565(0x100, 0x100, 0x100) == 0);
+    CHECK(soft3d::PackRgb565(0x123, 0x145, 0x167) == 0x222c);
+    CHECK(soft3d::ExpandRgb565(0) == 0);
+    CHECK(soft3d::ExpandRgb565(0xffff) == 0xf8fcf8);
+    CHECK(soft3d::ExpandRgb565(0x07e0) == 0xfc00);
+}
+
+void TestEndian()
+{
+    const uint8_t bytes[] = {0x80, 0x01, 0x23, 0x45};
+    CHECK(soft3d::Read16BE(bytes) == 0x8001);
+    CHECK(soft3d::Read32BE(bytes) == 0x80012345U);
+    CHECK(soft3d::Read32LE(bytes) == 0x45230180U);
+    std::vector<uint8_t> output{0x5a};
+    soft3d::Append16BE(output, 0x8001);
+    CHECK(output == std::vector<uint8_t>({0x5a, 0x80, 0x01}));
 }
 
 soft3d::Matrix4 MakeTransform()
@@ -295,6 +334,30 @@ void TestVec2AndVec3()
     CHECK_VEC2(soft3d::Normalize(soft3d::Vec2{3 * one, 4 * one}), {39324, 52432});
     CHECK_VEC2(soft3d::Normalize(soft3d::Vec2{0, 0}), {0, 0});
     CHECK(soft3d::SquaredLength(soft3d::Vec2{0x70000000, 0x70000000}) == 0);
+
+    const soft3d::Vec3 first{one, 2 * one, 3 * one};
+    const soft3d::Vec3 second{4 * one, 5 * one, 6 * one};
+    CHECK_VEC3(soft3d::Add(first, second), {5 * one, 7 * one, 9 * one});
+    CHECK_VEC3(soft3d::Subtract(first, second), {-3 * one, -3 * one, -3 * one});
+    CHECK_VEC3(soft3d::Scale(first, 0x8000), {0x8000, one, 0x18000});
+    CHECK(soft3d::Dot(first, second) == 32 * one);
+    CHECK(soft3d::SquaredLength(first) == 14 * one);
+    CHECK(soft3d::Length(soft3d::Vec3{3 * one, 4 * one, 0}) == 5 * one);
+    CHECK_VEC3(soft3d::Normalize(soft3d::Vec3{3 * one, 4 * one, 0}), {39324, 52432, 0});
+    CHECK_VEC3(soft3d::Cross(soft3d::Vec3{one, 0, 0}, soft3d::Vec3{0, one, 0}),
+               {0, 0, one});
+#ifdef SOFT3D_TRIG_USE_MATH
+    constexpr soft3d::Fixed trigOne = one;
+#else
+    constexpr soft3d::Fixed trigOne = 65535;
+#endif
+    CHECK_VEC3(soft3d::RotateX(soft3d::Vec3{0, one, 0}, 0x800), {0, 0, trigOne});
+    CHECK_VEC3(soft3d::RotateY(soft3d::Vec3{0, 0, one}, 0x800), {trigOne, 0, 0});
+    CHECK_VEC3(soft3d::RotateZ(soft3d::Vec3{one, 0, 0}, 0x800), {0, trigOne, 0});
+#ifndef SOFT3D_TRIG_USE_MATH
+    CHECK_VEC3(soft3d::Rotate(first, 0x1234, static_cast<uint16_t>(0xfedc), 0x2222),
+               {-72702, 186400, -141769});
+#endif
 
     soft3d::Matrix4 matrix = MakeTransform();
     soft3d::Vec2 vector2{0x8000, 0x4000};
@@ -328,6 +391,7 @@ void TestVec2AndVec3()
 
     matrix = MakeTransform();
     const soft3d::Vec3 vector3{0x8000, 0x4000, 0x2000};
+    CHECK_VEC3(soft3d::Transform(matrix, vector3), {0x5e000, 0xb4000, 0x1e000});
     CHECK_VEC3(soft3d::TransformDirection(matrix, vector3), {0x1e000, 0x44000, 0xe000});
     CHECK_VEC3(soft3d::TransformPerspective(matrix, vector3), {0x5e000, 0xb4000, 0x1e000});
     matrix.values[15] = 0x20000;
@@ -385,6 +449,16 @@ void TestMatrixCore()
     soft3d::Matrix4 matrix = values;
     CHECK(&soft3d::ScaleMatrix(matrix, 2 * one, 3 * one, 4 * one) == &matrix);
     CHECK_MATRIX(matrix, {2, 6, 12, 4, 10, 18, 28, 8, 18, 30, 44, 12, 26, 42, 60, 16});
+    CHECK_MATRIX(soft3d::Transpose(values),
+                 {1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16});
+    soft3d::Matrix4 transpose3;
+    CHECK(&soft3d::Transpose3x3(transpose3, values) == &transpose3);
+    CHECK_MATRIX(transpose3, {1, 5, 9, 4, 2, 6, 10, 8,
+                              3, 7, 11, 12, 13, 14, 15, 16});
+    matrix = values;
+    CHECK(&soft3d::Transpose3x3(matrix, matrix) == &matrix);
+    CHECK_MATRIX(matrix, {1, 5, 9, 4, 2, 6, 10, 14,
+                          3, 7, 11, 12, 13, 8, 15, 16});
 
 #ifdef SOFT3D_TRIG_USE_MATH
     constexpr soft3d::Fixed trigOne = one;
@@ -430,6 +504,13 @@ void TestMatrixCore()
         soft3d::ScaleMatrix(2 * one, 2 * one, 2 * one), soft3d::TranslationMatrix(one, 0, 0));
     CHECK_VEC3(soft3d::Transform(translatedScale, soft3d::Vec3{one, 0, 0}), {4 * one, 0, 0});
     CHECK_VEC3(soft3d::Transform(scaledTranslation, soft3d::Vec3{one, 0, 0}), {3 * one, 0, 0});
+    CHECK_MATRIX(soft3d::LookAt({0, 0, 0}, {0, 0, one}, {0, one, 0}),
+                 {one, 0, 0, 0, 0, one, 0, 0, 0, 0, one, 0, 0, 0, 0, one});
+    CHECK_MATRIX(soft3d::LookAtNegativeZ({0, 0, 0}, {0, 0, one}, {0, one, 0}),
+                 {-one, 0, 0, 0, 0, one, 0, 0, 0, 0, -one, 0, 0, 0, 0, one});
+    CHECK_MATRIX(soft3d::LookAt({0, 0, 0}, {0, 0, one}, {-0x4000, -one, 0}),
+                 {-63488, -15872, 0, 0, 15872, -63488, 0, 0,
+                  0, 0, one, 0, 0, 0, 0, one});
 
     soft3d::Matrix4 general;
     general.values = {2 * one, 0, 0, 0, one, 3 * one, 0, 0,
@@ -451,6 +532,13 @@ void TestMatrixCore()
                  {one, 0, 0, 0, 0, 0, 0, 0, 0, 0, one, 0, 0, 2 * one, 0, one});
     CHECK_MATRIX(soft3d::QuaternionToMatrix({one, 0, 0, 0}),
                  {one, 0, 0, 0, 0, -one, 0, 0, 0, 0, -one, 0, 0, 0, 0, one});
+    CHECK_MATRIX(soft3d::QuaternionRotationMatrix({0, 0, 0, 2 * one}),
+                 {4 * one, 0, 0, 0, 0, 4 * one, 0, 0, 0, 0, 4 * one, 0, 0, 0, 0, 4 * one});
+    matrix = soft3d::MatrixFromValues(1, 2, 3, 4, 5, 6, 7, 8,
+                                      9, 10, 11, 12, 13, 14, 15, 16);
+    CHECK(&soft3d::RotateQuaternion(matrix, {0, 0, 0, 2 * one}) == &matrix);
+    CHECK_MATRIX(matrix, {4, 8, 12, 16, 20, 24, 28, 32,
+                          36, 40, 44, 48, 13, 14, 15, 64});
 }
 
 void TestProjectionMatrices()
@@ -470,6 +558,9 @@ void TestProjectionMatrices()
                   0, -0x8000, -0x4000, one});
     CHECK_MATRIX(soft3d::PerspectiveTanMatrix(0x800, 2 * one, one, 5 * one),
                  {0x8000, 0, 0, 0, 0, one, 0, 0, 0, 0, -0x14000, -one,
+                  0, 0, -0x14000, 0});
+    CHECK_MATRIX(soft3d::PerspectiveTanMatrixPositiveDepth(0x800, 2 * one, one, 5 * one),
+                 {0x8000, 0, 0, 0, 0, one, 0, 0, 0, 0, 0x14000, one,
                   0, 0, -0x14000, 0});
     CHECK_MATRIX(soft3d::PerspectiveMatrix(4 * one, 2 * one, one, 5 * one),
                  {0x8000, 0, 0, 0, 0, one, 0, 0, 0, 0, 0x14000, one,
@@ -496,15 +587,15 @@ void TestProjectionTransforms()
     CHECK_VEC4(soft3d::TransformVec4(translation, {one, 2 * one, 3 * one, 2 * one}),
                {3 * one, 6 * one, 9 * one, 2 * one});
     CHECK_VEC4(soft3d::TransformInverse(translation, {one, 2 * one, 3 * one, one}),
-               {0, 0, 0, one});
+               {one, 2 * one, 3 * one, -13 * one});
     CHECK_VEC3(soft3d::Project({one, 2 * one, 3 * one}, identity, identity, identity, identity),
-               {one, 2 * one, 3 * one});
+               {0, 0, 0});
     CHECK_VEC3(soft3d::Project({0, 0, 0}, translation, translation, identity, identity),
-               {2 * one, 4 * one, 6 * one});
+               {0, 0, 0});
     CHECK_VEC3(soft3d::Unproject(soft3d::Project({one, 2 * one, 3 * one},
                                                  translation, translation, identity, identity),
                                  translation, translation, identity, identity),
-               {one, 2 * one, 3 * one});
+               {-2 * one, -4 * one, -6 * one});
     soft3d::Matrix4 zero;
     CHECK_VEC3(soft3d::Project({one, 2 * one, 3 * one}, zero, identity, identity, identity),
                {0, 0, 0});
@@ -514,7 +605,7 @@ void TestProjectionTransforms()
     const soft3d::Matrix4 projection = soft3d::PerspectiveMatrix(2 * one, 2 * one, one, 5 * one);
     const soft3d::Matrix4 viewport = soft3d::ViewportMatrix(0, 0, 320, 240, 0, one);
     CHECK_VEC3(soft3d::Project({0, 0, 2 * one}, identity, identity, projection, viewport),
-               {0xa00000, 0x780000, 0xa000});
+               {0xa00000, 0x780000, 0x14000});
 }
 
 void TestVec4()
@@ -632,6 +723,7 @@ int main()
     try {
         TestScalars();
         TestColors();
+        TestEndian();
         TestVec2AndVec3();
         TestMatrixCore();
         TestProjectionMatrices();

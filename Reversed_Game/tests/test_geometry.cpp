@@ -37,6 +37,36 @@ void CheckPoints(const soft3d::PointCloud& actual, const std::vector<soft3d::Vec
 
 constexpr soft3d::Fixed one = soft3d::fixedOne;
 
+void TestObjectBounds()
+{
+    soft3d::ObjectBounds bounds = soft3d::Bounds(
+        {3 * one, -4 * one, 5 * one}, {-2 * one, 6 * one, -7 * one});
+    CHECK_VEC3(bounds.minimum, {3 * one, -4 * one, 5 * one});
+    CHECK_VEC3(bounds.maximum, {-2 * one, 6 * one, -7 * one});
+    soft3d::ResetBounds(bounds);
+    CHECK_VEC3(bounds.minimum, {0x270f0000, 0x270f0000, 0x270f0000});
+    CHECK_VEC3(bounds.maximum, {static_cast<soft3d::Fixed>(0xd8f10000),
+                                static_cast<soft3d::Fixed>(0xd8f10000),
+                                static_cast<soft3d::Fixed>(0xd8f10000)});
+    soft3d::Expand(bounds, {one, 2 * one, 3 * one});
+    CHECK_VEC3(bounds.minimum, {one, 2 * one, 3 * one});
+    CHECK_VEC3(bounds.maximum, {one, 2 * one, 3 * one});
+    CHECK_VEC3(soft3d::Center(soft3d::ObjectBounds{{1, 3, 5}, {2, 4, 6}}), {1, 3, 5});
+
+    const soft3d::ObjectBounds unit{{-one, -one, -one}, {one, one, one}};
+    CHECK(soft3d::Contains(unit, {one, -one, one}));
+    CHECK(!soft3d::Contains(unit, {one + 1, 0, 0}));
+    CHECK(soft3d::Overlaps(unit, {{one, -one, -one}, {2 * one, one, one}}));
+    CHECK(!soft3d::Overlaps(unit, {{one + 1, -one, -one}, {2 * one, one, one}}));
+    const soft3d::ObjectBounds translated = soft3d::Translate(unit, {one, 2 * one, 3 * one});
+    CHECK_VEC3(translated.minimum, {0, one, 2 * one});
+    CHECK_VEC3(translated.maximum, {2 * one, 3 * one, 4 * one});
+    CHECK(soft3d::SegmentHitsBounds({-2 * one, 0, 0}, {2 * one, 0, 0}, unit));
+    CHECK(soft3d::SegmentHitsBounds({0, 0, 0}, {0, 0, 0}, unit));
+    CHECK(!soft3d::SegmentHitsBounds({-2 * one, 2 * one, 0}, {2 * one, 2 * one, 0}, unit));
+    CHECK(!soft3d::SegmentHitsBounds({2 * one, 0, 0}, {2 * one, 0, 0}, unit));
+}
+
 void TestPlanesAndRays()
 {
     const soft3d::Plane plane{{one, 0, 0}, -2 * one};
@@ -157,8 +187,10 @@ void TestPointCloudConstruction()
     CHECK_VEC3(bounds.maximum, {2 * one, 3 * one, 0});
     const soft3d::PointCloud empty;
     const soft3d::ObjectBounds emptyBounds = empty.Bounds();
-    CHECK(emptyBounds.minimum.x == std::numeric_limits<int32_t>::max());
-    CHECK(emptyBounds.maximum.x == std::numeric_limits<int32_t>::min());
+    CHECK_VEC3(emptyBounds.minimum, {0x270f0000, 0x270f0000, 0x270f0000});
+    CHECK_VEC3(emptyBounds.maximum, {static_cast<soft3d::Fixed>(0xd8f10000),
+                                    static_cast<soft3d::Fixed>(0xd8f10000),
+                                    static_cast<soft3d::Fixed>(0xd8f10000)});
     CHECK_VEC3(empty.Center(), {0, 0, 0});
     CHECK_VEC3(empty.GetPlane().normal, {0, 0, 0});
     const soft3d::PointCloud average({{one, 0, 0}, {0, 0, 0}, {0, 0, 0}});
@@ -235,6 +267,7 @@ void TestPointCloudValidation()
 int main()
 {
     try {
+        TestObjectBounds();
         TestPlanesAndRays();
         TestFrustum();
         TestPointCloudConstruction();

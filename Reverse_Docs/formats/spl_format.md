@@ -5,7 +5,9 @@
 SPL contains a counted sequence of general degree-N Bezier camera-path records.
 `LoadSplCameraResource` (`0x00085ecc`) reads a FilePak entry, constructs a temporary curve, parses
 each record with `BezierCurve3_Parse` (`0x00084c30`), and appends a deep copy to a
-`CameraPathCollection`. Its open-error log identifies `BezierCurve3::LoadFromPak`.
+`CameraPathCollection`. Its open-error log identifies `BezierCurve3::LoadFromPak`. Native Parse
+returns a boolean and the native loader returns `void`; portable checked parsing/loading APIs return
+`result` error codes instead, without changing valid payload contents.
 
 ```text
 s32 recordCount
@@ -75,8 +77,10 @@ and shifts the integer quotient left 16.
 ## Curve evaluation
 
 `BezierCurve3_Evaluate` (`0x000854e4`), `BezierCurve3_EvaluateDerivative` (`0x00085738`), and
-`BezierCurve3_EvaluateSecondDerivative` (`0x00085994`) use the same fixed-point recurrence. Time is
-clamped to `[0, 1]`. For control points `P`, degree `N`, and binomial matrix `C`:
+`BezierCurve3_EvaluateSecondDerivative` (`0x00085994`) use the same fixed-point recurrence. These
+three curve evaluators do **not** clamp time; negative and greater-than-one inputs extrapolate.
+Collection-level path selection clamps global and local time separately. For control points `P`,
+degree `N`, and binomial matrix `C`:
 
 ```text
 oneMinusTime = 1 - time
@@ -148,9 +152,12 @@ control-polygon lengths sum to 14,714,880 fixed-point units. The eleven cumulati
 The original editing helpers are now represented in the portable API even though menu playback does
 not call them. `BezierCurve3_Refine` (`0x00085c00`) performs degree elevation: a degree-N curve
 becomes degree N+1, endpoints are retained, and each interior point is `old[i-1] * i/(N+1) + old[i]
-* (N+1-i)/(N+1)` using fixed-point arithmetic. A segment-count constructor, collection copy, and
-`CameraPathCollection_Reset` (`0x00086f24`) complete the storage lifecycle; reset leaves capacity
-zero until the caller supplies a new collection.
+* (N+1-i)/(N+1)` using fixed-point arithmetic. `BezierCurve3_Reset` (`0x00084b10`) releases and
+nulls all storage pointers but deliberately retains `pointCount` and `segmentCount`; portable
+storage is empty while those counts remain observable. Its evaluation guards return zero instead of
+performing the native null-pointer access after reset. A segment-count constructor, collection
+copy, and `CameraPathCollection_Reset` (`0x00086f24`) complete the storage lifecycle; collection
+reset leaves capacity zero until the caller supplies a new collection.
 
 - `CameraPathCollection_RemoveLast` (`0x00086eac`) removes a nonempty final curve and rebuilds
   timing;
@@ -183,8 +190,13 @@ cameraUp = forward × right
 translation = (-dot(right, position), -dot(cameraUp, position), -dot(forward, position))
 ```
 
-Very small right-vector components are shifted left eight bits before normalization. The matrix
-stores right, up, and forward as successive rows, with final row `(0, 0, 0, 1)`.
+If all three **raw signed** right-vector components are `<= 0x4000`, they are shifted left eight
+bits before normalization. There is no absolute-value test: any negative component satisfies the
+comparison, and the subsequent wrapping shift is intentional. The matrix stores right, up, and
+forward as successive rows, with final row `(0, 0, 0, 1)`. Native `Camera_SetLookAt` does not
+compute roll or update the renderer; `Camera_UpdateRoll` (`0x000fcf48`) performs those steps. The
+portable `Camera::SetLookAt` combines the operations for its callers, while `UpdateRoll` retains the
+same resulting state.
 
 The original defaults are angle `0x400`, near 1.0, and far 140.0. The screen descriptor stores
 `aspect = width / height`. The constructor and setter have a confirmed arithmetic inconsistency:
@@ -214,12 +226,15 @@ to the renderer. Tests cover the separate aspect field, ignored near/far argumen
 viewport origins, and renderer propagation.
 
 Forward scales are `width / (2 * tan(verticalAngle / 2))` and `height / (2 * tan(angle / 2))`;
-inverse scales are the corresponding reciprocals in fixed point. The tangent table begins at
-`0x001a2084`, has 2049 entries, and uses the angle bit `0x800` for sign symmetry. Ordinary entries
+inverse scales are the corresponding reciprocals in fixed point. Both half angles are formed by a
+signed arithmetic right shift before narrowing to the 16-bit tangent index; high-bit angles therefore
+differ from an unsigned-cast-then-shift implementation. The tangent table begins at `0x001a2084`, has
+2049 entries, and uses the angle bit `0x800` for sign symmetry. Ordinary entries
 are truncated fixed-point tangents; the 45-degree entry is exactly `0x10000`, and the final entry is
 `0x7fffffff`.
 
-The perspective matrix uses:
+The perspective matrix uses the positive-depth tangent/aspect factory at `0x001223ac`, recovered as
+`PerspectiveTanMatrixPositiveDepth`. It is distinct from the negative-depth body at `0x00122674`:
 
 ```text
 scaleY = 1 / tan(angle / 2)
@@ -316,19 +331,18 @@ implement the recovered path. `tests/test_spl.cpp` verifies:
 
 - all 11 real records, fixed-point knots, binomial coefficients, differences, position/derivative
   samples, chord lengths, and cumulative times;
-- synthetic linear evaluation, empty collections, malformed counts, inconsistent counts, truncation,
-  trailing data, and deep-copy ownership;
+- synthetic linear evaluation and extrapolation, Reset's retained counts/empty storage, empty
+  collections, malformed counts, inconsistent counts, truncation, trailing data, and deep-copy
+  ownership;
 - exact default projection values, look-at translation, all `DummySpot` accessors, 136-unit time
   steps, smoothing, endpoint clamping and wrapping, completion, and the original start-position
   polarity with a nonzero path origin;
 - 484 complete real-menu frames through `GameEngine` and dummy video, including camera movement,
-  exact visible BSP face counts, corrected map-model pixels, 73,555 depth-covered pixels in the
-  first frame, presentation, the reported 3–5 second cabinet interval, and two submitted models
-  after wrapping into the second round.
+  exact visible BSP face counts, raw and presented pixel hashes, the reported 3–5 second cabinet
+  interval, and two submitted models after wrapping into the second round.
 
-Exact raw/presented hashes are `0x9be83101`/`0x3593f585` for the first menu frame,
-`0x694445cc`/`0x6ce41fad` for the second, and `0xff34b1b9`/`0x68f2b585` for frame 120. Frames 52 and
+Exact raw/presented hashes are `0xe6fc5c9c`/`0x76a1da3d` for the first menu frame,
+`0xa72684af`/`0x503025e5` for the second, and `0x1154db35`/`0x4b50e735` for frame 120. Frames 52 and
 86 select 61 and 51 faces respectively and each submits three models; frame 484 selects 44 faces and
-submits two models. The fixed-camera regression uses raw/presented hashes
-`0x9919103f`/`0x566dc515`. These values include the corrected leaf mapping, near-child traversal,
-two-phase face marking, frustum masks, and direct map-model axis columns.
+submits two models. Native differential checks also parse the complete real `1000.spl`, rebuild every
+curve and timing array, and compare 60 curve objects plus 40 editable collections.

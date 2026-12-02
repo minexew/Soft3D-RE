@@ -60,8 +60,9 @@ inline bool SegmentHitsBounds(const Vec3& start, const Vec3& end, const ObjectBo
 
 inline void ResetBounds(ObjectBounds& bounds)
 {
-    bounds.minimum = {INT32_MAX, INT32_MAX, INT32_MAX};
-    bounds.maximum = {INT32_MIN, INT32_MIN, INT32_MIN};
+    bounds.minimum = {0x270f0000, 0x270f0000, 0x270f0000};
+    bounds.maximum = {static_cast<Fixed>(0xd8f10000), static_cast<Fixed>(0xd8f10000),
+                      static_cast<Fixed>(0xd8f10000)};
 }
 
 inline void Expand(ObjectBounds& bounds, const Vec3& point)
@@ -76,10 +77,7 @@ inline void Expand(ObjectBounds& bounds, const Vec3& point)
 
 inline ObjectBounds Bounds(const Vec3& minimum, const Vec3& maximum)
 {
-    return {Vec3{std::min(minimum.x, maximum.x), std::min(minimum.y, maximum.y),
-                 std::min(minimum.z, maximum.z)},
-            Vec3{std::max(minimum.x, maximum.x), std::max(minimum.y, maximum.y),
-                 std::max(minimum.z, maximum.z)}};
+    return {minimum, maximum};
 }
 
 inline Vec3 Center(const ObjectBounds& bounds)

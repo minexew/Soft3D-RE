@@ -126,10 +126,14 @@ inventory is already closed.
 **Exit:** every current scalar fixed-point helper has native evidence and exhaustive practical
 boundary coverage; host-math remains an explicitly nonfaithful variant.
 
-**Status:** The current scalar helpers have ARM-derived entries in `portable_parity_ledger.md`, with
-native divider, shift-count, and signed-angle corrections plus the full validation matrix. Two
-imported-runtime zero-divisor outcomes remain explicitly unresolved and bookmarked; no gameplay issue
-is claimed fixed by this scoped audit.
+**Status:** P04-A/P04-B scoped audits are complete. Beyond the scalar corrections, six missing
+RGB/RGBA color operations and five missing matrix operations were recovered; LookAt, inverse
+transform, Project W, bounds construction/sentinels, Bezier extrapolation/Reset, and Camera high-bit
+half-angle behavior were corrected. The full serial matrix passed: 44/44 default, 37/37 core, 44/44
+STDIO, 44/44 host-math, 44/44 WAR, 37/37 ASan/UBSan, 23/23 applicable English-layout tests, and 6/6
+SOJ plus 8/8 S3DTEX Python tests. Three imported-runtime branches remain explicitly unresolved and
+bookmarked: two zero-divisor outcomes and malformed nonfinite/out-of-range SPL float conversion. No
+human-observed issue is claimed closed; the broader camera symptom still requires human retest.
 
 ### Base IO, streams, archives, resources, and images
 

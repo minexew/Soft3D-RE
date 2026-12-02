@@ -84,8 +84,6 @@ BezierCurve3::BezierCurve3(const std::vector<Vec3>& controlPoints)
 void BezierCurve3::Reset()
 {
     points.clear();
-    pointCount = 0;
-    segmentCount = 0;
     coefficientMatrix.clear();
     firstDifferences.clear();
     secondDifferences.clear();
@@ -138,7 +136,6 @@ void BezierCurve3::Rebuild()
 Vec3 BezierCurve3::Evaluate(const std::vector<Vec3>& controlPoints, int32_t degree,
                             Fixed scale, Fixed time) const
 {
-    time = ClampTime(time);
     const Fixed oneMinusTime = SubtractFixed(fixedOne, time);
     Fixed power = time;
     Vec3 output = Scale(controlPoints[0], oneMinusTime);
@@ -163,7 +160,8 @@ Vec3 BezierCurve3::Evaluate(Fixed time) const
 
 Vec3 BezierCurve3::EvaluateDerivative(Fixed time) const
 {
-    if (segmentCount < 1) {
+    if (segmentCount < 1 || firstDifferences.size() != static_cast<std::size_t>(segmentCount) ||
+        coefficientMatrix.size() != static_cast<std::size_t>(pointCount) * pointCount) {
         return {};
     }
     return Evaluate(firstDifferences, segmentCount - 1, ShiftLeftFixed(segmentCount, 16), time);
@@ -171,7 +169,8 @@ Vec3 BezierCurve3::EvaluateDerivative(Fixed time) const
 
 Vec3 BezierCurve3::EvaluateSecondDerivative(Fixed time) const
 {
-    if (segmentCount < 2) {
+    if (segmentCount < 2 || secondDifferences.size() != static_cast<std::size_t>(segmentCount - 1) ||
+        coefficientMatrix.size() != static_cast<std::size_t>(pointCount) * pointCount) {
         return {};
     }
     const Fixed scale = ShiftLeftFixed(segmentCount * (segmentCount - 1), 16);

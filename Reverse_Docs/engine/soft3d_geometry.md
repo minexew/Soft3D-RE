@@ -29,8 +29,12 @@ class PointCloud {
 
 The corresponding native layouts are 16 bytes for `Plane`, 24 bytes for `Ray`, and an 8-byte
 count/pointer pair for `PointCloud`. Ghidra contains these structures and corrected prototypes.
-Plane distance is `dot(normal, point) + distance` (`0x00081298`). `PlaneFromPointNormal`
-(`0x0012ac38`) stores the supplied normal and `-dot(point, normal)`.
+`Bounds(minimum, maximum)` and native `ObjectBounds_Set` (`0x0006df60`) store the supplied vectors
+directly without sorting their components. `ResetBounds`/`ObjectBounds_Invalid` (`0x00126968`) uses
+`+0x270f0000` for every minimum component and `-0x270f0000` for every maximum component, not the
+host `INT32_MAX`/`INT32_MIN` sentinels. Plane distance is `dot(normal, point) + distance`
+(`0x00081298`). `PlaneFromPointNormal` (`0x0012ac38`) stores the supplied normal and
+`-dot(point, normal)`.
 
 ## Matrix operations
 
@@ -46,8 +50,10 @@ Plane distance is `dot(normal, point) + distance` (`0x00081298`). `PlaneFromPoin
   input when `abs(determinant) < 0x28f`; otherwise it computes only the upper-left nine outputs. The
   portable value return deterministically zero-initializes the other seven entries instead of
   exposing uninitialized native output storage.
-- `Transpose` also covers `0x0011bbac`, which is a transpose with in-place swaps, not the
-  matrix-assignment function previously recorded in the inventory.
+- `Transpose` maps the full 4x4 body at `0x0011b874`. `Transpose3x3` is the distinct body at
+  `0x0011bbac`: separate output transposes only the upper-left nine entries and preserves the other
+  seven. Its in-place branch transposes those nine entries but additionally swaps entries 7 and 13;
+  the extra swap is intentional bug-for-bug behavior.
 
 Factory and mutation pairs preserve native argument order and per-element rounding:
 
@@ -64,11 +70,18 @@ Factory and mutation pairs preserve native argument order and per-element roundi
 | `PlaneProjectionMatrix` | `0x00123820` | `I - coefficients * normal` outer-product form, including translation from coefficient `w`; not a rotation-axis factory. |
 | `ReflectionMatrix` | `0x00123bf4` | `I - 2*n*n^T`, translation `-2*d*n`. |
 | `MatrixFromValues` | `0x00123f80` | Assigns 16 scalar arguments in increasing native index order. |
-| `QuaternionToMatrix` | `0x0012c47c` | Native doubled-product quaternion conversion with homogeneous final row/column. |
+| `QuaternionToMatrix` | `0x0012c47c` | Unit-oriented doubled-product conversion with homogeneous final row/column. |
+| `QuaternionRotationMatrix`, `RotateQuaternion` | `0x00120c50`, `0x00120344` | General squared-norm quaternion matrix, opposite skew signs, `m[15]=x²+y²+z²+w²`; mutation updates the first three columns across four rows, preserves translation XYZ, and scales entry 15. |
 
 `Multiply` retains its existing 64-bit product accumulation per output. The recovered in-place
 rotation functions instead perform individual fixed multiplies and adds, so they must not be
 replaced by `Multiply` when exact truncation matters.
+
+`LookAt` maps `0x0012116c`: forward is `normalize(target-position)`. Its fallback tests each raw
+signed right-vector component against `<= 0x4000` without taking an absolute value, then shifts all
+three left eight bits before normalization. `LookAtNegativeZ` maps the separate `0x001214b8` body:
+forward is `normalize(position-target)` and there is no fallback. The two conventions are not
+interchangeable.
 
 ## Projection, viewport, and homogeneous transforms
 
@@ -80,6 +93,7 @@ The sign variants are observably different and remain separate portable APIs:
 | `0x00121a08` | `OrthographicMatrixNegativeDepth` | `1/(near-far)`, translation `near*depth`. |
 | `0x00121cc8` | `OrthographicBoundsMatrix` | Off-center orthographic XY terms with `-2` numerators and positive far-minus-near depth. |
 | `0x00122040` | `OrthographicBoundsMatrixNegativeDepth` | Same bounded XY construction, distinct negative-depth terms. |
+| `0x001223ac` | `PerspectiveTanMatrixPositiveDepth` | Camera convention: reciprocal tangent half-angle, aspect division, `m[11]=1`, `far/(far-near)`, translation `-near*depth`. |
 | `0x00122674` | `PerspectiveTanMatrix` | Reciprocal tangent half-angle, aspect division, `m[11]=-1`, `far/(near-far)`, translation `near*depth`. |
 | `0x00122930` | `PerspectiveMatrix` | `2*near/width`, `2*near/height`, `far/(far-near)`, `m[11]=1`, translation `-near*depth`. |
 | `0x00122bf0` | `PerspectiveMatrixNegativeDepth` | Distinct negative depth/w convention; not a compiled duplicate. |
@@ -88,13 +102,16 @@ The sign variants are observably different and remain separate portable APIs:
 | `0x00123564` | `ViewportMatrix` | Actual viewport mapping. Integer half-width/height truncate before fixed conversion; `m[10]=far-near` is not rescaled. |
 
 Zero spans retain `FixedDivide`'s zero result. `TransformVec4` (`0x00127678`) computes all four
-homogeneous outputs, while `TransformInverse` (`0x00130414`) first applies the full native inverse.
+homogeneous outputs with strided native rows. `TransformInverse` (`0x00130414`) first applies the
+full native inverse, but then uses **contiguous** inverse entries 0–3 for output X, 4–7 for Y, 8–11
+for Z, and 12–15 for W. It must not delegate to `TransformVec4`.
 
-`Project` (`0x00128f50`) converts the input to `(x,y,z,1)`, applies world/view/projection, divides
-XYZ by computed `w`, and then applies the affine viewport transform. `Unproject` (`0x0012907c`)
-applies affine inverse viewport/projection/view/world transforms in that order. It does **not**
-perform a final homogeneous divide; portable code preserves that limitation rather than advertising
-a general perspective round trip.
+`Project` (`0x00128f50`) converts the input through `Vec4_FromVec3` (`0x000e7980`) to `(x,y,z,0)`,
+not `(x,y,z,1)`. It applies world/view/projection, divides XYZ by computed `w`, and then applies the
+affine viewport transform. Identity matrices therefore return zero through `FixedDivide(1,0)`, and
+ordinary affine Project/Unproject round trips are not expected. `Unproject` (`0x0012907c`) applies
+affine inverse viewport/projection/view/world transforms in that order and performs no final
+homogeneous divide.
 
 ## Ray, plane, frustum, and slide operations
 
@@ -164,12 +181,15 @@ only newly exposed unused APIs; reachable gameplay call sites were not rerouted.
 ## Verification
 
 `test_math.cpp` checks exact determinant/inverse entries, singular behavior, identity and
-composition order, every rotation/factory family, all projection/sign variants, zero spans, odd
-viewport dimensions, reflection/projection construction, Vec4/inverse transforms, identity and
-affine project/unproject, zero `w`, and a directed perspective projection.
+composition order, full and alias-dependent 3x3 transposes, unit/general quaternion matrices, both
+look-at conventions and the signed fallback, every rotation/factory family, all projection/sign
+variants, zero spans, odd viewport dimensions, reflection/projection construction, contiguous-row
+inverse transforms, Project's initial zero W, deliberate non-round-tripping affine examples, and a
+directed perspective projection.
 
-`test_geometry.cpp` checks plane/ray thresholds and optional outputs, behind/parallel rays, the
-nested-root and slide quirks, each frustum plane and boundary, every dominant plane-quad axis,
-deep/reversed ownership, allocation reuse, winding/area/bounds/center, empty/degenerate clouds,
-repeated optimization, all classifications, exact clip order and inside/outside/on-plane results,
-and every validation result 0 through 6.
+`test_geometry.cpp` checks direct/reversed bounds storage, exact invalid sentinels,
+inclusive/touching comparisons, center rounding and segment hits, plane/ray thresholds and optional
+outputs, behind/parallel rays, the nested-root and slide quirks, each frustum plane and boundary,
+every dominant plane-quad axis, deep/reversed ownership, allocation reuse,
+winding/area/bounds/center, empty/degenerate clouds, repeated optimization, all classifications,
+exact clip order and inside/outside/on-plane results, and every validation result 0 through 6.

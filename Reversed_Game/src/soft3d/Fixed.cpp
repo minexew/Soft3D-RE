@@ -598,11 +598,26 @@ Matrix4 LookAt(const Vec3& position, const Vec3& target, const Vec3& up)
 {
     const Vec3 forward = Normalize(Subtract(target, position));
     Vec3 right = Cross(up, forward);
-    if (AbsFixed(right.x) <= 0x4000 && AbsFixed(right.y) <= 0x4000 &&
-        AbsFixed(right.z) <= 0x4000) {
+    if (right.x <= 0x4000 && right.y <= 0x4000 && right.z <= 0x4000) {
         right = ShiftLeft(right, 8);
     }
     right = Normalize(right);
+    const Vec3 cameraUp = Cross(forward, right);
+    Matrix4 result;
+    result.values = {
+        right.x, cameraUp.x, forward.x, 0,
+        right.y, cameraUp.y, forward.y, 0,
+        right.z, cameraUp.z, forward.z, 0,
+        NegateFixed(Dot(right, position)), NegateFixed(Dot(cameraUp, position)),
+        NegateFixed(Dot(forward, position)), fixedOne
+    };
+    return result;
+}
+
+Matrix4 LookAtNegativeZ(const Vec3& position, const Vec3& target, const Vec3& up)
+{
+    const Vec3 forward = Normalize(Subtract(position, target));
+    const Vec3 right = Normalize(Cross(up, forward));
     const Vec3 cameraUp = Cross(forward, right);
     Matrix4 result;
     result.values = {
@@ -653,6 +668,29 @@ Matrix4 Transpose(const Matrix4& value)
         }
     }
     return result;
+}
+
+Matrix4& Transpose3x3(Matrix4& output, const Matrix4& input)
+{
+    if (&output == &input) {
+        const auto swapValues = [&output](unsigned first, unsigned second) {
+            const Fixed temporary = output.values[first];
+            output.values[first] = output.values[second];
+            output.values[second] = temporary;
+        };
+        swapValues(1, 4);
+        swapValues(2, 8);
+        swapValues(6, 9);
+        swapValues(7, 13);
+        return output;
+    }
+    output.values = {
+        input.values[0], input.values[4], input.values[8], input.values[3],
+        input.values[1], input.values[5], input.values[9], input.values[7],
+        input.values[2], input.values[6], input.values[10], input.values[11],
+        input.values[12], input.values[13], input.values[14], input.values[15]
+    };
+    return output;
 }
 
 Matrix4 RotateZMatrix(uint16_t angle)
@@ -995,6 +1033,19 @@ Matrix4 PerspectiveTanMatrix(int16_t angle, Fixed aspectRatio, Fixed nearDistanc
     return result;
 }
 
+Matrix4 PerspectiveTanMatrixPositiveDepth(int16_t angle, Fixed aspectRatio, Fixed nearDistance,
+                                          Fixed farDistance)
+{
+    const Fixed scaleY = FixedDivide(fixedOne, FixedTan(static_cast<uint16_t>(angle >> 1)));
+    const Fixed depth = FixedDivide(farDistance, SubtractFixed(farDistance, nearDistance));
+    Matrix4 result;
+    result.values = {FixedDivide(scaleY, aspectRatio), 0, 0, 0,
+                     0, scaleY, 0, 0,
+                     0, 0, depth, fixedOne,
+                     0, 0, FixedMultiply(NegateFixed(nearDistance), depth), 0};
+    return result;
+}
+
 Matrix4 PerspectiveMatrix(Fixed width, Fixed height, Fixed nearDistance, Fixed farDistance)
 {
     const Fixed doubleNear = FixedMultiply(0x20000, nearDistance);
@@ -1139,13 +1190,20 @@ Vec4 TransformVec4(const Matrix4& matrix, const Vec4& value)
 
 Vec4 TransformInverse(const Matrix4& matrix, const Vec4& value)
 {
-    return TransformVec4(Inverse(matrix), value);
+    const Matrix4 inverse = Inverse(matrix);
+    const auto transformRow = [&inverse, &value](unsigned offset) {
+        return AddFixed(AddFixed(AddFixed(FixedMultiply(value.x, inverse.values[offset]),
+                                          FixedMultiply(value.y, inverse.values[offset + 1])),
+                                 FixedMultiply(value.z, inverse.values[offset + 2])),
+                        FixedMultiply(value.w, inverse.values[offset + 3]));
+    };
+    return {transformRow(0), transformRow(4), transformRow(8), transformRow(12)};
 }
 
 Vec3 Project(const Vec3& input, const Matrix4& world, const Matrix4& view,
              const Matrix4& projection, const Matrix4& viewport)
 {
-    Vec4 current{input.x, input.y, input.z, fixedOne};
+    Vec4 current{input.x, input.y, input.z, 0};
     current = TransformVec4(world, current);
     current = TransformVec4(view, current);
     current = TransformVec4(projection, current);
@@ -1162,6 +1220,59 @@ Vec3 Unproject(const Vec3& input, const Matrix4& world, const Matrix4& view,
     result = Transform(Inverse(projection), result);
     result = Transform(Inverse(view), result);
     return Transform(Inverse(world), result);
+}
+
+Matrix4 QuaternionRotationMatrix(const Vec4& q)
+{
+    const Fixed xx = FixedMultiply(q.x, q.x);
+    const Fixed yy = FixedMultiply(q.y, q.y);
+    const Fixed zz = FixedMultiply(q.z, q.z);
+    const Fixed ww = FixedMultiply(q.w, q.w);
+    const Fixed xy = FixedMultiply(q.x, q.y);
+    const Fixed xz = FixedMultiply(q.x, q.z);
+    const Fixed xw = FixedMultiply(q.x, q.w);
+    const Fixed yz = FixedMultiply(q.y, q.z);
+    const Fixed yw = FixedMultiply(q.y, q.w);
+    const Fixed zw = FixedMultiply(q.z, q.w);
+    Matrix4 result;
+    result.values = {
+        SubtractFixed(SubtractFixed(AddFixed(ww, xx), yy), zz),
+        FixedMultiply(0x20000, SubtractFixed(xy, zw)),
+        FixedMultiply(0x20000, AddFixed(xz, yw)), 0,
+        FixedMultiply(0x20000, AddFixed(xy, zw)),
+        SubtractFixed(AddFixed(SubtractFixed(ww, xx), yy), zz),
+        FixedMultiply(0x20000, SubtractFixed(yz, xw)), 0,
+        FixedMultiply(0x20000, SubtractFixed(xz, yw)),
+        FixedMultiply(0x20000, AddFixed(yz, xw)),
+        AddFixed(SubtractFixed(SubtractFixed(ww, xx), yy), zz), 0,
+        0, 0, 0,
+        AddFixed(AddFixed(AddFixed(ww, xx), yy), zz)
+    };
+    return result;
+}
+
+Matrix4& RotateQuaternion(Matrix4& matrix, const Vec4& quaternion)
+{
+    const Matrix4 rotation = QuaternionRotationMatrix(quaternion);
+    for (unsigned column = 0; column < 3; ++column) {
+        const unsigned offset = column * 4;
+        const Fixed x = matrix.values[offset];
+        const Fixed y = matrix.values[offset + 1];
+        const Fixed z = matrix.values[offset + 2];
+        const Fixed w = matrix.values[offset + 3];
+        matrix.values[offset] = AddFixed(AddFixed(FixedMultiply(x, rotation.values[0]),
+                                                  FixedMultiply(y, rotation.values[4])),
+                                         FixedMultiply(z, rotation.values[8]));
+        matrix.values[offset + 1] = AddFixed(AddFixed(FixedMultiply(x, rotation.values[1]),
+                                                      FixedMultiply(y, rotation.values[5])),
+                                             FixedMultiply(z, rotation.values[9]));
+        matrix.values[offset + 2] = AddFixed(AddFixed(FixedMultiply(x, rotation.values[2]),
+                                                      FixedMultiply(y, rotation.values[6])),
+                                             FixedMultiply(z, rotation.values[10]));
+        matrix.values[offset + 3] = FixedMultiply(w, rotation.values[15]);
+    }
+    matrix.values[15] = FixedMultiply(matrix.values[15], rotation.values[15]);
+    return matrix;
 }
 
 Matrix4 QuaternionToMatrix(const Vec4& q)

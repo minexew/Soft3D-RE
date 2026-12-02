@@ -707,8 +707,8 @@ bool Enemy::TestAttackHit()
     }
     const soft3d::Vec3 start = position;
     const soft3d::Vec3 end = soft3d::Add(start, soft3d::Scale(GetForward(), hitDistance));
-    soft3d::ObjectBounds bounds{{INT32_MAX, INT32_MAX, INT32_MAX},
-                                {INT32_MIN, INT32_MIN, INT32_MIN}};
+    soft3d::ObjectBounds bounds;
+    soft3d::ResetBounds(bounds);
     auto expand = [&bounds](const soft3d::Vec3& point) {
         bounds.minimum.x = std::min(bounds.minimum.x, point.x);
         bounds.minimum.y = std::min(bounds.minimum.y, point.y);
@@ -758,8 +758,8 @@ bool Enemy::TestAttackHitVolume(int32_t firstStart, int32_t firstEnd,
     corners[2] = soft3d::Add(corners[2], across);
     corners[3] = soft3d::Subtract(corners[3], across);
 
-    soft3d::ObjectBounds bounds{{INT32_MAX, INT32_MAX, INT32_MAX},
-                                {INT32_MIN, INT32_MIN, INT32_MIN}};
+    soft3d::ObjectBounds bounds;
+    soft3d::ResetBounds(bounds);
     for (const soft3d::Vec3& point : corners) {
         bounds.minimum.x = std::min(bounds.minimum.x, point.x);
         bounds.minimum.y = std::min(bounds.minimum.y, point.y);

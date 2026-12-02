@@ -352,7 +352,7 @@ void TestGameplayMenuInput()
     fixture.Click(soft3d::Key::SoftRight);
     CHECK(ui->IsMenuOpen() && fixture.scene->GetUnitManager()->IsPaused());
     const uint32_t slidingMenu = fixture.FrameHash();
-    CHECK(slidingMenu == 0x80d8ebadU);
+    CHECK(slidingMenu == 0x0a0b94e5U);
     fixture.RunFrames(11);
     fixture.Click(soft3d::Key::SoftRight);
     fixture.RunFrames(11);
@@ -435,9 +435,9 @@ void TestExactRendering()
     const uint32_t about = fixture.FrameHash();
     CHECK(index == hashes.size());
     constexpr std::array<uint32_t, 13> expected = {
-        0x5e1ac8f5U, 0x96c8a6cdU, 0x888d2ad5U, 0x7054de2dU,
-        0x7df20895U, 0xd6ca0d05U, 0x9da898bdU, 0xc957d6c5U,
-        0xe9f70ef5U, 0x0c79fcfdU, 0x6662fab5U, 0x2af2cdddU, 0xc225b01dU,
+        0x321b4f5U, 0x3c60644dU, 0xcb27600dU, 0x39c5f0ddU,
+        0x1702992dU, 0xada6a4edU, 0x0b0b1cbdU, 0x39eb31bdU,
+        0x422209c5U, 0x0c79fcfdU, 0x6662fab5U, 0x2af2cdddU, 0xc225b01dU,
     };
     bool hashesMatch = true;
     for (std::size_t index = 0; index < hashes.size(); ++index) {

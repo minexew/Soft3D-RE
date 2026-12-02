@@ -72,8 +72,8 @@ void Camera::ApplyProjection(bool multiplyAspect)
     verticalAngle = static_cast<int16_t>((multiplyAspect
         ? FixedMultiply(angleFixed, projectionAspectRatio)
         : FixedDivide(angleFixed, projectionAspectRatio)) >> 16);
-    const Fixed tangentX = FixedTan(static_cast<uint16_t>(verticalAngle) >> 1);
-    const Fixed tangentY = FixedTan(static_cast<uint16_t>(angle) >> 1);
+    const Fixed tangentX = FixedTan(static_cast<uint16_t>(verticalAngle >> 1));
+    const Fixed tangentY = FixedTan(static_cast<uint16_t>(angle >> 1));
     const Fixed doubleTangentX = FixedMultiply(0x20000, tangentX);
     const Fixed doubleTangentY = FixedMultiply(0x20000, tangentY);
     screenScaleX = FixedDivide(width << 16, doubleTangentX);
@@ -81,15 +81,8 @@ void Camera::ApplyProjection(bool multiplyAspect)
     inverseScreenScaleX = FixedDivide(doubleTangentX, width << 16);
     inverseScreenScaleY = FixedDivide(doubleTangentY, height << 16);
 
-    const Fixed scaleY = FixedDivide(fixedOne, tangentY);
-    const Fixed scaleX = FixedDivide(scaleY, projectionAspectRatio);
-    const Fixed scaleZ = FixedDivide(farDistance, SubtractFixed(farDistance, nearDistance));
-    projection.values = {
-        scaleX, 0, 0, 0,
-        0, scaleY, 0, 0,
-        0, 0, scaleZ, fixedOne,
-        0, 0, FixedMultiply(NegateFixed(nearDistance), scaleZ), 0
-    };
+    projection = PerspectiveTanMatrixPositiveDepth(angle, projectionAspectRatio,
+                                                   nearDistance, farDistance);
     if (renderer != nullptr) {
         renderer->SetProjectionMatrix(projection);
     }

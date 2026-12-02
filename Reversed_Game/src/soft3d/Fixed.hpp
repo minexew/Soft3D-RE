@@ -391,6 +391,7 @@ Vec4 QuaternionLerp(const Vec4& start, const Vec4& end, Fixed fraction);
 void QuaternionToAxisAngle(const Vec4& value, Vec3& axis, int16_t& angle);
 
 Matrix4 LookAt(const Vec3& position, const Vec3& target, const Vec3& up);
+Matrix4 LookAtNegativeZ(const Vec3& position, const Vec3& target, const Vec3& up);
 Matrix4 RotateXMatrix(uint16_t angle);
 Matrix4 RotateYMatrix(uint16_t angle);
 Matrix4 RotateZMatrix(uint16_t angle);
@@ -406,6 +407,7 @@ Matrix4& RotateZ(Matrix4& matrix, uint16_t angle);
 Matrix4& RotateEuler(Matrix4& matrix, uint16_t xAngle, uint16_t yAngle, uint16_t zAngle);
 Matrix4& RotateAxis(Matrix4& matrix, const Vec3& axis, uint16_t angle);
 Matrix4 Transpose(const Matrix4& value);
+Matrix4& Transpose3x3(Matrix4& output, const Matrix4& input);
 Fixed Determinant2x2(Fixed a, Fixed b, Fixed c, Fixed d);
 Fixed Determinant3x3(Fixed a, Fixed b, Fixed c, Fixed d, Fixed e, Fixed f,
                      Fixed g, Fixed h, Fixed i);
@@ -421,6 +423,8 @@ Matrix4 OrthographicBoundsMatrixNegativeDepth(Fixed left, Fixed right, Fixed bot
                                               Fixed nearDistance, Fixed farDistance);
 Matrix4 PerspectiveTanMatrix(int16_t angle, Fixed aspectRatio, Fixed nearDistance,
                              Fixed farDistance);
+Matrix4 PerspectiveTanMatrixPositiveDepth(int16_t angle, Fixed aspectRatio, Fixed nearDistance,
+                                          Fixed farDistance);
 Matrix4 PerspectiveMatrix(Fixed width, Fixed height, Fixed nearDistance, Fixed farDistance);
 Matrix4 PerspectiveMatrixNegativeDepth(Fixed width, Fixed height, Fixed nearDistance,
                                        Fixed farDistance);
@@ -444,5 +448,7 @@ Vec3 Project(const Vec3& input, const Matrix4& world, const Matrix4& view,
 Vec3 Unproject(const Vec3& input, const Matrix4& world, const Matrix4& view,
                const Matrix4& projection, const Matrix4& viewport);
 Matrix4 QuaternionToMatrix(const Vec4& quaternion);
+Matrix4 QuaternionRotationMatrix(const Vec4& quaternion);
+Matrix4& RotateQuaternion(Matrix4& matrix, const Vec4& quaternion);
 
 } // namespace soft3d

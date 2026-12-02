@@ -250,10 +250,11 @@ void TestMessagingAndGeometry()
     CHECK(moved.minimum.x == 0 && moved.maximum.z == 0x60000);
     CHECK(soft3d::Center(bounds).x == 0 && soft3d::Center(bounds).y == 0);
     const soft3d::ObjectBounds ordered = soft3d::Bounds({2, 3, 4}, {-2, 5, -4});
-    CHECK(ordered.minimum.x == -2 && ordered.minimum.y == 3 && ordered.minimum.z == -4);
-    CHECK(ordered.maximum.x == 2 && ordered.maximum.y == 5 && ordered.maximum.z == 4);
+    CHECK(ordered.minimum.x == 2 && ordered.minimum.y == 3 && ordered.minimum.z == 4);
+    CHECK(ordered.maximum.x == -2 && ordered.maximum.y == 5 && ordered.maximum.z == -4);
     soft3d::ResetBounds(moved);
-    CHECK(moved.minimum.x == INT32_MAX && moved.maximum.x == INT32_MIN);
+    CHECK(moved.minimum.x == 0x270f0000 &&
+          moved.maximum.x == static_cast<soft3d::Fixed>(0xd8f10000));
     soft3d::Expand(moved, {-2, 3, -4});
     soft3d::Expand(moved, {2, 5, 4});
     CHECK(moved.minimum.x == -2 && moved.minimum.y == 3 && moved.minimum.z == -4);

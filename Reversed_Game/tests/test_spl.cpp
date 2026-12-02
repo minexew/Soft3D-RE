@@ -158,11 +158,23 @@ void TestPathEditing()
     soft3d::BezierCurve3 zeroSegments(2);
     CHECK(zeroSegments.GetSegmentCount() == 2 && zeroSegments.GetPointCount() == 3);
     soft3d::BezierCurve3 elevated(std::vector<soft3d::Vec3>{{0, 0, 0}, {0x10000, 0, 0}});
+    CHECK_VEC(elevated.Evaluate(-0x10000), {-0x10000, 0, 0});
+    CHECK_VEC(elevated.Evaluate(0x20000), {0x20000, 0, 0});
+    CHECK_VEC(elevated.EvaluateDerivative(-0x10000), {0x10000, 0, 0});
     elevated.Refine();
     CHECK(elevated.GetSegmentCount() == 2 && elevated.GetPointCount() == 3);
     CHECK_VEC(elevated.GetPoints()[1], {0x8000, 0, 0});
     CHECK_VEC(elevated.Evaluate(0x8000), {0x8000, 0, 0});
     CHECK_VEC(elevated.EvaluateDerivative(0x8000), {0x10000, 0, 0});
+    soft3d::BezierCurve3 cleared(std::vector<soft3d::Vec3>{
+        {0, 0, 0}, {0x10000, 0, 0}, {0x20000, 0, 0}});
+    cleared.Reset();
+    CHECK(cleared.GetSegmentCount() == 2 && cleared.GetPointCount() == 3);
+    CHECK(cleared.GetPoints().empty() && cleared.GetCoefficientMatrix().empty());
+    CHECK(cleared.GetFirstDifferences().empty() && cleared.GetSecondDifferences().empty());
+    CHECK_VEC(cleared.Evaluate(0x8000), {0, 0, 0});
+    CHECK_VEC(cleared.EvaluateDerivative(0x8000), {0, 0, 0});
+    CHECK_VEC(cleared.EvaluateSecondDerivative(0x8000), {0, 0, 0});
 
     soft3d::CameraPathCollection paths;
     CHECK(paths.Append(soft3d::BezierCurve3(
@@ -235,6 +247,18 @@ void TestCameraAndSpot()
     CHECK(camera.GetAspectRatio() == 87381);
     CHECK(camera.GetProjection().values[10] == 66007);
     CHECK(camera.GetProjection().values[14] == -66007);
+#ifndef SOFT3D_TRIG_USE_MATH
+    camera.SetProjection(static_cast<int16_t>(0xfedc), 87381, 0x20000, 0x1000000);
+    CHECK(camera.GetScreenScaleX() == -123997612);
+    CHECK(camera.GetScreenScaleY() == -69941114);
+    CHECK(camera.GetInverseScreenScaleX() == -34);
+    CHECK(camera.GetInverseScreenScaleY() == -61);
+    CHECK(camera.GetProjection().values[0] == -437133);
+    CHECK(camera.GetProjection().values[5] == -582842);
+    CHECK(camera.GetProjection().values[10] == 66007);
+    CHECK(camera.GetProjection().values[11] == 0x10000);
+    CHECK(camera.GetProjection().values[14] == -66007);
+#endif
     CHECK(camera.GetWorldToCamera().values == soft3d::Matrix4::Identity().values);
     camera.SetLookAt({0x10000, 0x20000, 0x30000}, {0x10000, 0x20000, 0x40000},
                      {0, 0x10000, 0});

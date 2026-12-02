@@ -69,8 +69,8 @@ retain and extend.
 
 | Scope ID | Portable files/symbols | Native starting points | Existing test baseline | Matrix state |
 |---|---|---|---|---|
-| P04-A | `Fixed.*`, `Color.hpp`, `Endian.hpp`, `s3dBaseMath.*`; scalar wrapping, tables, conversion, RNG/sort, vectors/quaternions | `../engine/soft3d_sdk_inventory.md`, `../formats/soft3d_models_animations.md`, `../formats/spl_format.md`; recovered native scalar/table addresses | `soft3d_math`, `soft3d_sdk_consumer`, `soft3d_spl` | session-04 scalar audit complete; remaining surfaces pending |
-| P04-B | `Geometry.*`, `BezierCurve3.*`, `Camera.*`, `CameraSpot.*`; matrices, projections, Plane/Ray/frustum, bounds, path storage | `../engine/soft3d_geometry.md`, `../formats/spl_format.md`, `../game/symbian3rd_camera.md`; matrix/projection native ledger | `soft3d_math`, `soft3d_geometry`, `soft3d_spl`, `soft3d_effects` | pending scoped reachable-behavior audit |
+| P04-A | `Fixed.*`, `Color.hpp`, `Endian.hpp`, `s3dBaseMath.*`; scalar wrapping, tables, conversion, RNG/sort, vectors/quaternions | `../engine/soft3d_sdk_inventory.md`, `../formats/soft3d_models_animations.md`, `../formats/spl_format.md`; recovered native scalar/table addresses | `soft3d_math`, `soft3d_sdk_consumer`, `soft3d_spl` | session-04 P04-A complete: scalar, six recovered color APIs, endian/base-math/RNG/sort, vectors/quaternions |
+| P04-B | `Geometry.*`, `BezierCurve3.*`, `Camera.*`, `CameraSpot.*`; matrices, projections, Plane/Ray/frustum, bounds, path storage | `../engine/soft3d_geometry.md`, `../formats/spl_format.md`, `../game/symbian3rd_camera.md`; matrix/projection native ledger | `soft3d_math`, `soft3d_geometry`, `soft3d_spl`, `soft3d_effects` | session-04 scoped audit complete: five recovered matrix APIs, bounds/Bezier corrections, native real-SPL validation; malformed float branch unresolved |
 
 ### P04-A scalar fixed-point evidence
 
@@ -137,6 +137,131 @@ STDIO, 44/44 host-math, 44/44 WAR, 37/37 ASan/UBSan, 23/23 applicable English-la
   44/44 STDIO, 44/44 host-math, 44/44 WAR, 37/37 ASan/UBSan, 23/23 applicable English-layout tests,
   and 6/6 SOJ plus 8/8 S3DTEX Python tests. Next unresolved action is the imported runtime
   zero-divisor trace at P04-S09/P04-S15; otherwise the next roadmap batch is base IO/resources.
+
+### P04-A color, endian, base-math, RNG, and sort evidence
+
+The native bodies were re-derived from ARM listings before comparing portable code. Differential
+checks execute the file-backed native instructions under Unicorn at their corrected addresses and
+call the compiled portable helpers through a temporary C ABI wrapper in the ignored build tree.
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P04-C01 | `0x00125914`–`0x00125bb7`; `0x001261f4`–`0x001263f3` | `Color4Clamp`, `Color4ClampRGB`, `src/soft3d/Color.hpp` | Repeated signed `FixedGreater`/`FixedLess` calls clamp X/Y/Z in offset order. Only the first body continues to W at `0x00125b04`; the second returns at `0x001263e4`. | corrected | 180 RGBA random cases, 250 recovered RGB random cases, aliasing, directed W-preservation fixture. | None. | Recovered `Color4ClampRGB`; second body renamed `Color4_ClampRGB`, typed, plated, tagged, saved/read back. |
+| P04-C02 | `0x00125bb8`–`0x00125cc3`; `0x001263f4`–`0x001264c3` | `Color4Negate`, `Color4NegateRGB`, `src/soft3d/Color.hpp` | `FixedSubtract(0x10000, component)` writes XYZ in both bodies; only the first writes W at `0x00125c78`–`0x00125cb0`. No clamp. | corrected | Random/extreme differential corpus and aliasing; directed output-W sentinel. | None. | Recovered output-reference RGB API; renamed/prototyped/plated native body and read back. |
+| P04-C03 | `0x00125cc4`–`0x00125e6f`; `0x001264c4`–`0x00126657` | `Color4AdjustContrast`, `Color4AdjustContrastRGB`, `src/soft3d/Color.hpp` | Each RGB term is wrapped `0x8000 + contrast*(input-0x8000)`. First body copies W and calls RGBA clamp; second has no W copy and calls RGB-only clamp at `0x00126644`. | corrected | 180 primary and 250 recovered random cases, aliasing, negative/over-unity contrast, W sentinel. | None. | Recovered distinct RGB variant instead of treating it as a duplicate; native rename/signature/plate read back. |
+| P04-C04 | `0x00125e70`–`0x0012605f`; `0x00126658`–`0x0012682f` | `Color4AdjustSaturation`, `Color4AdjustSaturationRGB`, `src/soft3d/Color.hpp` | Literal constructions at `0x00125e8c`, `0x00125eb8`, `0x00125efc` yield `0x3666`, `0xb724`, `0x1275`; instructions form luma, then `luma + saturation*(component-luma)`. RGBA body copies W at `0x00126030`; RGB body does not. | corrected | 250 random cases per recovered body plus 40 aliasing cases; pure-red/green zero-saturation native-derived tests. | None. | These were false contrast duplicates. Added both portable saturation APIs with exact coefficient/add order; native names/prototypes/plates corrected and read back. |
+| P04-C05 | `0x00126060`–`0x001261f3`; `0x00126830`–`0x00126967` | `Color4Lerp`, `Color4LerpRGB`, `src/soft3d/Color.hpp` | Wrapped delta, fixed multiply, wrapped add in component order. First body processes W and calls RGBA clamp; second stops after Z and calls RGB-only clamp at `0x00126954`. | corrected | Extrapolation, extremes, 250 recovered random cases, first-input aliasing, output-W sentinel. | None. | Recovered `Color4LerpRGB`; native body renamed/prototyped/plated and read back. |
+| P04-C06 | `0x0001dda4`–`0x0001de6b`, `0x00061d0c`–`0x00061dcb`; `0x000e4990`–`0x000e49d7` | `PackRgb565`, `ExpandRgb565`, `src/soft3d/Color.hpp` | STRB narrows R/G/B before LSR 3/2/3 and shifts 11/5/0. Expansion masks `f800/07e0/001f` then shifts 8/5/3; no replicated low bits. | matches | 788 packing cases and all 65,536 expansion values differentially compared; direct portable fixtures. | None. | Added direct tests; pack prototypes named by argument, plates saved/read back. |
+| P04-C07 | `0x00117d60`, `0x00117e18`, `0x00118eb8`, `0x00118fcc` | `Read16BE`, `Read32BE`, `Read32LE`, `Append16BE`, `src/soft3d/Endian.hpp` | Native typed streams use LDRB and shifts 24/16/8/0 for BE reads, ASR then STRB for BE writes. LE helper matches native ARM word consumers in license/save paths; no host-endian cast is used. | matches | Directed asymmetric byte fixture `80 01 23 45`, append preservation, existing stream/license/save suites. | Stream bounds/sentinel behavior remains owned by P05/P18, not reclassified here. | Added direct helper tests; four native endian plates saved/read back. |
+| P04-C08 | `0x0012a0e4`–`0x0012a17b`; `0x0012a17c`–`0x0012a1f7` | `GetPow2`, `ConvPow2`, `src/soft3d/s3dBaseMath.cpp` | Unsigned `cmp/bcs` probes double from 2. Exact powers return exponent/value, zero and nonpowers follow native sentinel paths. Above `0x80000000`, the native probe wraps to zero and does not terminate. | intentional portable safety difference | Every exact power and 505 other terminating inputs per helper differentially checked; all 32 exponents in persistent tests. | Portable returns `-1`/`0` above `0x80000000` instead of hanging. | Existing guards retained; native plates already matched derived semantics. |
+| P04-C09 | `0x0009a270`–`0x0009a30f` | `RandomGenerator::SetSeed/Next`, `src/soft3d/s3dBaseMath.cpp` | Shift/add network at `0x0009a2c0`–`0x0009a2e4` forms multiplier `0x343fd`; additions form `0x269ec3`; ASR/LSL/LSR yields `(state>>16)&0x7fff`. | matches | 100 seeds × 12 consecutive draws, comparing both returned values and wrapped state after every draw. | No extra or missing draw introduced by this audit. | No code change; native plates replaced with verified semantics and read back. |
+| P04-C10 | `0x0009a0dc`; `0x0009a310`, `0x0009a734`, `0x0009ab70`; `0x0009afac`, `0x0009b0a8`, `0x0009b1a4`; swaps `0x0009b050`, `0x0009b14c`, `0x0009b248` | `Qsort`, internal `QsortWidth`/`SortSmall`/`SwapAt`, `src/soft3d/s3dBaseMath.cpp` | Signed `count<=1` and widths other than 1/2/4 return. Partitions <=8 select a strict-comparator maximum, swap to last, and decrement; larger partitions use signed comparator results and unsigned pointer guards exactly as listed. | corrected | 252 arrays across widths 1/2/4, sizes 0–14/16/17/31/32/63/64, duplicate-heavy random keys; exact final byte permutations match, not just sortedness. | Index-based portable traversal avoids native before-array pointer formation; valid comparisons/swaps are unchanged. | No algorithm change. Three falsely named `InsertionSort*` bodies renamed `SelectionSort*`, typed/plated/tagged/read back. |
+
+#### P04-A1 handoff and systemic sweep
+
+- Changed portable surface: six missing native color APIs were recovered, not merely relabeled.
+  Existing RGBA behavior is unchanged; new RGB-only functions preserve output W exactly. Focused
+  `soft3d_math` passes, as do 250 randomized native comparisons per recovered family and aliasing cases.
+- The false-duplicate sweep covered every native `Color4_*Duplicate` body. It found five distinct
+  RGB/RGB-saturation counterparts and two saturation routines mislabeled as contrast; all are now
+  implemented. `PackRgb565Duplicate` was independently read and has identical pixel stores, differing
+  only in the unused explicit return-pointer sequence, so no second packing algorithm is needed.
+- Endian validation was limited to the standalone helpers and their direct native instruction/data
+  counterparts. Full stream bounds and license protocol behavior remain in P05/P18/P21. RNG draw
+  ordering in concrete enemies remains assigned to P14; this batch validates the generator itself.
+- No observed game bug, including D2-B001 or camera/input differences, is claimed root-caused here.
+  No unresolved P04-A1 item remains. The next batch applies the same duplicate/control-flow/arithmetic
+  checks to all portable Vec2/Vec3/Vec4 and quaternion functions.
+
+### P04-A vector and quaternion evidence
+
+Each portable operation below was compared with native execution after reading its ARM body. The
+random corpus includes signed extremes and overflow-heavy matrices; length/normalization uses an
+additional bounded corpus that terminates every native range-reduction loop. Thirty-case aliasing
+sweeps covered affine/projective/direction transforms, Vec2/Vec4 normalization, and Vec3 cross.
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P04-V01 | `0x00061bf8`, `0x00061ca0`, `0x0012968c`, `0x00129200` | Vec2 `Dot`, `SquaredLength`, `Length`, `Normalize`, `src/soft3d/Fixed.hpp/.cpp` | Separate FixedMultiply results and wrapped adds feed sqrt/inverse-sqrt; normalization scales X then Y. | matches | 80 random/extreme cases per operation, zero and overflow-prone persistent fixtures. | None. | Generic native Vec2 prototypes corrected; plates saved/read back. |
+| P04-V02 | `0x001292a0`, `0x001293c0`, `0x0012959c` | Vec2 `Transform`, `TransformPerspective`, `TransformDirection` | Native output/input/matrix order; affine rows include +12/+13, direction omits them, projective computes reciprocal W before affine outputs. | matches | 80 arbitrary 16-entry matrices plus zero/unit/nonunit-W directed fixtures and 30 aliasing cases. | None. | No code change; native plates saved/read back. |
+| P04-V03 | `0x00010f08`, `0x00010ff0`, `0x000112c4`, `0x00011454`, `0x00011750`, `0x00013860`, `0x00013be0`, `0x00013c7c`, `0x0001dc70`; arithmetic `0x00010f6c`, `0x00011054`, `0x000110d8` | Vec3 value copy/zero/equality and `Add`, `Subtract`, `Scale`, `src/soft3d/Fixed.hpp` | Offset order is X/Y/Z. Copies and default initialization are ordinary value semantics; compound operations and equality short-circuit in component order. Arithmetic wraps per component. | matches | 80 random arithmetic cases, exact directed basis fixtures, component-wise source review of value operations. | No separate portable compound-assignment/copy wrappers are needed; no behavior is invented for them. | Vec3 subtract/scale prototypes corrected; native plates saved/read back. |
+| P04-V04 | `0x00127e84`–`0x00127ebf`; `0x0012912c`–`0x001291c7`; `0x001296f4` | Vec3 `Dot`, `SquaredLength`, `SquaredDistance` | Dot uses `smull` + two `smlal` at `0x00127ea4`–`0x00127eac` and one final extraction. Squared length/distance use separately rounded FixedMultiply and wrapped adds. | matches | 80 extreme random pairs distinguish 64-bit accumulation from per-component rounding; directed 32*one/14*one/12*one tests. | None. | Added basic persistent fixtures; native plates make the arithmetic distinction explicit. |
+| P04-V05 | `0x00127a04`–`0x00127b8f`; `0x00127b90`–`0x00127e83` | Vec3 `Length`, `Normalize`, `src/soft3d/Fixed.hpp` | Wrapped abs-sum, signed `>0xb50000` range loop, shift+=2. Normalize's `<0x4000` branch uses <<12/inverse-root/>>shift and input<<6; ordinary branch multiplies original input. | matches | 200 bounded range-reduction cases including zero/tiny/shift boundaries, plus directed 3-4-0 fixtures. | Native and portable both remain nonterminating when wrapped positive abs-sum exceeds `0x6a000000`: the doubling threshold wraps through zero. Derived from ARM; not executed as a hanging test. | No code change; key ARM loop/branch semantics plated and read back. |
+| P04-V06 | `0x00127ec0`, `0x00127ffc`, `0x00128074`, `0x00128114` | `Cross`, `LerpVec3`, `MultiplyComponents`, `AddComponents` | Native cross minors/signs and per-component lerp product extraction match. Both component helpers deliberately repeat `input.x` for every output. | matches | 80 random/extreme cases; 30 left-input cross-alias cases; directed repeated-X and negative-fraction tests. | None. | No code change; native quirk plates saved/read back. |
+| P04-V07 | `0x001281b4`, `0x001282cc`, `0x001283e4`, `0x001284fc`; `0x00128944`, `0x00128a1c`, `0x00128d5c` | Vec3 `RotateX/Y/Z`, `Rotate`, `Transform`, `TransformPerspective`, `TransformDirection` | Euler Z is the fifth stack argument; coefficient/sign grouping is native. Affine transform uses 64-bit dot rows, projective/direction use separate fixed products; direction has no translation. | matches | 80 random vectors/matrices/angle triples; native-derived Euler fixture `(-72702,186400,-141769)`; basis rotations and aliasing. | Host-math trigonometry remains the explicit nonfaithful variant. | Added missing basic rotation/affine fixtures; native plates saved/read back. |
+| P04-V08 | `0x0012a1f8`–`0x0012a563` `FixedVec3_AngleXZ` | `Vec3AngleXZ`, `src/soft3d/Fixed.cpp` | Four sign quadrants use strict dominance; branches select asin/acos and offsets 0/0x1000/0x2000. Final `ldrsh` at `0x0012a554` sign-extends one signed-short result. | matches | 80 random plus every axis/quadrant/tie persistent fixture. | None. | Renamed from misleading `ComputeAngles`, corrected return to short, plated/tagged/read back. |
+| P04-V09 | Normalize `0x00126c40`/`0x0012afa8`; length `0x00126e54`/`0x0012b0a0`; squared `0x00126f30`/`0x0012b17c`; dot `0x00127418`/`0x0012b24c` | Vec4 `NormalizeVec4`, `Length`, `SquaredLength`, `Dot` | Each alleged duplicate pair was independently executed. All use four separate fixed products, wrapped adds, and the same sqrt/inverse-sqrt behavior. | matches | 80 random/extreme cases against every body in every pair, not just one representative. | None. | False-duplicate sweep found no Vec4 sibling of the color defect. Generic duplicate prototypes corrected and plated. |
+| P04-V10 | `0x00126d38`, `0x00127000`, `0x001274ec`, `0x001300cc`, `0x00127678` | `DivideVec4ByW`, `Cross3`, `LerpVec4`, `NormalizeRobust`, `TransformVec4` | W==1 leaves all output untouched; otherwise reciprocal/xyz/W=1. Robust range uses XYZ but scales W too. Lerp has no quaternion sign correction; matrix transform covers all four rows. | matches | 80 random cases, 200 bounded robust-normalization cases, preinitialized-output and zero/unit-W directed tests. | Empty/zero inputs follow native fixed helpers; no new guard added. | No code change; native plates saved/read back. |
+| P04-V11 | `0x0012ad38`, `0x0012ade8`, `0x0012ae8c`, `0x0012b320` | `QuaternionIdentity`, `QuaternionConjugate`, `QuaternionInverse`, `QuaternionFromAxisAngle` | Identity (0,0,0,1), XYZ-only conjugation, normalized-conjugate inverse (not squared-norm inverse), and unnormalized-axis half-angle construction. | matches | 80 random/extreme cases plus identity/zero/nonunit/unnormalized-axis directed tests. | None. | No code change; native plates saved/read back. |
+| P04-V12 | `0x0012b40c`, `0x0012bbe0`, `0x0012bf1c`, `0x0012c2a4`, `0x0012c47c` | `QuaternionFromMatrix`, `QuaternionFromEuler`, `QuaternionLerp`, `QuaternionToAxisAngle`, `QuaternionToMatrix` | Signed trace/diagonal branches and three >=0x28f root guards; native Euler products; negative-dot second-quaternion negation without normalize; axis fallback and doubled angle; doubled-product matrix entries. | matches | 80 arbitrary matrices/quats/angles per entry, directed all-four matrix branches/root guards/fallbacks and host-math-conditional fixtures. | None. | No code change; native plates saved/read back. |
+
+#### P04-A2 handoff and systemic sweep
+
+- No portable arithmetic or control-flow divergence was found in the scoped vector/quaternion
+  surface. Added tests cover formerly indirect basic Vec3 arithmetic, cross/length/normalization,
+  axis/Euler rotations, and affine transform. `soft3d_math` passes.
+- Every native entry containing `Duplicate` in the Vec4 family was independently compared; all four
+  pairs are true equivalents. No missing vector/quaternion API was falsely suppressed as a duplicate.
+  Small native copy/zero/compound-assignment bodies remain represented by C++ value semantics rather
+  than redundant public algorithms.
+- Signedness and branch sweeps confirmed the angle's final signed-short reload, quaternion diagonal
+  comparisons/root guards, strict Vec3 quadrant tests, DivideByW untouched-output branch, and all
+  normalization range/small-value paths. Thirty-case output/input aliasing probes found no mismatch.
+- Coverage is the complete currently implemented Vec2/Vec3/Vec4/quaternion helper surface, not every
+  native vector-like API in the binary and not game-owned camera controllers. No observed game issue
+  is claimed fixed. P04-A is now complete; matrices, bounds/geometry, SPL, and generic cameras remain.
+
+### P04-B matrices, bounds, geometry, SPL, and camera evidence
+
+All native calls in this section use the checked Unicorn harness: a call that exhausts its budget or
+returns anywhere except the sentinel is a failed observation, not a numeric result. Imported runtime
+stubs are limited to allocation, memory copy, signed integer division, and finite float conversion;
+all scoped arithmetic/control flow executes original ARM instructions.
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P04-M01 | `0x0011ac98`; `0x0011b110`; determinants `0x0011b804`, `0x0011b708`, `0x0011b370` | `Multiply`, `Matrix4::Identity`, determinant helpers, `src/soft3d/Fixed.hpp/.cpp` | Multiply accumulates signed 64-bit products once per output. Native determinant bodies are 2x2/nine-scalar-3x3/full-4x4 respectively, despite previous shifted names. | matches | 60 arbitrary matrix pairs and scalar minors/full determinants; exact directed entries. | None. | No arithmetic change; three determinant names/prototypes corrected, plated/read back. |
+| P04-M02 | `0x0011b874`; `0x0011bbac` | `Transpose`, recovered `Transpose3x3` | Full transpose covers all 16. 3x3 separate output preserves entries 3/7/11/12/13/14/15; in-place swaps (1,4),(2,8),(6,9) and additionally (7,13). | corrected | 60 random matrices against every separate and alias path; exact 1–16 persistent fixtures. | None; extra in-place swap is intentionally reproduced. | Recovered missing native-style `Transpose3x3(output,input)`; false duplicate renamed/plated/tagged/read back. |
+| P04-M03 | `0x00120344`–`0x00120c4f`; `0x00120c50`–`0x0012116b` | Recovered `RotateQuaternion`, `QuaternionRotationMatrix` | Not multiplies. Squared-norm diagonals, opposite skew signs, m15=norm². Mutation updates columns 0–2 across four rows, leaves m12–14 unchanged, and scales m15. | corrected | 300 random quaternion/matrix cases per body; nonunit W-only directed factory/mutation fixtures. | None. | Added both APIs; native names/prototypes/plates corrected from `Matrix4_Multiply*`, saved/read back. |
+| P04-M04 | `0x0011be64`, `0x001291c8`, `0x0011cc90` | `Inverse`, `Inverse3x3` | Full cofactor/inverse determinant order and separate 3x3 threshold/copy behavior match. | intentional portable safety difference | 60 random matrices per full body/wrapper and 3x3 body; singular/general persistent fixtures. | Portable value return zero-initializes seven non-3x3 entries native leaves untouched. | No code change; native plates saved/read back. |
+| P04-M05 | `0x00130414`–`0x0013077f` | `TransformInverse`, `src/soft3d/Fixed.cpp` | Inversion itself matched. Subsequent output X/Y/Z/W uses contiguous inverse entries 0–3/4–7/8–11/12–15, not strided `TransformVec4` rows. | corrected | 60 random matrix/vector cases; native translation result `(1,2,3,-13)*one`. | None. | Replaced delegated transform with native contiguous-row expression; prototype/plate saved/read back. |
+| P04-M06 | Scale/translate `0x0011d2d4`–`0x0011d8d3`; rotations `0x0011d8d4`–`0x00120343`; `0x000ec4a4`; values/reflection/plane `0x00123820`–`0x001240e7` | Scale/translation/axis/Euler factories and mutators, `AxesMatrix`, `MatrixFromValues`, `ReflectionMatrix`, `PlaneProjectionMatrix` | Cached column pairs, individual fixed products/adds, native matrix signs/order and 16-scalar stack layout match. `0x0011d698` is translation factory; `0x0011e1bc` is Y factory. | matches | 60 random matrices/axes/angles per operation and 100 reflection/plane/axes/value cases; exact factory tests. | None. | Corrected two native names/signatures; comprehensive plates read back. |
+| P04-M07 | `0x0012116c`; `0x001214b8` | `LookAt`, recovered `LookAtNegativeZ` | Positive-Z body uses target-position and raw signed right<=0x4000 fallback without abs; negative-Z body uses position-target and has no fallback. | corrected | 60 terminating random cases per body; native signed-fallback matrix `(-63488,-15872,...)`; identity/opposite-direction fixtures. | Both native/portable can enter nonterminating normalization after extreme fallback wrapping; not “fixed.” | Corrected fallback condition and recovered second convention; native names/plates saved/read back. |
+| P04-M08 | Projection bodies `0x00121738`–`0x0012381f`; tangent bodies `0x001223ac`, `0x00122674` | All orthographic/perspective/frustum/viewport variants; recovered `PerspectiveTanMatrixPositiveDepth`; `Camera::ApplyProjection` | Every depth/W sign variant differs. Camera tangent body is positive far/(far-near), m11=+1; `0x00122674` is negative far/(near-far), m11=-1. Viewport truncates integer halves and uses raw far-near. | corrected | 100 random cases per factory plus 200 per tangent body; exact default/setter Camera scales/matrices. | None. | Recovered positive tangent factory and routed Camera through it without value/hash changes; native names/plates read back. |
+| P04-M09 | `0x000e7980`; `0x00128f50`; `0x0012907c` | `Project`, `Unproject`, `src/soft3d/Fixed.cpp` | Vec4_FromVec3 explicitly stores W=0. Project applies world/view/projection, reciprocal W, viewport. Unproject applies inverse viewport/projection/view/world without final divide. | corrected | 60 random full transform chains; native identity/translation zero results, non-round-trip `(-2,-4,-6)*one`, perspective Z `0x14000`. | None. | Changed initial W from 1 to 0 and corrected tests; native plates document nonstandard behavior. |
+| P04-G01 | `0x0006df60`; `0x00126968` | `Bounds`, `ResetBounds`, `src/soft3d/Geometry.hpp`; Enemy/Lord propagation | ObjectBounds_Set stores six scalars directly, no sorting. Invalid literals are +0x270f0000 minima and -0x270f0000 maxima. | corrected | 150 random bounds cases; reversed constructor and exact sentinel persistent fixtures. | None. | Removed component sorting and INT32 sentinels; propagated reset to five native-confirmed Enemy/Lord sites; prototypes/plates read back. |
+| P04-G02 | `0x000139cc`, `0x00013b30`, `0x000223a0`, `0x00126a20`, `0x00126b6c`, `0x0012a564` | `Overlaps`, `Translate`, `Contains`, `Expand`, `Center`, `SegmentHitsBounds` | Inclusive comparisons, native point/bounds argument order, wrapped center sum/ASR1, strict segment rejection branches. | matches | 150 random and swapped bounds/segment cases plus touching, zero-length and reversed persistent tests. | None. | Added direct coverage; native plates saved/read back. |
+| P04-G03 | Plane/Ray `0x00081298`, `0x0012ac38`, `0x00124118`–`0x001241bc`, `0x00129a0c`–`0x0012a0e3`, `0x0012acb4`, `0x0012ab14`, `0x000cf8ec` | Plane/Ray construction, distance/intersection, `Slide`, `OutsideFrustum` | Native direction-translation quirk, signed projection thresholds, nested root, parallel/behind behavior, 0x1028f slide factor and five-plane -W comparisons match. | matches | 150 small-finite random cases with preinitialized optional outputs; directed threshold/behind/frustum tests. | Extreme intermediate overflow can intentionally reach nonterminating Vec3 length loop; excluded only from random terminating corpus. | No code change; native plates saved/read back. |
+| P04-G04 | FromPlane `0x0012c9d8`/`0x0012cdd0`; ownership `0x0012d1c8`, `0x0012d304`, `0x0012fefc`, `0x0012ffc8`; algorithms `0x0012d3bc`–`0x0012da7b`, `0x0012fb18` | PointCloud construction/copy/reverse/allocation, plane/area/bounds/center/optimize/classify/validate | Both FromPlane bodies are true equivalents. Exact point order/count, sentinel bounds, fixed average, cyclic optimize and native result/check order match for valid nonempty input. | intentional portable safety difference | 100 random clouds per operation plus all directed result codes/dominant axes. | Empty plane/center/optimize guards and vector ownership avoid native invalid access/leaks; valid outputs match. | Reset sentinel corrected; native plates saved/read back. |
+| P04-G05 | `0x0012dbd4`, `0x0012e56c`, `0x0012ef20` | `ClipPositiveInPlace`, `ClippedPositive`; two-sided native omitted | Native in-place body returned count zero in every random valid case; allocating variants lose outputs/leak. Portable implements intended usable clipping. | intentional portable safety difference | 100 native/portable clip-count observations plus exact directed intersection order fixtures. | This is operability/ownership divergence, not a claim that native returned usable clouds. No reachable gameplay caller was rerouted. | Existing safety boundary retained and documented with stronger native evidence; plates read back. |
+| P04-S32 | `0x00084380`, `0x000849f8`, `0x00085c00` | `BezierCurve3::Rebuild`, binomial coefficients, `Refine` | Triangular binomial matrix and difference arrays, allocation layout and degree-elevation weights match. | matches | 60 curves of degrees 1–5 comparing complete points/matrix rows/differences before/after refine. | None. | No code change; native plates saved/read back. |
+| P04-S33 | `0x000854e4`, `0x00085738`, `0x00085994` | Bezier position/first/second evaluation | No native clamp in any evaluator; each computes 1-time directly. Native recurrence and derivative scales match. | corrected | 60 curves × 11 times including -2,-1,-1LSB,0,half,1,>1 × all three orders. | Collection-level clamps remain separate and correct. | Removed inner ClampTime; added negative/>1 linear fixtures; prototypes/plates read back. |
+| P04-S34 | `0x00084b10` | `BezierCurve3::Reset` | Stores zero to offsets 0/0c/10/14 only; pointCount(+4) and segmentCount(+8) remain unchanged. | corrected | 60 native Reset observations checking all null pointers and retained counts; persistent empty-storage/count tests. | Portable post-reset evaluators return zero rather than native null dereference. | Retain counts while clearing vectors; added derivative/matrix guards; plate saved/read back. |
+| P04-S35 | `0x00084c30`, `0x00085ecc`; actual `Tools/outdir/common/1000.spl` | `ParseSplCameraPaths`, `LoadSplCameraResource` | File is count 11 + eleven 180-byte cubic records = 1,984 bytes. Native cursor advances exactly 180 each time and returns boolean 1; Append rebuilds/discards serialized NaN matrix padding. Complete knots/matrix/differences/timing match. | intentional portable safety difference | Native parse/append of all 11 real records, byte offsets/count/hash, existing real resource test. | Native Parse returns bool and native loader is void; portable checked APIs expose `result`/error codes. Valid finite payload content matches; malformed float conversion is P04-S37. | No valid-file code change; real bytes and full native outputs match. |
+| P04-S37 | `0x00084c30` calls imported `__aeabi_f2iz` `0x0013a05c` | `ReadFixedPoint`, `src/soft3d/BezierCurve3.cpp` | Portable rejects nonfinite/out-of-range knot floats. Native conversion result for NaN/Inf/overflow cannot be derived from the import thunk. | unresolved | Synthetic malformed knot fixtures cover portable rejection; native expected sentinel is unknown, so no native-derived expectation was invented. | UNVERIFIED: recover the Symbian soft-float runtime body or trace NaN/Inf/out-of-range `__aeabi_f2iz`; shipped unused NaN matrix padding is discarded and does not resolve knot behavior. | `UNVERIFIED` bookmark at `0x00084c30` saved/read back. |
+| P04-S36 | `0x00086220`–`0x000883fc` | CameraPathCollection append/timing/evaluate/edit/transform/bounds/copy/reset | Control-polygon lengths, cumulative times, global/local clamps, endpoint propagation and no timing rebuild after translate/transform match. | matches | 40 collections × 11 global times for position/derivative plus complete contents after every edit/remove/reset/bounds operation. | Capacity/index guards remain portable safety boundaries; collection second derivative is a composition of verified selection plus native curve second derivative. | No code change; constructor duplicate streams match; plates saved/read back. |
+| P04-C11 | `0x000fc238`/`0x000fc8c0`, `0x0006dc60`, `0x000fcf48`, `0x000fd138`, `0x000fd41c`, `0x000fd564` | `Camera`, `src/soft3d/Camera.cpp` | Constructor angle*aspect vs setter angle/aspect, ignored near/far, positive projection, roll branches and 16-bit narrowing match. Both tangent half angles use signed ASR 1 before narrowing. Native SetLookAt and UpdateRoll are separate; portable combines their resulting state. | corrected | Exact default/setter projection/scales, native high-bit angle `0xfedc` scales `(-123997612,-69941114,-34,-61)` and projection, signed fallback fixture, 484 real menu frames with unchanged hashes. | Renderer call ordering is wrapped, but resulting view/projection/position state and real frames agree. | Corrected unsigned-cast half-angle shifts; recovered positive factory routed into Camera; native plates and duplicate-stream proof saved/read back. |
+| P04-C12 | Path `0x0007cc44`/`0x0007ec08`; spot `0x00022570`, `0x000226c8` | `CameraPathController`, `CameraSpot`, `DummySpot` | Start snap polarity, pre-increment desired position, post-increment target derivative, 136-unit step at speed 30, 0x1999 smoothing, loop/completion and spot offset stores match. | matches | Directed start/update/loop/completion tests and real menu wrap at 482/484 frames. | Game-owned eight-mode controller remains P08, not covered by this reusable wrapper entry. | No code change; native plates saved/read back. |
+
+#### P04-B handoff and systemic sweep
+
+- Recovered four missing native matrix operations (`Transpose3x3`, `QuaternionRotationMatrix`,
+  `RotateQuaternion`, `LookAtNegativeZ`) and one positive tangent/aspect perspective factory. Corrected
+  TransformInverse, Project W, LookAt's signed fallback, direct bounds construction, invalid-bounds
+  sentinel and all five native-confirmed Enemy/Lord dependents, Bezier extrapolation, and Reset counts.
+- False-duplicate sweep covered every scoped Color/Vec4/Matrix/PointCloud body and normalized every
+  Bezier/collection/Camera constructor/destructor pair. True duplicates are identified; false ones are
+  implemented. No unreviewed `Duplicate` label remains in the P04 surface.
+- Matrix differential coverage: 60 random general cases plus 100 projection cases and 200 per tangent
+  body. Geometry: 150 random cases; PointCloud: 100; Bezier: 60 complete curves and 40 collections;
+  real SPL native parse covers all 1,984 bytes. Real menu frames remain exact after Camera routing.
+- No human issue is claimed closed. The LookAt and bounds corrections are candidates for later
+  camera/combat scenario review, but existing exact menu frames are unchanged and D2-B001 was not
+  exercised to its failing encounter. The only new unresolved item is malformed nonfinite/out-of-range
+  SPL soft-float conversion at P04-S37; it is below the two inherited scalar zero-divisor unknowns.
+- P04-A and P04-B now cover their complete current portable math/geometry/SPL/generic-camera surface.
+  Game camera modes, rendering consumers, enemy encounters, persistence, and all other matrix rows are
+  not implicitly revalidated by this completion claim.
 
 ### Base IO, streams, archives, resources, and images
 
@@ -226,7 +351,7 @@ maintained in `human_validation.md`.
 | **H-GRAPHICS-001** | Minor graphics differences from original remain; not yet decomposed. | Split into P19/P20/P08/P16 issues with native frames and exact functions. | Each discrepancy corrected or explicitly accepted with native evidence; directed pixels plus human retest. |
 | **H-PERSIST-001** | Native persistence format mismatches remain despite deterministic portable saves. | P18: compare native reader/writer sections and byte ranges, including second-save asymmetries and script sidecars. | Native-justified bytes and continued gameplay, or an explicit safety difference that cannot affect valid saves. |
 | **H-LICENSE-2009** | Expected license nag absent at map 2009. | P08/P10/P21-B: identify native map/door/scene trigger and compare day-1 authorization phases and default cracked policy. | Expected screen appears under the correct conditions or native evidence disproves the expectation; human retest. |
-| **H-CAMERA-INPUT-001** | Camera/controls slightly off; day-1 main path still completed. | P06/P08/P09/P11: capture concrete mode/map/input and compare fixed-point transforms, thresholds and key edges. | Directed native-derived values plus representative human controls; no required-action regression. |
+| **H-CAMERA-INPUT-001** | Camera/controls slightly off; day-1 main path still completed. P04 proved and corrected native divergences in LookAt's signed fallback and high-bit tangent half-angle shifts; exact player/UI frames now follow native view matrices. Human retest has not established that these were the reported discrepancy. | P06/P08/P09/P11: capture concrete mode/map/input and compare fixed-point transforms, thresholds and key edges. Retest the corrected LookAt/projection path without assuming it closes the symptom. | Directed native-derived values plus representative human controls; no required-action regression. |
 
 ## Phase-gate accounting
 
@@ -235,3 +360,53 @@ final entry, uncalled and error branches are dispositioned, native-derived focus
 engine frames pass, and no unresolved P0/P1 item remains. Static host-call counts and fixed episode
 frame budgets remain separate from dynamic branch coverage. The full serial validation matrix is
 required at each phase gate and after persistence, arithmetic, renderer, or build-option changes.
+
+## Session-04 closeout
+
+### Coverage and observed-issue parity
+
+This continuation re-derived every current non-scalar P04-A/P04-B portable helper and completed the
+two scope rows. That is **2 of 39 source-surface scope rows (5.1% by row count)**, not a claim about
+5% of repository code: rows have very different sizes. Enemy/Lord files were touched only at five
+native-confirmed bounds-sentinel sites; their complete behaviors remain P12/P15. No other matrix row
+was implicitly audited.
+
+| Observed issue | Root cause established by P04 | Disposition after this pass |
+|---|---|---|
+| D2-B001 | None; the failing encounter was not reached and no Bully state-machine claim was made. | Still unexplained/open; next action remains replay plus P13/common-Enemy/VM tracing. |
+| H-GRAPHICS-001 | Multiple math/view defects were proved, but the human report is not decomposed into comparable native frames. | Open; use the corrected view path when capturing concrete P08/P16/P19/P20 comparisons. |
+| H-PERSIST-001 | None; persistence was not audited. | Open for P18. |
+| H-LICENSE-2009 | None; license trigger/policy was not audited. | Open for P08/P10/P21-B. |
+| H-CAMERA-INPUT-001 | LookAt used abs() where ARM compares raw signed components, and Camera shifted high-bit angles after an unsigned cast. Native matrices now match captured player/UI states. | Code corrections verified; human symptom still open pending representative controls/camera retest. |
+
+### Systemic sweeps and remaining uncertainty
+
+- Every scoped `Duplicate` body was checked. Six color and five matrix APIs were recovered; true
+  Vec4, PointCloud, Bezier/collection/Camera lifecycle duplicates were confirmed. The three sort
+  helpers mislabeled insertion sort were corrected to selection sort without changing ordering.
+- The invalid-bounds sentinel sweep replaced all five native-confirmed `INT32_MAX/MIN` initializers in
+  common Enemy, shared volume attacks, and Lord attack/leap. Other large-number uses were left alone.
+  Shift/signedness sweeps also covered Camera tangent half angles and signed-short angle returns.
+- Native arithmetic/branch aliasing, RNG state/draw results, exact sort permutations, tables/data,
+  bounds sentinels, PointCloud valid inputs, and actual SPL bytes were compared directly. Portable
+  safety/operability differences remain explicit for malformed inputs, invalid empty accesses,
+  uninitialized native output, broken allocating PointCloud clips, and parser status conventions.
+
+Residual `UNVERIFIED` items, ranked by potential valid-input impact:
+
+1. **P04-S15** (`0x000afce8`): tiny `FixedReciprocalQuarter` inputs reach imported signed division by
+   zero. Next: run those exact values on Symbian or recover `__aeabi_idiv0`.
+2. **P04-S09** (`0x0009a250`): a negative IntPow exponent whose wrapped power is zero reaches the same
+   external runtime. Next: capture the original target's result/exception.
+3. **P04-S37** (`0x00084c30`/`0x0013a05c`): malformed nonfinite/out-of-range SPL knot conversion is
+   unknown; shipped finite knots and discarded NaN padding are verified. Next: recover/trace
+   `__aeabi_f2iz` for NaN/Inf/overflow.
+
+### Fresh validation
+
+The final source passed 44/44 default, 37/37 core, 44/44 STDIO, 44/44 host-math, 44/44 WAR, and
+37/37 ASan/UBSan tests. The English-layout build passed 23/23 applicable tests; the other 14 require
+the bundled Chinese archive and are not claimed as English-resource validation. Python suites passed
+6/6 SOJ and 8/8 S3DTEX. Real application/new-game smoke and 484 menu frames passed. Five player and
+ten world-backed UI/menu hashes were updated only after their captured view matrices matched native
+`0x0012116c`; non-world rendering and reusable menu-backdrop hashes remained unchanged.

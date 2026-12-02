@@ -803,7 +803,8 @@ bool Lord::TestAttackHit()
     corners[1] = soft3d::Subtract(corners[1], across);
     corners[2] = soft3d::Add(corners[2], across);
     corners[3] = soft3d::Subtract(corners[3], across);
-    soft3d::ObjectBounds bounds{{INT32_MAX, INT32_MAX, INT32_MAX}, {INT32_MIN, INT32_MIN, INT32_MIN}};
+    soft3d::ObjectBounds bounds;
+    soft3d::ResetBounds(bounds);
     for (const soft3d::Vec3& point : corners) Expand(bounds, point);
     if (!player->IsBoundsInside(bounds)) return false;
     attackHitDone = 1;
@@ -939,7 +940,8 @@ void Lord::UpdateLeap()
             corners[1] = soft3d::Subtract(corners[1], across);
             corners[2] = soft3d::Add(corners[2], across);
             corners[3] = soft3d::Subtract(corners[3], across);
-            soft3d::ObjectBounds bounds{{INT32_MAX, INT32_MAX, INT32_MAX}, {INT32_MIN, INT32_MIN, INT32_MIN}};
+            soft3d::ObjectBounds bounds;
+            soft3d::ResetBounds(bounds);
             for (const soft3d::Vec3& point : corners) Expand(bounds, point);
             if (player->IsBoundsInside(bounds)) {
                 attackPower = 30;
