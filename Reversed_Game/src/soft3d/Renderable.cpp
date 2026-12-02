@@ -1,8 +1,37 @@
 #include "soft3d/Renderable.hpp"
 
-#include <algorithm>
+#include "soft3d/s3dBaseMath.hpp"
 
 namespace soft3d {
+namespace {
+
+int CompareForward(const void* leftPointer, const void* rightPointer)
+{
+    const auto* left = static_cast<Renderable* const*>(leftPointer);
+    const auto* right = static_cast<Renderable* const*>(rightPointer);
+    if ((*left)->sortKey < (*right)->sortKey) {
+        return 1;
+    }
+    if ((*left)->sortKey > (*right)->sortKey) {
+        return -1;
+    }
+    return 0;
+}
+
+int CompareReverse(const void* leftPointer, const void* rightPointer)
+{
+    const auto* left = static_cast<Renderable* const*>(leftPointer);
+    const auto* right = static_cast<Renderable* const*>(rightPointer);
+    if ((*left)->sortKey > (*right)->sortKey) {
+        return 1;
+    }
+    if ((*left)->sortKey < (*right)->sortKey) {
+        return -1;
+    }
+    return 0;
+}
+
+} // namespace
 
 void RenderQueues::Clear()
 {
@@ -26,20 +55,12 @@ bool RenderQueues::Submit(Renderable* renderable, std::size_t queueIndex)
 
 void RenderQueues::SortSceneQueues(bool reverse)
 {
-    for (std::size_t index = 0; index < sceneQueueCount; ++index) {
+    static constexpr std::size_t sortedQueues[] = {0, 1, 3, 4, 5, 6};
+    for (std::size_t index : sortedQueues) {
         Queue& queue = queues[index];
         if (queue.count > 1) {
-            if (reverse) {
-                std::sort(queue.entries.begin(), queue.entries.begin() + queue.count,
-                          [](const Renderable* left, const Renderable* right) {
-                              return left->sortKey > right->sortKey;
-                          });
-            } else {
-                std::sort(queue.entries.begin(), queue.entries.begin() + queue.count,
-                          [](const Renderable* left, const Renderable* right) {
-                              return left->sortKey < right->sortKey;
-                          });
-            }
+            QsortPointerArray(queue.entries.data(), static_cast<int32_t>(queue.count),
+                              reverse ? CompareReverse : CompareForward);
         }
     }
 }

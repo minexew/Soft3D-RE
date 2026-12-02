@@ -21,6 +21,7 @@ SDL_Event KeyEvent(SDL_EventType type, SDL_Keycode key, bool repeat = false)
     SDL_Event event{};
     event.type = type;
     event.key.key = key;
+    event.key.scancode = SDL_GetScancodeFromKey(key, nullptr);
     event.key.repeat = repeat;
     return event;
 }
@@ -65,37 +66,54 @@ int main()
         CHECK(TranslateSdlKey(SDLK_RETURN, 2) == Key::Accept);
 
         soft3d::Input input;
+        soft3d::platform::SdlInput sdlInput;
         SDL_Event event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_LEFT);
-        soft3d::platform::ProcessSdlKeyEvent(input, event);
+        sdlInput.ProcessEvent(input, event);
         event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_1);
-        soft3d::platform::ProcessSdlKeyEvent(input, event);
+        sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyFirstDown(Key::Left));
         CHECK(input.IsKeyFirstDown(Key::Number1));
         for (int repeat = 0; repeat < 5; ++repeat) {
             event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_LEFT, true);
-            soft3d::platform::ProcessSdlKeyEvent(input, event);
+            sdlInput.ProcessEvent(input, event);
         }
         CHECK(!input.IsKeyPress(Key::Left));
-        soft3d::platform::ProcessSdlKeyEvent(input, event);
+        sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyPress(Key::Left));
         event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_LEFT);
-        soft3d::platform::ProcessSdlKeyEvent(input, event);
+        sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyClick(Key::Left));
         CHECK(input.IsKeyDown(Key::Number1));
         event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_8);
         event.key.mod = SDL_KMOD_SHIFT;
-        soft3d::platform::ProcessSdlKeyEvent(input, event);
+        sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyFirstDown(Key::Asterisk));
         event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_8);
-        event.key.mod = SDL_KMOD_SHIFT;
-        soft3d::platform::ProcessSdlKeyEvent(input, event);
+        sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyClick(Key::Asterisk));
+        CHECK(input.IsKeyUp(Key::Number8));
+
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_UP);
+        sdlInput.ProcessEvent(input, event, 1);
+        CHECK(input.IsKeyFirstDown(Key::Left));
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_UP, true);
+        sdlInput.ProcessEvent(input, event, 2);
+        CHECK(input.GetRepeatCount(Key::Left) == 1);
+        CHECK(input.IsKeyUp(Key::Right));
+        event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_UP);
+        sdlInput.ProcessEvent(input, event, 2);
+        CHECK(input.IsKeyClick(Key::Left));
+        CHECK(input.IsKeyUp(Key::Right));
+
         event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_ESCAPE);
-        soft3d::platform::ProcessSdlKeyEvent(input, event);
+        sdlInput.ProcessEvent(input, event);
         CHECK(!input.IsKeyDown(Key::Accept));
+        CHECK(input.IsKeyDown(Key::Number1));
         event = KeyEvent(SDL_EVENT_WINDOW_FOCUS_LOST, SDLK_SPACE);
-        soft3d::platform::ProcessSdlKeyEvent(input, event);
-        CHECK(!input.IsKeyDown(Key::Accept));
+        sdlInput.ProcessEvent(input, event);
+        CHECK(input.IsKeyUp(Key::Number1));
+        CHECK(!input.IsAnyKeyDown());
+        CHECK(!input.IsAnyKeyClick());
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

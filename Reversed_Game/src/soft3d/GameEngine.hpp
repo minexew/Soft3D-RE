@@ -129,6 +129,7 @@ public:
 
 private:
     void InitializeUiSoundNames();
+    void ResetFrameLifecycle();
 
     std::unique_ptr<MenuBackdrop> menuBackdrop;
     std::unique_ptr<UiManager> uiManager;

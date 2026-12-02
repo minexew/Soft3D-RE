@@ -170,6 +170,7 @@ void TestIndexedSoundPlayback()
     soft3d::GameEngine engine(std::move(config));
     engine.SetResourceArchive(SOFT3D_TEST_ARCHIVE);
     CHECK(engine.Init() == soft3d::S3D_OK);
+    engine.LoadGameState();
     CHECK(engine.GetAudioManager().PlaySound(0, false) == -1);
     CHECK(engine.GetAudioManager().PlaySound(1, false) == 1);
     engine.GetAudioManager().StopAllSounds();
@@ -454,6 +455,7 @@ void TestEngineIntegration()
     soft3d::GameEngine engine(std::move(config));
     engine.SetResourceArchive(SOFT3D_TEST_ARCHIVE);
     CHECK(engine.Init() == soft3d::S3D_OK);
+    engine.LoadGameState();
     game::MyGameUnitMgr manager;
     CHECK(manager.Initialize(engine) == soft3d::S3D_OK);
     soft3d::GameplayHooks hooks;

@@ -258,6 +258,45 @@ void TestTimerLifecycleAndFps()
     engine.Resume();
     CHECK(dummy->GetStartCount() == startCount);
     CHECK(!engine.IsRunning());
+
+    engine.Start();
+    engine.GetInput().KeyDown(soft3d::Key::Right);
+    engine.Suspend();
+    CHECK(!engine.IsRunning());
+    CHECK(engine.GetInput().IsKeyDown(soft3d::Key::Right));
+    engine.Start();
+    CHECK(engine.IsRunning());
+    CHECK(engine.GetInput().IsKeyUp(soft3d::Key::Right));
+    CHECK(engine.RunFrame());
+
+    soft3d::EngineConfig wrapConfig;
+    auto wrapClockOwner = std::make_unique<TestClock>();
+    auto* wrapClock = wrapClockOwner.get();
+    wrapClock->now = 0xfffffff0U;
+    wrapConfig.clock = std::move(wrapClockOwner);
+    auto wrapBackend = std::make_unique<soft3d::platform::DummyVideoBackend>();
+    wrapConfig.videoBackend = std::move(wrapBackend);
+    soft3d::GameEngine wrapEngine(std::move(wrapConfig));
+    wrapEngine.StartGameEngineTimer(17);
+    wrapClock->now = 20;
+    CHECK(wrapEngine.RunFrame());
+    CHECK(wrapClock->sleeps.size() == 1);
+    CHECK(wrapClock->sleeps[0] == 58787);
+
+    soft3d::EngineConfig boundaryConfig;
+    auto boundaryClockOwner = std::make_unique<TestClock>();
+    auto* boundaryClock = boundaryClockOwner.get();
+    boundaryConfig.clock = std::move(boundaryClockOwner);
+    auto boundaryBackend = std::make_unique<soft3d::platform::DummyVideoBackend>();
+    boundaryConfig.videoBackend = std::move(boundaryBackend);
+    soft3d::GameEngine boundaryEngine(std::move(boundaryConfig));
+    boundaryEngine.StartGameEngineTimer(17);
+    boundaryClock->now = 500;
+    CHECK(boundaryEngine.RunFrame());
+    CHECK(boundaryClock->sleeps.empty());
+    boundaryClock->now = 500 + 58823;
+    CHECK(boundaryEngine.RunFrame());
+    CHECK(boundaryClock->sleeps.empty());
 }
 
 } // namespace

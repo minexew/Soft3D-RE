@@ -70,6 +70,7 @@ public:
     void SetPrepareEnabled(bool enabled);
     bool IsRunning() const;
     bool IsPreUpdateEnabled() const { return preUpdateEnabled; }
+    bool IsPrepareEnabled() const { return prepareEnabled; }
 
 protected:
     void UpdateFrame();

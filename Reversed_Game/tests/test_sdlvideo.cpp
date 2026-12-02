@@ -62,6 +62,9 @@ int main()
             showLandscape = false;
             CHECK(backend.EndUpdate(buffer));
             backend.Stop();
+            CHECK(backend.Start(3, 2));
+            CHECK(backend.EndUpdate(buffer));
+            backend.Stop();
         }
         SDL_Quit();
     } catch (const std::exception& error) {

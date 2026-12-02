@@ -144,8 +144,12 @@ control-orientation rotation: for orientation 1, screen up/right/down/left becom
 left/up/right/down; orientation 2 uses the opposite rotation. This cancels the original control
 map's rotation and keeps keyboard directions screen-relative. The automatic mode's initial portrait
 handedness screen and forced portrait mode pass phone directions through unchanged. Non-directional
-bindings are unaffected. Every SDL key-down, including repeats, calls `KeyDown`, preserving the
-engine repeat counter. Escape remains an application quit command and maps to no engine key.
+bindings are unaffected. The SDL adapter latches each physical scancode's translated engine key on its
+initial key-down. Repeat notifications and key-up reuse that latched key even if Shift or the display
+orientation changes while the key is held. Every SDL key-down, including repeats, calls `KeyDown`,
+preserving the engine repeat counter; the host mapping does not synthesize the Symbian wrapper's
+separate `KeyPress` event. Focus loss clears the adapter latches and the engine key/repeat arrays to
+avoid stuck desktop inputs. Escape remains an application quit command and maps to no engine key.
 
 `GameConfig.*` implements the recovered control map and exact config serialization.
 `GameEngine::SetControlOrientation` now updates both the renderer and control map, matching

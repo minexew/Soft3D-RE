@@ -162,7 +162,8 @@ Useful options:
 
 Automatic orientation presents handedness selection in portrait with direct phone-style directions,
 then switches to landscape and compensates for the selected handedness so controls remain
-screen-relative. Explicit orientation modes force one presentation throughout.
+screen-relative. Explicit orientation modes force one presentation throughout. Losing window focus
+suspends engine frames, video, and audio; regaining focus restarts them and clears held key state.
 
 `--show-fps` enables the recovered text helper, but the original game does not update the underlying
 real-FPS field in this frame path; it should not be interpreted as a new FPS counter.

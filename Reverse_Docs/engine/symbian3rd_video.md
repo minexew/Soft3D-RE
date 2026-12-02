@@ -30,8 +30,9 @@ The engine constructor (`S3dEngine_ctor`, `0x000f1584`) establishes the relevant
 
 `CreateSymbianVideoDevice` (`0x000a6eb8`) allocates a `0xa8`-byte `VID_impl` at `s3dVideo + 0x08`.
 Its three platform arguments are a window-server session, screen device, and window. The constructor
-at `0x000a65b4` is named `VidImpl_Ctor`; `0x000a6378` is the byte-for-byte-equivalent
-`VidImpl_CtorDuplicate`.
+at `0x000a65b4` is named `VidImpl_Ctor`; `0x000a6378` is the instruction-for-instruction-equivalent
+`VidImpl_CtorDuplicate`. Their 141-instruction bodies have the same semantics; PC-relative call/branch
+encodings and literal-pool locations differ, so “byte-for-byte identical” would be inaccurate.
 
 `GameEngine_Init` passes the renderer and screen-blitter pointers to the UI through `SetUiRenderer`
 (`0x0001dbbc`) and `SetUiScreenDescriptor` (`0x00049728`). Those names are accurate as simple field
@@ -329,6 +330,13 @@ The app uses `GameEngine::RunFrame` with real resources from `res.spk`. Automati
 handedness selection in portrait, then switches to landscape; explicit orientation options force one
 mode. `BasicShader` expands RGB565/depth words into the `VID_impl` back buffer using the original
 portrait mapping. SDL window/renderer/texture objects remain encapsulated in the backend.
+
+Native window-server focus loss cancels the periodic timer and calls virtual Suspend; focus gain calls
+`Engine_Start` and restarts the timer. User event 1000 separately calls the unusual running-only Resume.
+The SDL application mirrors the focus path: it runs no engine frames while unfocused, continues to poll
+quit/focus events, and uses Start on focus gain. SDL Stop releases its renderer and texture but retains
+the window for that restart; the backend destructor destroys the window. The short wait while suspended
+is only host event-loop pacing, not another simulation limiter.
 
 `tests/test_engine.cpp`, `test_sdlvideo.cpp`, `test_spl.cpp`, `test_menu.cpp`, `test_raster.cpp`,
 and `test_shaders.cpp` cover the engine-to-video path, orientation restoration, moving menu

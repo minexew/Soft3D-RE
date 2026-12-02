@@ -372,11 +372,113 @@ which remain assigned to P19.
 
 | Scope ID | Portable files/symbols | Native starting points | Existing test baseline | Matrix state |
 |---|---|---|---|---|
-| P06-A | `Engine.*`, `GameEngine.*`; construction, new-game/menu/quit/suspend/resume, queues, 17 FPS update order | `../engine/gameengine_api.md`, `../game/symbian3rd_game.md`, `../engine/symbian3rd_video.md` | `soft3d_engine`, `soft3d_menu`, `game_scene`, app smoke tests | pending |
-| P06-B | `Input.*`, `EngineClock.hpp`; shared-host `SystemClock.*`; SDL `SdlInput.*`, `SdlClock.*` | `../engine/symbian3rd_input.md`, `../engine/symbian3rd_video.md`; any-key `0x000ef2a0` | `soft3d_input`, `soft3d_sdl_input`, QTE real frames | pending |
-| P06-C | `VID_impl.*`, `Renderable.*` presentation-facing portions; dummy `DummyVideoBackend.*`; SDL `SdlVideoBackend.*` | `../engine/symbian3rd_video.md`, `../engine/symbian3rd_shaders.md` | `soft3d_vidimpl`, `soft3d_sdl_video`, exact engine frames | pending; `Renderable` ownership also P19 |
-| P06-D | `src/app/Application.*`, `main.cpp`; resource/setup/orientation/frame-loop host contracts | Native entry/lifecycle references in `../analysis/entry_point_analysis.md`, `../game/symbian3rd_game.md`; distinguish app conveniences | Five `seven_days_*` smoke tests | pending |
+| P06-A | `Engine.*`, `GameEngine.*`; construction, new-game/menu/quit/suspend/resume, queues, 17 FPS update order | `../engine/gameengine_api.md`, `../game/symbian3rd_game.md`, `../engine/symbian3rd_video.md` | `soft3d_engine`, `soft3d_menu`, `game_scene`, app smoke tests | session-06 complete: frame lifecycle, transition resets, native Qsort order/capacities; zero-FPS import branch unresolved |
+| P06-B | `Input.*`, `EngineClock.hpp`; shared-host `SystemClock.*`; SDL `SdlInput.*`, `SdlClock.*` | `../engine/symbian3rd_input.md`, `../engine/symbian3rd_video.md`; any-key `0x000ef2a0` | `soft3d_input`, `soft3d_sdl_input`, QTE real frames | session-06 complete: 2,055 native translations, 9,600 events, 115,200 queries matched; SDL release identity corrected |
+| P06-C | `VID_impl.*`, `Renderable.*` presentation-facing portions; dummy `DummyVideoBackend.*`; SDL `SdlVideoBackend.*` | `../engine/symbian3rd_video.md`, `../engine/symbian3rd_shaders.md` | `soft3d_vidimpl`, `soft3d_sdl_video`, exact engine frames | session-06 complete: lifecycle/cached-address behavior classified; both shader modes matched native over 65,536 colors and 320×240 frames |
+| P06-D | `src/app/Application.*`, `main.cpp`; resource/setup/orientation/frame-loop host contracts | Native entry/lifecycle references in `../analysis/entry_point_analysis.md`, `../game/symbian3rd_game.md`; distinguish app conveniences | Five `seven_days_*` smoke tests | session-06 complete: native setup/config order, focus Suspend/Start and retained-window restart corrected; live X11 focus cycle passed |
 | P21-C | `DebugConsole.*` and its opt-in SceneHost integration | `../engine/symbian3rd_debug.md`, native `0x00095730`-`0x000966c7` | `game_scene` real-key tests | scoped native recovery complete; integration revalidation pending with lifecycle/scene audit |
+
+### P06-A engine lifecycle, frame order, transition resets, and queues
+
+Audited source baseline: `673829fd211575f19e2205d556bd18d81bff3b15`, plus the corrections below.
+Native bodies were read as ARM listings before portable comparison. This scope covers generic
+lifecycle/orchestration, not concrete scene rules, save schemas, UI configuration, or renderer internals.
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P06-A01 | `0x000f1584`–`0x000f1bdf`; destructors `0x000f222c`, `0x000f2580`; GameEngine `0x0006e148`, `0x0006e4dc`, `0x0006e988` | `Engine`, `GameEngine` construction/destruction, `src/soft3d/Engine.*`, `GameEngine.*`; `game::Scene::~Scene` | ARM stores running=0, four hook halfwords=1 and presentation=1; allocates seven zeroed 0x194-byte queue records and reads initial tick. GameEngine destructor unloads scene before destroying owned subsystems. | intentional portable safety difference | Constructor/default-state checks; repeated real scene/map teardown under `game_scene`, `game_integration`; full default suite. | Portable value-initializes native uninitialized FPS/timing fields, composes native heap objects, stops video in the host destructor, and lets Scene RAII unload level. Allocation/failure behavior is not reproduced. | Constructor plate replaced/read back; no layout claim is inferred from C++ composition. |
+| P06-A02 | `0x000f2ce0`–`0x000f2ec3` Start/Suspend/Resume | `Engine::Start/Suspend/Resume`, `src/soft3d/Engine.cpp` | Start acts only when running==0; Suspend only when nonzero; Resume unusually acts only when running!=0. Video, back-buffer, blitter, running and audio order matches; Start clears keys. | matches | Existing start/stop/suspend/resume and dummy-video tests; real application startup. | Symbian `CPhoneServices_HandleEvent` writes at `0x000ae9ac` are platform-service effects outside the portable engine contract. | ARM CMP/BNE/BEQ and stores verified; no condition inversion. |
+| P06-A03 | `0x000f2ec4`–`0x000f31bb` RunFrame/UpdateFrame/RenderFrame | `Engine::RunFrame/UpdateFrame/RenderFrame`, `src/soft3d/Engine.cpp` | Back buffer, pre-update, clear+Update, submit, prepare, sort/render, post-render, conditional present, post-update, nonnull audio, video, input, limiter. No native null/status early exits or FPS call. | intentional portable safety difference | Order/capacity tests, exact dummy frames, real menu/new-game/application frames. | Portable returns false on null back buffer or failed host video update instead of continuing into native invalid presentation; default host FPS extension is off. | RunFrame/RenderFrame plates read back. |
+| P06-A04 | `0x000f2c8c`–`0x000f2cdb`; `0x000f31bc`–`0x000f324b` | `Engine::StartGameEngineTimer/LimitFrameRate`, `src/soft3d/Engine.cpp` | Positive target FPS stores target and unsigned `1000000/fps`; 17 gives 58823. Limiter wraps 32-bit subtraction, signed-negative skip, unsigned interval compare, sleep remainder, fresh +0xc tick. | matches | Deterministic clock boundaries and 17 FPS checks in `soft3d_input`; frame-loop tests. | Zero target is separately unresolved at P06-A05. | Native numerator/RSB/BLT/BCS checked; limiter plate read back. |
+| P06-A05 | `0x000f2ccc`, imported `0x0013a19c` | `Engine::StartGameEngineTimer(0)` | Native target FPS zero reaches the imported unsigned-division runtime; the result/exception is not in `out.bin`. | unresolved | No zero-FPS call exists in shipped initialization; valid 17 FPS path is tested. | UNVERIFIED: recover Symbian `__aeabi_uidiv0` or trace target FPS zero; do not invent a portable sentinel. | `UNVERIFIED` bookmark with next step saved/read back. |
+| P06-A06 | `0x000f2c30`–`0x000f2c87`; `0x00070ab0`–`0x00070acb` | `Engine::DrawFPS`, `GameEngine::DrawFPS`, `src/soft3d/Engine.cpp`, `GameEngine.cpp` | Base formats stale +0x18 at (width-20,10); derived native override is empty and native RenderFrame never calls either body. | original no-op | Default-off and opt-in FPS dummy frames in `soft3d_input`. | `--show-fps` is an explicit host extension and calls the base helper directly; it is not claimed native. | Restored empty derived override; native void prototypes/plates read back. |
+| P06-A07 | `0x0006ebc0`–`0x0006f36f`; Shutdown `0x000705b4`–`0x0007080b` | `GameEngine::Init/Shutdown`, `src/soft3d/GameEngine.cpp`; split `game::Scene::Initialize` | Opens archive, initializes script/UI/fonts/state, reads two 0x100-byte message chunks, binds scene, calls `InitializeGameState(0,0)`. Shutdown unloads level and deletes owned scene/UI objects. | intentional portable safety difference | Real archive startup, menu/new-game smoke, repeated map/menu/new-game teardown. | Host splits scene binding/initialization, checks resource statuses native ignores, and uses RAII deletion. Valid 512 message bytes and startup order outcomes match; malformed short-message behavior is not claimed. | Raw call sites `0x0006f204`–`0x0006f308` checked; no new game rules moved into `soft3d`. |
+| P06-A08 | `0x0007080c`–`0x00070aaf` game hooks | `GameEngine::PreUpdate/PostUpdate/Update/PrepareRender/SubmitRenderables/PostRender`, `src/soft3d/GameEngine.cpp` | Menu camera update precedes in-game script+Scene update or non-game UI input. PostUpdate/PostRender are in-game gated; scene submission precedes overlay UI; native Update and PostRender callees are empty. PrepareRender selects in-game or active-menu scene work and always prepares About model. | matches | `game_scene`, menu frames, About/model tests, real integration frames. | `SceneHost`, `MenuBackdrop`, and authorization callbacks express host ownership; concrete scene semantics remain P08/P21. | Six native void prototypes corrected/read back; dead local gating does not suppress UI submission. |
+| P06-A09 | `0x00070ee0`–`0x0007124f`; callers `0x00071250`, `0x0007143c`, `0x0002ec28` | `GameEngine::ResetFrameLifecycle` and StartNewGame/LoadSaveSlot/ReturnToMainMenu, `src/soft3d/GameEngine.cpp` | Shared transition reset enables actions 5,6,7,1,2,3,4, restores 17 FPS, pre-update, prepare and presentation, then clears global ControlMap suppression; it does not reset post-update/submit. | corrected | `TestMapFinishAndRepeatedStartup` forces global/action gates, pre/prepare and FPS off before menu return and repeated new game, then verifies native reset and real frames. | Portable presentation is always enabled, so no separate setter was needed. Concrete load-file semantics remain P18. | Added generic reset to all three transition wrappers; native setter `0x000f30bc` renamed `Engine_SetPresentationEnabled`, prototyped/plated/read back. |
+| P06-A10 | Submit `0x0001e044`–`0x0001e10f`; Clear `0x00031874`; Render `0x000f7994`–`0x000f7b1f` | `RenderQueues::Clear/Submit/RenderSceneQueues/RenderOverlayQueue`, `src/soft3d/Renderable.cpp` | Seven 0x194-byte records; count 0–99 accepted, 100 drops. Clear indices 0–6. Render scene 0–5 then separate overlay 6, each entry 0..count-1. | intentional portable safety difference | Directed count/capacity/order tests including 100th accepted and 101st rejected; real rendering frames. | Portable rejects out-of-range queue indices and returns status; native performs unchecked scaled addressing and returns void. Null renderables remain unguarded. | ARM scaled stride, unsigned count bounds and loop exits verified; prototypes corrected/read back. |
+| P06-A11 | `0x000f37c4`–`0x000f383f`; `0x000f78d8`–`0x000f798b`; comparators `0x000f77b0`, `0x000f7844`; Qsort/SelectionSort `0x0009a0dc`, `0x0009b1a4` | `RenderQueues::SortSceneQueues`, `QsortPointerArray`, `src/soft3d/Renderable.cpp`, `s3dBaseMath.*` | Sort call indices are exactly 0,1,3,4,5,6: queue 2 is unsorted and overlay 6 is sorted. reverse=0 yields larger signed keys first; reverse!=0 smaller first. Native Qsort fixes equal-key permutations. | corrected | Native-derived `{20,-10,5}` orders, reverse order, queue-2 submission order, sorted overlay, four equal keys `{1,2,3,0}`, full real-frame suite. | `QsortPointerArray` is a host-width adapter only; public native `Qsort` still ignores widths other than 1/2/4. | Replaced `std::sort`, inverted polarity and wrong index set. Native wrapper/comparators renamed, typed, plated; two EOL corrections read back. |
+| P06-A12 | `0x0007143c`–`0x000715cf`; `0x00071884`–`0x0007192b`; `0x000719ac`–`0x00071a0f` | Load-slot lifecycle, `GameEngine::HasSaveSlots/SetControlOrientation`, `src/soft3d/GameEngine.cpp` | Native load-slot wrapper resets player/script/camera/header-derived state and returns 1; HasSaveSlots probes slots 1–3 and closes first success; orientation updates renderer then ControlMap. | intentional portable safety difference | Existing save lifecycle, repeated load/new-game frames and both control orientations. | Portable checks slot 1–3/file existence and delegates actual parsing to Scene; native unchecked header indexing and concrete writer/reader behavior remain P18. Host orientation name matches effective raster call. | Scoped lifecycle only; no native save-byte parity inferred. |
+
+P06-A handoff: 12 scoped rows cover the generic lifecycle surface; two behavioral corrections were
+made (frame queue sorting and transition reset), plus restoration of the native derived FPS no-op.
+The full 44/44 default suite passed after queue correction; focused `soft3d_engine` and `game_scene`
+passed after transition/FPS corrections. Systemic queue sweep enumerated every `SortSceneQueues`
+caller and all production queue submissions; no second sorting implementation exists. InkShader
+restores submit/prepare itself, while the newly corrected transition reset deliberately matches
+`InitializeGameState` and does not add post-update/submit resets. No observed issue is claimed closed.
+Residual P06-A risk is only the uncalled zero-target-FPS imported division at P06-A05; concrete camera,
+scene, persistence, UI, and render internals remain in their owning rows.
+
+### P06-B input state machines, host key identity, and clocks
+
+Native differential checks execute the file-backed ARM bodies at their `0x8000`-biased addresses under
+Unicorn. Only the `memset` import used by ClearKey is modeled. The compiled portable implementation is
+called through a temporary C ABI wrapper in the ignored build tree; no expected values are copied from
+portable output.
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P06-B01 | `0x000ad658`–`0x000ad9df` TranslateKey | `TranslateSymbianKey`, `src/soft3d/Input.cpp` | Unsigned `(scanCode-0x0e)<=0x99` jump table; exact 19 primary keys and ten aliases; all other signed inputs return zero. | matches | 2,055 differential inputs including every relevant byte, negative values and signed extremes; persistent aliases/unknowns. | None. | Native jump-table semantics and return widths matched; prototype/plate read back. |
+| P06-B02 | Ctor `0x000eec68`; Clear `0x000eecec`; Update `0x000eed30` | `Input::Input/ClearKey/Update`, `src/soft3d/Input.cpp` | Any-key byte starts zero; Clear zeroes exactly 24 state bytes at +1 and 24 repeats at +0x19 without changing gate. Update indices 1–23 uses BIC 0x0a. | matches | 9,600-event randomized native differential includes construction, Clear and Update; directed transient-persistence tests. | None. | FillMemory destinations/lengths and signed loop endpoint checked; prototypes/plates read back. |
+| P06-B03 | `0x000eeda4`–`0x000eef5f`; `0x000eef64`–`0x000eefff`; `0x000ef004`–`0x000ef0ef` | `Input::KeyDown/KeyPress/KeyUp`, `src/soft3d/Input.cpp` | Common hardware gate; first down=3, held 8-bit repeat increment, unsigned >5 sets PRESS and resets, explicit press ORs 4, release writes exactly 8 or 0 and clears repeat. | matches | Native/portable state bytes after every one of 9,600 randomized events across all 23 keys, both hardware flags and gate values. | Keys outside native storage are rejected by portable instead of unchecked writes; differential corpus stays on valid keys 1–23 plus persistent invalid-index safety tests. | No production change; native key-zero/gate BLE/BGT and counter BLS verified; prototypes/plates read back. |
+| P06-B04 | `0x000eeca0`–`0x000eeceb` SetAnyKeyDown | `Input::SetAnyKeyDown`, hardware gate in `AcceptsEvent`, `src/soft3d/Input.cpp` | Raw byte inequality clears both arrays; same byte preserves them; distinct nonzero values still reset. Hardware gate admits 17–19 when gate nonzero; programmatic events bypass. | matches | Gate values 0,1,2,255 in native differential; focused same/different-byte reset and gate-bypass tests. | None for valid keys. | LDRB byte comparison and signed 16/19 bounds checked; prototype/plate read back. |
+| P06-B05 | `0x000ef378`–`0x000ef53b` six single-key queries | `Input::IsKeyFirstDown/Down/Press/Up/Click/DownOrClick`, `src/soft3d/Input.cpp` | Bit tests and short-circuit Down OR Click; UP is inverse DOWN, not a separate stored flag. | matches | 57,600 native single-key query comparisons after arbitrary event sequences; persistent bit-state tests. | Invalid portable key queries return UP/zero rather than native unchecked access. | All six functions included in compiled/native differential; no code change. |
+| P06-B06 | `0x000ef0f0`–`0x000ef377` six any-key scans | Six `Input::IsAnyKey*` methods, `src/soft3d/Input.cpp` | Each scans 1–23 and returns immediately on first true. AnyUp is true on fresh input and only false when all 23 are down. | matches | 57,600 native any-key query comparisons after arbitrary event sequences; every key exercised by persistent loops. | None. | BGT 0x17 loop exits and early returns checked; no extra slot-0 scan. |
+| P06-B07 | `0x00137fcc`–`0x00138103` GameView_OfferKeyEvent; TranslateKey above | `SdlInput::ProcessEvent`, `src/platform/sdl/SdlInput.*`; app event routing | Native event type 2 releases, type 1/repeats==1 presses, type 3 downs, all with hardwareEvent=true. SDL has a desktop mapping and intentionally routes initial/repeat downs to KeyDown. | intentional portable safety difference | `soft3d_sdl_input` covers aliases, simultaneous keys, six-event repeat threshold, unknown/non-key events; real QTE/player frames cover engine-level behavior. | SDL does not reproduce Symbian EKeyDown/EEventKey delivery or Escape quit; these are application contracts, not native Input semantics. | Native event dispatch read directly; no engine KeyPress synthesis added to SDL. |
+| P06-B08 | Same native physical scan-code contract at `0x00137fcc`; no native SDL body | Stateful `soft3d::platform::SdlInput`, `src/platform/sdl/SdlInput.*`, `src/app/Application.*` | Native release uses the same translated scan-code identity as down. Former SDL host code recomputed identity from current Shift/orientation, leaving a different key down. | corrected | Shift released before `8`; orientation 1 down/repeat followed by orientation 2 repeat/up; simultaneous keys; focus-loss clear; application smoke. | This fixes host-only stuck keys, not a native `Input` discrepancy. Focus-loss clearing is an intentional desktop safety behavior. | Added per-scancode latch shared by app/tests; removed stateless production path; focused tests pass. |
+| P06-B09 | `0x000a72ac`–`0x000a7307`; Sleep `0x000a73a8`; limiter `0x000f31bc` | `EngineClock`, `SystemClock`, `SdlClock`, `Engine::LimitFrameRate` | Native clock returns low 32 microseconds; sleep receives unsigned remainder. Host monotonic clocks truncate to uint32 and use host microsecond sleep without a second limiter. | matches | New `0xfffffff0 -> 20` wrap sleeps 58787; signed-negative elapsed and exact 58823 skip; existing 53000/58823 sleeps. | Epochs differ, but only wrapping differences drive frame limiting. SDL/SystemClock scheduling precision is host-defined. | Native two-word copy/low-word load and limiter arithmetic checked; GetCurTime/Sleep prototypes and clock plate read back. |
+
+P06-B handoff: all nine scoped rows are final. Native Input and clock semantics matched without a core
+code correction. One SDL host defect was corrected. Systemic sweep covered all six single-key and six
+any-key queries, all three event methods, Clear/SetAny/Update and every SDL production caller; only the
+application routes host events, and it now uses the stateful adapter. Two temporary harness failures
+were diagnosed before evidence was accepted: the first used the wrong image base, and the second packed
+portable key slots one byte early. Neither produced a native finding. The final differential passed
+2,055 translations, 9,600 events and 115,200 queries. No P06-B item remains unresolved.
+
+### P06-C video lifecycle, presentation, and backend contracts
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P06-C01 | `0x000a6378`–`0x000a65ab`, `0x000a65b4`–`0x000a67e7`; destructors `0x000a6904`, `0x000a6a1c` | `VID_impl` construction/destruction, `src/soft3d/VID_impl.*` | Both native constructors have 141 corresponding instructions: platform access/bitmap setup and initial StartL, but public started remains zero and bufferReady is zero. Destructor releases platform state; bitmap Close belongs to Stop. | intentional portable safety difference | Dummy construction starts backend once while public IsStarted remains false; repeated destruction/start/stop under sanitizer/default suites. | Portable owns CPU storage/backend by RAII and exposes failure/status. Native allocation/exception behavior is not reproduced. | Both bodies independently read; semantic duplicate confirmed, not raw-byte identity. Two plates read back. |
+| P06-C02 | Start `0x000a6b34`–`0x000a6c87`; Stop `0x000a6c88`–`0x000a6cf3` | `VID_impl::Start/Stop`, `src/soft3d/VID_impl.cpp` | Start no-ops when started, otherwise successful platform setup stores 1; Stop only closes/clears when started. Native returns void. | intentional portable safety difference | Constructor start, second Start, idempotent Start/Stop, restart and failed-start recovery in `soft3d_vidimpl`; engine Suspend/Resume. | Portable stores backend Start's Boolean result and SDL Stop destroys/recreates host resources; native Symbian exceptions/resources are platform-specific. | Native +0x40 guards and stores verified; plates read back. |
+| P06-C03 | `0x000a6de0`–`0x000a6e73` GetBackBufferPtr | `VID_impl::GetBackBufferPtr`, `src/soft3d/VID_impl.cpp` | BeginUpdate whenever bufferReady==0, logs nonzero error, then always caches and returns bitmapInfo.iAddress even after error. No started guard; no local path sets bufferReady. | matches | Repeated calls invoke BeginUpdate twice; forced -17 preserves cached nonnull address; exact writes/pixels. | Host bufferInfo supplies CPU address rather than Symbian bitmap memory. | Native +0x74/+0x78/+0x4c offsets and unconditional copy verified; plate read back. |
+| P06-C04 | `0x000a6cf4`–`0x000a6d6b` Update | `VID_impl::Update`, `src/soft3d/VID_impl.cpp` | Cancel still-active request, EndUpdate(iStatus), mark active, clear bufferReady; no started guard and void result. | intentional portable safety difference | Update without started guard, bufferReady reset, forced failure and successful pixel/text presentation. | Portable returns host success so Engine can terminate cleanly; native ignores platform completion result. Active-object cancellation has no SDL/dummy counterpart. | ARM CActive_IsActive branch and EndUpdate slot +0x14 verified; plate read back. |
+| P06-C05 | DrawText `0x000a6d6c`, `0x000a708c`; empty callbacks `0x000a6340`, `0x000a635c`, `0x000a6e78`, `0x000a6e98`; SetTextColor `0x000a70d4` | `VID_impl::DrawText`, dummy/SDL DrawText; no portable active callbacks or SetTextColor implementation | Native DrawText wraps UTF-16 and forwards x/y; RunL/RunError/restart/abort and SetTextColor are original empty methods. | intentional portable safety difference | Dummy pending/presented text and opt-in FPS coordinates; SDL host debug text. | SDL converts non-ASCII to `?` and uses SDL debug glyphs, explicitly not a native font rasterizer. No behavior invented for original empty methods. | Const-qualified prototype attempts failed on unresolved Ghidra datatypes; readable ushort* prototypes succeeded. Read-only contract and native body plated/read back. |
+| P06-C06 | Forwarders `0x000a6f68`–`0x000a70f3`; Create `0x000a6eb8` | `VideoBackend` dispatch in `VID_impl`, dummy/SDL implementations | Thin s3dVideo Start/Stop/Get/Update/DrawText forwarders preserve argument order and return only back-buffer pointer; implementation pointer lives at s3dVideo +8. | matches | Dummy lifecycle and exact buffers; real Engine-to-dummy and Engine-to-SDL frames. | C++ virtual backend replaces native platform implementation pointer; normal call order unchanged. | Raw forwarder signatures/callees inspected; no phantom return values or extra calls attributed to native. |
+| P06-C07 | `0x000aec98`–`0x000aeee3` BasicShader_Render | `BasicShader::Render`, `src/soft3d/BasicShader.cpp` | Reads low RGB565 per 4-byte source, expands without low-bit replication. enabled==1 maps source (x,y) to height*(width-1-x)+y; other values to height*x+(height-1-y). Native unrolls four pixels and frame width 320 is divisible by four. | matches | Native differential: both enabled modes for 256×256 covering every 65,536 RGB565 value and randomized 320×240; persistent exact 2×2/3×2 host fixtures. | Portable scalar loops also support synthetic non-multiple-of-four widths; no parity claim for native invalid descriptor dimensions. | Four native/portable complete buffers matched; source type/prototype/plate read back. |
+| P06-C08 | `0x000ca118` Raster_Present; `0x000f3794` Renderer_Present; SDL inverse `0x000aec98`; Stop `0x000a6c88` | `Renderer::Present`, `RestoreLandscapeFrame`, `SdlVideoBackend`, dummy backend | Native presents current texture through the active shader then VidImpl_Update. Bitmap Close does not destroy the app-view-owned window. SDL uploads portrait directly or applies the exact landscape inverse; Stop must similarly permit later Start. | corrected | Both inverse modes restore exact source; portrait↔landscape reconfiguration; Stop→Start→present regression; live X11 focus loss/refocus exits normally. | SDL renderer/texture and nearest letterboxing remain host presentation. Raster/effect internals remain P19/P20. | Retain SDL window across Stop, destroy only in backend destructor, and reacquire renderer/texture on Start. Discovered through P06-D focus propagation. |
+
+P06-C handoff: eight scoped rows are final. Four native shader buffers matched exactly (two
+orientations × exhaustive-color and real-size random cases). One SDL window-lifetime defect was found
+and corrected during the P06-D focus propagation check. Focused video/engine/application tests passed.
+The false-duplicate sweep found a true semantic VID_impl constructor pair; docs now avoid false raw-byte
+identity. Systemic backend sweep covered every VideoBackend virtual implementation and all Engine
+forwarders; no third production backend or hidden second frame limiter exists. `Renderable` queue
+behavior is ledgered at P06-A10/A11 and is not counted again. Native empty callbacks remain
+empty/unimplemented rather than acquiring invented host behavior. No P06-C item remains unresolved.
+
+### P06-D application startup, focus lifecycle, frame loop, and host options
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P06-D01 | E32 startup in `../analysis/entry_point_analysis.md`; AppUi `0x00138198`; GameView `0x00137704`–`0x001378d3`; GameEngine Init `0x0006ebc0` | `Application::Run/InitializeVideo`, `GameEngine::Init`, `src/app/Application.cpp`, `src/soft3d/GameEngine.cpp` | Native constructs fixed 320×240 descriptor/GameEngine, calls virtual Init, then LoadConfigSdt, then starts engine timer path. Config is not loaded inside GameEngine_Init. | corrected | Menu/UI/scene and normal/new-game real-resource application smoke after moving config load; every existing Init caller updated to explicit public LoadGameState. | Portable reports Init/scene failures and cleans up rather than reproducing native failed-Init unsafe cleanup/null path. Symbian startup boilerplate remains excluded. | Removed implicit Init load; app calls LoadGameState after Scene/GameSI/hook binding and before Start. Native plate read back. |
+| P06-D02 | `0x000f2d84` Engine_IsRunning; app callback `0x00137f78`–`0x00137fcb`; Start `0x00137e38` | `Application::Run`, `Engine::IsRunning/RunFrame`, `src/app/Application.cpp` | Native periodic callback checks nonnull engine and running word, resets inactivity, calls exactly one Engine_RunFrame, returns 1 even when skipped. Timer Start calls Engine_Start and starts periodic source. | matches | Normal/fixed-frame runs, deterministic 17 FPS sleeps, no extra update in app; live focus/refocus run completes all 180 requested frames. | SDL polling replaces periodic Symbian callback; `--frames` is a host termination limit. No second 60 Hz simulation limiter exists. | Renamed false `Engine_GetResourceManager` to `Engine_IsRunning`; callback/wrapper prototypes and plates read back. |
+| P06-D03 | `AppUi_HandleWsEventL` `0x001387d4`; app wrappers `0x00137e38`, `0x00137e9c`, `0x00137efc`; Engine Start/Suspend/Resume | `Application::Run`, `SdlInput::ProcessEvent`, `SdlVideoBackend::Start/Stop`, `src/app/*`, `src/platform/sdl/*` | SDK-backed native event 10=FocusLost→timer cancel+virtual Suspend; 11=FocusGained→Engine_Start+timer restart; 1000=User→running-only Resume. Base UI handler always follows. | corrected | Direct native sequence Start→Suspend (keys retained)→Start (keys cleared)→real frame; SDL restart test; live X11 focus loss one second/refocus, exit 0, one CPU tick while suspended. | SDL_Delay(1) only paces the stopped event loop. Focus-loss input clearing is desktop safety; no native user-event-1000 SDL mapping is invented. | App no longer exits merely because suspended; skips frames while retaining event processing; Start on focus gain. SDL window retained across Stop after initial BadWindow exposed destruction. Renames/prototypes/plates read back. |
+| P06-D04 | Native destructor `0x00137b48`; GameEngine Shutdown `0x000705b4`; Engine process exit `0x000f324c` | `Application::Shutdown`, destructor, menu RequestExit/Escape/SDL_QUIT, `src/app/Application.cpp`, `src/soft3d/GameEngine.cpp` | Native view destruction suspends a running engine, deletes engine/timer; menu exit saves configuration. Host quit uses running flag/event loop and explicit teardown. | intentional portable safety difference | Repeated Shutdown via Run and destructor, menu/config tests, application fixed-frame exits and sanitizer suites. | Escape/SDL_QUIT, status-returning failures, SDL_Quit and RAII are desktop policies; native process termination/runtime services are not reused. | Interface/authorization pointers cleared before engine reset; no new native exit API invented. |
+| P06-D05 | Fixed descriptor `0x00137738`–`0x00137740`; orientation propagation `0x000719ac`; shader `0x000aec98` | `Application::IsLandscapeDisplay`, `SdlVideoBackend::ConfigureDisplay`, `RestoreLandscapeFrame`, `src/app/Application.cpp` | Native logical framebuffer is 320×240; handedness drives native shader orientation. Portable explicit portrait/landscape and automatic portrait-handedness→landscape are host presentation policies over the same pixels. | intentional portable safety difference | Exact both-orientation shader/inverse buffers; landscape/portrait smoke; handedness menu tests; live reconfiguration. | Automatic screen-relative desktop controls and resizable letterboxed window are application conveniences, not claimed Symbian behavior. | No engine width/height swap or second orientation transform introduced. |
+| P06-D06 | Native archive open `0x0006ebc0`; fixed resource bytes under `Tools/outdir` and `res.spk`; descriptor setup above | `FindResourceArchive`, resource override, `src/app/Application.cpp`, `main.cpp` | Native opens res.spk during GameEngine_Init. Host resolves explicit path, executable-adjacent archive, then known working-directory candidates and initializes with actual archive bytes. | intentional portable safety difference | Five real application smoke tests and full real-resource integration; P05 archive's 3,322 records/bytes independently checked. | Host path lookup and diagnostics differ from Symbian ResolveGamePath; missing resources fail cleanly. | No resource layout change in P06; host ASCII→UTF16 conversion occurs before Init. |
+| P06-D07 | Native boundary `0x00137704`; no native SDL command-line parser | `PrintUsage`, `ParseInteger`, `main`, `src/app/main.cpp`; `--show-fps`, `--new-game`, frame/window options | Desktop-only options control renderer, scale, orientation, resources, audio, FPS text, new-game skip and frame termination. Defaults preserve normal native startup path. | intentional portable safety difference | Real CLI calls: help=0; scale 0/5, frames -1, invalid orientation, missing value and unknown option all=2; five smoke variants. | These options and errors are host conveniences, not native game behavior. `--show-fps` remains explicit nonnative instrumentation and real-FPS data remains stale. | No defaults changed; README and active docs distinguish host policies. |
+
+P06-D handoff: seven scoped rows are final. Corrections cover native configuration-call ownership,
+focus Suspend/Start handling, and SDL window retention across video Stop. A real X11 focus cycle now
+suspends without running engine frames, accepts refocus through the retained window, resumes, and exits
+normally after 180 frames. Five focused setup/menu/application tests and all CLI status checks passed.
+Systemic caller sweep updated every existing `GameEngine::Init` test caller to make LoadGameState
+explicit; production performs it after scene/GameSI binding. Every SDL event producer/consumer was
+checked; only Application drives engine focus lifecycle. No P06-D item remains unresolved. The human
+camera/control symptom remains open pending human retest; the SDL stuck-key/focus corrections are
+candidate causes, not claimed closure.
 
 ### SST VM and GameSI marshalling
 
@@ -576,3 +678,92 @@ applicable tests; 13 suites requiring the bundled Chinese archive were explicitl
 not claimed as English-resource validation. Python suites passed 6/6 SOJ and 8/8 S3DTEX. Real
 application and 83-frame new-game smoke tests passed in the default matrix. No sanitizer lifetime or
 bounds failure was reported.
+
+## Session-06 closeout
+
+### Coverage and observed-issue parity
+
+P06-A through P06-D are complete at portable function-family granularity: **36 scoped evidence rows**
+(14 match, six corrected, 14 intentional portable safety/platform differences, one original no-op, and
+one unresolved external runtime branch). This session completes 4 of 39 source-surface scope rows;
+together with sessions 04–05, **11 of 39 rows (28.2% by row count)** are complete. This is not a claim
+about 28.2% of repository lines or behavior: rows have different sizes and shared files retain owning
+scope boundaries.
+
+Not rechecked against instructions in this session: SST/GameSI, concrete scene/camera modes, units/BSP
+collision, map units/triggers, player and enemy behavior, generic/concrete UI and progression, concrete
+save schemas, runtime object/animation/texture/render effects, raster/BSP/presentation effect internals,
+and audio/license services beyond their lifecycle calls. No original Symbian runtime trace was used;
+native evidence is ARM/data plus Unicorn execution and real portable frames.
+
+| Observed issue | Root cause established by P06 | Disposition after this pass |
+|---|---|---|
+| **D2-B001** | None; Bully, VM and encounter behavior were outside scope. | Still unexplained/open; replay plus P13/common-Enemy/VM tracing remains next. |
+| **H-GRAPHICS-001** | Portable frame queues used the wrong queue set, key polarity and sort algorithm. This is a confirmed code defect, but no decomposed human frame proves it caused the reported issue. | Queue code corrected and native-derived tests pass; human graphics issue remains open for P08/P16/P19/P20 comparisons. |
+| **H-PERSIST-001** | Configuration-load call ownership/order was corrected; concrete save bytes and sections were not audited. | Lifecycle correction verified; native persistence-format issue remains open for P18. |
+| **H-LICENSE-2009** | None; authorization polling was only bounded as a host lifecycle call. | Open for P08/P10/P21-B. |
+| **H-CAMERA-INPUT-001** | Native Input matched exhaustively in the differential corpus. Separate SDL modifier/orientation release and focus lifecycle defects were confirmed and corrected. | Candidate host causes fixed; the human camera/control symptom remains open pending representative human retest and P08/P09/P11 work. |
+
+### Corrections, systemic sweeps, and native write-back
+
+- **Queues:** native sorts 0,1,3,4,5,6; queue 2 retains submission order and overlay 6 is sorted.
+  Normal rendering uses larger signed keys first, reverse uses smaller first, and equal keys follow
+  native Qsort. Replaced `std::sort`, inverted polarity and the wrong index set; added whole-host-pointer
+  adaptation without changing public native Qsort width behavior. Swept all 18 production submission
+  sites and every sort caller. The only remaining `std::sort` is unrelated DarkKen neighbor ordering.
+- **Transitions:** `InitializeGameState` action/global-input/hook/17-FPS resets are now reproduced by
+  new-game/load/menu wrappers. InkShader retains its separate submit/prepare behavior; no post-update or
+  submit reset was invented. Forced-state repeated real-scene transitions pass.
+- **Input/clocks:** all native translation, event, gate, clear/update, single-query and any-query paths
+  matched. SDL now latches physical scancode identity across modifiers, repeats and orientation changes;
+  focus loss clears host key state. Every SDL producer/consumer was swept. Clock wrap, signed-negative
+  and exact-interval branches are pinned. Only SystemClock/SdlClock production timing backends exist;
+  the one-millisecond suspended event wait is not simulation timing.
+- **Video/application:** native focus loss Suspend and focus gain Start now drive the SDL loop, which
+  skips engine frames but keeps polling. SDL Stop retains the native-equivalent app window and only
+  releases renderer/texture; destructor owns window destruction. Both VideoBackend implementations and
+  all forwarders were swept. VID_impl constructor duplicates are true semantic duplicates, not raw-byte
+  identical bodies. Native empty callbacks/FPS override remain empty.
+- **Setup:** configuration load moved out of GameEngine_Init to the native post-binding/pre-Start
+  application position. All 13 existing test Init call sites were updated to explicit LoadGameState;
+  a new regression proves Init alone does not consume config. No resource layout changed.
+- **Ghidra:** corrected `RenderQueues_SortFrameQueues`, both key-polarity comparator names,
+  `Engine_SetPresentationEnabled`, `Engine_IsRunning`, `AppUi_HandleWsEventL`, and the app-view
+  Suspend/Resume wrappers; applied verified prototypes and 18 `session06` tags. Thirty-six plate/EOL
+  comments were replaced or created and read back. The zero-FPS bookmark and final
+  `unsaved_changes=false` state were read back. Three const-qualified prototype attempts failed because
+  Ghidra could not resolve those datatypes; equivalent readable prototypes succeeded and the read-only
+  contracts were documented rather than claimed as const-typed writes.
+
+### Residual risk and explicit boundaries
+
+1. **P04-S15, inherited highest potential valid-input uncertainty:** tiny reciprocal inputs reach
+   imported signed division by zero. Next: recover/trace Symbian `__aeabi_idiv0`.
+2. **P04-S09, inherited:** wrapped zero power in negative IntPow reaches the same external runtime.
+   Next: capture the original target result/exception.
+3. **P06-A05, low shipped-path risk:** `StartGameEngineTimer(0)` reaches imported unsigned division;
+   valid initialization and transitions always use 17. Next: recover `__aeabi_uidiv0` or trace FPS zero.
+4. **P04-S37, inherited malformed-input risk:** nonfinite/out-of-range SPL float conversion remains
+   external. Next: recover/trace `__aeabi_f2iz`; shipped finite knots are verified.
+5. **External variant parity:** English-layout and WAR host variants pass applicable tests, but matching
+   original binaries/resources remain unavailable; native English/WAR parity is not claimed.
+
+Accepted P06 platform/safety boundaries are explicit: null back-buffer/update failure early returns,
+invalid queue/key guards, initialized native-indeterminate fields, RAII ownership, host status results,
+SDL path/window/text/option policies, and clean initialization failure handling. Valid 320×240, 17-FPS,
+23-key, queue, focus and presentation paths retain native behavior. No unresolved P0/P1 row was added,
+and no human-observed issue is declared closed.
+
+### Fresh validation
+
+The final production source passed **44/44 default, 37/37 core, 44/44 STDIO, 44/44 host-math, 44/44
+WAR, and 37/37 ASan/UBSan** tests. English layout passed **24/24 applicable** tests; 13 Chinese-archive
+suites were explicitly excluded and are not claimed as English-resource validation. Python suites
+passed **6/6 SOJ and 8/8 S3DTEX**. After the final Init/Load separation regression was added,
+`soft3d_menu` was rebuilt and passed in default, core, STDIO, host-math, WAR and ASan/UBSan builds.
+
+Native differentials passed 2,055 translations, 9,600 input events, 115,200 queries, and four complete
+shader buffers covering both orientations/all 65,536 colors plus randomized 320×240 frames. Five
+application smoke variants, CLI success/error statuses, and a real X11 focus-loss/refocus 180-frame run
+passed. The live focus run exited zero and used one CPU tick during the one-second suspended interval.
+No sanitizer failure was reported.

@@ -100,6 +100,7 @@ struct GameFixture {
         engine.SetResourceArchive(SOFT3D_TEST_ARCHIVE);
         if (!persistence.empty()) engine.SetPersistenceDirectory(persistence.u16string());
         CHECK(engine.Init() == soft3d::S3D_OK);
+        engine.LoadGameState();
         auto sceneOwner = std::make_unique<game::Scene>(engine);
         scene = sceneOwner.get();
         CHECK(sceneOwner->Initialize() == soft3d::S3D_OK);

@@ -102,17 +102,47 @@ Key TranslateSdlKey(SDL_Keycode key, int controlOrientation)
     return translated;
 }
 
-void ProcessSdlKeyEvent(Input& input, const SDL_Event& event, int controlOrientation)
+namespace {
+
+Key TranslateEventKey(const SDL_Event& event, int controlOrientation)
 {
+    return event.key.key == SDLK_8 && (event.key.mod & SDL_KMOD_SHIFT) != 0
+        ? Key::Asterisk : TranslateSdlKey(event.key.key, controlOrientation);
+}
+
+} // namespace
+
+void SdlInput::ProcessEvent(Input& input, const SDL_Event& event, int controlOrientation)
+{
+    if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
+        pressedKeys.fill(Key::None);
+        input.ClearKey();
+        return;
+    }
     if (event.type != SDL_EVENT_KEY_DOWN && event.type != SDL_EVENT_KEY_UP) {
         return;
     }
-    const Key key = event.key.key == SDLK_8 && (event.key.mod & SDL_KMOD_SHIFT) != 0
-        ? Key::Asterisk : TranslateSdlKey(event.key.key, controlOrientation);
+
+    const int scancode = static_cast<int>(event.key.scancode);
+    const bool validScancode = scancode >= 0 && scancode < SDL_SCANCODE_COUNT;
+    Key key = TranslateEventKey(event, controlOrientation);
     if (event.type == SDL_EVENT_KEY_DOWN) {
+        if (validScancode) {
+            if (event.key.repeat == 0 || pressedKeys[scancode] == Key::None) {
+                pressedKeys[scancode] = key;
+            } else {
+                key = pressedKeys[scancode];
+            }
+        }
         input.KeyDown(key, true);
     } else {
+        if (validScancode && pressedKeys[scancode] != Key::None) {
+            key = pressedKeys[scancode];
+        }
         input.KeyUp(key, true);
+        if (validScancode) {
+            pressedKeys[scancode] = Key::None;
+        }
     }
 }
 

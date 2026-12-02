@@ -532,6 +532,7 @@ int main()
         soft3d::GameEngine engine(std::move(config));
         engine.SetResourceArchive(SOFT3D_TEST_ARCHIVE);
         CHECK(engine.Init() == soft3d::S3D_OK);
+        engine.LoadGameState();
         CHECK(engine.GetBaseFont()->GetFont()->GetBaseCharCnt() == 64);
         CHECK(engine.GetSecondaryFont()->GetCount() == 581);
         TestInitialScreen(engine, dummy);

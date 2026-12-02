@@ -112,7 +112,7 @@ void Engine::RenderFrame()
         renderer.Present();
     }
     if (fpsDisplayEnabled) {
-        DrawFPS();
+        Engine::DrawFPS();
     }
 }
 

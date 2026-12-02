@@ -116,6 +116,7 @@ struct GameFixture {
     {
         engine.SetResourceArchive(SOFT3D_TEST_ARCHIVE);
         CHECK(engine.Init() == soft3d::S3D_OK);
+        engine.LoadGameState();
         auto sceneOwner = std::make_unique<game::Scene>(engine);
         scene = sceneOwner.get();
         CHECK(sceneOwner->Initialize() == soft3d::S3D_OK);
@@ -445,6 +446,25 @@ void TestRealNewGameHandshake()
 void TestMapFinishAndRepeatedStartup()
 {
     GameFixture fixture;
+    auto checkFrameLifecycle = [&fixture] {
+        CHECK(fixture.engine.GetControlMap().IsEnabled());
+        CHECK(fixture.engine.IsPreUpdateEnabled());
+        CHECK(fixture.engine.IsPrepareEnabled());
+        CHECK(fixture.engine.GetFrameIntervalMicroseconds() == 58823);
+        soft3d::Input probe;
+        const auto actionKey = static_cast<soft3d::Key>(
+            fixture.engine.GetControlMap().GetPrimaryBinding(4));
+        probe.KeyDown(actionKey);
+        CHECK(fixture.engine.GetControlMap().ActionFirstDown(probe, 4, true, true));
+    };
+    auto suppressFrameLifecycle = [&fixture] {
+        fixture.engine.GetControlMap().SetEnabled(false);
+        fixture.engine.GetControlMap().SetActionEnabled(4, false);
+        fixture.engine.SetPreUpdateEnabled(false);
+        fixture.engine.SetPrepareEnabled(false);
+        fixture.engine.StartGameEngineTimer(30);
+    };
+
     fixture.engine.StartNewGame();
     fixture.RunFrames(57);
     CHECK(fixture.scene->GetScriptName() == u".\\day1\\ep0");
@@ -471,17 +491,23 @@ void TestMapFinishAndRepeatedStartup()
 
     fixture.RunFrames(40);
     CHECK(fixture.scene->GetTransitionStage() == 0);
+    suppressFrameLifecycle();
     fixture.engine.ReturnToMainMenu();
     CHECK(!fixture.scene->GetBsp()->IsLoaded());
     CHECK(!fixture.scene->GetUnitManager()->IsMapReady());
     CHECK(fixture.engine.GetMenuBackdrop()->IsLoaded());
+    checkFrameLifecycle();
+
+    suppressFrameLifecycle();
     fixture.engine.StartNewGame();
     CHECK(fixture.scene->GetDay() == 1);
     CHECK(fixture.scene->IsDayIntroPending());
     CHECK(fixture.scene->GetUnitManager()->GetData().GetGameItemGroups().size() == 9);
+    checkFrameLifecycle();
     fixture.engine.ReturnToMainMenu();
     CHECK(fixture.scene->GetDay() == 0);
     CHECK(fixture.engine.GetMenuBackdrop()->IsLoaded());
+    checkFrameLifecycle();
 }
 
 void TestNextScriptAndDay1Fallback()

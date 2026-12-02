@@ -28,6 +28,10 @@ SdlVideoBackend::SdlVideoBackend(int windowScale, std::string rendererName, bool
 SdlVideoBackend::~SdlVideoBackend()
 {
     Stop();
+    if (window != nullptr) {
+        SDL_DestroyWindow(window);
+        window = nullptr;
+    }
 }
 
 void SdlVideoBackend::SetControlOrientationSource(ControlOrientationSource source)
@@ -48,26 +52,30 @@ bool SdlVideoBackend::Start(int width, int height)
     presentationWidth = height;
     sourceWidth = width;
     sourceHeight = height;
-    const int displayWidth = landscape ? width : height;
-    const int displayHeight = landscape ? height : width;
-    window = SDL_CreateWindow("7 Days: Salvation - Soft3D reconstruction",
-                              displayWidth * scale, displayHeight * scale, SDL_WINDOW_RESIZABLE);
     if (window == nullptr) {
-        std::cerr << "Window creation failed: " << SDL_GetError() << '\n';
-        return false;
+        const int displayWidth = landscape ? width : height;
+        const int displayHeight = landscape ? height : width;
+        window = SDL_CreateWindow("7 Days: Salvation - Soft3D reconstruction",
+                                  displayWidth * scale, displayHeight * scale, SDL_WINDOW_RESIZABLE);
+        if (window == nullptr) {
+            std::cerr << "Window creation failed: " << SDL_GetError() << '\n';
+            return false;
+        }
     }
 
-    const char* requested = requestedRenderer == "auto" ? nullptr : requestedRenderer.c_str();
-    renderer = SDL_CreateRenderer(window, requested);
-    if (renderer == nullptr && requestedRenderer != "software") {
-        std::cerr << "Requested renderer unavailable; trying SDL software renderer: "
-                  << SDL_GetError() << '\n';
-        renderer = SDL_CreateRenderer(window, "software");
-    }
     if (renderer == nullptr) {
-        std::cerr << "Renderer creation failed: " << SDL_GetError() << '\n';
-        Stop();
-        return false;
+        const char* requested = requestedRenderer == "auto" ? nullptr : requestedRenderer.c_str();
+        renderer = SDL_CreateRenderer(window, requested);
+        if (renderer == nullptr && requestedRenderer != "software") {
+            std::cerr << "Requested renderer unavailable; trying SDL software renderer: "
+                      << SDL_GetError() << '\n';
+            renderer = SDL_CreateRenderer(window, "software");
+        }
+        if (renderer == nullptr) {
+            std::cerr << "Renderer creation failed: " << SDL_GetError() << '\n';
+            Stop();
+            return false;
+        }
     }
     if (!ConfigureDisplay(landscape)) {
         Stop();
@@ -108,10 +116,6 @@ void SdlVideoBackend::Stop()
     if (renderer != nullptr) {
         SDL_DestroyRenderer(renderer);
         renderer = nullptr;
-    }
-    if (window != nullptr) {
-        SDL_DestroyWindow(window);
-        window = nullptr;
     }
 }
 

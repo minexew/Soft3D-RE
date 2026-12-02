@@ -24,28 +24,81 @@ void Check(bool condition, int line)
 #define CHECK(condition) Check((condition), __LINE__)
 
 struct TestRenderable final : soft3d::Renderable {
-    explicit TestRenderable(int value) { sortKey = value; }
-    void Render() override { ++renderCount; }
+    explicit TestRenderable(int value, int identifier = -1, std::vector<int>* order = nullptr)
+        : id(identifier), renderOrder(order)
+    {
+        sortKey = value;
+    }
+    void Render() override
+    {
+        ++renderCount;
+        if (renderOrder != nullptr) {
+            renderOrder->push_back(id);
+        }
+    }
     int renderCount = 0;
+    int id;
+    std::vector<int>* renderOrder;
 };
 
 void TestRenderQueues()
 {
     soft3d::RenderQueues queues;
-    TestRenderable first(20);
-    TestRenderable second(-10);
-    TestRenderable third(5);
+    std::vector<int> order;
+    TestRenderable first(20, 0, &order);
+    TestRenderable second(-10, 1, &order);
+    TestRenderable third(5, 2, &order);
     CHECK(queues.Submit(&first, 0));
     CHECK(queues.Submit(&second, 0));
     CHECK(queues.Submit(&third, 0));
-    CHECK(queues.Submit(&first, soft3d::RenderQueues::sceneQueueCount));
-    CHECK(!queues.Submit(&first, soft3d::RenderQueues::queueCount));
     queues.SortSceneQueues(false);
     queues.RenderSceneQueues();
+    CHECK(order == std::vector<int>({0, 2, 1}));
+
+    queues.Clear();
+    order.clear();
+    CHECK(queues.Submit(&first, 1));
+    CHECK(queues.Submit(&second, 1));
+    CHECK(queues.Submit(&third, 1));
+    queues.SortSceneQueues(true);
+    queues.RenderSceneQueues();
+    CHECK(order == std::vector<int>({1, 2, 0}));
+
+    queues.Clear();
+    order.clear();
+    CHECK(queues.Submit(&first, 2));
+    CHECK(queues.Submit(&second, 2));
+    CHECK(queues.Submit(&third, 2));
+    queues.SortSceneQueues(false);
+    queues.RenderSceneQueues();
+    CHECK(order == std::vector<int>({0, 1, 2}));
+
+    queues.Clear();
+    order.clear();
+    CHECK(queues.Submit(&first, 6));
+    CHECK(queues.Submit(&second, 6));
+    CHECK(queues.Submit(&third, 6));
+    queues.SortSceneQueues(false);
     queues.RenderOverlayQueue();
-    CHECK(second.renderCount == 1 && third.renderCount == 1 && first.renderCount == 2);
+    CHECK(order == std::vector<int>({0, 2, 1}));
+
+    queues.Clear();
+    order.clear();
+    TestRenderable equal0(7, 0, &order);
+    TestRenderable equal1(7, 1, &order);
+    TestRenderable equal2(7, 2, &order);
+    TestRenderable equal3(7, 3, &order);
+    CHECK(queues.Submit(&equal0, 3));
+    CHECK(queues.Submit(&equal1, 3));
+    CHECK(queues.Submit(&equal2, 3));
+    CHECK(queues.Submit(&equal3, 3));
+    queues.SortSceneQueues(false);
+    queues.RenderSceneQueues();
+    CHECK(order == std::vector<int>({1, 2, 3, 0}));
+
     queues.Clear();
     CHECK(queues.GetCount(0) == 0 && queues.GetCount(6) == 0);
+    CHECK(!queues.Submit(&first, soft3d::RenderQueues::queueCount));
     for (std::size_t index = 0; index < soft3d::RenderQueues::queueCapacity; ++index) {
         CHECK(queues.Submit(&first, 1));
     }

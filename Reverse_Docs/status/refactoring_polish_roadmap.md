@@ -169,6 +169,15 @@ changes, and queue boundaries through real frames.
 **Exit:** lifecycle/input/queue behavior has complete ledger coverage and deterministic frame tests,
 with no concrete game rules introduced into `soft3d`.
 
+**Status:** P06-A through P06-D are complete. Native queue selection/key polarity/Qsort ordering,
+transition-state resets, SDL key-release identity, focus Suspend/Start and window lifetime, and
+configuration-load call order were corrected. Native differentials covered 2,055 translations, 9,600
+input events, 115,200 queries, and both presentation orientations over all 65,536 colors plus 320×240
+frames. The serial matrix passed 44/44 default, 37/37 core, 44/44 STDIO, 44/44 host-math, 44/44 WAR,
+37/37 ASan/UBSan, 24/24 applicable English-layout tests, and 6/6 SOJ plus 8/8 S3DTEX Python tests. A
+real X11 focus-loss/refocus run passed. Zero-target-FPS imported division remains unresolved and
+bookmarked at P06-A05; no human-observed issue is claimed closed.
+
 ### SST VM, task lifecycle, and GameSI marshalling
 
 Audit `SimpleScript.*` and the generic portions of `GameSI.*`: typed values/references, conditions,

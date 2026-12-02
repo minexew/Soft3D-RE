@@ -76,7 +76,6 @@ int GameEngine::Init()
         S3D_OK) {
         return S3D_FILE;
     }
-    LoadGameState();
     for (size_t index = 0; index < uiManager->GetDialogCount(); ++index) {
         uiManager->GetDialogRuntime(index)->SetActive(index == 0);
     }
@@ -184,7 +183,6 @@ void GameEngine::PostRender()
 
 void GameEngine::DrawFPS()
 {
-    Engine::DrawFPS();
 }
 
 void GameEngine::SetResourceArchive(std::u16string path)
@@ -233,11 +231,23 @@ void GameEngine::ShowMainMenu(int selection)
     mainMenu->ShowMain(selection);
 }
 
+void GameEngine::ResetFrameLifecycle()
+{
+    for (int action = 1; action <= 7; ++action) {
+        controlMap.SetActionEnabled(action, true);
+    }
+    StartGameEngineTimer(0x11);
+    SetPreUpdateEnabled(true);
+    SetPrepareEnabled(true);
+    controlMap.SetEnabled(true, &input);
+}
+
 void GameEngine::StartNewGame(const NewGameOptions& options)
 {
     if (gameplayHooks.startNewGame) {
         gameplayHooks.startNewGame(options);
     }
+    ResetFrameLifecycle();
     inGame = true;
     menuActive = false;
     gameUi->Initialize();
@@ -262,6 +272,7 @@ bool GameEngine::LoadSaveSlot(int slot)
             return false;
         }
     }
+    ResetFrameLifecycle();
     inGame = true;
     menuActive = false;
     if (!gameplayHooks.loadGame) {
@@ -276,6 +287,7 @@ void GameEngine::ReturnToMainMenu()
     if (gameplayHooks.returnToMenu) {
         gameplayHooks.returnToMenu();
     }
+    ResetFrameLifecycle();
     gameUi->Initialize();
     ShowMainMenu(0);
     LoadMenuBackdrop();

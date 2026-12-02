@@ -88,7 +88,8 @@ int Application::Run()
               << (engine->GetAudioManager().IsRunning() ? "16 kHz mono" : "disabled") << '\n';
 
     bool running = true;
-    while (running && engine->IsRunning() && (config.maximumFrames == 0 ||
+    bool suspended = false;
+    while (running && (config.maximumFrames == 0 ||
                        currentFrame < static_cast<uint64_t>(config.maximumFrames))) {
         SDL_Event event{};
         while (SDL_PollEvent(&event)) {
@@ -96,11 +97,27 @@ int Application::Run()
                 (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE)) {
                 running = false;
             }
-            soft3d::platform::ProcessSdlKeyEvent(
+            if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
+                engine->Suspend();
+                suspended = true;
+            } else if (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED) {
+                engine->Start();
+                suspended = false;
+            }
+            sdlInput.ProcessEvent(
                 engine->GetInput(), event,
                 IsLandscapeDisplay() ? engine->GetControlMap().GetOrientation() : 0);
         }
-
+        if (!running) {
+            break;
+        }
+        if (suspended) {
+            SDL_Delay(1);
+            continue;
+        }
+        if (!engine->IsRunning()) {
+            break;
+        }
         if (!engine->RunFrame()) {
             std::cerr << "Frame presentation failed: " << SDL_GetError() << '\n';
             Shutdown();
@@ -175,6 +192,7 @@ bool Application::InitializeVideo()
     };
     engine->SetGameplayHooks(std::move(hooks));
     scene->GetUiController()->InstallHooks();
+    engine->LoadGameState();
     engine->Start();
     if (config.startNewGame) {
         engine->StartNewGame();

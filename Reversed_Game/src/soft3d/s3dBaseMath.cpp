@@ -197,6 +197,14 @@ void Qsort(void* base, int32_t count, int32_t width, CompareFunction compare)
     }
 }
 
+void QsortPointerArray(void* base, int32_t count, CompareFunction compare)
+{
+    if (count <= 1) {
+        return;
+    }
+    QsortWidth(static_cast<void**>(base), count, compare);
+}
+
 void RandomGenerator::SetSeed(uint32_t value)
 {
     seed = value;

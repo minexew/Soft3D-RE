@@ -1,5 +1,6 @@
 #pragma once
 
+#include "platform/sdl/SdlInput.hpp"
 #include "soft3d/GameEngine.hpp"
 
 #include <cstdint>
@@ -49,6 +50,7 @@ private:
     std::unique_ptr<game::GameSI> gameInterface;
     game::Scene* scene = nullptr;
     std::unique_ptr<soft3d::GameEngine> engine;
+    soft3d::platform::SdlInput sdlInput;
     uint64_t currentFrame = 0;
 };
 

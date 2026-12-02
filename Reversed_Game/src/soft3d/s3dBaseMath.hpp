@@ -9,6 +9,7 @@ uint32_t ConvPow2(uint32_t value);
 
 using CompareFunction = int (*)(const void* left, const void* right);
 void Qsort(void* base, int32_t count, int32_t width, CompareFunction compare);
+void QsortPointerArray(void* base, int32_t count, CompareFunction compare);
 
 class RandomGenerator {
 public:

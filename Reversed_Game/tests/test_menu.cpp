@@ -163,8 +163,19 @@ void TestMenuFlow(const TemporaryDirectory& directory)
     hooks.renderMap = [&](int) { ++mapFrames; };
     engine.SetGameplayHooks(hooks);
     CreateSlot(directory, 1, 1, 1234);
+    soft3d::GameConfiguration fileConfiguration;
+    fileConfiguration.masterVolume = 8;
+    const auto fileBytes = soft3d::SerializeGameConfiguration(fileConfiguration);
+    std::ofstream configOutput(directory.path / "config.sdt", std::ios::binary);
+    configOutput.write(reinterpret_cast<const char*>(fileBytes.data()), fileBytes.size());
+    configOutput.close();
+    const uint32_t initialVolume = engine.GetConfiguration().masterVolume;
+    CHECK(initialVolume != fileConfiguration.masterVolume);
 
     CHECK(engine.Init() == soft3d::S3D_OK);
+    CHECK(engine.GetConfiguration().masterVolume == initialVolume);
+    engine.LoadGameState();
+    CHECK(engine.GetConfiguration().masterVolume == fileConfiguration.masterVolume);
     CHECK(engine.GetUiManager()->GetDialogCount() == 7);
     CHECK(dynamic_cast<soft3d::MainUIDlg*>(engine.GetUiManager()->GetDialogRuntime(0)) != nullptr);
     CHECK(dynamic_cast<soft3d::OptionDlg*>(engine.GetUiManager()->GetDialogRuntime(1)) != nullptr);

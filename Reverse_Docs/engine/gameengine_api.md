@@ -118,22 +118,41 @@ before the main-menu backdrop appears.
 
 `Engine_RunFrame` performs:
 
-1. Acquire `VID_impl`’s back buffer through `s3dVideo` and bind it to the renderer.
+1. Acquire `VID_impl`’s back buffer through `s3dVideo` and bind it to the renderer. There is no native
+   null-pointer early return.
 2. Run `PreUpdate` when enabled.
 3. Clear all seven queues and run `Update`.
 4. Run `SubmitRenderables` when enabled.
 5. Run `PrepareRender` when enabled.
-6. Sort the six scene queues, render them in ascending queue order, then render the overlay queue
-   and `PostRender`.
+6. Sort queues 0, 1, 3, 4, 5, and 6, render scene queues 0–5 in ascending queue-index order, then
+   render overlay queue 6 and `PostRender`.
 7. Present through `Renderer_Present` when enabled.
 8. Run `PostUpdate` when enabled.
-9. Update audio, complete `VID_impl::Update`, update input, and limit the frame rate.
+9. Update nonnull audio, complete `VID_impl::Update`, update input, and limit the frame rate. Native
+   video update has no status test.
 
 The original `Engine_Resume` tests the running flag as nonzero, unlike `Engine_Start`; this unusual
 condition is retained in the portable reconstruction. Start and resume also rebind `ScreenBlitter`
 to the renderer's current texture. Start clears all key state, and `Input_Update` clears only
-`FIRSTDOWN` and `CLICK` at the end of each frame. `EngineClock` provides the microsecond limiter;
-the original `Engine::DrawFPS` helper is not called by this frame path.
+`FIRSTDOWN` and `CLICK` at the end of each frame. `Engine_IsRunning` (`0x000f2d84`, formerly
+misnamed `Engine_GetResourceManager`) returns the running word at `+0x08`; the native periodic app
+callback checks it before each frame. Native focus loss invokes Suspend, while focus gain invokes
+Start—not Resume—so restarting from the cleared running flag works. Native user event 1000 invokes
+Resume separately. Native start/resume/suspend also notify the Symbian phone-services object at
+Engine `+0x9c`; that platform service is outside the portable engine API. `EngineClock` provides the
+microsecond limiter.
+
+`InitializeGameState` (`0x00070ee0`) is the shared new-game/load/menu transition reset. It stores the
+in-game word, enables actions 5, 6, 7, 1, 2, 3, and 4 in that order, updates scene/UI state, restarts
+the 17 FPS interval, enables pre-update, prepare-render, and presentation, and finally clears global
+ControlMap suppression. It does not reset the post-update or submit enables. The portable transition
+wrappers reproduce these generic resets; concrete scene and UI work remains behind their hosts.
+
+The final `DrawFPS` implementation at `Engine_DrawFPS` (`0x000f2c30`) formats the real-FPS field with
+`"%d"` and draws it through `s3dVideo`; `GameEngine_DrawFPS` (`0x00070ab0`) is empty. No native FPS
+caller exists in this frame path, and the native field is not initialized or updated. The portable
+`--show-fps` path is an opt-in application extension that directly invokes the reusable base helper;
+default frames and the derived no-op remain faithful. See `symbian3rd_debug.md`.
 
 ## Render queues
 
@@ -144,14 +163,22 @@ u32 count
 Renderable *entries[100]
 ```
 
-Queues 0–5 are scene layers. Queue 6 is the unsorted overlay/UI queue. `RenderQueues_Submit`
-(`0x0001e044`) drops entries beyond 100 and rejects no other input in the original. Scene queues
-sort by signed `Renderable + 0x04`, either ascending or descending. The frame path uses ascending
-order.
+Queues 0–5 are scene layers. Queue 6 is the overlay/UI queue. `RenderQueues_Submit` (`0x0001e044`)
+accepts counts 0–99 and drops entries once the count reaches 100. It has no native queue-index bounds
+check; the portable invalid-index rejection is a safety boundary.
+
+`RenderQueues_SortFrameQueues` (`0x000f37c4`, formerly `RenderQueues_SortSceneQueues`) calls the native
+quickSort for queues **0, 1, 3, 4, 5, and 6 only**. Queue 2 deliberately retains submission order,
+and the overlay is sorted before scene rendering. With the frame path's `reverse=0`,
+`Renderable_CompareLargerKeysFirst` (`0x000f77b0`) and native `Qsort` render larger signed
+`Renderable + 0x04` keys first. `reverse!=0` selects `0x000f7844` and renders smaller keys first.
+Equal-key order is the native quicksort/selection-sort permutation, not stable or `std::sort` order.
+The portable pointer-array adapter applies that same algorithm to whole host pointers.
 
 Recovered functions are `RenderQueues_Clear` `0x00031874`, `RenderQueues_SortQueue` `0x000f78d8`,
-`RenderQueues_SortSceneQueues` `0x000f37c4`, `RenderQueues_RenderSceneQueues` `0x000f7994`, and
-`RenderQueues_RenderOverlayQueue` `0x000f7a7c`.
+`RenderQueues_SortFrameQueues` `0x000f37c4`, `RenderQueues_RenderSceneQueues` `0x000f7994`, and
+`RenderQueues_RenderOverlayQueue` `0x000f7a7c`. Scene rendering covers indices 0–5; overlay rendering
+uses index 6.
 
 ## Object-to-pixel path
 
