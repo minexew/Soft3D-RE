@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/GameEngine.hpp"
 #include "soft3d/GameUIDlg.hpp"
@@ -24,21 +25,7 @@ void Check(bool condition, int line)
     }
 }
 
-struct TemporaryDirectory {
-    TemporaryDirectory()
-    {
-        path = std::filesystem::temp_directory_path() / "soft3d_stage6_menu_tests";
-        std::filesystem::remove_all(path);
-        std::filesystem::create_directories(path);
-    }
-
-    ~TemporaryDirectory()
-    {
-        std::filesystem::remove_all(path);
-    }
-
-    std::filesystem::path path;
-};
+using TemporaryDirectory = soft3d_test::TemporaryDirectory;
 
 std::u16string Wide(const std::string& text)
 {

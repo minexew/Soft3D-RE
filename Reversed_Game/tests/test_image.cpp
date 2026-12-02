@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "soft3d/s3dImageLoader.hpp"
 
 #include <algorithm>
@@ -73,8 +74,8 @@ void TestRleAcrossRows()
 
 void TestFileAndErrors()
 {
-    const std::filesystem::path path = std::filesystem::temp_directory_path() /
-        "soft3d-image-test.tga";
+    const soft3d_test::TemporaryFile temporary("soft3d-image-test.tga");
+    const std::filesystem::path& path = temporary.path;
     const std::vector<uint8_t> bytes = MakeTga(2, 24, 1, 1, {0x11, 0x22, 0x33});
     {
         std::ofstream output(path, std::ios::binary);

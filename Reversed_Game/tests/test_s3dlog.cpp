@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "soft3d/Texture.hpp"
 #include "soft3d/s3dFilePak.hpp"
 #include "soft3d/s3dLog.hpp"
@@ -26,23 +27,19 @@ class TempLogDirectory {
 public:
     TempLogDirectory()
         : previous(std::filesystem::current_path())
-        , path(std::filesystem::temp_directory_path() / "soft3d-log-tests")
+        , directory("soft3d-log-tests")
     {
-        std::filesystem::remove_all(path);
-        std::filesystem::create_directories(path);
-        std::filesystem::current_path(path);
+        std::filesystem::current_path(directory.path);
     }
 
     ~TempLogDirectory()
     {
         std::filesystem::current_path(previous);
-        std::error_code error;
-        std::filesystem::remove_all(path, error);
     }
 
 private:
     std::filesystem::path previous;
-    std::filesystem::path path;
+    soft3d_test::TemporaryDirectory directory;
 };
 
 #ifdef SOFT3D_LOG_BACKEND_STDIO

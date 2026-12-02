@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "soft3d/Font.hpp"
 #include "soft3d/s3dFilePak.hpp"
 
@@ -55,8 +56,8 @@ void TestRealFonts(soft3d::s3dFilePak& archive)
     archive.Seek(0, SEEK_SET);
     std::vector<uint8_t> bytes(size);
     CHECK(archive.Read(bytes.data(), size) == soft3d::S3D_OK);
-    const std::filesystem::path path = std::filesystem::temp_directory_path() /
-        "soft3d-font-test.sbn";
+    const soft3d_test::TemporaryFile temporary("soft3d-font-test.sbn");
+    const std::filesystem::path& path = temporary.path;
     {
         std::ofstream output(path, std::ios::binary);
         output.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());

@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "game/GameSI.hpp"
 #include "game/Scene.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
@@ -29,21 +30,7 @@ public:
     void SleepMicroseconds(uint32_t) override {}
 };
 
-struct TemporaryDirectory {
-    TemporaryDirectory()
-    {
-        path = std::filesystem::temp_directory_path() / "soft3d-game-save-tests";
-        std::error_code error;
-        std::filesystem::remove_all(path, error);
-        CHECK(std::filesystem::create_directories(path));
-    }
-    ~TemporaryDirectory()
-    {
-        std::error_code error;
-        std::filesystem::remove_all(path, error);
-    }
-    std::filesystem::path path;
-};
+using TemporaryDirectory = soft3d_test::TemporaryDirectory;
 
 std::vector<uint8_t> ReadFile(const std::filesystem::path& path)
 {

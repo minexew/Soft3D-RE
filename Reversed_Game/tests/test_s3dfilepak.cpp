@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "soft3d/s3dBase.hpp"
 #include "soft3d/s3dFilePak.hpp"
 
@@ -76,7 +77,8 @@ std::vector<uint8_t> MakeArchive(const std::vector<EntrySpec>& entries)
 class TempArchive {
 public:
     explicit TempArchive(const std::vector<uint8_t>& bytes)
-        : path(std::filesystem::temp_directory_path() / "soft3d-filepak-tests.spk")
+        : directory("soft3d-filepak-tests")
+        , path(directory.path / "archive.spk")
     {
         std::ofstream output(path, std::ios::binary | std::ios::trunc);
         output.write(reinterpret_cast<const char*>(bytes.data()),
@@ -85,12 +87,7 @@ public:
         CHECK(output.good());
     }
 
-    ~TempArchive()
-    {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
-
+    soft3d_test::TemporaryDirectory directory;
     std::filesystem::path path;
 };
 
@@ -132,8 +129,8 @@ void TestInitialStateAndOpenFailure()
     CHECK(archive.Seek(0, SEEK_SET) == S3D_ACCESS);
     CHECK(archive.Read(output.data(), 1) == S3D_ACCESS);
 
-    const std::u16string missing = Wide(
-        (std::filesystem::temp_directory_path() / "soft3d-no-such-archive.spk").string());
+    const soft3d_test::TemporaryFile missingFile("soft3d-no-such-archive.spk");
+    const std::u16string missing = Wide(missingFile.path.string());
     CHECK(archive.Open(missing.c_str(), 0) == S3D_FILE);
     CHECK(archive.GetEntryCount() == 0);
 }

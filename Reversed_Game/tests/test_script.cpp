@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "soft3d/SimpleScript.hpp"
 #include "soft3d/s3dResManager.hpp"
 
@@ -652,8 +653,8 @@ std::vector<uint8_t> ReadBinaryFile(const std::filesystem::path& path)
 
 void TestClearedStringArchive()
 {
-    const std::filesystem::path path =
-        std::filesystem::temp_directory_path() / "soft3d-cleared-string.spt";
+    const soft3d_test::TemporaryFile temporary("soft3d-cleared-string.spt");
+    const std::filesystem::path& path = temporary.path;
     const auto bytes = MakeScript({ScriptValueType::String}, {});
     SimpleScript script;
     CHECK(script.Load(bytes.data(), bytes.size()) == S3D_OK);
@@ -676,11 +677,9 @@ void TestClearedStringArchive()
 void TestArchiveState()
 {
 #ifndef SOFT3D_SPK_ENGLISH_LAYOUT
-    const std::filesystem::path directory =
-        std::filesystem::temp_directory_path() / "soft3d-script-archive";
+    soft3d_test::TemporaryDirectory temporary("soft3d-script-archive");
+    const std::filesystem::path& directory = temporary.path;
     std::error_code error;
-    std::filesystem::remove_all(directory, error);
-    CHECK(std::filesystem::create_directories(directory));
     const std::filesystem::path firstPath = directory / "first.spt";
     const std::filesystem::path secondPath = directory / "second.spt";
     s3dResManager manager;

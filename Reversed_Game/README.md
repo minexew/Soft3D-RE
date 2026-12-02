@@ -235,16 +235,17 @@ WAR-decoder options for it unless converting or replacing the corresponding reso
 After a default build:
 
 ```sh
-ctest --test-dir build --output-on-failure
+ctest --test-dir build --output-on-failure --parallel
 ```
 
-Run tests serially within each build directory; some tests use fixed temporary filenames and can
-overwrite one another's files when run in parallel. MinGW cross-builds compile Windows test
-executables, but running them requires Windows or a compatible Wine setup; Linux CTest does not
-automatically add an emulator.
+Tests use unique temporary directories and per-test working directories, so both parallel CTest
+execution and concurrent variant builds are supported.
+
+MinGW cross-builds compile Windows test executables, but running them requires Windows or a
+compatible Wine setup; Linux CTest does not automatically add an emulator.
 
 The default suite includes SDL application smoke tests and a real new-game/map-load run. The first
-application smoke test deliberately omits `--resources` and runs outside the build directory,
+application smoke test deliberately omits `--resources` and runs from an isolated working directory,
 covering executable-directory `res.spk` lookup. An application-disabled build omits the
 SDL-dependent tests.
 
@@ -273,9 +274,9 @@ rather than duplicating every test case or historical result.
 Variant builds should be tested independently:
 
 ```sh
-ctest --test-dir build-core --output-on-failure
-ctest --test-dir build-log --output-on-failure
-ctest --test-dir build-math --output-on-failure
+ctest --test-dir build-core --output-on-failure --parallel
+ctest --test-dir build-log --output-on-failure --parallel
+ctest --test-dir build-math --output-on-failure --parallel
 ```
 
 The English-layout option requires a matching English resource archive for real-archive tests; those

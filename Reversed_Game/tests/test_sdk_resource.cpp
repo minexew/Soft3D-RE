@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "soft3d/Bsp.hpp"
 #include "soft3d/Renderer.hpp"
 #include "soft3d/TextureTarget.hpp"
@@ -44,7 +45,8 @@ void Write32(std::vector<uint8_t>& bytes, std::size_t offset, uint32_t value)
 class TempFile {
 public:
     TempFile(const char* name, const std::vector<uint8_t>& bytes)
-        : path(std::filesystem::temp_directory_path() / name)
+        : file(name)
+        , path(file.path)
     {
         std::ofstream output(path, std::ios::binary | std::ios::trunc);
         output.write(reinterpret_cast<const char*>(bytes.data()),
@@ -53,12 +55,7 @@ public:
         CHECK(output.good());
     }
 
-    ~TempFile()
-    {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
-
+    soft3d_test::TemporaryFile file;
     std::filesystem::path path;
 };
 

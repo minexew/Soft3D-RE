@@ -576,4 +576,12 @@ if(BUILD_TESTING)
             ENVIRONMENT "SDL_VIDEODRIVER=dummy"
             PASS_REGULAR_EXPRESSION "New game: day 1, map 2008, progress 100")
     endif()
+
+    get_property(SOFT3D_TESTS DIRECTORY PROPERTY TESTS)
+    foreach(SOFT3D_TEST IN LISTS SOFT3D_TESTS)
+        set(SOFT3D_TEST_WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/test-work/${SOFT3D_TEST}")
+        file(MAKE_DIRECTORY "${SOFT3D_TEST_WORKING_DIRECTORY}")
+        set_tests_properties(${SOFT3D_TEST} PROPERTIES
+            WORKING_DIRECTORY "${SOFT3D_TEST_WORKING_DIRECTORY}")
+    endforeach()
 endif()

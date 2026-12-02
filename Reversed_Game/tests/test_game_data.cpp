@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "game/GameData.hpp"
 #include "game/MyGameUnitMgr.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
@@ -421,8 +422,8 @@ void TestDayLoadingAndMissingFiles(TestArchive& archive)
     CHECK(data.LoadDayContent(0, archive.filePak) == soft3d::S3D_PARAM);
     CHECK(data.LoadDayContent(8, archive.filePak) == soft3d::S3D_PARAM);
 
-    const std::filesystem::path path =
-        std::filesystem::temp_directory_path() / "soft3d_stage1_empty.spk";
+    const soft3d_test::TemporaryFile temporary("soft3d-stage1-empty.spk");
+    const std::filesystem::path& path = temporary.path;
     {
         std::ofstream output(path, std::ios::binary | std::ios::trunc);
         const int16_t count = 1;

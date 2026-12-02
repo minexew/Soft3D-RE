@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "soft3d/Bsp.hpp"
 #include "soft3d/StateMachine.hpp"
 #include "soft3d/Units.hpp"
@@ -88,7 +89,8 @@ class TempArchive {
 public:
     TempArchive(const std::string& entryName, const std::vector<uint8_t>& data,
                 const char* fileName = "soft3d-unit-tests.spk")
-        : path(std::filesystem::temp_directory_path() / fileName)
+        : directory("soft3d-unit-tests")
+        , path(directory.path / fileName)
     {
         Reset(entryName, data);
     }
@@ -103,12 +105,7 @@ public:
         CHECK(output.good());
     }
 
-    ~TempArchive()
-    {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
-
+    soft3d_test::TemporaryDirectory directory;
     std::filesystem::path path;
 };
 

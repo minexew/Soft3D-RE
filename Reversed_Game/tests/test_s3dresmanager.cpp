@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "soft3d/Animation.hpp"
 #include "soft3d/AudioData.hpp"
 #include "soft3d/ObjectRes.hpp"
@@ -64,7 +65,8 @@ std::vector<uint8_t> MakeArchive(const std::vector<EntrySpec>& entries)
 class TempArchive {
 public:
     explicit TempArchive(const std::vector<uint8_t>& bytes)
-        : path(std::filesystem::temp_directory_path() / "soft3d-resmanager-tests.spk")
+        : directory("soft3d-resmanager-tests")
+        , path(directory.path / "archive.spk")
     {
         std::ofstream output(path, std::ios::binary | std::ios::trunc);
         output.write(reinterpret_cast<const char*>(bytes.data()),
@@ -73,12 +75,7 @@ public:
         CHECK(output.good());
     }
 
-    ~TempArchive()
-    {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
-
+    soft3d_test::TemporaryDirectory directory;
     std::filesystem::path path;
 };
 

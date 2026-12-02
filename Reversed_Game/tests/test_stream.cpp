@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/GameEngine.hpp"
 #include "soft3d/Stream.hpp"
@@ -25,23 +26,7 @@ void Check(bool condition, int line)
 
 #define CHECK(condition) Check((condition), __LINE__)
 
-class TempFile {
-public:
-    explicit TempFile(const char* name)
-        : path(std::filesystem::temp_directory_path() / name)
-    {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
-
-    ~TempFile()
-    {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
-
-    std::filesystem::path path;
-};
+using TempFile = soft3d_test::TemporaryFile;
 
 std::vector<uint8_t> ReadFile(const std::filesystem::path& path)
 {
@@ -304,11 +289,9 @@ void TestRealVisUnitState()
 
 void TestLifecyclePersistence()
 {
-    const std::filesystem::path directory =
-        std::filesystem::temp_directory_path() / "soft3d-stream-state";
+    soft3d_test::TemporaryDirectory temporary("soft3d-stream-state");
+    const std::filesystem::path& directory = temporary.path;
     std::error_code error;
-    std::filesystem::remove_all(directory, error);
-    CHECK(std::filesystem::create_directories(directory));
     const auto makeEngine = [] {
         soft3d::EngineConfig config;
         config.videoBackend = std::make_unique<soft3d::platform::DummyVideoBackend>();

@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "game/GameSI.hpp"
 #include "game/GameUiController.hpp"
 #include "game/Scene.hpp"
@@ -84,9 +85,7 @@ struct GameFixture {
     GameFixture()
         : engine(MakeConfig())
     {
-        directory = std::filesystem::temp_directory_path() /
-            ("soft3d_game_ui_" + std::to_string(reinterpret_cast<uintptr_t>(this)));
-        std::filesystem::create_directories(directory);
+        directory = temporary.path;
         engine.SetPersistenceDirectory(directory.u16string());
         engine.SetResourceArchive(SOFT3D_TEST_ARCHIVE);
         CHECK(engine.Init() == soft3d::S3D_OK);
@@ -114,7 +113,6 @@ struct GameFixture {
     ~GameFixture()
     {
         engine.SetScriptInterface(nullptr);
-        std::filesystem::remove_all(directory);
     }
 
     static soft3d::EngineConfig MakeConfig()
@@ -180,6 +178,7 @@ struct GameFixture {
         return hash;
     }
 
+    soft3d_test::TemporaryDirectory temporary{"soft3d-game-ui"};
     soft3d::GameEngine engine;
     game::Scene* scene = nullptr;
     std::unique_ptr<game::GameSI> gameInterface;

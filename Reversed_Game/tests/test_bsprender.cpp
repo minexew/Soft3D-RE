@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/Bsp.hpp"
 #include "soft3d/GameEngine.hpp"
@@ -95,7 +96,8 @@ std::vector<uint8_t> MakeArchive(const std::vector<Entry>& entries)
 class TempArchive {
 public:
     explicit TempArchive(const std::vector<Entry>& entries)
-        : path(std::filesystem::temp_directory_path() / "soft3d-bsp-render-tests.spk")
+        : directory("soft3d-bsp-render-tests")
+        , path(directory.path / "archive.spk")
     {
         const std::vector<uint8_t> bytes = MakeArchive(entries);
         std::ofstream output(path, std::ios::binary | std::ios::trunc);
@@ -105,12 +107,7 @@ public:
         CHECK(output.good());
     }
 
-    ~TempArchive()
-    {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
-
+    soft3d_test::TemporaryDirectory directory;
     std::filesystem::path path;
 };
 

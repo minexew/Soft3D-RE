@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "soft3d/s3dIO.hpp"
 
 #include <cstdarg>
@@ -22,29 +23,7 @@ void Check(bool condition, int line)
 
 #define CHECK(condition) Check((condition), __LINE__)
 
-class TempFile {
-public:
-    explicit TempFile(const char* name)
-        : path(std::filesystem::temp_directory_path() / name)
-    {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
-
-    ~TempFile()
-    {
-        std::error_code error;
-        std::filesystem::remove(path, error);
-    }
-
-    std::u16string WidePath() const
-    {
-        std::string narrow = path.string();
-        return std::u16string(narrow.begin(), narrow.end());
-    }
-
-    std::filesystem::path path;
-};
+using TempFile = soft3d_test::TemporaryFile;
 
 std::vector<uint8_t> ReadBytes(const std::filesystem::path& path)
 {

@@ -51,15 +51,15 @@ in `cmake/` and an SDL3 development prefix matching the target architecture and 
 
 ## Test
 
-Run CTest serially within each build directory:
+Run CTest within each build directory; tests have isolated temporary and working directories, so
+parallel execution is supported:
 
 ```sh
-ctest --test-dir build --output-on-failure
-ctest --test-dir build-core --output-on-failure
+ctest --test-dir build --output-on-failure --parallel
+ctest --test-dir build-core --output-on-failure --parallel
 ```
 
-Fixed temporary filenames can collide between tests, but if they run in different build directories,
-it should be OK, so run variant suites concurrently to save time.
+Variant suites can also run concurrently in separate build directories.
 
 Use separate directories for incompatible options:
 

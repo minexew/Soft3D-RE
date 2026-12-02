@@ -1,3 +1,4 @@
+#include "TestTemporaryDirectory.hpp"
 #include "game/GameSI.hpp"
 #include "game/GameUiController.hpp"
 #include "game/Scene.hpp"
@@ -459,21 +460,7 @@ void TestShippedEpisodeExecution(const std::vector<std::string>& names)
     }
 }
 
-struct TemporaryDirectory {
-    explicit TemporaryDirectory(const std::string& name)
-    {
-        path = std::filesystem::temp_directory_path() / ("soft3d-game-integration-" + name);
-        std::error_code error;
-        std::filesystem::remove_all(path, error);
-        CHECK(std::filesystem::create_directories(path));
-    }
-    ~TemporaryDirectory()
-    {
-        std::error_code error;
-        std::filesystem::remove_all(path, error);
-    }
-    std::filesystem::path path;
-};
+using TemporaryDirectory = soft3d_test::TemporaryDirectory;
 
 void TestDailySaveContinuations()
 {
