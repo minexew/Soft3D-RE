@@ -259,6 +259,8 @@ public:
     void ResetLightStyles();
     void AdvanceLightStyles();
     void SetLightStyleEnabled(uint8_t index, uint8_t enabled);
+    void SetFogColorPacked(uint16_t color) { fogColor = color; }
+    uint16_t GetFogColorPacked() const { return fogColor; }
     void SetScriptVectors(const Vec3& first, const Vec3& second);
     const Vec3& GetScriptVector(int index) const;
     void Update();
@@ -424,6 +426,7 @@ private:
     std::vector<std::unique_ptr<BspDynamicLight>> dynamicLightStorage;
     BspDynamicLight* dynamicLights = nullptr;
     std::array<BspLightStyle, 256> lightStyles{};
+    uint16_t fogColor = 0;
     std::array<Vec3, 2> scriptVectors{};
     BspRenderState renderState;
     uint32_t frameCounter = 0;

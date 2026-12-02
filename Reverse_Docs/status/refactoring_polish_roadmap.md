@@ -192,6 +192,17 @@ shipped fixed-frame runs. Add synthetic native-derived cases for those branches.
 **Exit:** generic VM and all dispatch signatures are accounted for; static and dynamic coverage are
 reported separately; no silent unknown-command path remains.
 
+**Status:** P07-A/P07-B scoped audits are complete. Nested terminate/empty-body continuation,
+independent entry/primary ordinals, called-function reference ownership, raw value storage, signed
+bytes, 23 callback marshalling mismatches, camera warmup reset, and BSP fog-color storage were
+corrected. All 218 callback signatures and context owners are classified, including original no-ops
+and unknown-ID behavior. The serial matrix passed 44/44 default, 37/37 core, 44/44 STDIO, 44/44
+host-math, 44/44 WAR, 37/37 ASan/UBSan, 24/24 applicable English-layout tests, and 6/6 SOJ plus 8/8
+S3DTEX Python tests. Exact shipped conditional/task dynamic coverage remains UNVERIFIED because the
+replay trace does not exist; synthetic dispatch coverage is reported separately. External signed
+division-by-zero and malformed uninitialized-next behavior remain bookmarked. No human-observed
+issue is claimed closed.
+
 ### Scene, day/map loading, camera, doors, and presentation sequencing
 
 Audit `Scene.*`, `CameraController.*`, menu-backdrop integration, day/episode selection, SBP

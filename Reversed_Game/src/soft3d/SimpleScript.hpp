@@ -29,28 +29,31 @@ class ScriptValue {
 public:
     ScriptValue() = default;
     explicit ScriptValue(ScriptValueType type);
+    ScriptValue(ScriptValueType type, const uint8_t* serialized, uint32_t size, bool wideString);
 
     ScriptValueType GetType() const { return type; }
-    int32_t GetInt() const { return number; }
-    int16_t GetShort() const { return static_cast<int16_t>(number); }
-    uint8_t GetByte() const { return static_cast<uint8_t>(number); }
-    Fixed GetFixed() const { return number; }
-    bool GetBool() const { return number != 0; }
-    const std::u16string& GetString() const { return string; }
+    int32_t GetInt() const;
+    int16_t GetShort() const { return static_cast<int16_t>(GetInt()); }
+    int8_t GetByte() const { return static_cast<int8_t>(GetInt()); }
+    Fixed GetFixed() const { return GetInt(); }
+    bool GetBool() const { return GetInt() != 0; }
+    const std::u16string& GetString() const;
 
-    void SetInt(int32_t value) { number = value; }
-    void SetShort(int16_t value) { number = value; }
-    void SetByte(uint8_t value) { number = value; }
-    void SetFixed(Fixed value) { number = value; }
-    void SetBool(bool value) { number = value ? 1 : 0; }
-    void SetString(std::u16string value) { string = std::move(value); }
+    void SetInt(int32_t value);
+    void SetShort(int16_t value) { SetInt(value); }
+    void SetByte(int8_t value) { SetInt(value); }
+    void SetFixed(Fixed value) { SetInt(value); }
+    void SetBool(bool value) { SetInt(value ? 1 : 0); }
+    void SetString(std::u16string value);
     void Assign(const ScriptValue& source);
     void Clear();
 
 private:
     ScriptValueType type = ScriptValueType::Byte;
-    int32_t number = 0;
-    std::u16string string;
+    std::vector<uint8_t> data;
+    mutable std::u16string string;
+
+    friend class SimpleScript;
 };
 
 class SimpleScript;

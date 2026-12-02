@@ -136,19 +136,86 @@ ScriptCommand* FindOrdinalInCommand(ScriptCommand* command, uint32_t ordinal)
 } // namespace
 
 ScriptValue::ScriptValue(ScriptValueType valueType)
-    : type(valueType)
+    : type(valueType), data(valueType == ScriptValueType::String ? 2 : 4, 0)
 {
+}
+
+ScriptValue::ScriptValue(ScriptValueType valueType, const uint8_t* serialized, uint32_t size,
+                         bool wideString)
+    : type(valueType),
+      data(valueType == ScriptValueType::String && !wideString ? size * 2 : size, 0)
+{
+    if (serialized == nullptr) {
+        return;
+    }
+    if (valueType == ScriptValueType::String && !wideString) {
+        for (uint32_t index = 0; index < size && serialized[index] != 0; ++index) {
+            data[index * 2] = serialized[index];
+        }
+    } else {
+        std::copy(serialized, serialized + size, data.begin());
+    }
+}
+
+int32_t ScriptValue::GetInt() const
+{
+    uint32_t value = 0;
+    for (size_t index = 0; index < sizeof(uint32_t) && index < data.size(); ++index) {
+        value |= static_cast<uint32_t>(data[index]) << (index * 8);
+    }
+    return static_cast<int32_t>(value);
+}
+
+const std::u16string& ScriptValue::GetString() const
+{
+    string.clear();
+    for (size_t index = 0; index + 1 < data.size(); index += 2) {
+        const char16_t character = static_cast<char16_t>(data[index]) |
+            static_cast<char16_t>(data[index + 1]) << 8;
+        if (character == 0) {
+            break;
+        }
+        string.push_back(character);
+    }
+    return string;
+}
+
+void ScriptValue::SetInt(int32_t value)
+{
+    if (data.size() < sizeof(uint32_t)) {
+        data.resize(sizeof(uint32_t), 0);
+    }
+    const uint32_t bits = static_cast<uint32_t>(value);
+    for (size_t index = 0; index < sizeof(uint32_t); ++index) {
+        data[index] = static_cast<uint8_t>(bits >> (index * 8));
+    }
+}
+
+void ScriptValue::SetString(std::u16string value)
+{
+    size_t length = 0;
+    while (length < value.size() && value[length] != 0) {
+        ++length;
+    }
+    const size_t required = (length + 1) * sizeof(char16_t);
+    if (data.size() < required) {
+        data.assign(required, 0);
+    }
+    for (size_t index = 0; index < length; ++index) {
+        data[index * 2] = static_cast<uint8_t>(value[index]);
+        data[index * 2 + 1] = static_cast<uint8_t>(value[index] >> 8);
+    }
 }
 
 void ScriptValue::Assign(const ScriptValue& source)
 {
-    number = source.number;
-    string = source.string;
+    data = source.data;
+    string.clear();
 }
 
 void ScriptValue::Clear()
 {
-    number = 0;
+    std::fill(data.begin(), data.end(), 0);
     string.clear();
 }
 
@@ -307,6 +374,7 @@ private:
         }
         script.currentLocals = &function->locals;
         ReadCommandList(function->entryCommands, true);
+        script.commandCounter = 0;
         ReadCommandList(function->commandList, true);
         return function;
     }
@@ -376,14 +444,8 @@ private:
             failed = true;
             return;
         }
-        argument.value = ScriptValue(type);
-        if (type == ScriptValueType::String) {
-            std::u16string string;
-            for (size_t index = 0; index < bytes && data[position + index] != 0; ++index) {
-                string.push_back(data[position + index]);
-            }
-            argument.value.SetString(std::move(string));
-        } else if (type == ScriptValueType::Reference) {
+        argument.value = ScriptValue(type, data + position, bytes, false);
+        if (type == ScriptValueType::Reference) {
             const uint32_t packed = Read32At(position);
             argument.reference.scope = static_cast<uint16_t>(packed >> 16);
             argument.reference.index = static_cast<uint16_t>(packed);
@@ -393,8 +455,6 @@ private:
                 failed = true;
                 return;
             }
-        } else {
-            argument.value.SetInt(static_cast<int32_t>(Read32At(position)));
         }
         position += bytes & ~size_t(1);
     }
@@ -488,26 +548,15 @@ result SimpleScript::Load(const uint8_t* data, size_t size)
 
 size_t SimpleScript::GetSerializedValueSize(const ScriptValue& value)
 {
-    const size_t payload = value.GetType() == ScriptValueType::String
-        ? (value.GetString().size() + 1) * sizeof(char16_t) : sizeof(uint32_t);
-    return (payload + 7) & ~size_t(3);
+    return (value.data.size() + 7) & ~size_t(3);
 }
 
 void SimpleScript::WriteSerializedValue(std::vector<uint8_t>& output, const ScriptValue& value)
 {
     const size_t recordStart = output.size();
     const size_t recordSize = GetSerializedValueSize(value);
-    if (value.GetType() == ScriptValueType::String) {
-        const std::u16string& string = value.GetString();
-        Append32(output, static_cast<uint32_t>((string.size() + 1) * sizeof(char16_t)));
-        for (char16_t character : string) {
-            Append16(output, character);
-        }
-        Append16(output, 0);
-    } else {
-        Append32(output, sizeof(uint32_t));
-        Append32(output, static_cast<uint32_t>(value.GetInt()));
-    }
+    Append32(output, static_cast<uint32_t>(value.data.size()));
+    output.insert(output.end(), value.data.begin(), value.data.end());
     output.resize(recordStart + recordSize, 0);
 }
 
@@ -642,24 +691,10 @@ result SimpleScript::LoadArchive(const char16_t* path, s3dFilePak* resourceArchi
             if (payloadSize < 2 || (payloadSize & 1) != 0) {
                 return false;
             }
-            std::u16string string;
-            for (size_t offset = 0; offset < payloadSize; offset += 2) {
-                uint16_t character = 0;
-                if (!reader.Read16(character)) {
-                    return false;
-                }
-                if (character != 0) {
-                    string.push_back(character);
-                }
-            }
-            value.SetString(std::move(string));
-        } else {
-            uint32_t number = 0;
-            if (payloadSize != sizeof(uint32_t) || !reader.Read32(number)) {
-                return false;
-            }
-            value.SetInt(static_cast<int32_t>(number));
+        } else if (payloadSize != sizeof(uint32_t)) {
+            return false;
         }
+        value = ScriptValue(value.GetType(), reader.data + payloadStart, payloadSize, true);
         reader.position = payloadStart + paddedSize;
         return true;
     };
@@ -947,15 +982,15 @@ ScriptCommand* SimpleScript::AllocateCommand()
 }
 
 ScriptValue* SimpleScript::ResolveReference(uint16_t scope, uint16_t index,
-                                            ScriptFunction*) const
+                                            ScriptFunction* function) const
 {
     const std::vector<ScriptValue*>* values = nullptr;
     if (scope == 0) {
         values = &scope0Variables;
     } else if (scope == 1) {
         values = &globals;
-    } else if (scope == 2) {
-        values = currentLocals;
+    } else if (scope == 2 && function != nullptr) {
+        values = &function->locals;
     }
     if (values == nullptr || index >= values->size()) {
         return nullptr;
@@ -1065,8 +1100,8 @@ ScriptCommand* SimpleScript::ExecuteCommand(ScriptCommand* command)
     switch (command->id) {
     case 7:
         evaluateConditions();
-        next = command->GetArgument(0).GetBool() && !command->body.empty()
-            ? command->body[0] : command->next;
+        next = command->GetArgument(0).GetBool()
+            ? (command->body.empty() ? nullptr : command->body[0]) : command->next;
         break;
     case 8: {
         evaluateConditions();
@@ -1086,19 +1121,20 @@ ScriptCommand* SimpleScript::ExecuteCommand(ScriptCommand* command)
         ResetFunction(*command->function, false);
         return nullptr;
     case 11:
-        next = command->body.empty() ? command->next : command->body[0];
+        next = command->body.empty() ? nullptr : command->body[0];
         break;
     case 12:
-        next = command->GetArgument(0).GetBool() && !command->body.empty()
-            ? command->body[0] : command->next;
+        next = command->GetArgument(0).GetBool()
+            ? (command->body.empty() ? nullptr : command->body[0]) : command->next;
         break;
     case 13:
         evaluateConditions();
-        next = command->GetArgument(0).GetBool() && !command->body.empty()
-            ? command->body[0] : command->next;
+        next = command->GetArgument(0).GetBool()
+            ? (command->body.empty() ? nullptr : command->body[0]) : command->next;
         break;
     case 14:
-        return nullptr;
+        next = nullptr;
+        break;
     case 16:
     case 17:
     case 18:

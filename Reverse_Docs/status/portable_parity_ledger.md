@@ -484,8 +484,8 @@ candidate causes, not claimed closure.
 
 | Scope ID | Portable files/symbols | Native starting points | Existing test baseline | Matrix state |
 |---|---|---|---|---|
-| P07-A | `SimpleScript.*`, generic `ScriptInterface`; parser, opcodes, references, continuations, tasks, calls, timers/state archives | `../formats/sst_format.md`: `0x00130780`, `0x00130a88`, `0x00131370`, `0x001318d8`, `0x00131c34`, `0x00132630`, `0x00134b58`, `0x001359e4` | `soft3d_script`, `game_integration` | pending |
-| P07-B | `GameSI.*`; all 218 records, context pointers, argument/return conversions, unknown-command behavior | `../game/gamesi_matrix.md`, `GameSI_ExecuteCommand` `0x0006528c`; callback owner docs | `game_scene`, `game_integration`, every game fixture | pending; command semantics audited in owning rows |
+| P07-A | `SimpleScript.*`, generic `ScriptInterface`; parser, opcodes, references, continuations, tasks, calls, timers/state archives | `../formats/sst_format.md`: `0x00130780`, `0x00130a88`, `0x00131370`, `0x001318d8`, `0x00131c34`, `0x00132630`, `0x00134b58`, `0x001359e4` | `soft3d_script`, `game_integration` | session-07 complete: references, ordinals, continuations, raw values and sidecars corrected; dynamic branch census unresolved |
+| P07-B | `GameSI.*`; all 218 records, context pointers, argument/return conversions, unknown-command behavior | `../game/gamesi_matrix.md`, `GameSI_ExecuteCommand` `0x0006528c`; callback owner docs | `game_scene`, `game_integration`, every game fixture | session-07 complete: all 218 slots classified; signed-byte marshalling, camera warmup and BSP fog state corrected; command semantics audited in owning rows |
 
 ### Scene, camera, units, collision, map units, and triggers
 
@@ -767,3 +767,108 @@ shader buffers covering both orientations/all 65,536 colors plus randomized 320�
 application smoke variants, CLI success/error statuses, and a real X11 focus-loss/refocus 180-frame run
 passed. The live focus run exited zero and used one CPU tick during the one-second suspended interval.
 No sanitizer failure was reported.
+
+
+## Session-07 closeout
+
+### P07-A SST parser, VM, task lifecycle, timers, and sidecars
+
+Audited source baseline: `e604131b57964ad95712cc2934cac681f3d4dda7`, plus the corrections below.
+Every `SimpleScript` function family was re-derived from ARM listings before comparing the portable
+code. Native differential checks execute the original bodies under Unicorn with only allocation,
+copy/fill, and signed-division imports modeled. Shipped-resource parsing used the actual SST bytes in
+`Tools/outdir`, not archive documentation as authority.
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P07-A01 | `0x00134b58` LoadFromPak; `0x00132630` Function_Read; `0x00131370` Command_Read; `0x001362f0` ReadArgument | `SimpleScript::Parser`, `src/soft3d/SimpleScript.cpp` | LE globals/initializer/functions; local types, entry and primary trees; up to 32 args; signed type/size and cursor `size&~1`; narrow string becomes size*2 UTF-16. | intentional portable safety difference | All 217 SST files parsed: 27,190 commands, 81,249 arguments, 956 functions; zero errors, odd strings, bad termination, non-four-byte nonstrings or trailing data. Real `soft3d_script` counts pass. | Portable validates capacities, truncation, types, argument count, references and trailing data instead of native invalid access. | No valid-file parser correction beyond A02/A03; plates at all four addresses saved/read back. |
+| P07-A02 | `0x001314fc`–`0x0013150c`; `0x00131590`–`0x001315b0`; resolver `0x0013230c`; SetCalledTask `0x00136148` | `ScriptCommand::GetArgument/GetOutput`, `SimpleScript::ResolveReference` | Type-6 args and outputs are resolved during load to pointers in the owning function's locals. Borrowed execution does not rebind them. | **corrected** | Native parser probe returns the exact owning-local pointer. `TestTasksCallsAndGenericCommands`: called local becomes 2 and observation is 2; caller is cleared on completion, not read as 7. | No dynamic caller-local behavior remains. | Resolver now uses `function->locals`. Plate replaces the false caller-local claim and was read back. |
+| P07-A03 | `0x001329c0` entry counter reset; `0x00132c04` primary counter reset; `0x0013189c`–`0x001318bc` post-order store/increment | `SimpleScript::Parser::ReadFunction` | Entry and primary trees independently number commands in post-order from zero. Zero is also the sidecar null sentinel. | **corrected** | Native function-read probe gives entry ordinal 0 and primary ordinal 0. `TestFunctionOrdinals` checks both plus another function. | Native first-primary ordinal 0 is intentionally not changed to avoid its save ambiguity. | Added counter reset between entry and primary parsing. Plate read back. |
+| P07-A04 | Jump table `0x00131c70`; opcode 14 `0x00131fe0`–`0x00131fe8`; common `0x00132190`–`0x001321a4`; empty-if `0x00131d50`–`0x00131d68` | `SimpleScript::ExecuteCommand` | Opcode 14 clears local next then uses continuation. Empty true if/else/case/while bodies supply null and also use continuation, not next. | **corrected** | Native returns continuation and ignores next when continuation is null. `TestStructuredControlAndSuspension` covers nested 14, empty if, and empty matching case; top-level 10/14 remain distinguished. | Unimplemented IDs and unmatched switch have an indeterminate native local; see residual risk below. | Replaced direct null return and empty-body next fallbacks. Jump-table/plate read back. |
+| P07-A05 | `0x001318d8`–`0x00131c33` LinkContinuations | `SimpleScript::LinkCommand` | If skips one else; else inherits next/continuation; while returns to itself; case skips other cases. Linking starts only when bodyCount>0. Switch itself does not recurse into cases. | matches | Existing structured tests plus new empty-case regression preserve the native unlinked-case termination quirk. | None for valid parsed trees. | No source change; native control-flow plate read back. |
+| P07-A06 | `0x001364c0`–`0x001371fb`; helper getters at `0x0006db9c`, `0x0006dbc8`, `0x0006dbfc`, `0x0006dc28` | `SimpleScript::Evaluate`, arithmetic/comparison fixtures | Left type selects operation. Signed integer compare/wrap, fixed helpers, bool normalization, wcscmp, unsupported types leave output unchanged. In-place operations map to 31–35. | matches | Existing integer/fixed/string comparisons, arithmetic extremes and `INT_MIN/-1`, logic, assignment and in-place cases pass. | Zero signed division is P07-A07; malformed raw overreads are guarded. | Evaluator plate with exact type behavior saved/read back. |
+| P07-A07 | Division `0x00137104`; modulus `0x001371b4`; imported `0x00139ffc` | `WrapDivide`, `WrapModulo` | Nonzero divisors use quotient/remainder truncation toward zero. Zero divisor reaches the external Symbian signed-division runtime, whose outcome is absent from `out.bin`. | **unresolved** | Nonzero native division semantics are covered; portable zero-divisor fixtures return 0 but are not claimed native. | UNVERIFIED: recover the runtime or capture a Symbian trace for zero divisor. | `UNVERIFIED` bookmark at `0x00139ffc` saved/read back. |
+| P07-A08 | `0x00133108` Start; `0x0013318c`–`0x001333c7` Step; reset `0x001310ac` | `StartFunction`, `Step`, `ResetFunction` | Entry null result starts immediately; borrowed stream runs first; type-0/nested/wait/runTask branches match. Called completion clears caller locals; primary completion resets only without a borrowed cursor. | matches | Task calls, waits, nested calls, enable/disable/interrupt and reset tests pass. | Native invalid pointer/index behavior is not reproduced. | Step and reset plates saved/read back. |
+| P07-A09 | `0x00135948` Start; `0x001359e4` Update; `0x00031bd0` StartTasks; menu `0x00061b68`/`0x00061b94` | `Start`, `StartTasks`, `Update`, `SuspendForMenu`, `ResumeAfterMenu` | Initializer ordinal<=2 takes one Step, otherwise loops to completion. Tasks update in index order; later enabled tasks run in the same update. Menu saves/restores state. | matches | Initializer, waiting initializer, start/reset and real map-load frames pass. | Deferred runScript is separately scoped at P07-A10. | Lifecycle comments/prototypes read back. |
+| P07-A10 | `0x00130e0c`, `0x00130f50`, `0x00131040`, `0x00135d10`, `0x00135d90`, shared helpers `0x00135f4c`–`0x00135fcc` | Task/shared methods and `LoadScript` | Enable/disable/runTask/intermit and shared words work on valid indices. Native enable/disable allows index==count out of bounds. Native runScript immediately reloads active pools. | intentional portable safety difference | Generic commands and `TestRunScriptCommand` pass. | Portable rejects invalid indices and defers active runScript until Update unwinds. | Off-by-one and immediate-load plates saved/read back. |
+| P07-A11 | `0x00130a88` generic dispatcher | `ScriptInterface::Execute` | Signed id>42 invokes game virtual. Otherwise r0 adjusted this, r1 args, r2 count, r3 output; seven generic IDs have the recovered meanings. | matches | runScript/enable/disable/runTask/intermit/setVar/getVar and ID 259 shared-word 255 tests pass. | Null interface/output accesses are guarded. | Prototype/plate saved/read back. |
+| P07-A12 | `0x0006db40` AsChar; `0x00133718` SetByte; `0x001334c4` SetString; `0x00131184` ClearData; `0x00132390` Assign | `ScriptValue`, `src/soft3d/SimpleScript.hpp/.cpp` | Byte is signed. Values are raw buffers with stored sizes; cross-type Assign copies bytes. Shorter SetString writes no new terminator; ClearData zeroes without shrinking. | **corrected** | Native: byte `0xab -> -85`; `hello` then `ab -> abllo`; ClearData size 6 writes six zero bytes plus padding. Persistent signed-byte, string-reuse and cross-type tests pass. | Portable bounds malformed short/unterminated raw reads instead of reading beyond storage. | Replaced split logical fields with an owned raw byte buffer. Prototypes and five plates read back. |
+| P07-A13 | `0x001371fc`, `0x001372a0`, `0x001373a8`; archive `0x00135268`, `0x00135560`, `0x00135804` | Archive size/save/load and serialized values | Records are size + exact raw payload + four-byte padding. Cleared strings retain size. Entry/primary ordinals restart independently. Native nested ordinal lookup is broken. | **corrected** | Native ClearData/WriteState exact record matched. `TestClearedStringArchive` expects size 12 and all-zero payload; real archive second-save fixture passes. | Working portable ordinal lookup and checked malformed input are intentional operability/safety differences; full native save behavior remains P18. | Raw sidecar plates and broken-lookup plate saved/read back. |
+| P07-A14 | `0x00043a20`, `0x00043a80`, `0x00043ae0`; update `0x0004519c`–`0x000452c8` | `MyGameUnitMgr` timer methods/update | 32 start/current pairs. Start {0,0}, stop {-1,-1}, elapsed current-start; only unpaused active timers increment. | matches | Timer start/elapsed/pause/resume/stop sequence and `0x100` index truncation to timer 0 pass. | Native timer index is unchecked; portable throws out_of_range only for invalid indices. | Timer plates and prototypes read back. |
+| P07-A15 | Constructors `0x00133810` and `0x00133aa0` | `SimpleScript::SimpleScript` | Both constructor bodies produce identical inline task/shared/pool/current-variable state. | matches | Native execution compared complete object state and vtable. No false duplicate recovery needed. | RAII/vector ownership replaces native pools. | Both duplicate plates saved/read back. |
+| P07-A16 | Replay/dynamic branch coverage | VM task/condition consumers | Static resources prove which records exist, not which branches execute. No replay or dynamic script tracer exists. | **unresolved** | Directed synthetic tests cover every implemented VM opcode and all generic commands; all episodes run 120 frames, but the exact unexecuted shipped branch set is unknown. | UNVERIFIED: implement Session-02 frame/task/command tracing and emit per-episode dynamic coverage; do not infer it from static records. | Kept separate from semantic VM completion; no false dynamic-coverage claim. |
+
+### P07-B GameSI table, marshalling, contexts, and errors
+
+The raw Capstone/dataflow census decoded every callback body and recovered every
+`ScriptValue_Get*/Set*` access. It leaves two fade output paths to manual stack review; both were
+confirmed from ARM to call `SetBool`. The 218 native context-word uses were checked independently.
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P07-B01 | Table `0x00140cc0`; dispatcher `0x0006528c`; constructors `0x00061df0`/`0x000636e0` | `armHandlers`, `GameSI::GameSI`, `ExecuteGameCommand` | 218 handler/zero-adjustment records. Dispatcher indexes id-43 with no range check and passes this,args,count,output. Both constructors install the exact same table. | intentional portable safety difference | Table bytes and both native constructor outputs match exactly. All 218 callback signatures read back with common ABI. | Portable throws for unknown/out-of-range IDs instead of native out-of-bounds dispatch. | Table/plate and duplicate plates saved/read back. |
+| P07-B02 | IDs 43–47 `0x000653c0`–`0x00065560`; 51–52 `0x000656dc`/`0x00065820`; 66 `0x000660b4`; 86–87 `0x00066ae8`/`0x00066b80`; 93–95 `0x00066d94`–`0x00066e34`; 103 `0x000672e4`; 134 `0x000684f8`; 149–150 `0x00068b78`/`0x00068cbc`; 160–161 `0x00069450`/`0x000694b8`; 180 `0x0006a298`; 189 `0x0006a8a8`; 221 `0x0006c08c`; 228 `0x0006c63c` | Corresponding 23 handlers, `src/game/GameSI.cpp` | These slots use signed-byte `ScriptValue_AsChar`, not GetInt. Duration/mode/type/index and playback Boolean values truncate before use. | **corrected** | Accessor census flags every old getter. `0x105` action 5, `0x100` timer 0 and `0x101` weapon 1 pass. | Existing full-int values outside signed-byte range intentionally change to native truncation; this is parity, not hardening. | All 23 getters replaced; per-slot plates and matrix saved/read back. |
+| P07-B03 | ID 152 `0x00068d8c`, SetInt `0x0006dcd0` | `GameSI::IsEventTriggerActive` | Result is full integer `EventTrigger_IsInside()` through SetInt, not SetBool. | **corrected** | Trigger inside true/false coverage and accessor census pass. | Numeric results remain 0/1 for ordinary inputs; the correction is the native write contract. | Handler changed and plate replaces the incorrect old result comment. |
+| P07-B04 | ID 63 `0x00065d84`, scene store `0x00065e0c`–`0x00065e20`, instant `0x0007932c` | `GameSI::SetCameraFrozen` | Unfreeze clears `Scene+0x1af8` cameraWarmupCounter and sets instant. | **corrected** | Real map-load frames reach warmup 2; command resets it to 0. Existing Lord/Trigger reset paths already used the same helper. | No extra reset on frozen=true was added. | Added `Scene::ResetCameraWarmup`; plate read back. |
+| P07-B05 | ID 100 `0x00066fc8`; writer `0x0006de24`; consumer `0x00102f80` | `GameSI::SetFog`, `Bsp::SetFogColorPacked`, `src/soft3d/Bsp.hpp` | Positive end configures/enables renderer fog and stores packed color at BSP+0x2a2a8. Nonpositive end only disables renderer fog and preserves color. | **corrected** | Command sets color 0xfc08 and retains it after disable; native span consumer verified at 0x00102f80. | Actual fog rasterization remains P20; only missing native state ownership is corrected here. | Added BSP storage and setter call; prototypes/plates read back. |
+| P07-B06 | All remaining callback bodies in `gamesi_matrix.md`, including no-ops 69/82/83/258/260 and shared-word 259 | Other 192 portable handlers | Argument/result conversions and command-scoped side effects match the scoped native marshalling. Empty callbacks remain empty; 259 writes shared word 255. | matches | Accessor census plus existing synthetic slot and real episode tests. | Command-specific algorithms are not reclassified by P07 and remain in owner sessions. | Complete matrix and common callback ABI read back. |
+| P07-B07 | Context words `0x40`–`0x64`, script back-pointer `0x3c` | `GameSIContext`, `Bind`, camera path owner | scene 40, unitManager 44, camera 48, player 4c, GameUI 50, audio 54, resources 58, BSP 5c, ControlMap 60, paths 64, script 3c. | matches | All 218 context checks pass after accounting for portable wrappers that reach identical objects through Scene. Note/secret stores independently match. | These are ownership adaptations, not extra command-side effects. | Context map and note/secret plates saved/read back. |
+| P07-B08 | `GameSI_ExecuteCommand`, handlers with outputs/contexts/resources | `GetCallback`, `RequireArguments`, `RequireContext`, output checks | Native invalid ID, missing argument, null output/context and missing object/resource paths generally continue into invalid accesses. | intentional portable safety difference | IDs 42 and 261 throw `std::out_of_range`; incomplete context and missing-argument tests pass; no silent unknown command path. | Do not infer command-specific valid behavior from these guards. | Dispatcher plate documents native no-check behavior. |
+| P07-B09 | Prototype/database corrections for 37 callback bodies | Ghidra only | 181 slots already had the correct common callback prototype; 37 incomplete/guessed prototypes were corrected during the first write pass. | DOC-WRONG | Final readback: all 218 have `void(GameSI*,ScriptValue**,int,ScriptValue*)`; 60 evidence plates and two bookmarks landed, `unsaved_changes=false`. GameSI `pCameraPaths` and BSP `dwFogColorPacked` are present at 0x64 and 0x2a2a8 with split padding; `pScene` is `Scene*`. | No portable behavior changed by prototype/layout edits. | `session07` tags, prototypes, layouts, plates and save token read back. |
+
+### Coverage, observed-issue parity, and systemic sweeps
+
+P07-A/P07-B are complete at portable function-family granularity. Together with sessions 04–06 this
+is **13 of 39 source-surface scope rows (33.3% by row count)**, not a claim about one-third of the
+repository's instructions or runtime behavior. Full scene/camera algorithms, renderer fog spans,
+concrete save schema and concrete command behavior remain in their owning rows.
+
+| Observed issue | Root cause established by P07 | Disposition after this pass |
+|---|---|---|
+| **D2-B001** | VM/reference/continuation defects are real and could affect script progress, but the failing Bully encounter was not captured and no causal link was proved. | Still unexplained/open. Next action is replay plus concrete Bully/common-Enemy tracing; do not claim the VM fixes close it. |
+| **H-GRAPHICS-001** | Missing BSP fog state was corrected, but native fog rendering was not compared with a human frame. | Open for P20 pixel comparison and concrete human retest. |
+| **H-PERSIST-001** | Raw value sizes, ordinals and cleared-string sidecars were corrected. Full native scene/save writer/reader parity was not audited. | Open for P18; portable round trips still are not native proof. |
+| **H-LICENSE-2009** | None; license trigger/policy was outside scope. | Open for P08/P10/P21-B. |
+| **H-CAMERA-INPUT-001** | Unfreeze omitted native warmup reset; signed-byte action conversion was wrong. These are confirmed code defects, not proof of the human symptom's cause. | Corrections verified; human camera/control issue remains open for P08/P09/P11 and representative retest. |
+
+Systemic sweeps performed:
+
+- **All 217 SST resources:** 27,190 commands, 81,249 arguments, 956 functions. Found 463 one-entry
+  functions affected by the ordinal defect and six empty `if` bodies in `day4/ep1031` and
+  `day7/ep2002`. No shipped opcode 14, unimplemented IDs, cross-type assignment, switch, odd string
+  record, bad string terminator, high-bit byte literal or trailing data was found. Synthetic tests
+  therefore cover the unshipped branches rather than assuming they are impossible.
+- **All 218 callbacks:** raw address table and zero adjustments match; accessor, output, context and
+  common-ABI censuses are complete. Corrected 23 getter mismatches, one result-writer mismatch, and
+  two missing side effects. The other 192 handlers match at P07 scope. Thirty-seven stale Ghidra
+  prototypes were corrected and all 218 read back.
+- **False duplicates and timers:** both GameSI constructors install identical tables; both
+  SimpleScript constructors produce identical state. Native timer layout/update ordering matches.
+- **VM control/data idioms:** nested continuation fallbacks, independent counters, load-time
+  references, raw string assignment/clear, and signed bytes were swept through production code and
+  tests. Existing tests that asserted caller-local capture or top-level-only termination were
+  corrected rather than preserved as expectations.
+- **Native differentials:** original instructions confirmed nested 14, owning-local references,
+  independent ordinals, signed byte `0xab`, cleared string size and short SetString reuse. No
+  expected values were copied from portable output.
+
+Residual risk, ranked:
+
+1. **P07-A16 dynamic branch coverage:** exact shipped conditionals and task entry branches not hit
+   by fixed-frame runs remain UNVERIFIED. Next: implement the Session-02 replay/task/command trace
+   and emit a per-episode dynamic ledger; synthetic dispatch coverage is not a substitute.
+2. **P07-A07 signed division/modulus by zero:** external `__aeabi_idivmod` outcome is unknown and
+   portable returns zero. Next: recover the Symbian runtime or capture a target trace.
+3. **P07-A04 malformed next-local behavior:** unimplemented IDs and unmatched switch use an
+   indeterminate native stack local; shipped resources do not contain them. Next: if exact malformed
+   behavior matters, capture native stack history. Portable deterministic fallback is documented.
+4. **Inherited runtime/format work:** P04 external zero-divisor/float cases, P06 zero-FPS division,
+   P18 complete native persistence, and P20 fog-span rendering remain outside this closeout.
+
+### Fresh validation
+
+The final production source passed **44/44 default, 37/37 core, 44/44 STDIO, 44/44 host-math, 44/44
+WAR, and 37/37 ASan/UBSan** tests. English layout passed **24/24 applicable** tests; the other 13
+Chinese-archive suites were explicitly excluded and are not claimed as English-resource validation.
+Python suites passed **6/6 SOJ and 8/8 S3DTEX**. Real new-game/map-load, camera warmup, timer and
+all-episode integration scenarios passed. No sanitizer failure was reported.

@@ -230,6 +230,13 @@ void TestCallbackTableAndCommands()
         rejected = true;
     }
     CHECK(rejected);
+    rejected = false;
+    try {
+        interface.GetCallback(261);
+    } catch (const std::out_of_range&) {
+        rejected = true;
+    }
+    CHECK(rejected);
 
     fixture.Execute(53);
     CHECK(fixture.scene->GetDay() == 1);
@@ -290,6 +297,7 @@ void TestStage15Commands()
     CHECK(fixture.Execute(46, {Argument::Int(5)}, true) == 1);
     input.KeyDown(soft3d::Key::Number3);
     CHECK(fixture.Execute(43, {Argument::Int(5)}, true) == 1);
+    CHECK(fixture.Execute(43, {Argument::Int(0x105)}, true) == 1);
     CHECK(fixture.Execute(44, {Argument::Int(5)}, true) == 1);
     CHECK(fixture.Execute(45, {Argument::Int(5)}, true) == 0);
     CHECK(fixture.Execute(46, {Argument::Int(5)}, true) == 0);
@@ -342,6 +350,11 @@ void TestStage15Commands()
     CHECK(fixture.Execute(94, {Argument::Int(3)}, true) == 0);
     fixture.scene->GetUnitManager()->Update();
     CHECK(fixture.Execute(94, {Argument::Int(3)}, true) == 0);
+    fixture.Execute(93, {Argument::Int(0)});
+    CHECK(fixture.Execute(94, {Argument::Int(0x100)}, true) == 0);
+    fixture.Execute(95, {Argument::Int(0x100)});
+    fixture.Execute(134, {Argument::Int(0x101)});
+    CHECK(fixture.scene->GetPlayer()->GetWeapon() == 1);
 
     fixture.Execute(113, {Argument::Fixed(1), Argument::Fixed(2), Argument::Fixed(3),
                           Argument::Fixed(4), Argument::Fixed(5), Argument::Fixed(6)});
@@ -436,6 +449,9 @@ void TestRealNewGameHandshake()
     CHECK(startupLeft > 0);
     CHECK(fixture.scene->GetMapProgress() == -1);
     CHECK(fixture.engine.GetScriptEngine().GetState() == soft3d::ScriptState::Running);
+    CHECK(fixture.scene->GetCameraWarmupCounter() == 2);
+    fixture.Execute(63, {Argument::Bool(false)});
+    CHECK(fixture.scene->GetCameraWarmupCounter() == 0);
     fixture.engine.ReturnToMainMenu();
     CHECK(fixture.scene->GetDay() == 0);
     CHECK(!fixture.scene->GetBsp()->IsLoaded());
@@ -647,10 +663,12 @@ void TestStage3Commands()
                           Argument::Fixed(0x10000), Argument::Fixed(0x20000)});
     CHECK(fixture.engine.GetRenderer().GetActiveShader() ==
           &fixture.engine.GetRenderer().GetRaster().GetFogShader());
+    CHECK(fixture.scene->GetBsp()->GetFogColorPacked() == 0xfc08);
     fixture.Execute(100, {Argument::Short(0), Argument::Short(0), Argument::Short(0),
                           Argument::Fixed(0), Argument::Fixed(0)});
     CHECK(fixture.engine.GetRenderer().GetActiveShader() ==
           &fixture.engine.GetRenderer().GetRaster().GetBasicShader());
+    CHECK(fixture.scene->GetBsp()->GetFogColorPacked() == 0xfc08);
     fixture.Execute(103, {Argument::Int(1)});
     CHECK(fixture.engine.GetRenderer().GetActiveShader() == fixture.scene->GetGrayShader());
     fixture.Execute(103, {Argument::Int(2)});

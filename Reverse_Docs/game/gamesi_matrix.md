@@ -14,7 +14,10 @@ ScriptValue* output)`.
 the production BSP/entity factory, and runs every shipped episode for 120 real engine frames after
 its actual day/episode selection. `common/menu.sbp`, the 152nd shipped SBP, is exercised by engine
 startup. These tests distinguish static call-record coverage from conditional runtime coverage; they
-do not claim that every branch of every episode is reached in 120 frames.
+do not claim that every branch of every episode is reached in 120 frames. No replay/dynamic-command
+trace exists yet, so the exact set of unexecuted shipped conditionals and task entry branches is
+UNVERIFIED. Directed synthetic tests cover the implemented VM opcodes and every callback slot, but
+that is dispatch coverage, not a substitute for a shipped-script dynamic coverage ledger.
 
 IDs 69, 82, 258, and 260 are confirmed original empty callbacks. ID 82 is `CalcRank`; no ranking
 algorithm should be invented. ID 259 writes one to shared word 255 and does not produce a command
@@ -22,16 +25,16 @@ result. ID 69's callback is empty despite its position in the camera family.
 
 | ID | ARM handler | Arguments -> result | Subsystem | Portable implementation | Directed tests |
 |---:|---:|---|---|---|---|
-| 43 | `0x000653c0` | `int -> bool` | Input | `GameSI::IsActionFirstDown` | scene, integration |
-| 44 | `0x00065428` | `int -> bool` | Input | `GameSI::IsActionDown` | scene, integration |
-| 45 | `0x00065490` | `int -> bool` | Input | `GameSI::IsActionPress` | scene, integration |
-| 46 | `0x000654f8` | `int -> bool` | Input | `GameSI::IsActionUp` | scene, integration |
-| 47 | `0x00065560` | `int -> bool` | Input | `GameSI::IsActionClicked` | scene, integration |
+| 43 | `0x000653c0` | `byte -> bool` | Input | `GameSI::IsActionFirstDown` | scene, integration |
+| 44 | `0x00065428` | `byte -> bool` | Input | `GameSI::IsActionDown` | scene, integration |
+| 45 | `0x00065490` | `byte -> bool` | Input | `GameSI::IsActionPress` | scene, integration |
+| 46 | `0x000654f8` | `byte -> bool` | Input | `GameSI::IsActionUp` | scene, integration |
+| 47 | `0x00065560` | `byte -> bool` | Input | `GameSI::IsActionClicked` | scene, integration |
 | 48 | `0x000655c8` | `void -> bool` | Input | `GameSI::IsAnyKeyDown` | scene, integration |
 | 49 | `0x00065614` | `void -> bool` | Input | `GameSI::IsAnyKeyClick` | scene, integration |
 | 50 | `0x00065660` | `string` | Logging | `GameSI::LogMessage` | scene, integration |
-| 51 | `0x000656dc` | `int,int,int,int -> bool` | Scene/fade | `GameSI::FadeOut` | scene, integration |
-| 52 | `0x00065820` | `int,int,int,int -> bool` | Scene/fade | `GameSI::FadeIn` | scene, integration |
+| 51 | `0x000656dc` | `byte,byte,byte,byte -> bool` | Scene/fade | `GameSI::FadeOut` | scene, integration |
+| 52 | `0x00065820` | `byte,byte,byte,byte -> bool` | Scene/fade | `GameSI::FadeIn` | scene, integration |
 | 53 | `0x00065964` | `void` | Scene/day | `GameSI::LoadNextDay` | scene, integration |
 | 54 | `0x000659ac` | `int, fixed×6, short×3` | Scene/transition | `GameSI::SetLoadMapParams` | scene, integration |
 | 55 | `0x00065b18` | `short,short` | Scene/transition | `GameSI::LoadNextLevel` | scene, integration |
@@ -45,7 +48,7 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 63 | `0x00065d84` | `bool` | Camera | `GameSI::SetCameraFrozen` | camera, integration |
 | 64 | `0x00065e3c` | `fixed×6` | Camera | `GameSI::CameraLookAt` | scene, camera, integration |
 | 65 | `0x00065f94` | `fixed×7 -> bool` | Camera | `GameSI::MoveCamera` | scene, camera, integration |
-| 66 | `0x000660b4` | `int,fixed×7,string,fixed,bool,short` | Camera/SPL | `GameSI::SetCameraMode` | camera, integration |
+| 66 | `0x000660b4` | `byte,fixed×7,string,fixed,bool,short` | Camera/SPL | `GameSI::SetCameraMode` | camera, integration |
 | 67 | `0x00066444` | `void -> bool` | Camera/SPL | `GameSI::IsCameraPathCompleted` | camera, integration |
 | 68 | `0x00066488` | `void` | Camera | `GameSI::BindCameraToPlayer` | scene, camera, integration |
 | 69 | `0x00066504` | `void`; original no-op | Camera family | `GameSI::NullCallback` | scene, integration |
@@ -65,16 +68,16 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 83 | `0x00066a24` | `void`; original no-op | Progression | `GameSI::NullCallback` | UI, integration |
 | 84 | `0x00066a4c` | `string,bool` | Music | `GameSI::PlayMusic` | scene, integration |
 | 85 | `0x00066ab0` | `void` | Music | `GameSI::StopMusic` | scene, integration |
-| 86 | `0x00066ae8` | `int,string,int,int` | Environment audio | `GameSI::AddEnvironmentSound` | scene, integration |
-| 87 | `0x00066b80` | `int` | Environment audio | `GameSI::ClearEnvironmentChannel` | scene, integration |
+| 86 | `0x00066ae8` | `byte,string,int,int` | Environment audio | `GameSI::AddEnvironmentSound` | scene, integration |
+| 87 | `0x00066b80` | `byte` | Environment audio | `GameSI::ClearEnvironmentChannel` | scene, integration |
 | 88 | `0x00066bc8` | `string` | Sound | `GameSI::PlaySound` | scene, integration |
 | 89 | `0x00066c14` | `void` | Sound | `GameSI::StopAllSounds` | scene, integration |
 | 90 | `0x00066c48` | `string,fixed×3` | Positional sound | `GameSI::CreatePositionalSound` | scene, integration |
 | 91 | `0x00066d1c` | `void` | Sound instances | `GameSI::ClearSoundInstances` | scene, integration |
 | 92 | `0x00066d50` | `int` | Camera listener | `GameSI::SetUseCameraListener` | scene, integration |
-| 93 | `0x00066d94` | `int` | Script timers | `GameSI::StartScriptTimer` | scene, integration |
-| 94 | `0x00066ddc` | `int -> int` | Script timers | `GameSI::GetScriptTimerElapsed` | scene, integration |
-| 95 | `0x00066e34` | `int` | Script timers | `GameSI::StopScriptTimer` | scene, integration |
+| 93 | `0x00066d94` | `byte` | Script timers | `GameSI::StartScriptTimer` | scene, integration |
+| 94 | `0x00066ddc` | `byte -> int` | Script timers | `GameSI::GetScriptTimerElapsed` | scene, integration |
+| 95 | `0x00066e34` | `byte` | Script timers | `GameSI::StopScriptTimer` | scene, integration |
 | 96 | `0x00066e7c` | `int,int` | Dialog/UI | `GameSI::ShowTimedResultMessage` | UI, integration |
 | 97 | `0x00066edc` | `void` | Dialog/UI | `GameSI::CloseDialog` | UI, integration |
 | 98 | `0x00066f10` | `short,bool` | BSP lightstyle | `GameSI::SetLightStyle` | scene, camera, integration |
@@ -82,7 +85,7 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 100 | `0x00066fc8` | `short×3,fixed,fixed` | BSP fog | `GameSI::SetFog` | scene, integration |
 | 101 | `0x0006714c` | `bool,short` | Subtitle/UI | `GameSI::SetSubtitle` | UI, integration |
 | 102 | `0x000671ac` | `bool×4`; suppression mask | Input/UI | `GameSI::SetActionMask` | scene, UI, integration |
-| 103 | `0x000672e4` | `int` | Presentation shader | `GameSI::SelectPresentationShader` | scene, integration |
+| 103 | `0x000672e4` | `byte` | Presentation shader | `GameSI::SelectPresentationShader` | scene, integration |
 | 104 | `0x00067404` | `byte,byte,int,int` | Map markers | `GameSI::SetMapMarker` | UI, integration |
 | 105 | `0x0006749c` | `byte` | Map markers | `GameSI::ClearMapMarker` | UI, integration |
 | 106 | `0x000674e4` | `int` | Gun HUD | `GameSI::SetGunHudEnabled` | UI, integration |
@@ -113,7 +116,7 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 131 | `0x0006830c` | `short` | Player health | `GameSI::SetPlayerHealth` | player, integration |
 | 132 | `0x000683c4` | `short` | Player health | `GameSI::AddPlayerHealth` | player, integration |
 | 133 | `0x000684ac` | `short` | Player damage | `GameSI::DamagePlayer` | player, integration |
-| 134 | `0x000684f8` | `int` | Player weapon | `GameSI::SetPlayerWeapon` | player, integration |
+| 134 | `0x000684f8` | `byte` | Player weapon | `GameSI::SetPlayerWeapon` | player, integration |
 | 135 | `0x00068540` | `void -> int` | Player weapon | `GameSI::GetPlayerWeapon` | player, integration |
 | 136 | `0x00068584` | `void -> bool` | Player state | `GameSI::IsPlayerAttacking` | player, integration |
 | 137 | `0x000687d0` | `void -> bool` | Player hide | `GameSI::IsPlayerHidden` | player, integration |
@@ -128,10 +131,10 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 146 | `0x00068a68` | `bool` | Player variant | `GameSI::SetPlayerYoung` | player, integration |
 | 147 | `0x00068af4` | `void -> bool` | Player variant | `GameSI::IsPlayerYoung` | player, integration |
 | 148 | `0x00068b44` | `void` | Player hide | `GameSI::ExitPlayerHide` | player, integration |
-| 149 | `0x00068b78` | `short,int,short,fixed×6` | Event trigger | `GameSI::AddEventTrigger` | triggers, integration |
-| 150 | `0x00068cbc` | `short,int` | Event trigger | `GameSI::SetEventTriggerCount` | triggers, integration |
+| 149 | `0x00068b78` | `short,byte,short,fixed×6` | Event trigger | `GameSI::AddEventTrigger` | triggers, integration |
+| 150 | `0x00068cbc` | `short,byte` | Event trigger | `GameSI::SetEventTriggerCount` | triggers, integration |
 | 151 | `0x00068d24` | `short,short` | Event trigger | `GameSI::SetEventTriggerText` | triggers, integration |
-| 152 | `0x00068d8c` | `short -> bool` | Event trigger | `GameSI::IsEventTriggerActive` | triggers, integration |
+| 152 | `0x00068d8c` | `short -> int` | Event trigger | `GameSI::IsEventTriggerActive` | triggers, integration |
 | 153 | `0x00068df0` | `short×3,fixed×6` | Pick trigger | `GameSI::AddPickTrigger` | triggers, integration |
 | 154 | `0x00068f34` | `short,bool` | Pick trigger | `GameSI::EnablePickTrigger` | triggers, integration |
 | 155 | `0x00068fa4` | `short×6,fixed×12` | Door trigger | `GameSI::AddDoorTrigger` | triggers, integration |
@@ -139,8 +142,8 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 157 | `0x00069268` | `short,short` | Door trigger | `GameSI::SetDoorTriggerLockedText` | triggers, integration |
 | 158 | `0x000692d0` | `short,bool` | Door trigger | `GameSI::EnableDoorTrigger` | triggers, integration |
 | 159 | `0x0006934c` | `short,fixed×6` | Act trigger | `GameSI::AddActTrigger` | triggers, integration |
-| 160 | `0x00069450` | `short,int` | Act trigger | `GameSI::SetActTriggerOptionCount` | triggers, integration |
-| 161 | `0x000694b8` | `short,int,short` | Act trigger | `GameSI::SetActTriggerString` | triggers, integration |
+| 160 | `0x00069450` | `short,byte` | Act trigger | `GameSI::SetActTriggerOptionCount` | triggers, integration |
+| 161 | `0x000694b8` | `short,byte,short` | Act trigger | `GameSI::SetActTriggerString` | triggers, integration |
 | 162 | `0x00069578` | `short -> int` | Act trigger | `GameSI::GetActTriggerSelection` | triggers, integration |
 | 163 | `0x000695f8` | `short` | Act trigger | `GameSI::ClearActTriggerSelection` | triggers, integration |
 | 164 | `0x00069660` | `short,fixed×6` | Act camera | `GameSI::SetActTriggerCamera` | triggers, integration |
@@ -159,7 +162,7 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 177 | `0x0006a14c` | `short -> bool` | Talk state | `GameSI::IsTalkTriggerCompleted` | triggers, integration |
 | 178 | `0x0006a1d8` | `short,bool` | Talk trigger | `GameSI::EnableTalkTrigger` | triggers, integration |
 | 179 | `0x0006a248` | `short` | Trigger removal | `GameSI::RemoveInteractionTrigger` | triggers, integration |
-| 180 | `0x0006a298` | `short,int,short,fixed×6` | Enemy spawn | `GameSI::AddEnemy` | enemy, integration |
+| 180 | `0x0006a298` | `short,byte,short,fixed×6` | Enemy spawn | `GameSI::AddEnemy` | enemy, integration |
 | 181 | `0x0006a408` | `short` | Enemy persistence | `GameSI::PersistEnemy` | enemy, integration |
 | 182 | `0x0006a468` | `short,bool` | Enemy rendering | `GameSI::SetEnemyNormalRendering` | enemy, integration |
 | 183 | `0x0006a4f4` | `short,string,bool` | Enemy animation | `GameSI::SetEnemyAnimation` | enemy, integration |
@@ -168,7 +171,7 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 186 | `0x0006a6f8` | `short -> int` | Enemy health | `GameSI::GetEnemyHealth` | enemy, integration |
 | 187 | `0x0006a76c` | `short,short` | Enemy health | `GameSI::SetEnemyHealth` | enemy, integration |
 | 188 | `0x0006a834` | `short -> int` | Enemy attack | `GameSI::GetEnemyAttackPower` | enemy, integration |
-| 189 | `0x0006a8a8` | `short,int` | Enemy attack | `GameSI::SetEnemyAttackPower` | enemy, integration |
+| 189 | `0x0006a8a8` | `short,byte` | Enemy attack | `GameSI::SetEnemyAttackPower` | enemy, integration |
 | 190 | `0x0006a920` | `short,fixed×3` | Enemy direction | `GameSI::SetEnemyDirection` | enemy, integration |
 | 191 | `0x0006aa14` | `short,fixed×3` | Enemy teleport | `GameSI::TeleportEnemy` | enemy, integration |
 | 192 | `0x0006ab0c` | `short,fixed×3 -> bool` | Enemy movement | `GameSI::MoveEnemyTo` | enemy, integration |
@@ -200,14 +203,14 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 218 | `0x0006be7c` | `short` | Collision unit removal | `GameSI::RemoveCollisionUnit` | enemy, integration |
 | 219 | `0x0006becc` | `short,fixed×9` | Trap creation | `GameSI::AddTrap` | mapunits, integration |
 | 220 | `0x0006c03c` | `short` | Trap removal | `GameSI::RemoveTrap` | mapunits, integration |
-| 221 | `0x0006c08c` | `short,int,int,string,fixed×12,bool` | Thing creation | `GameSI::AddThing` | mapunits, integration |
+| 221 | `0x0006c08c` | `short,byte,byte,string,fixed×12,bool` | Thing creation | `GameSI::AddThing` | mapunits, integration |
 | 222 | `0x0006c31c` | `short,fixed×3` | Thing direction | `GameSI::SetThingDirection` | mapunits, integration |
 | 223 | `0x0006c3e8` | `short,short` | Pickable item | `GameSI::SetPickableItem` | mapunits, integration |
 | 224 | `0x0006c458` | `short,bool` | Thing collision | `GameSI::SetThingCollision` | mapunits, integration |
 | 225 | `0x0006c4c0` | `short,fixed,fixed,short` | Thing lighting/bounce | `GameSI::SetThingIntensityBounce` | mapunits, integration |
 | 226 | `0x0006c564` | `short,bool` | Thing visibility | `GameSI::SetThingVisible` | mapunits, integration |
 | 227 | `0x0006c5cc` | `short -> bool` | Thing visibility | `GameSI::IsThingVisible` | mapunits, integration |
-| 228 | `0x0006c63c` | `short,string,int×3` | Thing animation | `GameSI::SetThingAnimation` | mapunits, integration |
+| 228 | `0x0006c63c` | `short,string,int,byte,byte` | Thing animation | `GameSI::SetThingAnimation` | mapunits, integration |
 | 229 | `0x0006c718` | `short,bool` | Animation pause | `GameSI::SetThingAnimationPaused` | mapunits, integration |
 | 230 | `0x0006c788` | `short -> bool` | Animation pause | `GameSI::IsThingAnimationPaused` | mapunits, integration |
 | 231 | `0x0006c7ec` | `short,int` | Animation time | `GameSI::SetThingAnimationTime` | mapunits, integration |
@@ -260,3 +263,21 @@ result. ID 69's callback is empty despite its position in the camera family.
   1003.
 - Sub-1000 episode paths use `ep0%d`, without an underscore. This is required by resources such as
   `day4/ep0101.sst`.
+- Native `ScriptValue_AsChar` and `ScriptValue_SetByte` sign-extend the low byte. IDs 43–47, 51–52,
+  66, 86–87, 93–95, 103, 134, 149–150, 160–161, 180, 189, 221, and 228 therefore use byte getters
+  where earlier notes said `int`; argument 4 of ID 228 truncates `0x100` to false. ID 152 uses
+  `SetInt`, not `SetBool`.
+- ID 63 clears the scene camera warmup counter at native `Scene+0x1af8` and sets the camera instant
+  flag when unfreezing. ID 100 also stores the packed fog color at `Bsp+0x2a2a8`, consumed by native
+  32-bit fog span `0x00102f38`; disabling fog does not clear that word.
+- Native context words are scene `0x40`, unit manager `0x44`, camera `0x48`, player `0x4c`, GameUI
+  `0x50`, audio `0x54`, resources `0x58`, BSP `0x5c`, and ControlMap `0x60`. Camera paths use `0x64`
+  and the script back-pointer `0x3c`. Portable wrappers sometimes reach the same effective objects
+  through `Scene`; these are ownership adaptations, not different command arguments.
+- All 218 native bodies were decoded for the P07 accessor census. Every argument/result conversion
+  now matches the instruction stream; all 218 callback signatures in Ghidra have the common
+  `void(GameSI*, ScriptValue**, int, ScriptValue*)` shape. The 37 previously incomplete prototypes
+  were corrected and read back.
+- Native dispatch has no ID range check. Portable throws `std::out_of_range` for IDs outside 43–260,
+  rejects missing arguments, and checks null outputs/contexts rather than reproducing invalid native
+  accesses. Command-specific missing-resource/object behavior remains audited by its owner.

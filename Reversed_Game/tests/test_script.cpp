@@ -274,6 +274,23 @@ void TestValuesAndMalformedInput()
     }
     CHECK(script.GetGlobalVariable(3)->GetString() == u"hello");
     CHECK(script.GetGlobalVariable(0)->GetType() == ScriptValueType::Byte);
+    ScriptValue signedByte(ScriptValueType::Byte);
+    signedByte.SetByte(static_cast<int8_t>(0xab));
+    CHECK(signedByte.GetByte() == -85);
+    CHECK(signedByte.GetInt() == -85);
+    ScriptValue reusedString(ScriptValueType::String);
+    reusedString.SetString(u"hello");
+    reusedString.SetString(u"ab");
+    CHECK(reusedString.GetString() == u"abllo");
+    ScriptValue stringSource(ScriptValueType::String);
+    stringSource.SetString(u"AB");
+    ScriptValue numericDestination(ScriptValueType::Int);
+    numericDestination.Assign(stringSource);
+    CHECK(numericDestination.GetInt() == 0x00420041);
+    ScriptValue numericSource(ScriptValueType::Int);
+    numericSource.SetInt(0x41);
+    reusedString.Assign(numericSource);
+    CHECK(reusedString.GetString() == u"A");
 
     SimpleScript malformed;
     CHECK(malformed.Load(nullptr, 0) == S3D_FORMAT);
@@ -474,6 +491,40 @@ void TestStructuredControlAndSuspension()
         CHECK(interface.calls == 1);
         CHECK(script.GetTaskState(0) == ScriptTaskState::Enabled);
     }
+    {
+        SimpleScript script;
+        TestInterface interface;
+        interface.condition = true;
+        Command conditional = Op(7, {Argument::Ref(2, 0)});
+        conditional.conditions = {Op(50, {}, {2, 0})};
+        LoadAndRun(script, interface, MakeScript({}, {
+            Function{{ScriptValueType::Bool}, {}, {conditional, Host(51)}}}));
+        CHECK(interface.calls == 1 && interface.ids[0] == 50);
+        CHECK(script.GetTaskState(0) == ScriptTaskState::Enabled);
+    }
+    {
+        SimpleScript script;
+        TestInterface interface;
+        interface.condition = true;
+        Command conditional = Op(7, {Argument::Ref(2, 0)});
+        conditional.conditions = {Op(50, {}, {2, 0})};
+        conditional.body = {Host(14)};
+        LoadAndRun(script, interface, MakeScript({}, {
+            Function{{ScriptValueType::Bool}, {}, {conditional, Host(51)}}}));
+        CHECK(interface.calls == 2 && interface.ids[0] == 50 && interface.ids[1] == 51);
+    }
+    {
+        SimpleScript script;
+        TestInterface interface;
+        Command select = Host(8, {Argument::Int(1)});
+        Command first = Host(12, {Argument::Int(1)});
+        Command second = Host(12, {Argument::Int(1)});
+        second.body = {Host(52, {Argument::Int(99)})};
+        select.body = {first, second};
+        LoadAndRun(script, interface, MakeScript({}, {Function{{}, {}, {select, Host(51)}}}));
+        CHECK(interface.observations.empty());
+        CHECK(interface.ids.empty());
+    }
 }
 
 void TestTasksCallsAndGenericCommands()
@@ -513,9 +564,9 @@ void TestTasksCallsAndGenericCommands()
         CHECK(interface.observations.empty());
         CHECK(script.GetFunction(0).GetCalledTask() == 1);
         script.Update();
-        CHECK(interface.observations.size() == 1 && interface.observations[0] == 7);
+        CHECK(interface.observations.size() == 1 && interface.observations[0] == 2);
         CHECK(script.GetFunction(0).GetLocalVariable(0)->GetInt() == 0);
-        CHECK(script.GetFunction(1).GetLocalVariable(0)->GetInt() == 0);
+        CHECK(script.GetFunction(1).GetLocalVariable(0)->GetInt() == 2);
         CHECK(script.GetFunction(0).GetCalledTask() == 0);
     }
     {
@@ -537,6 +588,17 @@ void TestTasksCallsAndGenericCommands()
             Function{{}, {}, {Host(operation, {Argument::Int(0)})}}}));
         CHECK(script.GetTaskState(0) == ScriptTaskState::Disabled);
     }
+}
+
+void TestFunctionOrdinals()
+{
+    SimpleScript script;
+    Function withEntry{{ScriptValueType::Bool}, {Op(50, {}, {2, 0})}, {Host(51)}};
+    const auto bytes = MakeScript({}, {withEntry, Function{{}, {}, {Host(52)}}});
+    CHECK(script.Load(bytes.data(), bytes.size()) == S3D_OK);
+    CHECK(script.GetFunction(0).GetEntryCommands()[0]->GetOrdinal() == 0);
+    CHECK(script.GetFunction(0).GetCommands()[0]->GetOrdinal() == 0);
+    CHECK(script.GetFunction(1).GetCommands()[0]->GetOrdinal() == 0);
 }
 
 void TestInitializerAndReset()
@@ -588,6 +650,29 @@ std::vector<uint8_t> ReadBinaryFile(const std::filesystem::path& path)
                                 std::istreambuf_iterator<char>());
 }
 
+void TestClearedStringArchive()
+{
+    const std::filesystem::path path =
+        std::filesystem::temp_directory_path() / "soft3d-cleared-string.spt";
+    const auto bytes = MakeScript({ScriptValueType::String}, {});
+    SimpleScript script;
+    CHECK(script.Load(bytes.data(), bytes.size()) == S3D_OK);
+    script.GetGlobalVariable(0)->SetString(u"hello");
+    script.Reset();
+    CHECK(script.GetGlobalVariable(0)->GetString().empty());
+    CHECK(script.GetArchiveSize() == 0x440 + 16);
+    CHECK(script.SaveArchive(path.u16string().c_str()) == S3D_OK);
+    const auto archive = ReadBinaryFile(path);
+    CHECK(archive.size() == 0x440 + 16);
+    CHECK(archive[0x440] == 12 && archive[0x441] == 0 &&
+          archive[0x442] == 0 && archive[0x443] == 0);
+    for (size_t index = 0x444; index < archive.size(); ++index) {
+        CHECK(archive[index] == 0);
+    }
+    std::error_code error;
+    std::filesystem::remove(path, error);
+}
+
 void TestArchiveState()
 {
 #ifndef SOFT3D_SPK_ENGLISH_LAYOUT
@@ -605,7 +690,7 @@ void TestArchiveState()
     for (uint32_t index = 0; index < source.GetGlobalVariableCount(); ++index) {
         ScriptValue* value = source.GetGlobalVariable(index);
         switch (value->GetType()) {
-        case ScriptValueType::Byte: value->SetByte(0xab); break;
+        case ScriptValueType::Byte: value->SetByte(static_cast<int8_t>(0xab)); break;
         case ScriptValueType::Short: value->SetShort(-1234); break;
         case ScriptValueType::Int: value->SetInt(0x12345678); break;
         case ScriptValueType::String: value->SetString(u"archive\u00e9"); break;
@@ -685,7 +770,9 @@ int main()
         TestComparisonsAndLogic();
         TestStructuredControlAndSuspension();
         TestTasksCallsAndGenericCommands();
+        TestFunctionOrdinals();
         TestInitializerAndReset();
+        TestClearedStringArchive();
         TestArchiveState();
         TestRunScriptCommand();
         std::cout << "script tests passed\n";

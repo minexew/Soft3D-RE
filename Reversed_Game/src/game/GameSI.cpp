@@ -351,7 +351,7 @@ void GameSI::IsActionFirstDown(soft3d::ScriptCommand& command)
     RequireArguments(command, 1);
     if (command.GetOutput() != nullptr) {
         command.GetOutput()->SetBool(context.controlMap->ActionFirstDown(
-            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetInt(), false));
+            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetByte(), false));
     }
 }
 
@@ -360,7 +360,7 @@ void GameSI::IsActionDown(soft3d::ScriptCommand& command)
     RequireArguments(command, 1);
     if (command.GetOutput() != nullptr) {
         command.GetOutput()->SetBool(context.controlMap->ActionDown(
-            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetInt(), false));
+            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetByte(), false));
     }
 }
 
@@ -369,7 +369,7 @@ void GameSI::IsActionPress(soft3d::ScriptCommand& command)
     RequireArguments(command, 1);
     if (command.GetOutput() != nullptr) {
         command.GetOutput()->SetBool(context.controlMap->ActionPress(
-            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetInt(), false));
+            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetByte(), false));
     }
 }
 
@@ -378,7 +378,7 @@ void GameSI::IsActionUp(soft3d::ScriptCommand& command)
     RequireArguments(command, 1);
     if (command.GetOutput() != nullptr) {
         command.GetOutput()->SetBool(context.controlMap->ActionUp(
-            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetInt(), false));
+            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetByte(), false));
     }
 }
 
@@ -387,7 +387,7 @@ void GameSI::IsActionClicked(soft3d::ScriptCommand& command)
     RequireArguments(command, 1);
     if (command.GetOutput() != nullptr) {
         command.GetOutput()->SetBool(context.controlMap->ActionClick(
-            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetInt(), false));
+            context.scene->GetEngine().GetInput(), command.GetArgument(0).GetByte(), false));
     }
 }
 
@@ -422,7 +422,7 @@ void GameSI::SetUseCameraListener(soft3d::ScriptCommand& command)
 void GameSI::StartScriptTimer(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 1);
-    context.unitManager->StartScriptTimer(command.GetArgument(0).GetInt());
+    context.unitManager->StartScriptTimer(command.GetArgument(0).GetByte());
 }
 
 void GameSI::GetScriptTimerElapsed(soft3d::ScriptCommand& command)
@@ -430,14 +430,14 @@ void GameSI::GetScriptTimerElapsed(soft3d::ScriptCommand& command)
     RequireArguments(command, 1);
     if (command.GetOutput() != nullptr) {
         command.GetOutput()->SetInt(
-            context.unitManager->GetScriptTimerElapsed(command.GetArgument(0).GetInt()));
+            context.unitManager->GetScriptTimerElapsed(command.GetArgument(0).GetByte()));
     }
 }
 
 void GameSI::StopScriptTimer(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 1);
-    context.unitManager->StopScriptTimer(command.GetArgument(0).GetInt());
+    context.unitManager->StopScriptTimer(command.GetArgument(0).GetByte());
 }
 
 void GameSI::SetBspScriptVectors(soft3d::ScriptCommand& command)
@@ -482,11 +482,11 @@ void GameSI::FadeIn(soft3d::ScriptCommand& command)
 void GameSI::Fade(soft3d::ScriptCommand& command, bool fadeOut)
 {
     RequireArguments(command, 4);
-    const uint16_t color = soft3d::PackRgb565(static_cast<int16_t>(command.GetArgument(0).GetInt()),
-                                      static_cast<int16_t>(command.GetArgument(1).GetInt()),
-                                      static_cast<int16_t>(command.GetArgument(2).GetInt()));
+    const uint16_t color = soft3d::PackRgb565(static_cast<int16_t>(command.GetArgument(0).GetByte()),
+                                      static_cast<int16_t>(command.GetArgument(1).GetByte()),
+                                      static_cast<int16_t>(command.GetArgument(2).GetByte()));
     const bool completed = context.scene->FadeCommand(fadeOut, color,
-        command.GetArgument(3).GetInt());
+        command.GetArgument(3).GetByte());
     if (command.GetOutput() != nullptr) {
         command.GetOutput()->SetBool(completed);
     }
@@ -498,6 +498,7 @@ void GameSI::SetCameraFrozen(soft3d::ScriptCommand& command)
     const bool frozen = command.GetArgument(0).GetBool();
     context.cameraController->SetFrozen(frozen);
     if (!frozen) {
+        context.scene->ResetCameraWarmup();
         context.cameraController->SetInstant(true);
     }
 }
@@ -530,7 +531,7 @@ void GameSI::SetCameraMode(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 12);
     cameraCommandPaths.reset();
-    const int32_t mode = command.GetArgument(0).GetInt();
+    const int32_t mode = command.GetArgument(0).GetByte();
     soft3d::Fixed pathSpeed = 0;
     const int32_t targetMode = command.GetArgument(11).GetShort();
     if (mode == CameraController::Path) {
@@ -614,7 +615,7 @@ void GameSI::StopMusic(soft3d::ScriptCommand& command)
 void GameSI::AddEnvironmentSound(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 4);
-    context.scene->AddEnvironmentSound(command.GetArgument(0).GetInt(),
+    context.scene->AddEnvironmentSound(command.GetArgument(0).GetByte(),
         command.GetArgument(1).GetString().c_str(), command.GetArgument(2).GetInt(),
         command.GetArgument(3).GetInt());
 }
@@ -622,7 +623,7 @@ void GameSI::AddEnvironmentSound(soft3d::ScriptCommand& command)
 void GameSI::ClearEnvironmentChannel(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 1);
-    context.scene->ClearEnvironmentChannel(command.GetArgument(0).GetInt());
+    context.scene->ClearEnvironmentChannel(command.GetArgument(0).GetByte());
 }
 
 void GameSI::PlaySound(soft3d::ScriptCommand& command)
@@ -693,12 +694,13 @@ void GameSI::SetFog(soft3d::ScriptCommand& command)
                                       command.GetArgument(2).GetShort());
     context.scene->GetEngine().GetRenderer().SetFog(command.GetArgument(3).GetFixed(), end, color);
     context.scene->GetEngine().GetRenderer().SetFogEnabled(true);
+    context.bsp->SetFogColorPacked(color);
 }
 
 void GameSI::SelectPresentationShader(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 1);
-    context.scene->SelectPresentationShader(command.GetArgument(0).GetInt());
+    context.scene->SelectPresentationShader(command.GetArgument(0).GetByte());
 }
 
 EventTrigger& GameSI::RequireEventTrigger(soft3d::ScriptCommand& command)
@@ -787,13 +789,13 @@ void GameSI::AddEventTrigger(soft3d::ScriptCommand& command)
         {command.GetArgument(6).GetFixed(), command.GetArgument(7).GetFixed(),
          command.GetArgument(8).GetFixed()}};
     context.unitManager->AddEventTrigger(command.GetArgument(0).GetShort(),
-        static_cast<int16_t>(command.GetArgument(1).GetInt()), command.GetArgument(2).GetShort(), bounds);
+        static_cast<int16_t>(command.GetArgument(1).GetByte()), command.GetArgument(2).GetShort(), bounds);
 }
 
 void GameSI::SetEventTriggerCount(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 2);
-    RequireEventTrigger(command).SetRemainingCount(static_cast<int16_t>(command.GetArgument(1).GetInt()));
+    RequireEventTrigger(command).SetRemainingCount(static_cast<int16_t>(command.GetArgument(1).GetByte()));
 }
 
 void GameSI::SetEventTriggerText(soft3d::ScriptCommand& command)
@@ -806,7 +808,7 @@ void GameSI::IsEventTriggerActive(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 1);
     if (command.GetOutput() != nullptr) {
-        command.GetOutput()->SetBool(RequireEventTrigger(command).IsInside());
+        command.GetOutput()->SetInt(RequireEventTrigger(command).IsInside());
     }
 }
 
@@ -882,13 +884,13 @@ void GameSI::AddActTrigger(soft3d::ScriptCommand& command)
 void GameSI::SetActTriggerOptionCount(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 2);
-    RequireActTrigger(command).SetOptionCount(command.GetArgument(1).GetInt());
+    RequireActTrigger(command).SetOptionCount(command.GetArgument(1).GetByte());
 }
 
 void GameSI::SetActTriggerString(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 3);
-    RequireActTrigger(command).SetString(command.GetArgument(1).GetInt(),
+    RequireActTrigger(command).SetString(command.GetArgument(1).GetByte(),
                                         command.GetArgument(2).GetShort());
 }
 
@@ -1067,7 +1069,7 @@ void GameSI::AddEnemy(soft3d::ScriptCommand& command)
     const soft3d::Vec3 direction{command.GetArgument(6).GetFixed(),
                                  command.GetArgument(7).GetFixed(),
                                  command.GetArgument(8).GetFixed()};
-    context.unitManager->AddEnemy(command.GetArgument(0).GetShort(), command.GetArgument(1).GetInt(),
+    context.unitManager->AddEnemy(command.GetArgument(0).GetShort(), command.GetArgument(1).GetByte(),
                                   command.GetArgument(2).GetShort(), position, direction, false);
 }
 
@@ -1143,7 +1145,7 @@ void GameSI::GetEnemyAttackPower(soft3d::ScriptCommand& command)
 void GameSI::SetEnemyAttackPower(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 2);
-    if (Enemy* enemy = FindEnemy(command)) enemy->SetAttackPower(command.GetArgument(1).GetInt());
+    if (Enemy* enemy = FindEnemy(command)) enemy->SetAttackPower(command.GetArgument(1).GetByte());
 }
 
 void GameSI::SetEnemyDirection(soft3d::ScriptCommand& command)
@@ -1458,8 +1460,8 @@ void GameSI::AddThing(soft3d::ScriptCommand& command)
     RequireArguments(command, 17);
     soft3d::Things& thing = *context.unitManager->AddThing(
         command.GetArgument(0).GetShort(),
-        static_cast<int8_t>(command.GetArgument(1).GetInt()),
-        static_cast<int8_t>(command.GetArgument(2).GetInt()), true,
+        static_cast<int8_t>(command.GetArgument(1).GetByte()),
+        static_cast<int8_t>(command.GetArgument(2).GetByte()), true,
         command.GetArgument(3).GetString().c_str(),
         {command.GetArgument(4).GetFixed(), command.GetArgument(5).GetFixed(),
          command.GetArgument(6).GetFixed()},
@@ -1525,8 +1527,8 @@ void GameSI::SetThingAnimation(soft3d::ScriptCommand& command)
     RequireArguments(command, 5);
     soft3d::Things& thing = RequireThing(command);
     thing.LoadAnimation(command.GetArgument(1).GetString().c_str(), nullptr);
-    thing.SetAnimationPlayback(static_cast<int8_t>(command.GetArgument(3).GetInt()),
-        command.GetArgument(4).GetInt() != 0, command.GetArgument(2).GetInt());
+    thing.SetAnimationPlayback(static_cast<int8_t>(command.GetArgument(3).GetByte()),
+        command.GetArgument(4).GetByte() != 0, command.GetArgument(2).GetInt());
 }
 
 void GameSI::SetThingAnimationPaused(soft3d::ScriptCommand& command)
@@ -1872,7 +1874,7 @@ void GameSI::DamagePlayer(soft3d::ScriptCommand& command)
 void GameSI::SetPlayerWeapon(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 1);
-    context.player->SetWeapon(command.GetArgument(0).GetInt());
+    context.player->SetWeapon(command.GetArgument(0).GetByte());
 }
 void GameSI::GetPlayerWeapon(soft3d::ScriptCommand& command)
 {

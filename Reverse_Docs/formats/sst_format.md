@@ -77,7 +77,7 @@ sizes and include a terminating zero.
 
 | ID | Type | Runtime representation |
 |---|---|---|
-| 0 | byte | Zero-initialized 32-bit storage; byte accessors narrow it |
+| 0 | byte | Signed low byte, sign-extended into 32-bit storage and by byte accessors |
 | 1 | short | Sign-extended/narrowed through 16-bit accessors |
 | 2 | int | Signed 32-bit word |
 | 3 | string | Owned UTF-16 buffer |
@@ -93,10 +93,20 @@ high 16 bits. An output record stores the same information as separate `resultIn
 |---|---|
 | 0 | Scope-0 array at `SimpleScript + 0x34b4`; no real-script use was found |
 | 1 | Script globals |
-| 2 | Currently executing function's locals |
+| 2 | Owning command's function locals |
 
-Scope 2 is dynamic. A called task body does not permanently capture its owning function's locals.
-This is essential to `runTask` behavior.
+Type-6 arguments and outputs are resolved to value pointers while the command is loaded, not on each
+execution. A borrowed `runTask` body therefore uses its own function's locals, not the caller's. The
+current-locals pointer used by the parser does not make these references dynamic at runtime.
+
+Native values are typed raw buffers with a stored byte size, not abstract values independently
+recomputed from their current text. Assignment copies the exact source bytes and size without
+changing the destination type, so cross-type assignment reinterprets the payload. `SetString`
+allocates and zeroes `(length+1)*2` bytes only when more capacity is required. With sufficient
+capacity it copies only the new characters and writes no new terminator: native `hello` followed by
+`ab` becomes `abllo`. `ClearData` zeroes the existing payload but retains its size; reset and
+borrowed-call completion therefore do not shrink string sidecar records. Portable values use an owned
+byte buffer to preserve these valid behaviors and bound malformed out-of-range accesses.
 
 ## Internal opcodes
 
@@ -112,7 +122,7 @@ following subset of internal IDs, but the reconstruction covers every implemente
 | 11 | `else` | Enter body |
 | 12 | `case` | True enters body; false advances to the next case/sibling |
 | 13 | `while` | Evaluate conditions; true enters body, false advances |
-| 14 | terminate | Return null without directly resetting the owning function |
+| 14 | terminate current body | Clear the local next pointer, then use the command continuation |
 | 16–21 | `== <= >= < > !=` | Typed comparison into result reference |
 | 22, 23 | `&&`, `||` | Boolean truth test into result reference |
 | 24 | `!` | Boolean negation for integer and bool inputs |
@@ -140,10 +150,18 @@ continuations after parsing:
 - `while` bodies continue at the loop command itself;
 - `case` bodies skip sibling cases and continue after the switch or at the inherited continuation.
 
-A null executor result falls back to the continuation. Commands are numbered in post-order after
-their children. The ordinal-based lookup helper at `0x001321bc` has an original recursion bug: it
-recursively calls itself on the same node and never advances through the body array. The portable VM
-does not depend on that helper.
+A null executor result falls back to the continuation. Opcode 14 explicitly produces that null
+result instead of directly returning null from the executor. Empty true `if`/`else`/`case`/`while`
+bodies likewise supply a null body pointer and take the continuation, not the next sibling. An
+unmatched switch and unimplemented opcodes use an indeterminate native stack local; portable uses a
+deterministic fallback only as a malformed-script safety boundary.
+
+Commands are numbered in post-order after their children. Entry commands and primary commands have
+independent counters starting at zero, so both lists can begin with ordinal zero; zero also encodes a
+null pointer in sidecars. The ordinal-based lookup helper at `0x001321bc` has an original recursion
+bug: it recursively calls itself on the same node and never advances through the body array. The
+portable VM deliberately uses a working tree search for restoration instead of reproducing that
+hang.
 
 ## Generic `ScriptInterface`
 
@@ -209,11 +227,12 @@ local payloads. Running becomes enabled; suspended becomes disabled. Forced inte
 disables. Ordinary body completion therefore leaves a task enabled for future entry evaluation.
 
 `runTask` stores only a target task index and a borrowed command cursor in the caller. It does not
-create a stack frame or switch the current variable context. The called body begins on a subsequent
-`Step`, and its completion clears the caller's local payloads and resets the called-task index. A
-type-0 command yields after execution in the primary stream. Type 1 continues. A false type-1 `wait`
-can therefore retry within the same step indefinitely; real scripts use type 0 for ordinary
-suspending waits. Called streams additionally stop after `wait` commands.
+create a stack frame or rebind the target's already-resolved references: scope-2 operands belong to
+the called function, not the caller. The called body begins on a subsequent `Step`, and its
+completion clears the caller's local payloads and resets the called-task index. A type-0 command
+yields after execution in the primary stream. Type 1 continues. A false type-1 `wait` can therefore
+retry within the same step indefinitely; real scripts use type 0 for ordinary suspending waits.
+Called streams additionally stop after `wait` commands.
 
 ## `SimpleScript` lifecycle
 
@@ -249,8 +268,8 @@ conditions. A newly enabled later-index function can run in the same update.
 script in the portable implementation. Generic archive-state readers/writers at `0x00135268` and
 `0x00135560` are now implemented: a 64-byte script name, 256 shared words, scope-0 values, globals,
 and per-task state/current/called ordinals and locals. Records are little-endian with
-four-byte-aligned value payloads. Scope 0 is the separate native array at `+0x34b4`, not function
-locals; the portable resolver has been corrected accordingly. Archive loading resolves ordinals with
+four-byte-aligned raw value payloads and sizes retained even after values are cleared. Scope 0 is
+the separate native array at `+0x34b4`, not function locals. Archive loading resolves ordinals with
 a working tree search and validates truncation and trailing data rather than using the original
 broken recursive lookup. See `../engine/symbian3rd_streams.md` for the exact layout and tests.
 
@@ -258,10 +277,11 @@ broken recursive lookup. See `../engine/symbian3rd_streams.md` for the exact lay
 
 The reconstruction preserves observable VM behavior but uses owned C++ objects instead of native
 pointers into fixed ARM arrays. It validates input bounds, counts, types, reference scopes, and
-task/shared-array indices. Integer division/modulus by zero return zero rather than relying on a
-host ABI trap. A `runScript` requested during execution is deferred until the update finishes so
-that the active command tree is not destroyed during its own callback; the original immediately
-reuses its fixed pools.
+task/shared-array indices. In particular, native enable/disable accepts `index == functionCount` and
+reads out of bounds; portable rejects that and all other invalid indices. Integer division/modulus
+by zero return zero while the external Symbian result remains unverified. A `runScript` requested
+during execution is deferred until the update finishes so that the active command tree is not
+destroyed during its own callback; the original immediately reuses its fixed pools.
 
 ## Win32 variant and tools
 

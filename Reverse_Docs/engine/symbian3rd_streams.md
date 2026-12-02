@@ -179,13 +179,15 @@ Script archives are a separate little-endian format, not the big-endian stream f
 | Each task | Four words followed by aligned local values |
 
 A value record is a little-endian payload-size word followed by raw payload and zero padding, with
-total size `(payloadSize + 7) & ~3`. Numeric payloads are four bytes. String payloads contain UTF-16
-code units including a terminator. The four task words are task state, current-command ordinal,
-called-task index, and called-command ordinal. Zero ordinals encode null pointers.
+total size `(payloadSize + 7) & ~3`. Numeric payloads are normally four bytes. String payloads
+contain UTF-16 code units including a terminator, but their stored size is retained after
+`ClearData`; reset does not shrink a previously longer string record. The four task words are task
+state, current-command ordinal, called-task index, and called-command ordinal. Zero ordinals encode
+null pointers, and entry and primary command lists have independent zero-based ordinal counters.
 
 Scope 0 is the separate array at native `SimpleScript +0x34b4`; it is not the current function's
-locals. The portable reference resolver now reflects that distinction. Scope 1 is globals and scope
-2 is dynamic current locals.
+locals. Scope 1 is globals. Scope-2 references resolve to the owning command's function locals while
+loading and remain with that function during `runTask`; they are not dynamic caller locals.
 
 `SimpleScript_SaveArchive` (`0x00135560`) writes this layout directly through `s3dIO`.
 `SimpleScript_LoadArchive` (`0x00135268`) reloads the named SST from the resource archive before
