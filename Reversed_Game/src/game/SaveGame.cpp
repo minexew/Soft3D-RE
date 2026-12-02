@@ -623,6 +623,7 @@ bool Scene::LoadSaveSlot(int slot)
     transitionStage = 1;
     SetLoadMapParams(0, player->GetPosition(), player->GetForward(), 0);
     engine.GetSaveSlots()[static_cast<std::size_t>(slot - 1)] = header;
+    unitManager->ResetRandomSeed(engine.GetCurrentTime());
     return true;
 }
 

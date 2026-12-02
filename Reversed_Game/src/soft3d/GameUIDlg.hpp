@@ -8,6 +8,7 @@ namespace game { class GameUiController; }
 
 namespace soft3d {
 
+class BasicShader;
 class GameEngine;
 class TextureRes;
 
@@ -192,6 +193,8 @@ private:
     int32_t mapBlinkDirection = 0;
     int32_t mapBlinkFrame = 0;
     int32_t directMap = 0;
+    int32_t savedFogEnabled = 0;
+    BasicShader* savedShader = nullptr;
     bool mapNeedsCentering = false;
     bool menuOpen = false;
     bool viewingDocument = false;

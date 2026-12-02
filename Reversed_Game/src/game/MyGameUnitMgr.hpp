@@ -122,6 +122,8 @@ public:
     uint32_t NextRandom();
     uint32_t* GetRandomState() { return &randomState; }
     void SetRandomSeed(uint32_t seed) { randomState = seed; }
+    void ResetRandomSeed(uint32_t seed) { randomState = seed; paused = false; }
+    void ResetMapIdForRestart() { mapId = -1; }
     const std::array<soft3d::Fixed, 6>& GetMapHeaderValues() const { return mapHeaderValues; }
 
     GameData& GetData();

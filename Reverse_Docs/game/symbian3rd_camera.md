@@ -42,8 +42,8 @@ Ghidra contains the saved `GameCameraController` structure with 87 fields. Impor
 | `0x160`–`0x18f` | Orbit timing, angle, radius, target, and position. |
 | `0x190`, `0x194`, `0x1a0` | Previous mode, saved direction, and saved follow distance. Ghidra represents these with same-size `CameraModeHistoryPrefix`, saved-direction Z, and fixed-point follow-distance fields. |
 | `0x1a4`–`0x1b4` | BSP, screen blitter, controls, camera, and manager pointers. |
-| `0x1b8`–`0x1bc` | Binding flag, direct-follow flag, and direct-follow speed. |
-| `0x1c0`–`0x1e4` | First-person/free-look axes, lock, reference, and angular limits. |
+| `0x1b8`–`0x1bc` | Shared snap/preserve-position byte, direct-follow flag, and direct-follow speed. The first byte is not a binding-present flag; the spot pointer remains at `0x104`. |
+| `0x1c0`–`0x1e4` | First-person/free-look axes, shared lock, reference, and angular limits. |
 | `0x1e8`–`0x1f4` | SPL collection, path time, path speed, and target mode. |
 | `0x1f8`, `0x1f9` | Collision-enabled and path-completed bytes. |
 | `0x1fc` | Fixed target used by path target mode 3. |
@@ -94,14 +94,27 @@ delegates orientation queries to an underlying CameraSpot instead of returning s
 
 The original snap polarity is important: **snap zero selects the immediate pose** (also when the
 separate instant byte is set), while nonzero snap interpolates. Normal interpolation uses `0x1999`,
-approximately 0.1. Direct-follow mode can instead cap position motion by its configured fixed speed
-and scale target movement by `speed / distance`. `CameraController_MoveCamera` (`0x00080978`)
-performs independent component-wise position/target steps and returns true only after all position
-components arrive.
+approximately 0.1. Its desired heading is `Normalize(desiredTarget - desiredPosition)`, whereas the
+current heading is `Normalize(target - position)` (`0x0007a984`–`0x0007a9e0`). The target step is
+`(desiredForward - currentForward) * 0x2666`; target then becomes
+`updatedPosition + currentForward + targetStep`.
 
-`CameraController_Bind` (`0x00078fa4`) changes the spot and binding flag. Player and
-enemy/dummy-spot binding are separate `GameSI` commands. `CameraController_SetFrozen` (`0x00079d14`)
-records freeze state; unfreezing with a nonempty trigger stack resumes the last trigger.
+Direct-follow mode instead caps position motion by its configured fixed speed. Its target movement is
+`Scale(Scale(targetDelta, directFollowSpeed), FixedDivide(0x10000, distance))`: `0x0007a874` performs
+the speed multiplication before `0x0007a8a4` calls `ScaleVectorByInverseDenominator` (`0x0008106c`),
+which computes one reciprocal and multiplies all three components. Using current position for the
+desired heading, precomputing `speed / distance`, or directly dividing each scaled component changes
+observable fixed-point results. Three Reset cases matched all 18 compiled observable fields, and 108
+updates across six follow/fixed/offset/side/direct scenarios matched native state after these
+corrections; collision, input and the final Camera sink were stubbed in that harness.
+`CameraController_MoveCamera` (`0x00080978`) performs independent component-wise position/target
+steps and returns true only after all position components arrive.
+
+`CameraController_Bind` (`0x00078fa4`) changes the spot and the shared snap/preserve byte at
+`0x1b8`. With preserve=false it also writes spot position to `desiredPosition` and current `target`,
+not previous target. Player and enemy/dummy-spot binding are separate `GameSI` commands.
+`CameraController_SetFrozen` (`0x00079d14`) records freeze state; frozen-to-false always sets the
+resume state, even with an empty stack, and a nonempty stack first reapplies its last trigger.
 `SetInstant` controls the two-frame warmup used by scene startup.
 
 ### Orbit and accessor behavior
@@ -168,10 +181,21 @@ Path target modes are:
 | 0 | Position + SPL derivative × 10. |
 | 1 | Bound spot + `(0,2,0)`. |
 | 2 | Position + the supplied unnormalized direction. |
-| 3 | Fixed target + `(0,2,0)`, retained separately. |
+| 3 | Setup computes fixed target + `(0,2,0)`; each update then copies the retained fixed target without adding the offset again. |
 
 Endpoint distance selects the root-selection direction; this byte is not the loop flag. The original
-start also snaps desired position when `snap == 0` or instant is set.
+start also snaps desired position when `snap == 0` or instant is set. Path setup with a nonpositive
+projection discriminant selects time zero; the update path maps it to 1.0. Only zero speed performs
+closest-point projection. `0x00078b08` is a path-specific signed approximate multiply, not ordinary
+`FixedMultiply`: both inputs first shift right arithmetically by two, and its split-product/overflow
+behavior is intentional.
+
+The first-person update at `0x0007e2f0` rotates `position-target` and writes the new position as
+`target+rotatedDelta`; target itself is unchanged. Free-look uses
+`Normalize(Cross(worldUp,target-position))` and its horizontal dot reads the saved right vector at
+`+0x1c8`. Offset follow performs no clipping call, and side follow stores its clipping candidate in
+`previousDesiredTarget`. Trigger save/restore has no saved-path pointer: restoration uses the current
+collection and restores the saved current target and direction.
 
 ## Map camera and light triggers
 
@@ -191,11 +215,12 @@ SPL collection and loads `.\common\<name>`. Bounds come from the entity brush's 
 values shifted to 16.16 fixed point. A scan of the 152 shipped day maps finds **802 camera
 triggers**, **29 light triggers**, **124 type-102 records**, and **4 lensflare records**.
 
-`CameraTrigger_Update` (`0x000782d4`) uses inclusive AABB overlap with player collision bounds.
-Entry applies the mode and pushes the trigger. If this is the first active trigger, the controller
-snapshots state **after applying the outer trigger's mode**, not before it. Nested exit resumes the
-previous trigger; outer exit restores the saved state. Non-top exits only remove their pointer.
-Frozen controllers ignore trigger updates.
+`CameraTrigger_Update` (`0x000782d4`) uses inclusive AABB overlap. It selects translated push bounds
+when player `+0x988` is nonzero and ordinary collision bounds otherwise. Entry applies the mode and
+pushes the trigger. If this is the first active trigger, the controller snapshots state **after
+applying the outer trigger's mode**, not before it. Nested exit resumes the previous trigger; outer
+exit restores the saved state. Non-top exits only remove their pointer. Frozen controllers ignore
+trigger updates.
 
 A type-11 record contains:
 
@@ -231,8 +256,8 @@ numbers:
 |---:|---|
 | 8 | Load door model and **materials**, disable lighting on door object 0, and load animation entry 238+index; position model at target + player-forward×20; fade out over 4; stop sounds; choose door-specific camera; play open sound; enter stage 2. |
 | 24 | Apply spawn position/direction when not restoring; clear special-door UI state; fade in over 4; enter stage 3. |
-| 28 | Hide player and rebind the player spot. |
-| 31 | Fade out over 8; enter stage 4; play close sound when positive. |
+| 28 | Disable player navigation through vtable slot `0x5c` and rebind the player spot with preserve=false. Generic and presentation visibility are not hidden by this step. |
+| 31 | If fog is disabled, fade out over 8; if fog is enabled, skip that fade so it cannot replace the fog shader. Enter stage 4 and play a positive standard-door close sound in either case. |
 | 36 | Clear transition and restore-saved words and reset timer. |
 
 Camera speed before stage 2 is `distance / 8`; after door creation it is `distance / 20`. Door model
@@ -241,9 +266,9 @@ stages 2–3 before timer 29; stage 1 with a negative door index instead submits
 timer-8 `Object_SetLightingEnabled(false)` call is essential: transition doors use the unshaded
 texture palette, so their brightness does not depend on model orientation or the previous map.
 Leaving lighting enabled caused both the dark door and direction-dependent lighting. Map-chunk
-loading and finalization continue in the same update, so `Player_ResetForMap` can make the player
-visible again after frame 28. Tests must not treat intermediate visibility as a standalone
-transition rule.
+loading and finalization continue in the same update, so `Player_ResetForMap` can restore
+presentation visibility after frame 28 without changing generic visibility. Tests distinguish both
+fields and continue through later transition frames.
 
 `Scene_FinishMapLoad` (`0x0002d018`) resets the player/camera, forces an immediate update, finalizes
 manager content, clears input, and starts script tasks. It calls `Player_EnterFPS` only when the
@@ -316,12 +341,19 @@ later command **221** (`0x0006c08c`).
 ## Portable integration and verification
 
 The reusable menu `CameraPathController` remains unchanged. The game controller and triggers are
-separate game classes. `SceneCameraSpot` adapts the current generic `Creature` until the concrete
-`Player` replaces it. Map triggers are destroyed through native-equivalent `ClearBucket(..., true)`
-calls before `ResetBuckets`, preventing leaks and stale trigger back-pointers.
+separate game classes. `SceneCameraSpot` delegates position and orientation to the concrete Player
+while preserving the writable axes needed by native camera updates. Map triggers are destroyed
+through `ClearBucket(..., true)` before `ResetBuckets`, preventing leaks and stale back-pointers;
+the controller also clears its raw trigger list on unload as an explicit lifetime-safety boundary.
 
-`tests/test_game_camera.cpp` covers every mode, snap/interpolation, binding/freeze, timed and
-projected SPL playback, completion/wrapping, deterministic shake, and nested restoration.
-`tests/test_game_scene.cpp` adds VM commands, real map 2008 trigger counts and type-102 words, fade
-polling, all shader selections, music/environment/listener behavior, exact door frame stages,
-ending-title hashes, and game-over restart.
+Native `Scene_LoadMenuBackdrop` (`0x0002c268`) reuses the persistent game controller, sets path speed
+`0x1e0000` and loop=1, then starts mode 5. Portable `MenuBackdrop` uses the reusable path controller;
+its normal path arithmetic and restart timing match. Arbitrary prior native orbit/right/up state is
+UNVERIFIED until a native trace mutates it before repeated menu returns. This is not a claim that the
+two controller state layouts are interchangeable.
+
+`tests/test_game_camera.cpp` covers every mode, shared bind/snap/lock state, input cancellation,
+binding/freeze, timed and projected SPL playback, completion/wrapping, deterministic shake, and
+nested restoration. `tests/test_game_scene.cpp` adds real map and episode loading, direct-map/player
+state resets, negative/special/standard door frames, the fog-dependent timer-31 branch, repeated
+menu teardown/restart, ending-title hashes, and game-over restart.

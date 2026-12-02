@@ -61,6 +61,7 @@ public:
     ScreenBlitter& GetScreenBlitter();
     VID_impl& GetVideo();
     Input& GetInput();
+    uint32_t GetCurrentTime() const { return clock->NowMicroseconds(); }
     uint32_t GetFrameIntervalMicroseconds() const;
     int32_t GetRealFps() const;
     void SetFpsDisplayEnabled(bool enabled);

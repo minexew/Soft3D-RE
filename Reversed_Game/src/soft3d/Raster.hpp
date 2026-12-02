@@ -51,6 +51,7 @@ public:
     BasicShader& GetBasicShader();
     FogShader& GetFogShader();
     BasicShader* GetActiveShader() const;
+    bool IsFogEnabled() const { return fogEnabled; }
 
 private:
     struct Vertex {

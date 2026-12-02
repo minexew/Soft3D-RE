@@ -126,6 +126,7 @@ public:
     int GetHeight() const;
     int GetLanguage() const;
     bool IsInGame() const { return inGame; }
+    bool IsMenuActive() const { return menuActive; }
 
 private:
     void InitializeUiSoundNames();

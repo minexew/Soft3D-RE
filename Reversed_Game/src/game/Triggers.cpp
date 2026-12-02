@@ -431,7 +431,7 @@ void DoorTrigger::Update()
 
     if (promptActive != 0 && dialogActive == 0 && scene != nullptr &&
         InteractionClick(controls, scene->GetEngine())) {
-        if (unitId == 10000 && scene->GetDoorAuthorizationStatus() < 1) {
+        if (unitId == 10056 && scene->GetDoorAuthorizationStatus() < 1) {
             scene->BeginAuthorization();
             scene->GetEngine().GetInput().ClearKey();
         }
@@ -598,7 +598,7 @@ void ActTrigger::Update()
                     scene->ResetCameraWarmup();
                     camera->SetInstant(true);
                     if (!player->IsFpsActive()) {
-                        player->SetVisible(true);
+                        player->SetPresentationVisible(true);
                     }
                 }
                 selection = result + 1;
@@ -614,7 +614,7 @@ void ActTrigger::Update()
                         soft3d::Normalize(soft3d::Subtract(cameraTarget, cameraPosition)),
                         0, nullptr, 0, false, 0);
         camera->Update(nullptr, false);
-        player->SetVisible(false);
+        player->SetPresentationVisible(false);
     }
     dialogActive = 1;
     if (ui != nullptr) {
@@ -1158,7 +1158,10 @@ void CameraTrigger::Update()
     if (controller == nullptr || player == nullptr || controller->IsFrozen()) {
         return;
     }
-    const bool inside = QueryBounds(player->GetCollisionBounds()) != nullptr;
+    const auto* concretePlayer = dynamic_cast<const Player*>(player);
+    const soft3d::ObjectBounds bounds = concretePlayer != nullptr
+        ? concretePlayer->GetInteractionBounds() : player->GetCollisionBounds();
+    const bool inside = QueryBounds(bounds) != nullptr;
     if (inside) {
         if (outside) {
             controller->SetMode(mode, cameraPosition, direction, time, paths.get(), pathSpeed,

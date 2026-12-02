@@ -185,7 +185,6 @@ void Scene::StartNewGame(const soft3d::NewGameOptions& options)
     player->SetPosition({});
     player->SetDirection({0, 0, soft3d::fixedOne});
     playerSpot.SetForward({0, 0, soft3d::fixedOne});
-    player->SetVisible(true);
     cameraController.Bind(&playerSpot, true);
     cameraController.Reset();
     engine.GetRenderer().SelectShader(nullptr);
@@ -209,12 +208,7 @@ void Scene::ReturnToMainMenu()
     dayIntroPending = 0;
     nextLevelPending = 0;
     transitionStage = 0;
-    transitionTimer = 0;
-    mapProgress = -1;
     day = 0;
-    mapId = 0;
-    gameOverStage = 0;
-    specialDoorIndex = -1;
     authorizationStage = 0;
     authorizationActive = 0;
     engine.GetAudioManager().PlaySound(u"e_wind01", true);
@@ -230,6 +224,7 @@ soft3d::result Scene::LoadDay(int value)
         return soft3d::S3D_PARAM;
     }
     engine.GetResourceManager().ClearCache(2);
+    engine.GetGameUi()->SetInteractionPrompt(-1);
     day = value;
     dayIntroPending = 1;
     showDayTitle = 1;
@@ -249,6 +244,7 @@ soft3d::result Scene::LoadDay(int value)
     if (status != soft3d::S3D_OK) {
         return status;
     }
+    unitManager->ResetRandomSeed(engine.GetCurrentTime());
     engine.GetScriptEngine().ClearSharedVariables();
     dayStartSnapshot = eventFlags;
     if (fadeShader.IsCompleted()) {
@@ -267,7 +263,8 @@ int Scene::LoadMap(int value)
     BeginMapLoad();
     unitManager->SetMapId(value);
     UnloadLevel();
-    player->SetVisible(false);
+    (void)player->LoadMaterials();
+    player->SetPresentationVisible(false);
     engine.GetRenderer().Clear(0);
     engine.GetInput().ClearKey();
     return 0;
@@ -291,6 +288,8 @@ void Scene::LoadNextLevel(int nextMap, int nextEpisode)
     nextLevelPending = 1;
     nextMapId = nextMap;
     nextEpisodeId = nextEpisode;
+    player->fpsActive = 0;
+    player->hideReturnFPS = 0;
 }
 
 void Scene::SetLoadMapParams(int resourceIndex, const soft3d::Vec3& position,
@@ -311,9 +310,11 @@ void Scene::BeginMapLoad()
         (static_cast<uint32_t>(doorResourceIndex) & 0xffff0000U) != 0x10000U;
     if (standardDoor) {
         if (doorResourceIndex == 0) {
-            cameraController.SetMode(CameraController::FixedMode, player->GetPosition(),
-                                     {0, 0, soft3d::fixedOne}, 0, nullptr, 0, false, 0);
-            cameraController.SetCurrentTarget(player->GetPosition());
+            cameraController.desiredTarget = player->GetPosition();
+            cameraController.previousDesiredTarget = soft3d::Subtract(
+                cameraController.desiredTarget, {0, 0, soft3d::fixedOne});
+            cameraController.position = cameraController.previousDesiredTarget;
+            cameraController.target = cameraController.desiredTarget;
             player->SetDirection({0, 0, soft3d::fixedOne});
             playerSpot.SetForward({0, 0, soft3d::fixedOne});
             transitionCameraPosition = soft3d::Subtract(player->GetPosition(),
@@ -342,7 +343,7 @@ void Scene::BeginMapLoad()
         fadeShader.StartFade(1, transitionColor, 8, 1);
     }
     if (doorResourceIndex >= 0) {
-        player->SetVisible(true);
+        player->SetNavigationEnabled(true);
     }
     transitionStage = 1;
     transitionTimer = 0;
@@ -361,8 +362,6 @@ void Scene::BeginMapLoad()
 void Scene::FinishMapLoad()
 {
     player->ResetForMap();
-    player->SetVisible(true);
-    cameraController.Bind(&playerSpot, true);
     cameraController.Reset();
     cameraController.SetInstant(true);
     cameraController.Update(nullptr, true);
@@ -380,7 +379,7 @@ void Scene::UnloadLevel()
 {
     cameraController.ClearTriggers();
     if (player != nullptr) {
-        player->StopSound();
+        player->SetNavigationEnabled(true);
     }
     engine.GetAudioManager().StopAllSounds();
     engine.GetAudioManager().ClearSoundInstances();
@@ -540,7 +539,7 @@ void Scene::UpdateMapLoad()
             }
         }
         if (mapProgress == 100) {
-            player->SetVisible(false);
+            player->SetNavigationEnabled(false);
         }
     } else if (mapProgress != 103) {
         mapProgress = 100 + delay;
@@ -569,6 +568,7 @@ void Scene::UpdateTransition()
                     static_cast<std::size_t>(doorResourceIndex));
                 RequireStatus(doorModel->LoadObjects(resource.modelName.data(), nullptr, 1),
                               "Scene transition door model");
+                doorModel->SetVisible(false);
                 RequireStatus(doorModel->LoadMaterials(), "Scene transition door materials");
                 doorModel->GetObject(0)->SetLightingEnabled(false);
                 RequireStatus(doorModel->LoadAnimation(
@@ -622,10 +622,12 @@ void Scene::UpdateTransition()
         }
     } else if (transitionStage == 3) {
         if (transitionTimer == 28) {
-            player->SetVisible(false);
+            player->SetNavigationEnabled(false);
             cameraController.Bind(&playerSpot, false);
         } else if (transitionTimer == 31) {
-            fadeShader.StartFade(0, transitionColor, 8, 1);
+            if (!engine.GetRenderer().GetRaster().IsFogEnabled()) {
+                fadeShader.StartFade(0, transitionColor, 8, 1);
+            }
             transitionStage = 4;
             if (standardDoor) {
                 const int32_t sound = unitManager->GetData().GetDoorResource(
@@ -731,10 +733,11 @@ void Scene::RestartAfterGameOver()
     for (int action = 1; action <= 7; ++action) {
         engine.GetControlMap().SetActionEnabled(action, true);
     }
+    player->RestoreDayState();
+    player->Reset(unitManager->GetData());
     engine.GetScriptEngine().Reset();
     cameraController.Reset();
-    unitManager->Reset();
-    player->RestoreDayState();
+    unitManager->ResetMapIdForRestart();
     restoreSavedState = 0;
     eventFlags = dayStartSnapshot;
     RequireStatus(LoadDay(day), "Scene_RestartAfterGameOver");
@@ -747,12 +750,12 @@ void Scene::PostUpdate()
         return;
     }
     if (transitionStage == 2 || transitionStage == 3) {
-        if (transitionTimer < 29 && doorResourceIndex >= 0 &&
-            (static_cast<uint32_t>(doorResourceIndex) & 0xffff0000U) != 0x10000U) {
+        if (transitionTimer < 29 && doorResourceIndex >= 0) {
             doorModel->PostUpdate();
         }
         return;
     }
+    bsp->PostUpdateEntities();
     player->PostUpdate();
     if (player->IsDeathComplete() && gameOverStage == 0) {
         gameOverStage = 2;
@@ -823,21 +826,12 @@ void Scene::PrepareRender()
     state.screenCenterY = camera.GetHeight() << 15;
     state.inverseScreenScaleX = camera.GetInverseScreenScaleX();
     state.inverseScreenScaleY = camera.GetInverseScreenScaleY();
-    if (GetGameUi() != nullptr && GetGameUi()->IsMenuOpen()) {
-        switch (GetGameUi()->GetMode()) {
-        case 1:
-        case 2:
-        case 6:
-        case 10:
-        case 14:
-            return;
-        default:
-            break;
-        }
-    }
     bsp->PrepareRender(state);
     bsp->Render();
     bsp->SubmitVisibleEntities(engine.GetRenderQueues());
+    if (engine.IsMenuActive()) {
+        return;
+    }
     player->SubmitRenderables(engine.GetRenderQueues());
     unitManager->SubmitRenderables(engine.GetRenderQueues());
 }

@@ -2,6 +2,7 @@
 #include "game/GameSI.hpp"
 #include "game/Scene.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
+#include "soft3d/GameUIDlg.hpp"
 #include "soft3d/MenuBackdrop.hpp"
 #include "soft3d/TextureRes.hpp"
 
@@ -182,6 +183,7 @@ struct GameFixture {
 void TestCallbackTableAndCommands()
 {
     GameFixture fixture;
+    CHECK(fixture.scene->GetDay() == 1);
     fixture.engine.SetLanguage(0);
     game::GameSI& interface = *fixture.gameInterface;
     for (int id = game::gameSIFirstCommand; id <= game::gameSILastCommand; ++id) {
@@ -239,10 +241,10 @@ void TestCallbackTableAndCommands()
     CHECK(rejected);
 
     fixture.Execute(53);
-    CHECK(fixture.scene->GetDay() == 1);
+    CHECK(fixture.scene->GetDay() == 2);
     CHECK(fixture.scene->IsDayIntroPending());
     CHECK(fixture.engine.GetBaseFont()->GetCount() != 0);
-    CHECK(fixture.scene->GetUnitManager()->GetData().GetGameItemGroups().size() == 9);
+    CHECK(fixture.scene->GetUnitManager()->GetData().GetGameItemGroups().size() == 13);
 
     fixture.Execute(54, {
         Argument::Int(3), Argument::Fixed(1), Argument::Fixed(2), Argument::Fixed(3),
@@ -512,7 +514,14 @@ void TestMapFinishAndRepeatedStartup()
     CHECK(!fixture.scene->GetBsp()->IsLoaded());
     CHECK(!fixture.scene->GetUnitManager()->IsMapReady());
     CHECK(fixture.engine.GetMenuBackdrop()->IsLoaded());
+    CHECK(fixture.engine.GetMenuBackdrop()->GetCameraController().GetTime() == 0);
     checkFrameLifecycle();
+    fixture.RunFrames(3);
+    CHECK(fixture.engine.GetMenuBackdrop()->GetCameraController().GetTime() == 408);
+    fixture.engine.ReturnToMainMenu();
+    CHECK(fixture.engine.GetMenuBackdrop()->GetCameraController().GetTime() == 0);
+    fixture.RunFrames(1);
+    CHECK(fixture.engine.GetMenuBackdrop()->GetCameraController().GetTime() == 136);
 
     suppressFrameLifecycle();
     fixture.engine.StartNewGame();
@@ -555,6 +564,19 @@ void TestNextScriptAndDay1Fallback()
         CHECK(fixture.scene->IsUsingDay1Fallback());
         CHECK(fixture.scene->GetBsp()->IsLoaded());
         CHECK(fixture.scene->GetBsp()->GetDirectory() == u".\\day1\\");
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        fixture.RunFrames(57);
+        fixture.scene->LoadNextLevel(2009, 2009);
+        for (int frame = 0; frame < 50 &&
+             fixture.scene->GetUnitManager()->FindUnit(4, 10056) == nullptr; ++frame) {
+            CHECK(fixture.engine.RunFrame());
+        }
+        CHECK(fixture.scene->GetScriptName() == u".\\day1\\ep2009");
+        CHECK(fixture.scene->GetUnitManager()->FindUnit(4, 10056) != nullptr);
+        CHECK(fixture.scene->GetUnitManager()->FindUnit(4, 10057) != nullptr);
     }
 }
 
@@ -688,6 +710,166 @@ void TestStage3Commands()
     CHECK_VEC(fixture.scene->GetPlayer()->GetPosition(), {0x10000, 0x20000, 0x30000});
 }
 
+void TestMapResetAndDoorZero()
+{
+    GameFixture fixture;
+    fixture.engine.StartNewGame();
+    fixture.RunFrames(57);
+    fixture.engine.GetScriptEngine().Unload();
+    fixture.engine.GetScriptEngine().SetState(soft3d::ScriptState::Initialized);
+    game::Player* player = fixture.scene->GetPlayer();
+    player->SetPosition({0x10000, 0x20000, 0x30000});
+    player->SetHealth(37);
+    player->SetUsedItem(42);
+    player->SetAttacksDisabled(true);
+    player->BeginQTE(0, 1, 1);
+    player->Update();
+    CHECK(player->GetQteResult() == 0);
+    player->EnterFPS();
+    CHECK(player->IsFpsActive());
+    player->SetVisible(false);
+    const soft3d::Fixed halfHeight =
+        (player->GetLocalBounds().maximum.y - player->GetLocalBounds().minimum.y) >> 1;
+    fixture.scene->SetLoadMapParams(0, {0x40000, 0x50000, 0x60000},
+                                    {0, 0, soft3d::fixedOne}, 0);
+    fixture.scene->BeginMapLoad();
+    CHECK(player->IsNavigationEnabled());
+    CHECK(fixture.scene->LoadMap(2008) == 0);
+    CHECK_VEC(fixture.scene->GetCameraController()->GetDesiredTarget(), {0x10000, 0x20000, 0x30000});
+    CHECK_VEC(fixture.scene->GetCameraController()->GetTarget(),
+              {0x10000, 0x20000 + halfHeight, 0x30000 - 0x80000});
+    CHECK_VEC(fixture.scene->GetCameraController()->GetPosition(), {0x10000, 0x20000, 0x20000});
+    CHECK(player->IsNavigationEnabled());
+    CHECK(!player->IsVisible());
+    CHECK(!player->IsPresentationVisible());
+    for (int frame = 0; frame < 50 && fixture.scene->GetMapProgress() != -1; ++frame) {
+        CHECK(fixture.engine.RunFrame());
+    }
+    CHECK(fixture.scene->GetMapProgress() == -1);
+    CHECK(player->GetHealth() == 37);
+    CHECK(!player->IsFpsActive());
+    CHECK(player->GetCurrentStateId() == game::PlayerStand);
+    CHECK(!player->IsVisible());
+    CHECK(player->IsPresentationVisible());
+    CHECK(player->GetUsedItem() == 0);
+    CHECK(player->GetQteResult() == -1);
+    CHECK(!player->AreAttacksDisabled());
+    CHECK(!player->IsUsedItemHealing());
+    player->ToggleUsedItemHealing();
+    player->ResetForMap();
+    CHECK(player->IsUsedItemHealing());
+}
+
+void TestNextLevelClearsFpsReturn()
+{
+    GameFixture fixture;
+    fixture.engine.StartNewGame();
+    fixture.RunFrames(57);
+    game::Player* player = fixture.scene->GetPlayer();
+    player->EnterFPS();
+    player->BeginHide({0x10000, 0x20000, 0x30000}, {0, 0, soft3d::fixedOne},
+                      -1, 0x9999, 0xcccc);
+    CHECK(player->GetCurrentStateId() == game::PlayerHide);
+    fixture.scene->LoadNextLevel(0, 1010);
+    CHECK(!player->IsFpsActive());
+    player->ExitHide();
+    CHECK(player->GetCurrentStateId() == game::PlayerStand);
+    CHECK(!player->IsFpsActive());
+}
+
+void TestTransitionFogGate()
+{
+    const auto run = [](bool enableFog) {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        fixture.RunFrames(57);
+        fixture.engine.GetScriptEngine().Unload();
+        fixture.engine.GetScriptEngine().SetState(soft3d::ScriptState::Initialized);
+        fixture.scene->SetLoadMapParams(1, {0x10000, 0x20000, 0x30000},
+                                        {0, 0, soft3d::fixedOne}, 0);
+        CHECK(fixture.scene->LoadMap(2008) == 0);
+        fixture.RunFrames(28);
+        CHECK(fixture.scene->GetTransitionStage() == 3);
+        CHECK(fixture.scene->GetTransitionTimer() == 28);
+        CHECK(!fixture.scene->GetPlayer()->IsNavigationEnabled());
+        CHECK(fixture.scene->GetPlayer()->IsVisible());
+        if (enableFog) {
+            fixture.Execute(100, {Argument::Short(255), Argument::Short(128), Argument::Short(64),
+                                  Argument::Fixed(0x10000), Argument::Fixed(0x20000)});
+            CHECK(fixture.engine.GetRenderer().GetActiveShader() ==
+                  &fixture.engine.GetRenderer().GetRaster().GetFogShader());
+        }
+        fixture.RunFrames(3);
+        CHECK(fixture.scene->GetTransitionStage() == 4);
+        CHECK(fixture.scene->GetTransitionTimer() == 31);
+        if (enableFog) {
+            CHECK(!fixture.scene->GetFadeShader()->IsActive());
+            CHECK(fixture.engine.GetRenderer().GetActiveShader() ==
+                  &fixture.engine.GetRenderer().GetRaster().GetFogShader());
+        } else {
+            CHECK(fixture.scene->GetFadeShader()->IsActive());
+            CHECK(!fixture.scene->GetFadeShader()->IsCompleted());
+            CHECK(fixture.engine.GetRenderer().GetActiveShader() == fixture.scene->GetFadeShader());
+        }
+        fixture.RunFrames(5);
+        CHECK(fixture.scene->GetTransitionStage() == 0);
+        CHECK(fixture.scene->GetTransitionTimer() == 0);
+    };
+    run(false);
+    run(true);
+}
+
+void TestNonstandardDoorTransitions()
+{
+    for (int door : {-1, 0x10003}) {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        fixture.RunFrames(57);
+        fixture.engine.GetScriptEngine().Unload();
+        fixture.engine.GetScriptEngine().SetState(soft3d::ScriptState::Initialized);
+        fixture.scene->SetLoadMapParams(door, {0x10000, 0x20000, 0x30000},
+                                        {0, 0, soft3d::fixedOne}, 0);
+        CHECK(fixture.scene->LoadMap(2008) == 0);
+        if (door < 0) {
+            CHECK(fixture.scene->GetSpecialDoorIndex() == -1);
+            CHECK(!fixture.scene->GetGameUi()->IsSubtitleActive());
+        } else {
+            CHECK(fixture.scene->GetSpecialDoorIndex() == 3);
+            CHECK(!fixture.scene->GetGameUi()->IsSubtitleActive());
+            CHECK(fixture.scene->GetGameUi()->GetSubtitleTextId() == -1);
+        }
+        fixture.RunFrames(8);
+        CHECK(fixture.scene->GetTransitionStage() == 2);
+        CHECK(fixture.scene->GetDoorModel()->GetObjectCount() == 0);
+        fixture.RunFrames(16);
+        CHECK(fixture.scene->GetTransitionStage() == 3);
+        CHECK(fixture.scene->GetSpecialDoorIndex() == -1);
+        CHECK(!fixture.scene->GetGameUi()->IsSubtitleActive());
+        fixture.RunFrames(12);
+        CHECK(fixture.scene->GetTransitionStage() == 0);
+        CHECK(fixture.scene->GetTransitionTimer() == 0);
+    }
+}
+
+void TestAllDayResourceSelection()
+{
+    GameFixture fixture;
+    fixture.scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+    static constexpr std::size_t groupCounts[] = {9, 13, 13, 18, 14, 4, 3};
+    for (int day = 1; day <= 7; ++day) {
+        fixture.scene->GetUnitManager()->SetPaused(true);
+        fixture.scene->GetGameUi()->SetInteractionPrompt(17);
+        CHECK(fixture.scene->LoadDay(day) == soft3d::S3D_OK);
+        CHECK(fixture.scene->GetDay() == day);
+        CHECK(fixture.scene->GetUnitManager()->GetData().GetGameItemGroups().size() ==
+              groupCounts[day - 1]);
+        CHECK(fixture.engine.GetBaseFont()->GetCount() != 0);
+        CHECK(fixture.scene->GetGameUi()->GetInteractionPrompt() == -1);
+        CHECK(!fixture.scene->GetUnitManager()->IsPaused());
+        CHECK(*fixture.scene->GetUnitManager()->GetRandomState() == 0);
+    }
+}
+
 void TestDoorTransitionFrames()
 {
     GameFixture fixture;
@@ -769,6 +951,9 @@ void TestDayTitlesAndGameOver()
         CHECK(fixture.scene->GetGameOverStage() == 0);
         CHECK(fixture.scene->IsDayIntroPending());
         CHECK(fixture.scene->GetDay() == 1);
+        CHECK(fixture.scene->GetUnitManager()->GetMapId() == -1);
+        CHECK(fixture.scene->GetPlayer()->GetHealth() == 100);
+        CHECK(!fixture.scene->GetUnitManager()->IsPaused());
     }
 }
 
@@ -939,6 +1124,11 @@ int main()
         TestMapFinishAndRepeatedStartup();
         TestNextScriptAndDay1Fallback();
         TestStage3Commands();
+        TestMapResetAndDoorZero();
+        TestNextLevelClearsFpsReturn();
+        TestTransitionFogGate();
+        TestNonstandardDoorTransitions();
+        TestAllDayResourceSelection();
         TestDoorTransitionFrames();
         TestDayTitlesAndGameOver();
         TestDebugConsole();

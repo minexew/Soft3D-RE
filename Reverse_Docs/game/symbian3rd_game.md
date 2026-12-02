@@ -72,6 +72,11 @@ allocate the 0xf44-byte player, initialize its state set, and load `r_ken_a`/`r_
 `1000.spl` collection. `GameEngine_StartNewGame` (`0x00071250`) resets state and calls
 `Scene_LoadDay(1)`.
 
+`Scene_Ctor` initializes the day to 1. `Scene_LoadDay` clears the interaction prompt, reloads day
+content, seeds the manager RNG from the platform clock and directly clears its pause word before
+clearing shared script variables. The native `MyGameUnitMgr_Reset` at `0x00043b40` does neither of
+those resets; it clears the requested buckets, lensflare count and 32 timer pairs only.
+
 `Scene_LoadDay` ignores the SBN loader result, so a missing localized day font is nonfatal. The
 application defaults to language 0; native language-2 paths use `uien`, while other languages use
 `ui`. The supplied English archive therefore loads `ui/day1.sbn`, `ui/riqi_1`, and `ui/1nd`
@@ -86,6 +91,24 @@ active initializer selects 101, while script state 3 selects 102. A newly assign
 increments to 103 in the same update; 103 on the following update calls `Scene_FinishMapLoad`, then
 stores -1. `Scene_FinishMapLoad` uses `SimpleScript_StartTasks` (`0x00031bd0`) to set state 4 and
 update immediately. The real `day2/ep0` map 1001 exercises the day-1 fallback in the portable tests.
+
+`Scene_LoadMap` calls `Player_LoadMaterials` through primary vtable slot `0x34` after unloading and
+then clears only player presentation visibility at `+0x9dc`. It does not clear generic visibility.
+`Scene_BeginMapLoad` door zero writes initial camera fields directly rather than inventing fixed
+mode, and nonnegative doors enable player navigation through vtable slot `0x5c`. Native unload also
+calls that slot with true. Portable trigger-list clearing and null/bounds guards are explicit safety
+differences around native dangling-pointer paths.
+
+Ordinary `Scene_PostUpdate` calls `Bsp_PostUpdateEntities` (`0x0010702c`) before player and manager
+post-update. The native loop invokes virtual `+0x24` for each nonnull entity; reachable BspUnit
+update/post-update bodies at `0x000fd904`/`0x000fd920` are original no-ops. `Scene_PrepareRender`
+has no GameUI-mode early return: BSP/visible-entity work precedes the `GameEngine +0xca34` gate on
+player/unit submission. Covered dialogs suppress the caller through the GameUI/engine-prepare
+lifecycle documented in `symbian3rd_gameui.md`.
+
+`Scene_ReturnToMainMenu` clears day, transition-stage and pending request/authorization fields, but
+does not natively reset map ID, map progress, transition timer, game-over stage or special-door
+index. Those former portable stores were removed rather than treated as required host cleanup.
 
 The principal methods are `Scene_Update` (`0x0002d100`), `Scene_PostUpdate` (`0x0002e634`),
 `Scene_PrepareRender` (`0x0002ee0c`), and `Scene_SubmitRenderables` (`0x0002f088`). Named

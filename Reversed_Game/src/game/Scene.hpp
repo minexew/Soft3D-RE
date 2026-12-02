@@ -200,7 +200,7 @@ private:
     std::array<uint8_t, 0x2800> dayStartSnapshot{};
     soft3d::NewGameOptions newGameOptions;
     std::u16string scriptName;
-    int32_t day = 0;
+    int32_t day = 1;
     int32_t mapId = 0;
     int32_t mapProgress = -1;
     int32_t dayIntroPending = 0;

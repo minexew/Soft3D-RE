@@ -354,14 +354,52 @@ void TestGameplayMenuInput()
     CHECK(ui->IsMenuOpen() && fixture.scene->GetUnitManager()->IsPaused());
     const uint32_t slidingMenu = fixture.FrameHash();
     CHECK(slidingMenu == 0x0a0b94e5U);
+    fixture.engine.GetRenderer().SetFog(0, 0x40000, 0x07e0);
+    fixture.engine.GetRenderer().SetFogEnabled(true);
     fixture.RunFrames(11);
+    CHECK(ui->GetMode() == 1);
+    CHECK(!fixture.engine.IsPrepareEnabled());
+    CHECK(!fixture.engine.GetRenderer().GetRaster().IsFogEnabled());
+    CHECK(fixture.engine.GetRenderer().GetActiveShader() ==
+          &fixture.engine.GetRenderer().GetRaster().GetBasicShader());
+    const uint32_t menuBspFrame = fixture.scene->GetBsp()->GetFrameCounter();
+    fixture.RunFrames(2);
+    CHECK(fixture.scene->GetBsp()->GetFrameCounter() == menuBspFrame);
     fixture.Click(soft3d::Key::SoftRight);
+    CHECK(fixture.engine.IsPrepareEnabled());
+    CHECK(fixture.engine.GetRenderer().GetRaster().IsFogEnabled());
+    CHECK(fixture.engine.GetRenderer().GetActiveShader() ==
+          &fixture.engine.GetRenderer().GetRaster().GetFogShader());
     fixture.RunFrames(11);
     CHECK(!ui->IsMenuOpen() && !fixture.scene->GetUnitManager()->IsPaused());
+    fixture.engine.GetRenderer().SetFogEnabled(false);
+    fixture.engine.GetRenderer().SelectShader(fixture.scene->GetGrayShader());
+    ui->OpenMenu();
+    fixture.RunFrames(11);
+    ui->CloseMenu();
+    CHECK(fixture.engine.GetRenderer().GetActiveShader() == fixture.scene->GetGrayShader());
+    fixture.RunFrames(11);
     fixture.Click(soft3d::Key::Asterisk);
     CHECK(ui->IsMenuOpen() && ui->IsDirectMap() && ui->GetMode() == 3);
     fixture.Click(soft3d::Key::Asterisk);
     CHECK(!ui->IsMenuOpen() && !fixture.scene->GetUnitManager()->IsPaused());
+}
+
+void TestPickupExamineSuppressesWorldPreparation()
+{
+    GameFixture fixture;
+    fixture.Start();
+    fixture.scene->GetPlayer()->AddItem(2, true);
+    fixture.RunFrames(1);
+    CHECK(fixture.scene->GetGameUi()->IsMenuOpen());
+    CHECK(fixture.scene->GetGameUi()->GetMode() == 6);
+    CHECK(!fixture.engine.IsPrepareEnabled());
+    const uint32_t preparedFrame = fixture.scene->GetBsp()->GetFrameCounter();
+    fixture.RunFrames(2);
+    CHECK(fixture.scene->GetBsp()->GetFrameCounter() == preparedFrame);
+    CHECK(fixture.scene->GetUiController()->GetItemObject(2) != nullptr);
+    fixture.scene->GetGameUi()->CloseMenu();
+    CHECK(fixture.engine.IsPrepareEnabled());
 }
 
 void TestExactRendering()
@@ -462,6 +500,7 @@ int main()
         TestCommandsAndStatistics();
         TestInventoryMapAndUnlocks();
         TestGameplayMenuInput();
+        TestPickupExamineSuppressesWorldPreparation();
         TestExactRendering();
         std::cout << "game UI tests passed\n";
         return 0;

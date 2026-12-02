@@ -538,6 +538,15 @@ void Bsp::PrepareRender(const BspRenderState& state)
     }
 }
 
+void Bsp::PostUpdateEntities()
+{
+    for (auto& entity : entities) {
+        if (entity != nullptr) {
+            entity->PostUpdate();
+        }
+    }
+}
+
 void Bsp::SubmitVisibleEntities(RenderQueues& queues)
 {
     for (const uint32_t index : visibleEntityIndices) {

@@ -140,12 +140,10 @@ void MyGameUnitMgr::Reset()
     ResetBuckets();
     lensflareCount = 0;
     mapReady = false;
-    paused = false;
     for (auto& record : scriptTimers) {
         record.fill(-1);
     }
     pushTarget = nullptr;
-    interactionState.Reset();
 }
 
 void MyGameUnitMgr::FinishMapLoad(bool restoreSavedState)

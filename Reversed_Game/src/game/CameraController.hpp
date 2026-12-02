@@ -73,7 +73,7 @@ public:
     }
     soft3d::Fixed GetSavedFollowDistance() const { return savedFollowDistance; }
     soft3d::Camera* GetCamera() const { return camera; }
-    bool IsBound() const { return bound; }
+    bool IsBound() const { return snapMode; }
     bool IsFrozen() const { return frozen; }
     bool IsInstant() const { return instant; }
     bool IsPathCompleted() const { return pathCompleted; }
@@ -104,7 +104,6 @@ private:
         int32_t targetMode = 0;
         int32_t mode = 0;
         soft3d::CameraSpot* spot = nullptr;
-        const soft3d::CameraPathCollection* paths = nullptr;
     };
 
     void BeginMode(int32_t newMode, bool snap);
@@ -183,13 +182,9 @@ private:
     bool snapMode = false;
     bool directFollow = false;
     soft3d::Fixed directFollowSpeed = 0xcccc;
-    bool firstPersonLock = false;
     soft3d::Vec3 freeRight;
     soft3d::Vec3 freeUp;
-    soft3d::Fixed firstPersonNear = 0;
-    soft3d::Fixed firstPersonFar = 0;
     bool freeLookLocked = false;
-    soft3d::Vec3 freeReference;
     soft3d::Fixed freeHorizontalLimit = 0;
     soft3d::Fixed freeVerticalLimit = 0;
     soft3d::Bsp* bsp = nullptr;
@@ -197,7 +192,6 @@ private:
     const soft3d::Input* controlInput = nullptr;
     soft3d::Camera* camera = nullptr;
     void* unitManager = nullptr;
-    bool bound = false;
     bool collisionEnabled = true;
     const soft3d::CameraPathCollection* paths = nullptr;
     bool pathReverse = false;
@@ -207,6 +201,7 @@ private:
     bool pathCompleted = false;
 
     friend class CameraTrigger;
+    friend class Scene;
 };
 
 } // namespace game

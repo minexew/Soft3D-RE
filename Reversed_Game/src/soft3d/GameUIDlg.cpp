@@ -2,6 +2,7 @@
 
 #include "soft3d/GameEngine.hpp"
 #include "soft3d/MenuDialogs.hpp"
+#include "soft3d/PresentationShaders.hpp"
 #include "soft3d/TextureRes.hpp"
 
 #include <algorithm>
@@ -172,6 +173,10 @@ void GameUIDlg::OpenMenu()
     mapOffsetY = 0;
     SetPaused(true);
     engine.GetAudioManager().SetMusicVolume(0);
+    BasicShader* activeShader = engine.GetRenderer().GetActiveShader();
+    if (dynamic_cast<FadeShader*>(activeShader) == nullptr) {
+        savedShader = activeShader;
+    }
     SetActive(true);
 }
 
@@ -224,15 +229,22 @@ void GameUIDlg::OpenItemDescription(int32_t itemSlot)
     mode = 6;
     selection = itemSlot;
     errorTimer = 0;
+    engine.SetPrepareEnabled(false);
 }
 
 void GameUIDlg::CloseMenu()
 {
     if (!menuOpen) return;
-    engine.GetScriptEngine().ResumeAfterMenu();
     mode = 11;
-    SetPaused(false);
+    engine.SetPrepareEnabled(true);
+    engine.GetScriptEngine().ResumeAfterMenu();
     engine.GetAudioManager().SetMusicVolume(255);
+    engine.GetRenderer().SelectShader(savedShader);
+    savedShader = nullptr;
+    if (savedFogEnabled != 0) {
+        engine.GetRenderer().SetFogEnabled(true);
+    }
+    SetPaused(false);
 }
 
 void GameUIDlg::PrepareModels()
@@ -265,7 +277,14 @@ int GameUIDlg::Render(uint32_t context)
     }
     switch (mode) {
     case 0:
-        if (AdvanceStateTimeToward(0, 0, 10)) mode = 1;
+        if (AdvanceStateTimeToward(0, 0, 10)) {
+            savedFogEnabled = engine.GetRenderer().GetRaster().IsFogEnabled();
+            if (savedFogEnabled != 0) {
+                engine.GetRenderer().SetFogEnabled(false);
+            }
+            engine.SetPrepareEnabled(false);
+            mode = 1;
+        }
         break;
     case 1:
         RenderMainMenu();

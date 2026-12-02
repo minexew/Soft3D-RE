@@ -45,9 +45,12 @@ preserved as native control flow and are not described as successful activation 
 ## Verification state and gates
 
 `License_SetVerificationWord` (`0x0000d5c0`) writes 1 to the selected array word. Response records
-select that index from the server. The door at unit ID 10000 checks slot 7 and invokes
-`Scene_BeginAuthorization` when the result is below 1. This door is in day 1, so the nag can block
-day-1 progress even though ordinary day-1 scene phases bypass the day gate.
+select that index from the server. `DoorTrigger_Update` checks **unit ID 10056**, computed by
+`mov r3,#0x2740; add r3,r3,#8` at `0x00076204`–`0x00076208`, and invokes
+`Scene_BeginAuthorization` when the slot-7 result is below 1. The shipped `day1/ep2009.sst` creates
+this door (and the distinct 10057 return door); map 2009 itself has no serialized door record. The
+older ID-10000 statement and portable comparison were wrong. This does not establish additional
+hooks in demo, retail, or uncracked variants, whose bytes are not available.
 
 Scene phases use distinct slots:
 
@@ -57,7 +60,7 @@ Scene phases use distinct slots:
 | `Scene_PostUpdate` | 9 | Begins authorization and skips post-update. |
 | `Scene_PrepareRender` | 12 | Begins authorization and skips world render preparation. |
 | `Scene_SubmitRenderables` | 14 | Begins authorization and draws the authorization screen instead. |
-| `DoorTrigger_Update`, ID 10000 | 7 | Begins authorization and clears interaction input. |
+| `DoorTrigger_Update`, ID 10056 | 7 | Begins authorization and clears interaction input. |
 
 Days after day 1 enter the gate when the check fails and authorization is not active. Day-1 scene
 phases otherwise continue normally. Scene `0x6b04` is the authorization-active flag and `0x6b08` is

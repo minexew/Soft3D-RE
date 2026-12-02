@@ -2,6 +2,7 @@
 #include "game/Triggers.hpp"
 
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <string>
 
@@ -50,10 +51,22 @@ void TestFixedAndFollowModes()
                        {0, 0, soft3d::fixedOne}, 0, nullptr, 0, false, 0);
     CHECK_VEC(controller.GetPosition(), {0x10000, 0x20000, 0x30000});
     CHECK_VEC(controller.GetTarget(), {0x10000, 0x20000, 0x40000});
+    CHECK(!controller.IsBound());
     controller.Update();
     CHECK_VEC(fixture.camera.GetPosition(), {0x10000, 0x20000, 0x30000});
     controller.Update();
     CHECK_VEC(controller.GetDesiredPosition(), {0x10000, 0x20000, 0x30000});
+
+    soft3d::DummySpot otherSpot;
+    otherSpot.SetPosition({0x70000, 0x80000, 0x90000});
+    controller.Bind(&otherSpot, false);
+    CHECK_VEC(controller.GetDesiredPosition(), {0x70000, 0x80000, 0x90000});
+    CHECK_VEC(controller.GetTarget(), {0x70000, 0x80000, 0x90000});
+    CHECK(!controller.IsBound());
+    controller.Bind(&otherSpot, true);
+    CHECK(controller.IsBound());
+    CHECK_VEC(controller.GetTarget(), {0x70000, 0x80000, 0x90000});
+    controller.Bind(&fixture.spot, false);
 
     controller.SetMode(game::CameraController::FixedMode, {0x20000, 0, 0},
                        {0, 0, soft3d::fixedOne}, 0, nullptr, 0, true, 0);
@@ -82,10 +95,19 @@ void TestFixedAndFollowModes()
                        0x20000, nullptr, 0, false, 0);
     CHECK_VEC(controller.GetDesiredPosition(), {1, 2, 3});
     controller.Update();
+    controller.Update();
+    CHECK_VEC(controller.GetDesiredPosition(), {1, 2, 3});
 
     controller.SetMode(game::CameraController::SideFollow, {}, {0, 0, 0},
                        0x40000, nullptr, 0, false, 0);
     CHECK_VEC(controller.GetDesiredPosition(), {0x50000, 0x20000, 0x30000});
+    controller.SetCollisionEnabled(false);
+    controller.Update();
+    CHECK_VEC(controller.GetDesiredPosition(), {0x50000, 0x20000, 0x30000});
+    soft3d::Bsp emptyBsp(static_cast<soft3d::Renderer*>(nullptr), nullptr);
+    controller.SetServices(&fixture.camera, &emptyBsp, &fixture.controls, &fixture.input,
+                           &fixture.randomState);
+    controller.SetCollisionEnabled(true);
     controller.Update();
     CHECK_VEC(controller.GetDesiredPosition(), {-0x30000, 0x40000, 0x30000});
 
@@ -95,11 +117,28 @@ void TestFixedAndFollowModes()
     controller.Update();
     CHECK(controller.GetShakeFrames() == 0);
 
-    controller.Reset();
-    CHECK(!controller.IsBound());
-    CHECK(controller.GetPosition().x < fixture.spot.GetPosition().x);
-    controller.Update();
-    CHECK(controller.GetDesiredPosition().x < fixture.spot.GetPosition().x);
+    ControllerFixture reset;
+    reset.controller.Reset();
+    CHECK(!reset.controller.IsBound());
+    CHECK(reset.controller.GetPosition().x < reset.spot.GetPosition().x);
+    reset.controller.Update();
+    CHECK(reset.controller.GetDesiredPosition().x < reset.spot.GetPosition().x);
+
+    ControllerFixture held;
+    held.controller.SetMode(game::CameraController::FixedMode, {}, {0, 0, soft3d::fixedOne},
+                            0, nullptr, 0, false, 0);
+    held.input.KeyDown(soft3d::Key::Up);
+    held.input.Update();
+    held.controller.Update();
+    CHECK(held.controller.IsInputCancelled());
+    held.input.KeyUp(soft3d::Key::Up);
+    held.controller.Update();
+    CHECK(!held.controller.IsInputCancelled());
+    held.controller.SetFrozen(true);
+    held.controller.SetFrozen(false);
+    held.controller.SetMode(game::CameraController::FixedMode, {}, {0, 0, soft3d::fixedOne},
+                            0, nullptr, 0, false, 0);
+    CHECK(!held.controller.IsInputCancelled());
 }
 
 void TestFirstPersonAndFreeLook()
@@ -108,10 +147,13 @@ void TestFirstPersonAndFreeLook()
     auto& controller = fixture.controller;
     controller.SetMode(game::CameraController::FirstPerson, {}, {0, 0, soft3d::fixedOne},
                        0, nullptr, 0, false, 0);
-    const soft3d::Vec3 original = controller.GetTarget();
+    const soft3d::Vec3 originalPosition = controller.GetPosition();
+    const soft3d::Vec3 originalTarget = controller.GetTarget();
     fixture.input.KeyDown(soft3d::Key::Right);
     controller.Update();
-    CHECK(controller.GetTarget().x != original.x || controller.GetTarget().z != original.z);
+    CheckVec(controller.GetTarget(), originalTarget, __LINE__);
+    CHECK(controller.GetPosition().x != originalPosition.x ||
+          controller.GetPosition().z != originalPosition.z);
     CHECK(fixture.spot.GetForward().y == 0);
     fixture.input.ClearKey();
 
@@ -120,6 +162,38 @@ void TestFirstPersonAndFreeLook()
     fixture.input.KeyDown(soft3d::Key::Left);
     controller.Update();
     CHECK(controller.GetTarget().x != freeOriginal.x || controller.GetTarget().z != freeOriginal.z);
+
+    ControllerFixture locked;
+    locked.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, true, 0, 0);
+    const soft3d::Vec3 lockedDesired = locked.controller.GetDesiredPosition();
+    CHECK(locked.controller.MoveCamera({0x80000, 0x80000, 0x80000},
+                                      {0x80000, 0x80000, 0x90000}, 0x1000000));
+    locked.controller.SetMode(game::CameraController::FreeLook, {}, {}, 0, nullptr, 0, false, 0);
+    locked.spot.SetPosition(lockedDesired);
+    locked.input.KeyDown(soft3d::Key::Right);
+    locked.controller.Update();
+    CheckVec(locked.controller.GetPosition(), lockedDesired, __LINE__);
+
+    ControllerFixture verticalLimit;
+    verticalLimit.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, false,
+                                            soft3d::fixedOne, 0);
+    verticalLimit.controller.SetMode(game::CameraController::FreeLook, {}, {},
+                                     0, nullptr, 0, false, 0);
+    const soft3d::Vec3 verticalOriginal = verticalLimit.controller.GetTarget();
+    verticalLimit.input.KeyDown(soft3d::Key::Left);
+    verticalLimit.controller.Update();
+    CheckVec(verticalLimit.controller.GetTarget(), verticalOriginal, __LINE__);
+
+    ControllerFixture horizontalLimit;
+    horizontalLimit.controller.SetFirstPerson({soft3d::fixedOne, 0, -soft3d::fixedOne}, false, false,
+                                              0x1000, soft3d::fixedOne);
+    horizontalLimit.controller.SetMode(game::CameraController::FreeLook, {}, {},
+                                       0, nullptr, 0, false, 0);
+    const soft3d::Vec3 horizontalOriginal = horizontalLimit.controller.GetTarget();
+    horizontalLimit.input.KeyDown(soft3d::Key::Down);
+    horizontalLimit.controller.Update();
+    CHECK(horizontalLimit.controller.GetTarget().x != horizontalOriginal.x ||
+          horizontalLimit.controller.GetTarget().z != horizontalOriginal.z);
 }
 
 void TestPathsAndShake()
@@ -151,7 +225,8 @@ void TestPathsAndShake()
     CHECK(controller.GetPathTime() == 0);
     CHECK(controller.IsPathCompleted());
 
-    controller.SetMode(game::CameraController::Path, {}, {}, 0, &paths, 0, false, 0);
+    controller.SetMode(game::CameraController::Path, {}, {}, 0x40000, &paths, 0, false, 0);
+    CHECK(controller.GetFollowDistance() == 0x40000);
     controller.Update();
     CHECK(controller.GetPathSpeed() == 0);
     CHECK_VEC(controller.GetPosition(), {0, 0, 0});
@@ -210,6 +285,47 @@ void TestTriggerStackAndFreeze()
     CHECK(fixture.controller.GetTriggerCount() == 0);
     CHECK(fixture.controller.GetMode() == game::CameraController::FixedMode);
     CHECK(first.IsOutside());
+}
+
+void TestPathTriggerRestoreUsesCurrentPaths()
+{
+    ControllerFixture fixture;
+    soft3d::Creature player;
+    player.SetCollisionBounds({{-0x10000, -0x10000, -0x10000},
+                               {0x10000, 0x10000, 0x10000}});
+    game::CameraTrigger outer(&fixture.controller, &player);
+    game::CameraTrigger inner(&fixture.controller, &player);
+    const soft3d::ObjectBounds overlap{{-0x20000, -0x20000, -0x20000},
+                                       {0x20000, 0x20000, 0x20000}};
+    const soft3d::ObjectBounds separate{{0x30000, 0x30000, 0x30000},
+                                        {0x40000, 0x40000, 0x40000}};
+    outer.SetCollisionBounds(overlap);
+    inner.SetCollisionBounds(overlap);
+
+    auto outerPaths = std::make_unique<soft3d::CameraPathCollection>();
+    CHECK(outerPaths->Append(soft3d::BezierCurve3(
+        std::vector<soft3d::Vec3>{{0, 0, 0}, {0x100000, 0, 0}})));
+    auto innerPaths = std::make_unique<soft3d::CameraPathCollection>();
+    CHECK(innerPaths->Append(soft3d::BezierCurve3(
+        std::vector<soft3d::Vec3>{{0x100000, 0, 0}, {0x200000, 0, 0}})));
+    outer.SetMode(game::CameraController::Path, {}, {0, 0, soft3d::fixedOne}, 0x40000,
+                  std::move(outerPaths), 0x1e0000, false, 2);
+    inner.SetMode(game::CameraController::Path, {}, {0, 0, soft3d::fixedOne}, 0,
+                  std::move(innerPaths), 0x1e0000, false, 2);
+
+    outer.Update();
+    inner.Update();
+    CHECK_VEC(fixture.controller.GetDesiredPosition(), {0x100000, 0, 0});
+    outer.SetCollisionBounds(separate);
+    outer.Update();
+    CHECK(fixture.controller.GetTriggerCount() == 1);
+    CHECK_VEC(fixture.controller.GetDesiredPosition(), {0x100000, 0, 0});
+    inner.SetCollisionBounds(separate);
+    inner.Update();
+    CHECK(fixture.controller.GetTriggerCount() == 0);
+    CHECK_VEC(fixture.controller.GetDesiredPosition(), {0x100000, 0, 0});
+    CHECK(fixture.controller.GetFollowDistance() == 0);
+    CHECK_VEC(fixture.controller.GetDesiredTarget(), {0x10000, 0x40000, 0x30000});
 }
 
 void TestRecoveredAccessorsAndOrbit()
@@ -310,6 +426,54 @@ void TestRecoveredAccessorsAndOrbit()
     CHECK(repetitionObserved);
 }
 
+void TestNativeSmoothingAndDirectFollow()
+{
+    ControllerFixture smoothed;
+    smoothed.spot.SetRight({0xcccc, 0x1111, -0x2222});
+    smoothed.controller.Reset();
+    smoothed.controller.SetCollisionEnabled(false);
+    smoothed.controller.SetMode(game::CameraController::FixedMode,
+                                {0x80000, 0x50000, -0x20000}, {0, 0, soft3d::fixedOne},
+                                0, nullptr, 0, true, 0);
+    smoothed.controller.Update();
+    CHECK_VEC(smoothed.controller.GetPosition(), {-1049620, 731341, 357346});
+    CHECK_VEC(smoothed.controller.GetTarget(), {-998489, 710965, 358653});
+    CHECK_VEC(smoothed.controller.GetRight(), {1673, 0, -65530});
+    smoothed.controller.Update();
+    CHECK_VEC(smoothed.controller.GetTarget(), {-840505, 670358, 319659});
+
+    ControllerFixture direct;
+    direct.spot.SetRight({0xcccc, 0x1111, -0x2222});
+    direct.controller.Reset();
+    direct.controller.SetCollisionEnabled(false);
+    direct.controller.SetMode(game::CameraController::OrbitFollow, {}, {0, 0, soft3d::fixedOne},
+                              0x1a8000, nullptr, 0, true, 0);
+    direct.controller.SetDirectFollow(true, 0x8000);
+    for (int frame = 0; frame < 12; ++frame) {
+        direct.spot.SetPosition({0x10000 + (frame / 3) * 0x18000,
+                                 0x20000 + (frame / 4) * 0x08000,
+                                 0x30000 - (frame / 2) * 0x10000});
+        direct.controller.Update(nullptr, frame == 5 || frame == 11);
+        soft3d::Vec3 expectedTarget;
+        bool hasExpectation = true;
+        switch (frame) {
+        case 0: expectedTarget = {65536, 260375, 196608}; break;
+        case 1: expectedTarget = {65536, 258606, 196608}; break;
+        case 3: expectedTarget = {66919, 255067, 194789}; break;
+        case 5: expectedTarget = {69683, 252463, 191100}; break;
+        case 11: expectedTarget = {91172, 246635, 168245}; break;
+        default: hasExpectation = false; break;
+        }
+        if (hasExpectation) {
+            CheckVec(direct.controller.GetTarget(), expectedTarget, __LINE__);
+        }
+        if (frame == 3) {
+            CHECK_VEC(direct.controller.GetPosition(), {-1154876, 741379, 306300});
+            CHECK_VEC(direct.controller.GetRight(), {-5958, 1, -65270});
+        }
+    }
+}
+
 } // namespace
 
 int main()
@@ -319,7 +483,9 @@ int main()
         TestFirstPersonAndFreeLook();
         TestPathsAndShake();
         TestTriggerStackAndFreeze();
+        TestPathTriggerRestoreUsesCurrentPaths();
         TestRecoveredAccessorsAndOrbit();
+        TestNativeSmoothingAndDirectFollow();
         std::cout << "game camera tests passed\n";
         return 0;
     } catch (const std::exception& error) {

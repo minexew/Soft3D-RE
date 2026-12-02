@@ -33,34 +33,31 @@ Fixed Distance(const Vec3& left, const Vec3& right)
     return soft3d::Length(soft3d::Subtract(left, right));
 }
 
-Matrix4 AxisAngleMatrix(const Vec3& axis, uint16_t angle)
+Fixed PathMultiply(Fixed left, Fixed right)
 {
-    const Fixed sine = soft3d::FixedSin(angle);
-    const Fixed cosine = soft3d::FixedCos(static_cast<int16_t>(angle));
-    const Fixed remainder = soft3d::SubtractFixed(soft3d::fixedOne, cosine);
-    const Fixed xy = soft3d::FixedMultiply(remainder, axis.y);
-    const Fixed xz = soft3d::FixedMultiply(remainder, axis.z);
-    const Fixed xyx = soft3d::FixedMultiply(xy, axis.x);
-    const Fixed xzx = soft3d::FixedMultiply(xz, axis.x);
-    const Fixed xs = soft3d::FixedMultiply(axis.x, sine);
-    const Fixed ys = soft3d::FixedMultiply(axis.y, sine);
-    const Fixed zs = soft3d::FixedMultiply(axis.z, sine);
-    const Fixed xx = soft3d::FixedMultiply(soft3d::FixedMultiply(remainder, axis.x), axis.x);
-    Matrix4 result;
-    result.values = {
-        soft3d::AddFixed(xx, cosine), soft3d::SubtractFixed(xyx, zs), soft3d::AddFixed(xzx, ys), 0,
-        soft3d::AddFixed(xyx, zs), soft3d::AddFixed(soft3d::FixedMultiply(xy, axis.y), cosine),
-        soft3d::SubtractFixed(xzx, xs), 0,
-        soft3d::SubtractFixed(xzx, ys), soft3d::AddFixed(xzx, xs),
-        soft3d::AddFixed(soft3d::FixedMultiply(xz, axis.z), cosine), 0,
-        0, 0, 0, soft3d::fixedOne,
-    };
-    return result;
+    left = soft3d::ShiftRightFixed(left, 2);
+    right = soft3d::ShiftRightFixed(right, 2);
+    const int32_t leftSign = left >> 31;
+    const int32_t rightSign = right >> 31;
+    const uint32_t leftMagnitude = static_cast<uint32_t>((left ^ leftSign) - leftSign);
+    const uint32_t rightMagnitude = static_cast<uint32_t>((right ^ rightSign) - rightSign);
+    const uint32_t leftLow = leftMagnitude & 0x3fffU;
+    const uint32_t rightLow = rightMagnitude & 0x3fffU;
+    const uint32_t leftHigh = (leftMagnitude >> 14) & 0xffffU;
+    const uint32_t rightHigh = (rightMagnitude >> 14) & 0xffffU;
+    uint32_t result = leftLow * rightHigh + leftHigh * rightLow;
+    result += (leftLow * rightLow) >> 18;
+    result += ((leftHigh * rightHigh) & 0xffffU) << 14;
+    result &= 0x7fffffffU;
+    if (leftSign != rightSign) {
+        result = 0U - result;
+    }
+    return static_cast<Fixed>(result);
 }
 
 Vec3 RotateAroundAxis(const Vec3& value, const Vec3& axis, uint16_t angle)
 {
-    return soft3d::Transform(AxisAngleMatrix(axis, angle), value);
+    return soft3d::TransformDirection(soft3d::AxisRotationMatrix(axis, angle), value);
 }
 
 void MoveComponent(Fixed& current, Fixed destination, Fixed delta, bool& reached)
@@ -79,7 +76,6 @@ void MoveComponent(Fixed& current, Fixed destination, Fixed delta, bool& reached
 CameraController::CameraController()
 {
     triggers.reserve(32);
-    freeReference = {0, 0, soft3d::fixedOne};
     orbitTarget = target;
     orbitPosition = position;
 }
@@ -98,20 +94,22 @@ void CameraController::SetServices(soft3d::Camera* newCamera, soft3d::Bsp* newBs
 void CameraController::Bind(soft3d::CameraSpot* newSpot, bool preservePosition)
 {
     spot = newSpot;
-    bound = preservePosition;
-    if (!preservePosition && spot != nullptr) {
+    snapMode = preservePosition;
+    if (!preservePosition) {
         desiredPosition = spot->GetPosition();
-        previousTarget = spot->GetPosition();
+        target = spot->GetPosition();
     }
 }
 
 void CameraController::SetFrozen(bool value)
 {
-    if (frozen && !value && !triggers.empty()) {
-        CameraTrigger* trigger = triggers.back();
-        SetMode(trigger->GetMode(), trigger->GetPosition(), trigger->GetDirection(),
-                trigger->GetTime(), trigger->GetPaths(), trigger->GetPathSpeed(), false,
-                trigger->GetTargetMode());
+    if (frozen && !value) {
+        if (!triggers.empty()) {
+            CameraTrigger* trigger = triggers.back();
+            SetMode(trigger->GetMode(), trigger->GetPosition(), trigger->GetDirection(),
+                    trigger->GetTime(), trigger->GetPaths(), trigger->GetPathSpeed(), false,
+                    trigger->GetTargetMode());
+        }
         resumeFromTrigger = true;
     }
     frozen = value;
@@ -151,7 +149,6 @@ void CameraController::Reset()
     orbitEndFrames = -8;
     orbitRotationEnabled = false;
     orbitTargetEnabled = false;
-    bound = false;
     snapMode = false;
     targetMode = 0;
     pathTime = 0;
@@ -227,14 +224,15 @@ void CameraController::SetMode(int32_t newMode, const Vec3& newPosition, const V
             target = desiredTarget;
         }
         direction = newDirection;
-        previousDesiredPosition = newPosition;
-        previousDesiredTarget = previousDesiredPosition;
+        previousDesiredPosition = previousBoundPosition;
+        previousDesiredTarget = newPosition;
         followDistance = time;
         heightDelta = soft3d::FixedMultiply(newDirection.y, time);
         break;
     }
     case Path:
         BeginMode(Path, snap);
+        followDistance = time;
         paths = newPaths;
         pathSpeed = newPathSpeed;
         targetMode = newTargetMode;
@@ -288,11 +286,11 @@ void CameraController::SetMode(int32_t newMode, const Vec3& newPosition, const V
         desiredTarget = target;
         previousDesiredPosition = desiredPosition;
         previousDesiredTarget = previousDesiredPosition;
-        firstPersonLock = false;
+        freeLookLocked = false;
         freeRight = soft3d::Normalize(soft3d::Cross(worldUp, direction));
         freeUp = soft3d::Normalize(soft3d::Cross(direction, freeRight));
-        firstPersonNear = 0x9999;
-        firstPersonFar = 0xcccc;
+        freeHorizontalLimit = 0x9999;
+        freeVerticalLimit = 0xcccc;
         break;
     }
     case SideFollow: {
@@ -319,8 +317,7 @@ void CameraController::SetFirstPerson(const Vec3& newDirection, bool snap, bool 
                                       Fixed horizontalLimit, Fixed verticalLimit)
 {
     SetMode(FirstPerson, {}, newDirection, 0, nullptr, 0, snap, 0);
-    bound = snap;
-    firstPersonLock = lock;
+    freeLookLocked = lock;
     previousDirection = previousDesiredTarget;
     freeHorizontalLimit = horizontalLimit;
     freeVerticalLimit = verticalLimit;
@@ -433,7 +430,7 @@ void CameraController::SaveForTrigger()
 {
     hasSavedState = true;
     saved.position = position;
-    saved.target = desiredTarget;
+    saved.target = target;
     saved.direction = direction;
     saved.desiredPosition = desiredPosition;
     saved.followDistance = followDistance;
@@ -442,20 +439,15 @@ void CameraController::SaveForTrigger()
     saved.targetMode = targetMode;
     saved.mode = mode;
     saved.spot = spot;
-    saved.paths = paths;
 }
 
 void CameraController::RestoreForTrigger(bool snap)
 {
     if (hasSavedState) {
         spot = saved.spot;
-        SetMode(saved.mode, saved.position,
-                saved.mode == FixedMode ? saved.target : saved.direction,
-                saved.followDistance, paths, saved.pathSpeed, snap,
-                saved.mode == FixedMode || saved.mode == Path ? 0 : saved.targetMode);
-        if (saved.mode == Path) {
-            paths = saved.paths;
-        }
+        SetMode(saved.mode, saved.position, saved.direction,
+                saved.mode == Path ? 0 : saved.followDistance, paths, saved.pathSpeed, snap,
+                saved.mode == Path ? (saved.targetMode != 0) : 0);
     }
     heightDelta = saved.heightDelta;
     targetMode = saved.targetMode;
@@ -500,10 +492,15 @@ bool CameraController::MovementInput() const
     if (controls == nullptr || controlInput == nullptr) {
         return false;
     }
-    return controls->ActionDown(*controlInput, 1, false) || controls->ActionDown(*controlInput, 2, false) ||
-           controls->ActionDown(*controlInput, 3, false) || controls->ActionDown(*controlInput, 4, false) ||
-           controls->ActionClick(*controlInput, 1, false) || controls->ActionClick(*controlInput, 2, false) ||
-           controls->ActionClick(*controlInput, 3, false) || controls->ActionClick(*controlInput, 4, false);
+    const bool clicked = controls->ActionClick(*controlInput, 1, false) |
+                         controls->ActionClick(*controlInput, 2, false) |
+                         controls->ActionClick(*controlInput, 3, false) |
+                         controls->ActionClick(*controlInput, 4, false);
+    const bool firstDown = controls->ActionFirstDown(*controlInput, 1, false) |
+                           controls->ActionFirstDown(*controlInput, 2, false) |
+                           controls->ActionFirstDown(*controlInput, 3, false) |
+                           controls->ActionFirstDown(*controlInput, 4, false);
+    return clicked | firstDown;
 }
 
 
@@ -547,16 +544,10 @@ soft3d::Fixed CameraController::ProjectOntoPath(bool initializing)
     const Fixed b = soft3d::ShiftLeftFixed(soft3d::Dot(pathDirection, fromSpot), 1);
     const Fixed c = soft3d::SubtractFixed(a, soft3d::FixedMultiply(followDistance, followDistance));
     Fixed discriminant = soft3d::ShiftLeftFixed(
-        soft3d::SubtractFixed(soft3d::FixedMultiply(b, b), soft3d::FixedMultiply(0x40000, c)), 2);
-    Fixed initialTime = selectedTime;
+        soft3d::SubtractFixed(PathMultiply(b, b), PathMultiply(0x40000, c)), 2);
     selectedTime = 0;
-    if (discriminant <= 0) {
-        if (!initializing) {
-            discriminant = soft3d::fixedOne;
-        } else {
-            desiredPosition = paths->EvaluatePosition(initialTime);
-            return initialTime;
-        }
+    if (!initializing && discriminant <= 0) {
+        discriminant = soft3d::fixedOne;
     }
     if (discriminant > 0) {
         const Fixed root = soft3d::FixedSqrt(discriminant);
@@ -682,15 +673,15 @@ void CameraController::UpdateOrbitFollow(bool immediate)
 
 void CameraController::UpdateOffsetFollow(bool)
 {
-    desiredPosition = previousDesiredPosition;
+    previousDesiredTarget = soft3d::Add(previousDesiredTarget,
+        {soft3d::SubtractFixed(previousBoundPosition.y, previousDesiredPosition.y), 0, 0});
     desiredTarget = previousBoundPosition;
-    ClipCamera();
 }
 
 void CameraController::UpdateSideFollow(bool)
 {
     const Vec3 lateral = spot != nullptr ? spot->GetRight() : Vec3{soft3d::fixedOne, 0, 0};
-    desiredPosition = soft3d::Add(soft3d::Subtract(previousBoundPosition,
+    previousDesiredTarget = soft3d::Add(soft3d::Subtract(previousBoundPosition,
         soft3d::Scale(lateral, followDistance)), targetOffset);
     if (MovementInput()) {
         inputCancelled = false;
@@ -700,8 +691,10 @@ void CameraController::UpdateSideFollow(bool)
 
 void CameraController::UpdateFirstPerson(bool)
 {
-    Vec3 look = soft3d::Subtract(target, position);
-    Vec3 lateral = soft3d::Normalize(soft3d::Cross(worldUp, look));
+    Vec3 look = soft3d::Subtract(position, target);
+    const Vec3 negativeLook{soft3d::NegateFixed(look.x), soft3d::NegateFixed(look.y),
+                            soft3d::NegateFixed(look.z)};
+    const Vec3 lateral = soft3d::Normalize(soft3d::Cross(worldUp, negativeLook));
     uint16_t yaw = 0;
     uint16_t pitch = 0;
     if (controls != nullptr && controlInput != nullptr) {
@@ -710,14 +703,14 @@ void CameraController::UpdateFirstPerson(bool)
         if (controls->ActionDown(*controlInput, 1, false)) pitch = static_cast<uint16_t>(pitch - 0x51);
         if (controls->ActionDown(*controlInput, 2, false)) pitch = static_cast<uint16_t>(pitch + 0x51);
     }
-    Matrix4 rotation = AxisAngleMatrix(worldUp, yaw);
-    rotation = soft3d::Multiply(rotation, AxisAngleMatrix(lateral, pitch));
-    look = soft3d::Transform(rotation, look);
+    Matrix4 rotation = soft3d::AxisRotationMatrix(worldUp, yaw);
+    soft3d::RotateAxis(rotation, lateral, pitch);
+    look = soft3d::TransformDirection(rotation, look);
     const Vec3 normalized = soft3d::Normalize(look);
     if (soft3d::AbsFixed(normalized.y) <= 0xe666) {
-        target = soft3d::Add(position, look);
+        position = soft3d::Add(target, look);
         desiredTarget = soft3d::Add(previousBoundPosition, targetOffset);
-        desiredPosition = target;
+        previousDesiredTarget = position;
         ClipCamera();
         Vec3 forward = soft3d::Subtract(position, target);
         forward.y = 0;
@@ -734,7 +727,7 @@ void CameraController::UpdateFirstPerson(bool)
 void CameraController::UpdateFreeLook(bool)
 {
     Vec3 look = soft3d::Subtract(target, position);
-    Vec3 lateral = soft3d::Normalize(soft3d::Cross(worldUp, soft3d::Subtract(position, target)));
+    const Vec3 lateral = soft3d::Normalize(soft3d::Cross(worldUp, look));
     if (freeLookLocked) {
         position = previousBoundPosition;
     }
@@ -761,7 +754,7 @@ void CameraController::UpdateFreeLook(bool)
             Vec3 flat = normalized;
             flat.y = 0;
             flat = soft3d::Normalize(flat);
-            const Fixed dot = soft3d::Dot(flat, freeReference);
+            const Fixed dot = soft3d::Dot(flat, freeRight);
             if ((controls->ActionDown(*controlInput, 3, false) &&
                  dot < soft3d::NegateFixed(freeHorizontalLimit)) ||
                 (controls->ActionDown(*controlInput, 4, false) && dot > freeHorizontalLimit)) {
@@ -986,8 +979,8 @@ void CameraController::Update(const Vec3* targetOverride, bool immediate)
             if (soft3d::SquaredLength(positionDelta) > 0x28f) {
                 const Fixed distance = soft3d::Length(positionDelta);
                 const Vec3 normalized = soft3d::Normalize(positionDelta);
-                targetStep = soft3d::Scale(targetDelta,
-                    soft3d::FixedDivide(directFollowSpeed, distance));
+                targetStep = soft3d::Scale(soft3d::Scale(targetDelta, directFollowSpeed),
+                    soft3d::FixedDivide(soft3d::fixedOne, distance));
                 positionVelocity = soft3d::Scale(normalized,
                     std::min(directFollowSpeed, distance));
             } else {
@@ -998,7 +991,8 @@ void CameraController::Update(const Vec3* targetOverride, bool immediate)
             target = soft3d::Add(target, targetStep);
         } else {
             positionVelocity = soft3d::Scale(positionDelta, 0x1999);
-            const Vec3 desiredForward = soft3d::Normalize(soft3d::Subtract(desiredTarget, position));
+            const Vec3 desiredForward = soft3d::Normalize(soft3d::Subtract(desiredTarget,
+                                                                          desiredPosition));
             const Vec3 currentForward = soft3d::Normalize(soft3d::Subtract(target, position));
             targetStep = soft3d::Scale(soft3d::Subtract(desiredForward, currentForward), 0x2666);
             position = soft3d::Add(position, positionVelocity);

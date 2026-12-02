@@ -267,6 +267,7 @@ public:
     bool HasAnyEnemy() const;
 
 private:
+    friend class Scene;
     friend class PlayerStateSet;
     friend class PlayerStateSet::CStand;
     friend class PlayerStateSet::CRun;

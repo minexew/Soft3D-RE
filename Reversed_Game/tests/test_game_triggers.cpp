@@ -390,8 +390,12 @@ void TestDoorTrigger()
     fixture.Execute(155, AddDoorArguments(10000, 0, 102, 6, 2012, 2022));
     fixture.Click();
     manager->Update();
+    CHECK(fixture.scene->GetAuthorizationActive() == 0);
+    fixture.Execute(155, AddDoorArguments(10056, 0, 102, 6, 2012, 2022));
+    fixture.Click();
+    manager->Update();
     CHECK(fixture.scene->GetAuthorizationStage() == 1 && fixture.scene->GetAuthorizationActive() == 1);
-    CHECK(manager->GetDoorState(10000) == 1 && fixture.scene->GetNextMapId() == 2012);
+    CHECK(manager->GetDoorState(10056) == 1 && fixture.scene->GetNextMapId() == 2012);
 
     game::DoorTrigger restored;
     CheckSecondSave(*tracked, restored);
@@ -441,12 +445,15 @@ void TestActTrigger()
     CHECK(trigger->IsDialogActive() && fixture.Ui().GetDialogTextId() == 15);
     CHECK(fixture.Ui().GetDialogOptionCount() == 2 && fixture.Ui().GetDialogOption(0) == 3);
     CHECK(fixture.Ui().GetDialogOption(1) == 4);
-    CHECK(fixture.scene->GetCameraController()->IsFrozen() && !fixture.scene->GetPlayer()->IsVisible());
+    CHECK(fixture.scene->GetCameraController()->IsFrozen());
+    CHECK(fixture.scene->GetPlayer()->IsVisible() &&
+          !fixture.scene->GetPlayer()->IsPresentationVisible());
     fixture.Ui().CloseDialog(); fixture.Ui().SetDialogResult(1);
     manager->Update();
     CHECK(!trigger->IsDialogActive() && fixture.Execute(162, {Argument::Short(40)}, true) == 2);
     CHECK(!fixture.scene->GetCameraController()->IsFrozen());
     CHECK(fixture.scene->GetCameraController()->IsInstant() && fixture.scene->GetPlayer()->IsVisible());
+    CHECK(fixture.scene->GetPlayer()->IsPresentationVisible());
     fixture.Execute(163, {Argument::Short(40)});
     CHECK(fixture.Execute(162, {Argument::Short(40)}, true) == -1);
 

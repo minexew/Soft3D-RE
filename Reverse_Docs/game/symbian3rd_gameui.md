@@ -230,6 +230,16 @@ share item objects:
   an argument, avoiding the former second rotation in the grid.
 - all paths apply the recovered `0xfc00` X rotation and submit to render queue 3.
 
+Scene preparation is controlled by the UI lifecycle, not a scene-local mode-name guard. When the
+mode-0 opening transition completes, native `0x00056a24`–`0x00056a5c` saves the fog flag at
+GameUI `+0x4ac`, disables fog when set, disables engine preparation, and enters mode 1. Item model
+submission still runs through scene submission. This prevents BSP/world queues and the fog shader
+from leaking into the inventory. Closing through `GameUI_SetMenuOpen(false)` (`0x00056478`)
+re-enables preparation, restores the saved non-fade shader, and restores fog only if it was saved
+enabled. A directly selected pickup enters examine mode 6 through `0x00059e58`–`0x00059eb0`, which
+disables preparation at `0x00059e9c` without executing the mode-0 branch. Portable tests exercise
+manual open/close, fog and gray-shader restoration, and the direct pickup path through real frames.
+
 ## Recovered commands
 
 | IDs | Behavior |

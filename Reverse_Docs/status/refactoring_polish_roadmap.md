@@ -8,9 +8,10 @@ are recorded in the active engine and game inventories rather than repeated here
 
 The nearest correctness scenario is the reproducible day-2 Bully appearance cutscene hang (D2-B001).
 The maintainer has completed day 1's main path under human control, but not all optional content or
-a continuous playthrough. Graphics, persistence-format, map-2009 license-nag, and camera/control
-discrepancies remain open. Human playthroughs supplement, rather than replace, auditing portable
-code against ARM.
+a continuous playthrough. Graphics and persistence-format discrepancies remain open. Session 08's
+map-2009 license and camera aiming corrections have maintainer confirmations, but those do not
+replace the broader native audits or human playthrough. Human playthroughs supplement, rather than
+replace, auditing portable code against ARM.
 
 The faithful configuration remains the compatibility baseline:
 
@@ -215,6 +216,18 @@ restoration.
 
 **Exit:** all scene/camera functions are classified; every day/map/door mode has directed coverage
 and real transition frames.
+
+**Status:** P08-A/P08-B scoped audits are complete. Native corrections cover shared camera state,
+all eight modes, path projection/multiply, trigger restore/input, target smoothing and direct-follow
+rounding, scene reset/visibility ordering, fog-gated fades, manual and pickup UI preparation, and the
+actual 10056 authorization door. Three Reset cases matched 18 fields and 108 controlled updates
+matched native controller state exactly. The persistent native menu controller's arbitrary prior
+state remains a P2 unresolved item, and other retail/demo/uncracked variants are unverified. The
+maintainer confirmed the license and manual/pickup inventory corrections and can no longer reproduce
+the camera aiming discrepancy after the target-smoothing correction. The late-fog symptom is reported
+improved.
+Full native persistence and generic UI internals stay with P18 and P16/P17. Native addresses, tests,
+safety boundaries and fresh validation are recorded in `portable_parity_ledger.md`.
 
 ### Generic units, physics, BSP collision, and paths
 

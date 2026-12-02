@@ -121,6 +121,7 @@ public:
 
     void Render() override;
     virtual void Submit(RenderQueues& queues);
+    virtual void PostUpdate() {}
     void SetObject(std::unique_ptr<Object> value);
     void SetObject(Object* value);
     Object* GetObject() const;
@@ -265,6 +266,7 @@ public:
     const Vec3& GetScriptVector(int index) const;
     void Update();
     void PrepareRender(const BspRenderState& state);
+    void PostUpdateEntities();
     void SubmitVisibleEntities(RenderQueues& queues);
 
     int32_t FindLeaf(const Vec3& position) const;

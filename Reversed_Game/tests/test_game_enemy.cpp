@@ -275,6 +275,7 @@ public:
 class LordProbe final : public VariantProbe<game::Lord> {
 public:
     using VariantProbe<game::Lord>::VariantProbe;
+    using game::Lord::RestorePlayerAndCamera;
     using game::Lord::SetEquipmentStage;
     using game::Lord::TryBeginLeap;
     using game::Lord::UpdateEncounter;
@@ -1782,6 +1783,13 @@ void TestLordEncounter()
     lord.ForceEncounter(47, 1);
     lord.UpdateEncounter();
     CHECK(lord.GetState() == game::EnemyDead && lord.GetEncounterPhase() == 48);
+    player->SetVisible(true);
+    lord.ForceEncounter(7, 1);
+    lord.UpdateEncounter();
+    CHECK(player->IsVisible() && !player->IsPresentationVisible());
+    player->SetVisible(false);
+    lord.RestorePlayerAndCamera();
+    CHECK(!player->IsVisible() && player->IsPresentationVisible());
 }
 
 void TestBossLifecycle()

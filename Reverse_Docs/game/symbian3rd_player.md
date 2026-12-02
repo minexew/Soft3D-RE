@@ -266,7 +266,15 @@ type-2 QTE loader; portable `Player::LoadBullyQteAnimations` implements that pat
   the mask.
 - `CFPS`: enters locked first-person mode with limits `0x9999`/`0xcccc`, hides the player, and
   changes local Y bounds to `[-0x10000, +0x10000]`. Movement speed is multiplied by `0x4ccc`. Exit
-  restores the model's original primary bounds and visibility.
+  restores the model's original primary bounds and presentation visibility. Its native store at
+  `0x00036890` also clears `fpsActive`; therefore `StateMachine_Reset` can clear an actively running
+  FPS state before `Scene_FinishMapLoad` tests the field.
+
+`Player_ResetForMap` (`0x000395dc`) resets transient navigation/combat/QTE/death state but does not
+store health, maximum health, generic `GameUnit` visibility, FPS/hide-return state, or the debug
+healing flag. Its explicit presentation-visible write is independent of generic visibility.
+`Scene_LoadNextLevel` (`0x0002c900`) is the separate path that directly clears `fpsActive` and
+`hideReturnFPS` before queuing the next episode. Saved-FPS restoration remains persistence scope.
 
 ## Inventory and saved state
 

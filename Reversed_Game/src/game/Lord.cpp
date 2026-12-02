@@ -106,7 +106,7 @@ void Lord::RestorePlayerAndCamera(bool controlsEnabled)
     if (player == nullptr || player->GetScene() == nullptr) return;
     Scene* scene = player->GetScene();
     SetControlsDisabled(!controlsEnabled);
-    player->SetVisible(true);
+    player->SetPresentationVisible(true);
     CameraController* camera = scene->GetCameraController();
     camera->SetFrozen(false);
     scene->ResetCameraWarmup();
@@ -395,7 +395,7 @@ void Lord::UpdateEncounter()
                 object->SetMaterialTextureScroll(0, 0, 0);
             }
             PlaySound(extraSounds[1], false);
-            player->SetVisible(false);
+            player->SetPresentationVisible(false);
             soft3d::Vec3 direction = soft3d::Scale(GetForward(), -1);
             direction.y = soft3d::SubtractFixed(direction.y, 0x8000);
             direction = soft3d::Normalize(direction);
@@ -523,7 +523,7 @@ void Lord::UpdateEncounter()
             const int32_t id = encounterPhase == 18 ? 2 : encounterPhase == 30 ? 3 : 4;
             manager->RemoveUnitById(id, 2, true);
             renderActive = 1;
-            player->SetVisible(false);
+            player->SetPresentationVisible(false);
             soft3d::Vec3 direction;
             if (id == 2) {
                 direction = soft3d::Scale(soft3d::Subtract(GetForward(), GetObject(0)->GetAxisX()), -1);
