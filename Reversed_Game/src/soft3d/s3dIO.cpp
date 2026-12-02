@@ -164,6 +164,22 @@ void UnsignedToWide(uint32_t value, char16_t* output, uint32_t base, bool emitZe
     output[count] = u'\0';
 }
 
+void OctalToWide(uint32_t value, char16_t* output)
+{
+    int count = 0;
+    for (int shift = 30; shift >= 0; shift -= 3) {
+        uint32_t shifted = value >> shift;
+        if (shift != 0 && (value & 0x80000000u) != 0) {
+            shifted |= ~uint32_t{0} << (32 - shift);
+        }
+        const uint32_t digit = shifted & 7;
+        if (digit != 0 || count != 0) {
+            output[count++] = static_cast<char16_t>(u'0' + digit);
+        }
+    }
+    output[count] = u'\0';
+}
+
 void SignedToWide(int32_t value, char16_t* output)
 {
     if (value < 0) {
@@ -245,7 +261,8 @@ uint32_t s3dIO::Read(void* destination, uint32_t size, uint32_t count)
 
 int s3dIO::Write(const void* source, int size, int count)
 {
-    return file->Write(source, static_cast<uint32_t>(size * count));
+    const uint32_t bytes = static_cast<uint32_t>(size) * static_cast<uint32_t>(count);
+    return file->Write(source, bytes);
 }
 
 int s3dIO::Printf(const char16_t* format, ...)
@@ -313,7 +330,7 @@ int FormatWideString(char16_t* output, const char16_t* format, va_list arguments
                 outputLength += ApplyWideFieldFormat(output + outputLength, spec);
                 break;
             case u'o':
-                UnsignedToWide(va_arg(arguments, uint32_t), converted, 8, false);
+                OctalToWide(va_arg(arguments, uint32_t), converted);
                 CopyWideString(output + outputLength, converted);
                 outputLength += ApplyWideFieldFormat(output + outputLength, spec);
                 break;

@@ -129,6 +129,7 @@ void TestManagerWithRealAudio()
     soft3d::DecodeSauAdpcm(shortInput.data(), shortInput.size(), shortPcm.data());
     CHECK(shortPcm[0] == 0 && shortPcm[1] == 0);
 
+#ifndef SOFT3D_SPK_ENGLISH_LAYOUT
     soft3d::s3dResManager resources;
     const std::filesystem::path archive = SOFT3D_TEST_ARCHIVE;
     CHECK(soft3d::OpenGameResourceArchive(&resources, archive.u16string().c_str()) == soft3d::S3D_OK);
@@ -185,10 +186,12 @@ void TestManagerWithRealAudio()
     CHECK(manager.PlaySound(data) == -1);
     manager.SetGlobalVolume(255);
     CHECK(manager.GetDevice().GetMasterVolume() == 256);
+#endif
 }
 
 void TestPositionalSoundWithRealAudio()
 {
+#ifndef SOFT3D_SPK_ENGLISH_LAYOUT
     soft3d::s3dResManager resources;
     const std::filesystem::path archive = SOFT3D_TEST_ARCHIVE;
     CHECK(soft3d::OpenGameResourceArchive(&resources, archive.u16string().c_str()) == soft3d::S3D_OK);
@@ -220,6 +223,7 @@ void TestPositionalSoundWithRealAudio()
     CHECK(external.IsActive());
     manager.ClearSoundInstances();
     CHECK(!external.IsActive());
+#endif
 }
 
 bool WaitFor(const std::function<bool()>& predicate)

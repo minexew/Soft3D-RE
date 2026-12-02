@@ -121,10 +121,27 @@ int main()
         CHECK(io.Write(u"ok", 2, 2) == 0);
         io.Close();
         CHECK(ReadWide(reopenedFile.path) == u"ok");
+        CHECK(io.Open(reopenedFile.WidePath().c_str(), u"a"));
+        io.Seek(0, SEEK_SET);
+        CHECK(io.Write(u"O", 2, 1) == 0);
+        io.Close();
+        CHECK(ReadWide(reopenedFile.path) == u"Ok");
+        CHECK(io.Open(reopenedFile.WidePath().c_str(), u"a"));
+        CHECK(io.Write(u"!", 2, 1) == 0);
+        io.Close();
+        CHECK(ReadWide(reopenedFile.path) == u"Ok!");
+        CHECK(!io.Open(file.WidePath().c_str(), u"rbjunk"));
+        CHECK(io.Open(file.WidePath().c_str(), u"br+"));
+        io.Close();
+        CHECK(io.Open(file.WidePath().c_str(), u""));
+        io.Close();
 
         CheckFormat(u"00012", u"%05d", 12);
         CheckFormat(u"+12", u"%+d", 12);
         CheckFormat(u"0x2A|0X2A|010", u"%#x|%#X|%#o", 42, 42, 8);
+        CheckFormat(u"60000000000", u"%o", 0x80000000u);
+        CheckFormat(u"77777777777", u"%o", 0xffffffffu);
+        CheckFormat(u"060000000000", u"%#o", 0x80000000u);
         CheckFormat(u"", u"%x", 0);
         CheckFormat(u"   x", u"%4s", u"x");
         CheckFormat(u"wi", u"%2s", u"wide");

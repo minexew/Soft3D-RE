@@ -171,7 +171,7 @@ std::unique_ptr<soft3d::Texture> MakeSpriteTexture()
 {
     auto texture = std::make_unique<soft3d::Texture>();
     std::vector<uint8_t> bytes;
-    Append32(bytes, 2U | (0x40U << 8) | (0xffffU << 16));
+    Append32(bytes, 2U | (0x50U << 8) | (0xffffU << 16));
     Append32(bytes, 2);
     Append32(bytes, 2);
     const std::size_t palette = bytes.size();
@@ -185,6 +185,7 @@ std::unique_ptr<soft3d::Texture> MakeSpriteTexture()
     setColor(1, 0, 0x2104);
     setColor(1, 15, 0xf800);
     CHECK(texture->ParseStx(bytes.data()) == soft3d::S3D_OK);
+    CHECK(texture->GetType() == 0x50 && texture->GetPixelSize() == 4);
     return texture;
 }
 

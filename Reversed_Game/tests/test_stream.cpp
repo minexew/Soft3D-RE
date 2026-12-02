@@ -113,6 +113,29 @@ void TestMemoryStreams()
     CHECK(output.GetSize() == static_cast<int32_t>(expected.size()));
     copied.Clear();
     CHECK(copied.GetSize() == -1 && copied.Tell() == 0);
+
+    const uint8_t leftBytes[] = {1, 2};
+    const uint8_t rightBytes[] = {8, 9, 10};
+    soft3d::OutputDataStream left;
+    soft3d::OutputDataStream right;
+    CHECK(left.Write(leftBytes, 2) == soft3d::S3D_OK);
+    CHECK(right.Write(rightBytes, 3) == soft3d::S3D_OK);
+    CHECK(left.Append(right) == soft3d::S3D_OK);
+    const std::vector<uint8_t> appended = {1, 2, 8, 9, 10, 0};
+    CHECK(left.GetSize() == 6 && left.Tell() == 6);
+    CHECK(std::vector<uint8_t>(left.GetData(), left.GetData() + 6) == appended);
+    soft3d::OutputDataStream assigned;
+    CHECK(assigned.Assign(right) == soft3d::S3D_OK);
+    const std::vector<uint8_t> assignedBytes = {8, 9, 10, 0};
+    CHECK(assigned.GetSize() == 4 && assigned.Tell() == 4);
+    CHECK(std::vector<uint8_t>(assigned.GetData(), assigned.GetData() + 4) == assignedBytes);
+
+    soft3d::OutputDataStream emptyLeft;
+    soft3d::OutputDataStream emptyRight;
+    CHECK(emptyLeft.Append(emptyRight) == soft3d::S3D_OK);
+    CHECK(emptyLeft.GetSize() == -1 && emptyLeft.Tell() == -1);
+    CHECK(emptyLeft.WriteByte(0xaa) == soft3d::S3D_OK);
+    CHECK(emptyLeft.GetSize() == 1 && emptyLeft.Tell() == 1 && emptyLeft.GetData()[0] == 0xaa);
 }
 
 void TestFileStreamsAndNarrowIo()

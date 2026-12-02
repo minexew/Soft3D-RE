@@ -1,9 +1,54 @@
 #include "platform/File.hpp"
 
+#include <filesystem>
 #include <string>
 
 namespace soft3d::platform {
 namespace {
+
+bool NormalizeMode(const char16_t* mode, std::u16string& normalized,
+                   bool& createIfMissing, bool& seekToEnd)
+{
+    uint32_t flags = 0;
+    for (; *mode != u'\0'; ++mode) {
+        switch (*mode) {
+        case u'r':
+        case u't':
+            break;
+        case u'w':
+            flags |= 0x6;
+            break;
+        case u'a':
+            flags |= 0x1a;
+            break;
+        case u'b':
+            flags |= 0x1;
+            break;
+        case u'+':
+            flags |= 0x2;
+            break;
+        default:
+            return false;
+        }
+    }
+
+    createIfMissing = (flags & 0x8) != 0 && (flags & 0x4) == 0;
+    seekToEnd = (flags & 0x10) != 0;
+    if ((flags & 0x4) != 0) {
+        normalized = u"w";
+    } else if (createIfMissing) {
+        normalized = u"r+";
+    } else {
+        normalized = u"r";
+    }
+    if (!createIfMissing && (flags & 0x2) != 0) {
+        normalized += u'+';
+    }
+    if ((flags & 0x1) != 0) {
+        normalized += u'b';
+    }
+    return true;
+}
 
 #ifdef _WIN32
 std::wstring Wide(const char16_t* text, bool path)
@@ -42,14 +87,38 @@ File::~File()
 
 bool File::Open(const char16_t* path, const char16_t* mode)
 {
+    std::u16string normalizedMode;
+    bool createIfMissing = false;
+    bool seekToEnd = false;
+    if (!NormalizeMode(mode, normalizedMode, createIfMissing, seekToEnd)) {
+        handle = nullptr;
+        return false;
+    }
 #ifdef _WIN32
-    std::FILE* opened = _wfopen(Wide(path, true).c_str(), Wide(mode, false).c_str());
+    const auto hostPath = Wide(path, true);
 #else
-    std::FILE* opened = std::fopen(Narrow(path, true).c_str(), Narrow(mode, false).c_str());
+    const auto hostPath = Narrow(path, true);
+#endif
+    if (createIfMissing) {
+        std::error_code error;
+        const bool exists = std::filesystem::exists(std::filesystem::path(hostPath), error);
+        if (!error && !exists) {
+            normalizedMode[0] = u'w';
+        }
+    }
+#ifdef _WIN32
+    const auto hostMode = Wide(normalizedMode.c_str(), false);
+    std::FILE* opened = _wfopen(hostPath.c_str(), hostMode.c_str());
+#else
+    const auto hostMode = Narrow(normalizedMode.c_str(), false);
+    std::FILE* opened = std::fopen(hostPath.c_str(), hostMode.c_str());
 #endif
     if (opened == nullptr) {
         handle = nullptr;
         return false;
+    }
+    if (seekToEnd) {
+        std::fseek(opened, 0, SEEK_END);
     }
 
     handle = opened;

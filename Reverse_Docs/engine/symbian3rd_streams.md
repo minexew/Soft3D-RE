@@ -37,7 +37,10 @@ The implementation uses a trailing sentinel byte in its size accounting:
 - Output writes require `position + bytes < capacity`, growing until it holds. After writing, stored
   size becomes at least `position + 1`.
 - `OutputStream_Clear` resets size and cursor but retains allocation. Assignment/append helpers copy
-  the other stream's **stored** size, including its sentinel.
+  the other stream's **stored** size, including its sentinel. Append sets cursor to `size - 1`
+  unconditionally: two empty streams therefore retain size zero and cursor `-1`. Appending nonempty
+  data to an empty destination makes native copy one byte before its allocation; the portable guard
+  starts that payload at zero instead.
 
 The raw `Stream` constructor at `0x001174b8` stores the supplied byte count directly, making the
 last supplied byte a sentinel. `InputStream_SetData` (`0x00117a94`) instead stores `bytes + 1`, so
@@ -101,10 +104,12 @@ null-copy/leak-on-failure behavior.
 
 `OutputFileStream_Ctor` (`0x001197c8`, duplicate `0x00119654`) opens `wb`, truncating an existing
 file. `OutputFileStream_Flush` (`0x00119cc4`) writes the buffer at its **stored size**, including
-the trailing sentinel. It returns `S3D_FILE` when no file is open and otherwise returns zero without
-checking the underlying write result. Destruction closes the owner but does not implicitly flush.
-The original sentinel contents are uninitialized; portable buffers are zero-initialized for
-deterministic output.
+the trailing sentinel, ignores the underlying write result, and otherwise returns zero. Native tests
+only the allocated IO pointer at `+0x14`, not the open flag at `+0x18`; because construction allocates
+that pointer even when open fails, a failed-open native flush still attempts the write. Portable code
+checks the open flag and returns `S3D_FILE` instead. Destruction closes the owner but does not
+implicitly flush. The original sentinel contents are uninitialized; portable buffers are
+zero-initialized for deterministic output.
 
 ## `GameUnit` state
 
@@ -200,8 +205,8 @@ and `0x001373a8`.
 - `WriteIoFile` (`0x000ab974`) writes a raw byte count and returns 0 on success and -1 on failure,
   not a byte count.
 - `NarrowStringLength` and `WideStringLength` are at `0x00097680` and `0x00098b7c`;
-  `ResolveGamePath` is at `0x000ab068`; `FillMemory` is at `0x000a76dc`. Disassembly establishes the
-  latter's parameter names/order as `FillMemory(destination, bytes, value)`, forwarding to
+  `ResolveGamePath` is at `0x000ab068`; `FillMemory` is at `0x000a76dc`. Its ARM wrappers establish
+  the parameter order `FillMemory(destination, value, bytes)`, forwarding to
   `memset(destination, value, bytes)` and returning `destination`; it remains excluded as standard
   memory support.
 - `MemTotal` (`0x000a77ec`) and `MemRemain` (`0x000a7840`) remain standalone diagnostics, not

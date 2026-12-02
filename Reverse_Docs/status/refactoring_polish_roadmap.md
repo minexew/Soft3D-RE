@@ -147,6 +147,16 @@ normalization, and English/Chinese archive differences.
 **Exit:** all functions in this resource/IO scope are classified, exact stream/archive fixtures
 pass, and sanitizer runs show no lifetime or bounds errors.
 
+**Status:** P05-A through P05-E are complete. Native-mode parsing and one-shot append seeking,
+high-bit octal arithmetic shifts, and empty output-stream append state were corrected. Differential
+checks covered 6,642 formatter cases, 419 SAU inputs, 124 TGA images, and 12 complete SOJ/SAI/STX
+parser cases, including real resources and archive bytes. The final serial matrix passed 44/44
+default, 37/37 core, 44/44 STDIO, 44/44 host-math, 44/44 WAR, 37/37 ASan/UBSan, and 24/24
+applicable English-layout tests; 13 Chinese-fixture suites were explicitly excluded. Python suites
+passed 6/6 SOJ and 8/8 S3DTEX. No human-observed issue is claimed closed. Native English/WAR
+behavior remains unclaimed without matching original binaries, and unsafe native malformed-input or
+ownership edges remain explicitly listed in the parity ledger.
+
 ### Engine lifecycle, input, timing, queues, and resource presentation
 
 Audit engine construction/shutdown, new-game/menu transitions, 23-key state transitions/repeats, 17

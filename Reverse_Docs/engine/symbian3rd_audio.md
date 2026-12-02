@@ -59,7 +59,10 @@ The `CMixerThread` secondary-vtable callbacks adjust `this` by `-4` and forward 
 
 - four-bit codes are consumed from little-endian 32-bit words, eight codes per word;
 - predictor and step index start at zero;
-- the step table is at `0x00114ec8` and index-adjustment table at `0x00114ecc`;
+- the index-adjustment table is `g_anSauAdpcmIndexAdjustments` at `0x0015fa68` (eight signed
+  32-bit entries), and the step table is `g_anSauAdpcmStepTable` at `0x0015fa88` (89 signed 32-bit
+  entries). The words at `0x00114ec8` and `0x00114ecc` are literal-pool pointers to the step and
+  index tables respectively, not table data;
 - step index is clamped to `0..88` and predictor to signed 16-bit range;
 - output is native little-endian signed 16-bit mono PCM.
 

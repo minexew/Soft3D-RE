@@ -51,7 +51,7 @@ in `cmake/` and an SDL3 development prefix matching the target architecture and 
 
 ## Test
 
-Run CTest serially within each build directory:
+Run CTest serially within each build directory (but it's better to parallel different directories):
 
 ```sh
 ctest --test-dir build --output-on-failure

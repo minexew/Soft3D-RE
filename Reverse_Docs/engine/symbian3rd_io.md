@@ -127,6 +127,9 @@ precision `-1`. There is no `*`, length modifier, or floating-point handling in 
   produces two spaces followed by `x`.
 - Hexadecimal output uses uppercase digits for both `%x` and `%X`.
 - Hexadecimal and octal zero produce an empty raw string, unlike libc's `0`.
+- Octal conversion uses arithmetic right shifts 30,27,...,0 and masks each group with 7. For values
+  with bit 31 set, the leading digit is therefore 6/7 rather than mathematical octal's 2/3:
+  `%o` with `0x80000000` produces `60000000000`, and `0xffffffff` produces `77777777777`.
 - `%d` zero-pads without a separate `0`-flag check; `%05d` is sufficient.
 
 Examples confirmed by the reconstruction tests:
@@ -158,8 +161,11 @@ paths safely; valid supported conversions retain the recovered formatting behavi
 - internal equivalents of the format parser, field formatter, and numeric/string converters.
 
 `Reversed_Game/src/platform/File.cpp` adds stdio-backed `File::Write`, returning `0` only when the
-complete requested byte count was written and `-1` otherwise. Linux uses narrow stdio paths with
-backslash conversion; Windows uses `_wfopen` so the original UTF-16-style paths remain wide.
+complete requested byte count was written and `-1` otherwise. It validates the native mode character
+set and order-independent flags instead of forwarding nonstandard strings to libc. Native `a` opens
+or creates without truncation and seeks to end once; it is not stdio append mode, which would force
+even post-seek writes to EOF. Linux uses narrow stdio paths with backslash conversion; Windows uses
+`_wfopen` so the original UTF-16-style paths remain wide.
 
 `StdioLog` no longer duplicates a formatter or writes directly with `fopen`. It opens `log.log`
 through the supplied `s3dIO`, invokes `Printf`/`VPrintf`, and closes it. This makes the optional

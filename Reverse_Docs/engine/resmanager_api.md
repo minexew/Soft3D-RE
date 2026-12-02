@@ -93,8 +93,13 @@ for each UTF-16 code unit c before NUL:
 bucket = hash % bucketCount;
 ```
 
-Nodes are appended to the bucket chain. Insertion rejects duplicate keys and returns zero;
-`GetResource` nevertheless returns the resource pointer without checking insertion success.
+Nodes are appended to the bucket chain. Native insertion has a duplicate-checking defect: it first
+compares against the bucket record's uninitialized key area and never compares the last actual node,
+so inserting an already-present key can succeed and link a duplicate. Native execution confirms two
+successful insertions of the same key. The portable helper rejects duplicates deterministically as an
+ownership-safety difference, avoiding ambiguous nodes and double resource deletion during cache
+clearing. `GetResource` searches before inserting, so this helper edge is not reachable through its
+normal miss path; it still returns the resource pointer without checking insertion success.
 
 On a miss, the manager constructs the requested class, sets its engine, initializes its paths, and
 invokes the virtual loader through the embedded FilePak. Loader success returns zero; the resource

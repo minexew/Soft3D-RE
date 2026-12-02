@@ -285,6 +285,12 @@ result OutputStream::Write(const void* source, int32_t bytes)
     if (bytes < 0 || (source == nullptr && bytes != 0)) {
         return S3D_PARAM;
     }
+    if (position < 0) {
+        if (bytes == 0) {
+            return S3D_OK;
+        }
+        position = 0;
+    }
     result status = S3D_OK;
     while (static_cast<int64_t>(position) + bytes >= capacity) {
         status = Reserve(bytes);
@@ -310,7 +316,13 @@ result OutputStream::Assign(const OutputStream& other)
 
 result OutputStream::Append(const OutputStream& other)
 {
-    position = size > 0 ? size - 1 : 0;
+    position = size - 1;
+    if (position < 0) {
+        if (other.size == 0) {
+            return S3D_OK;
+        }
+        position = 0;
+    }
     return Write(other.buffer, other.size);
 }
 

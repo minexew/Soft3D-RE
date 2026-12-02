@@ -108,8 +108,9 @@ transparent color.
 
 If type bits 6–7 are nonzero, palette data precedes pixels. Bits equal to `0x40` select 64 bytes per
 palette entry; other nonzero values select 2 bytes per entry. The palette input pointer advances to
-a four-byte boundary. Pixel storage is copied directly and remains palette/index data, not converted
-RGBA.
+a four-byte boundary. Palette presence does **not** force one-byte pixels: bits 4–5 independently
+select 1/2/3 bytes, and zero still selects 4. Pixel storage is copied directly and remains
+palette/index data, not converted RGBA.
 
 `Texture_Reset` (`0x000d8744`) frees pixel and palette allocations and resets selected dimension
 fields. It does not clear every field.

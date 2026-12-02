@@ -34,7 +34,7 @@ std::unique_ptr<soft3d::Texture> MakeWhiteTexture()
 {
     auto texture = std::make_unique<soft3d::Texture>();
     std::vector<uint8_t> bytes;
-    Append32(bytes, 2U | (0x40U << 8) | (0xffffU << 16));
+    Append32(bytes, 2U | (0x50U << 8) | (0xffffU << 16));
     Append32(bytes, 2);
     Append32(bytes, 2);
     for (uint32_t index = 0; index < 64; ++index) {
@@ -119,12 +119,32 @@ void TestTextureResize()
 {
     auto texture = MakeWhiteTexture();
     CHECK(texture->GetPalette() != nullptr);
-    CHECK(texture->GetType() == 0x40);
+    CHECK(texture->GetType() == 0x50);
+    CHECK(texture->GetPixelSize() == 4);
     CHECK(texture->Resize(2, 2, 2) == soft3d::S3D_OK);
-    CHECK(texture->GetType() == 0x40);
+    CHECK(texture->GetType() == 0x50);
     CHECK(texture->GetPalette() == nullptr);
     CHECK(texture->GetPixelSize() == 16);
     CHECK(texture->GetPixels() != nullptr);
+}
+
+void TestStxPaletteAlignment()
+{
+    std::vector<uint8_t> bytes;
+    Append32(bytes, 3U | (0x91U << 8) | (2U << 16));
+    Append32(bytes, 2);
+    Append32(bytes, 1);
+    const std::array<uint8_t, 6> palette = {10, 11, 12, 13, 14, 15};
+    bytes.insert(bytes.end(), palette.begin(), palette.end());
+    bytes.insert(bytes.end(), {0xaa, 0xbb});
+    bytes.insert(bytes.end(), {1, 2});
+    soft3d::Texture texture;
+    CHECK(texture.ParseStx(bytes.data()) == soft3d::S3D_OK);
+    CHECK(texture.GetType() == 0x91 && texture.GetPaletteSize() == 3);
+    CHECK(texture.GetPixelSize() == 2 && texture.GetPalette() != nullptr);
+    CHECK(std::equal(palette.begin(), palette.end(), texture.GetPalette()));
+    CHECK(texture.GetPixels()[0] == 1 && texture.GetPixels()[1] == 2);
+    CHECK(texture.HasTransparentColor() && texture.GetTransparentColor() == 2);
 }
 
 void TestLensflare()
@@ -449,6 +469,7 @@ int main()
     try {
         TestFixedMath();
         TestTextureResize();
+        TestStxPaletteAlignment();
         TestLensflare();
         TestBillboardGroup();
         TestFakeShadow();
