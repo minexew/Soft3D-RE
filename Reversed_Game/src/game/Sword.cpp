@@ -34,11 +34,8 @@ soft3d::result Sword::LoadModel(int typeValue, const char16_t* name)
         models[index] = std::make_unique<soft3d::Object>(renderer);
         models[index]->SetTransformMode(0);
     }
-    soft3d::result status = models[index]->Load(resources, name, 2);
-    if (status != soft3d::S3D_OK) {
-        return status;
-    }
-    status = models[index]->LoadMaterials(resources, 2);
+    (void)models[index]->Load(resources, name, 2);
+    const soft3d::result status = models[index]->LoadMaterials(resources, 2);
     if (status != soft3d::S3D_OK) {
         return status;
     }
@@ -46,7 +43,8 @@ soft3d::result Sword::LoadModel(int typeValue, const char16_t* name)
         shadows[index] = std::make_unique<soft3d::Object>(renderer);
         shadows[index]->SetTransformMode(2);
     }
-    return shadows[index]->Load(resources, name, 2);
+    (void)shadows[index]->Load(resources, name, 2);
+    return soft3d::S3D_OK;
 }
 
 void Sword::LoadAnimations(const GameData& data, int typeValue)
@@ -79,10 +77,10 @@ void Sword::LoadQteAnimations(const GameData& data, int typeValue, bool alternat
                                        data.GetAnimationName(64 + action - 12)));
         }
     } else if (!alternate && typeValue == 3) {
-        animations[3][12] = dynamic_cast<const soft3d::Animation*>(resources->GetResource(
+        animations[3][0] = dynamic_cast<const soft3d::Animation*>(resources->GetResource(
             soft3d::ResourceAnimation, 3, data.GetAnimationName(77)));
     } else if (alternate && typeValue == 4) {
-        animations[4][12] = dynamic_cast<const soft3d::Animation*>(resources->GetResource(
+        animations[4][0] = dynamic_cast<const soft3d::Animation*>(resources->GetResource(
             soft3d::ResourceAnimation, 3, data.GetAnimationName(85)));
     }
 }
@@ -212,6 +210,10 @@ void Sword::PostUpdate()
 void Sword::SubmitRenderables(soft3d::RenderQueues& queues)
 {
     if (primary == nullptr) {
+        return;
+    }
+    primary->UpdateFrustumVisibility();
+    if (primary->IsFrustumCulled()) {
         return;
     }
     const soft3d::Fixed depth = primary->GetCameraDepth();

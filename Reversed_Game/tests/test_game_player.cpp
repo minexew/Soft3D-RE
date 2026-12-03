@@ -197,11 +197,13 @@ public:
     }
 
     bool IsAttackable() const override { return attackable; }
+    bool IsRemoved() const override { return removed; }
     bool IsAttacking() const override { return attacking; }
     int32_t GetAttackPower() const override { return attack; }
     soft3d::Fixed GetPlayerDistance() const override { return distance; }
 
     bool attackable = true;
+    bool removed = false;
     bool attacking = false;
     int32_t attack = 7;
     soft3d::Fixed distance = soft3d::fixedOne;
@@ -485,7 +487,7 @@ void TestInventoryAndPersistence()
     player->SetHealth(100);
     soft3d::OutputDataStream output;
     player->SaveState(output);
-    const std::vector<uint8_t> saved(output.GetData(), output.GetData() + output.GetSize());
+    const std::vector<uint8_t> saved(output.GetData(), output.GetData() + output.GetSize() + 1);
     player->SetHealth(20);
     player->RemoveItem(5);
     soft3d::InputDataStream input(saved.data(), static_cast<int32_t>(saved.size()));
@@ -503,6 +505,16 @@ void TestPlayerCommands()
     GameFixture fixture;
     fixture.engine.StartNewGame();
     game::Player* player = fixture.scene->GetPlayer();
+    fixture.Execute(114, {Argument::Bool(false)});
+    CHECK(!player->IsPresentationVisible());
+    fixture.Execute(114, {Argument::Bool(true)});
+    CHECK(player->IsPresentationVisible());
+    fixture.Execute(116, {Argument::Bool(true)});
+    CHECK(player->IsNavigationEnabled());
+    fixture.Execute(116, {Argument::Bool(false)});
+    CHECK(!player->IsNavigationEnabled());
+    fixture.Execute(117, {Argument::Fixed(soft3d::fixedOne), Argument::Fixed(0), Argument::Fixed(0)});
+    CHECK(player->GetForward().x == soft3d::fixedOne);
     fixture.Execute(118, {Argument::Bool(true)});
     CHECK(player->GetObject(0)->GetRenderMode() == soft3d::ObjectRenderMode::Normal);
     fixture.Execute(118, {Argument::Bool(false)});
@@ -599,6 +611,13 @@ void TestPushDetection()
         {0x1000, 0x1000, 0x1000}}, target.GetPosition()));
     player->SetVelocity({soft3d::fixedOne, 0, 0});
     CHECK(player->GetState(game::PlayerRun)->Update(player) == player->GetState(game::PlayerPush));
+
+    manager->SetPushTarget(nullptr);
+    camera->SetMode(game::CameraController::FixedMode, {}, {-soft3d::fixedOne, 0, 0},
+                    0, nullptr, 0, true, 0);
+    player->SetVelocity({-soft3d::fixedOne, 0, 0});
+    CHECK(player->GetState(game::PlayerRun)->Update(player) == nullptr);
+    CHECK(manager->GetPushTarget() == &target);
     manager->RemoveUnit(&target, 2, false);
 }
 
@@ -639,6 +658,244 @@ void TestRecoveredPlayerApis()
     fixture.RunFrames(1);
 }
 
+const soft3d::Animation* AnimationAt(GameFixture& fixture, int name)
+{
+    const auto& data = fixture.scene->GetUnitManager()->GetData();
+    return dynamic_cast<const soft3d::Animation*>(fixture.scene->GetResources()->GetResource(
+        soft3d::ResourceAnimation, 3, data.GetAnimationName(name)));
+}
+
+void CheckPlayerHurt3Animation(game::Player* player, int type,
+                               const soft3d::Animation* expected)
+{
+    player->SetWeapon(type);
+    player->ChangeState(game::PlayerHurt3);
+    CHECK(player->GetObject(0)->GetAnimation() == expected);
+}
+
+void TestSpecialAnimationPaths()
+{
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        auto* player = fixture.scene->GetPlayer();
+        player->PrepareWeapon(fixture.scene->GetUnitManager()->GetData(), 3);
+        player->LoadSpecialAnimations(fixture.scene->GetUnitManager()->GetData(), false);
+        CheckPlayerHurt3Animation(player, 0, AnimationAt(fixture, 34));
+        CheckPlayerHurt3Animation(player, 3, AnimationAt(fixture, 34));
+        player->GetSword()->SetAnimation(0, 1, false);
+        CHECK(player->GetSword()->GetObject()->GetAnimation() == AnimationAt(fixture, 77));
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        auto* player = fixture.scene->GetPlayer();
+        player->PrepareWeapon(fixture.scene->GetUnitManager()->GetData(), 4);
+        player->LoadSpecialAnimations(fixture.scene->GetUnitManager()->GetData(), true);
+        CheckPlayerHurt3Animation(player, 0, AnimationAt(fixture, 34));
+        CheckPlayerHurt3Animation(player, 4, AnimationAt(fixture, 40));
+        player->GetSword()->SetAnimation(0, 1, false);
+        CHECK(player->GetSword()->GetObject()->GetAnimation() == AnimationAt(fixture, 85));
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        auto* player = fixture.scene->GetPlayer();
+        player->PrepareWeapon(fixture.scene->GetUnitManager()->GetData(), 3);
+        player->SelectSpecialAnimation(fixture.scene->GetUnitManager()->GetData(), false);
+        CheckPlayerHurt3Animation(player, 0, nullptr);
+        CheckPlayerHurt3Animation(player, 3, AnimationAt(fixture, 36));
+        player->GetSword()->SetAnimation(12, 1, false);
+        CHECK(player->GetSword()->GetObject()->GetAnimation() == AnimationAt(fixture, 68));
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        auto* player = fixture.scene->GetPlayer();
+        player->PrepareWeapon(fixture.scene->GetUnitManager()->GetData(), 4);
+        player->SelectSpecialAnimation(fixture.scene->GetUnitManager()->GetData(), true);
+        CheckPlayerHurt3Animation(player, 0, nullptr);
+        CheckPlayerHurt3Animation(player, 4, AnimationAt(fixture, 36));
+        player->GetSword()->SetAnimation(12, 1, false);
+        CHECK(player->GetSword()->GetObject()->GetAnimation() == AnimationAt(fixture, 79));
+    }
+}
+
+void TestSwordConstructionAndCulling()
+{
+    GameFixture fixture;
+    auto& data = fixture.scene->GetUnitManager()->GetData();
+    game::Sword sword(fixture.scene->GetResources(), &fixture.engine.GetRenderer());
+    CHECK(sword.GetHitHistoryIndex() == -1);
+    CHECK(sword.LoadModel(1, u"ow_dao_a") == soft3d::S3D_OK);
+    sword.LoadAnimations(data, 1);
+    sword.SetType(1);
+    fixture.engine.GetCamera().SetLookAt({}, {0, 0, -soft3d::fixedOne},
+                                         {0, soft3d::fixedOne, 0});
+    sword.SetPosition({0, 0, -0x20000});
+    sword.Update();
+    sword.GetObject()->SetRenderMode(soft3d::ObjectRenderMode::SecondaryStreams);
+    sword.GetObject()->SetFrustumCulled(true);
+    soft3d::RenderQueues queues;
+    sword.SubmitRenderables(queues);
+    CHECK(!sword.GetObject()->IsFrustumCulled());
+    CHECK(queues.GetCount(3) == 1 && queues.GetCount(2) == 1);
+    queues.Clear();
+    sword.GetObject()->SetRenderMode(soft3d::ObjectRenderMode::Normal);
+    sword.SetPosition({0, 0, 0x40000000});
+    sword.Update();
+    sword.SubmitRenderables(queues);
+    CHECK(queues.GetCount(3) == 0 && queues.GetCount(2) == 0);
+
+    sword.SetPosition({0x100000, 0, 0});
+    sword.SetAnimation(3, 1, false);
+    const auto& morphs = sword.GetObject()->GetAnimation()->GetMorphs();
+    CHECK(morphs.size() >= 2);
+    sword.BeginHitWindow();
+    for (int index = 0; index < 6; ++index) {
+        const std::size_t morph = static_cast<std::size_t>(index) % morphs.size();
+        sword.GetObject()->SetAnimationTime(morphs[morph].time);
+        sword.Update();
+        CHECK(sword.GetHitHistoryIndex() == std::min(index, 3));
+    }
+    sword.SetHitActive(false);
+    for (int expected = 2; expected >= -2; --expected) {
+        sword.Update();
+        CHECK(sword.GetHitHistoryIndex() == std::max(expected, -1));
+        CHECK(sword.GetHitBounds().minimum.x > sword.GetHitBounds().maximum.x);
+    }
+    sword.Reset();
+    CHECK(sword.GetHitHistoryIndex() == 0);
+
+    game::Sword missing(fixture.scene->GetResources(), &fixture.engine.GetRenderer());
+    CHECK(missing.LoadModel(1, u"p11_missing_weapon") == soft3d::S3D_FILE);
+    missing.SetType(1);
+    CHECK(missing.GetObject() != nullptr && missing.GetObject()->GetModel() == nullptr);
+}
+
+void TestDamageAndResetBoundaries()
+{
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        auto* player = fixture.scene->GetPlayer();
+        CHECK(player->GetSelectedItemSlot() == -1 && player->GetSelectedNoteSlot() == -1);
+        player->AddItem(2, true);
+        player->AddItem(1001, false);
+        CHECK(player->GetSelectedItemSlot() == 0 && player->GetSelectedNoteSlot() == 0);
+        player->ResetAll(fixture.scene->GetUnitManager()->GetData());
+        CHECK(player->GetSelectedItemSlot() == 0 && player->GetSelectedNoteSlot() == 0);
+
+        player->Damage(0);
+        CHECK(player->GetHealth() == 100 && player->GetCurrentStateId() == game::PlayerStand);
+        player->DamageFrom(nullptr);
+        CHECK(player->GetHealth() == 100 && player->GetCurrentStateId() == game::PlayerStand);
+        player->AddItem(1, false);
+        player->AddItem(2, false);
+        player->AddItem(1001, false);
+        player->Reset(fixture.scene->GetUnitManager()->GetData());
+        CHECK(player->HasItem(1) && !player->HasItem(2) && player->HasItem(1001));
+        TestEnemy enemy;
+        player->SetYoung(true);
+        player->DamageFrom(&enemy);
+        CHECK(player->GetHealth() == 93);
+        player->SetYoung(false);
+
+        CHECK(!player->NavigateTo({0x20000, 0, 0}, soft3d::fixedOne));
+        CHECK(player->NavigateTo({0x100, 0, 0}, 1));
+        CHECK(player->GetPosition().x == 0x100);
+        player->Reset(fixture.scene->GetUnitManager()->GetData());
+        auto* camera = fixture.scene->GetCameraController();
+        camera->SetMode(game::CameraController::FixedMode, {}, {0, 0, -soft3d::fixedOne},
+                        0, nullptr, 0, true, 0);
+        fixture.engine.GetControlMap().SetBinding(1, static_cast<uint32_t>(soft3d::Key::Up));
+        fixture.engine.GetInput().KeyDown(soft3d::Key::Up);
+        player->GetState(game::PlayerStand)->Update(player);
+        CHECK(player->GetVelocity().x != 0 || player->GetVelocity().z != 0);
+    }
+    {
+        GameFixture fixture;
+        auto* player = fixture.scene->GetPlayer();
+        TestPushable pushable(fixture.scene->GetResources(), &fixture.engine.GetRenderer());
+        CHECK(pushable.LoadObjects(u"r_ken_a", nullptr, 1) == soft3d::S3D_OK);
+        player->StartPush(&pushable);
+        player->DamageHurt2();
+        player->SetNavigationEnabled(true);
+        player->Update();
+        CHECK(player->IsPushing());
+    }
+}
+
+void TestAttackRangeAndTargetFiltering()
+{
+    GameFixture fixture;
+    fixture.engine.StartNewGame();
+    auto* player = fixture.scene->GetPlayer();
+    auto* manager = fixture.scene->GetUnitManager();
+    player->PrepareWeapon(manager->GetData(), 3);
+    player->SetWeapon(3);
+    TestEnemy enemy;
+    enemy.SetPosition({0x10000, 0, 0x10000});
+    enemy.distance = 0x1000000;
+    manager->AddUnit(&enemy, 0);
+    player->SetForward({0, 0, soft3d::fixedOne});
+    fixture.engine.GetControlMap().SetBinding(5, static_cast<uint32_t>(soft3d::Key::Accept));
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Accept);
+    player->StartHeavyAttack();
+    player->Update();
+    CHECK(player->GetAttackPhase() == 0);
+    CHECK(player->GetForward().x != 0);
+
+    player->ChangeState(game::PlayerStand);
+    player->SetForward({0, 0, soft3d::fixedOne});
+    player->AddGunExperience(50);
+    player->StartLightAttack();
+    CHECK(player->GetForward().x == 0);
+
+    player->ChangeState(game::PlayerStand);
+    player->PrepareWeapon(manager->GetData(), 2);
+    player->SetWeapon(2);
+    player->ChangeState(game::PlayerAttackB2);
+    CHECK(player->GetAttackPhase() == 2);
+    player->Update();
+    CHECK(player->GetAttackDamage(&enemy) == 50);
+
+    player->ChangeState(game::PlayerStand);
+    player->PrepareWeapon(manager->GetData(), 3);
+    player->SetWeapon(3);
+    enemy.attackable = false;
+    enemy.removed = false;
+    enemy.SetPosition(player->GetPosition());
+    enemy.distance = 1;
+    player->StartHeavyAttack();
+    FinishAnimation(player);
+    player->Update();
+    CHECK(player->GetCurrentStateId() == game::PlayerAttackC2);
+    auto bounds = player->GetLocalBounds();
+    bounds.minimum.x = 0x1000000;
+    player->SetLocalBounds(bounds);
+    player->UpdateGunTargets();
+    CHECK(player->GetAttackDamage(&enemy) == 40);
+    manager->RemoveUnit(&enemy, 0, false);
+}
+
+void TestNativeQteKeySelection()
+{
+    GameFixture fixture;
+    fixture.engine.StartNewGame();
+    auto* player = fixture.scene->GetPlayer();
+    auto* manager = fixture.scene->GetUnitManager();
+    manager->SetRandomSeed(0);
+    player->BeginQTE(1, 10, 1);
+    player->Update();
+    CHECK(player->GetQteKey() == 1);
+    player->ChangeState(game::PlayerStand);
+    manager->SetRandomSeed(0x12345678);
+    player->BeginQTE(1, 10, 1);
+    player->Update();
+    CHECK(player->GetQteKey() == 4);
+}
+
 void TestEngineInputAndFrames()
 {
     GameFixture fixture;
@@ -677,7 +934,7 @@ void TestEngineInputAndFrames()
     CHECK(run == 0x43ce512dU);
     CHECK(attack == 0x4293f1ddU);
     CHECK(hurt == 0xcf566fe5U);
-    CHECK(qte == 0xdcd8edc5U);
+    CHECK(qte == 0x73bbc745U);
 
     auto& controls = fixture.engine.GetControlMap();
     auto& input = fixture.engine.GetInput();
@@ -710,6 +967,207 @@ void TestEngineInputAndFrames()
     CHECK(player->GetCurrentStateId() == game::PlayerStand);
 }
 
+void TestHealthPackSnapshotPersistence()
+{
+    GameFixture fixture;
+    fixture.engine.StartNewGame();
+    auto* player = fixture.scene->GetPlayer();
+    auto* manager = fixture.scene->GetUnitManager();
+    player->AddItem(1, false);
+    player->SnapshotDayState();
+    player->Damage(50);
+    CHECK(player->UseItem(0) == 1);
+    CHECK(player->GetHealthPackCount() == 0);
+    soft3d::OutputDataStream output;
+    player->SaveState(output);
+    const std::vector<uint8_t> saved(output.GetData(), output.GetData() + output.GetSize() + 1);
+
+    player->AddItem(1, false);
+    player->AddItem(1, false);
+    CHECK(player->GetHealthPackCount() == 2);
+    player->ResetAll(manager->GetData());
+    CHECK(player->GetHealthPackCount() == 2);
+    soft3d::InputDataStream input(saved.data(), static_cast<int32_t>(saved.size()));
+    player->LoadState(input);
+    CHECK(!input.HasError());
+    CHECK(player->GetHealthPackCount() == 2);
+    player->RestoreDayState();
+    CHECK(player->GetHealthPackCount() == 1);
+    fixture.engine.StartNewGame();
+    CHECK(player->GetHealthPackCount() == 0);
+}
+
+void TestNativeWrappingArithmetic()
+{
+    GameFixture fixture;
+    fixture.engine.StartNewGame();
+    auto* player = fixture.scene->GetPlayer();
+    player->AddItem(1, false);
+
+    soft3d::OutputDataStream visual;
+    player->VisUnit::SaveState(visual);
+    soft3d::OutputDataStream output;
+    player->SaveState(output);
+    std::vector<uint8_t> saved(output.GetData(), output.GetData() + output.GetSize() + 1);
+    const std::size_t healthOffset = static_cast<std::size_t>(visual.GetSize() + 4);
+    CHECK(healthOffset + 4 <= saved.size());
+    auto loadHealth = [&](int32_t health) {
+        const uint32_t bits = static_cast<uint32_t>(health);
+        for (std::size_t index = 0; index < 4; ++index) {
+            saved[healthOffset + index] = static_cast<uint8_t>(bits >> ((3 - index) * 8));
+        }
+        soft3d::InputDataStream input(saved.data(), static_cast<int32_t>(saved.size()));
+        player->LoadState(input);
+        CHECK(!input.HasError());
+        CHECK(player->GetHealth() == health);
+    };
+
+    loadHealth(INT32_MAX);
+    fixture.Execute(132, {Argument::Short(1)});
+    CHECK(player->GetHealth() == 0 && player->IsDead());
+
+    loadHealth(INT32_MIN);
+    player->DamageHurt2();
+    CHECK(player->GetHealth() == INT32_MAX - 29 && !player->IsDead());
+    player->Update();
+    CHECK(player->GetCurrentStateId() == game::PlayerHurt2);
+
+    TestEnemy enemy;
+    loadHealth(INT32_MIN);
+    player->DamageHurt3(&enemy, 0x8000);
+    CHECK(player->GetHealth() == INT32_MAX - 6 && !player->IsDead());
+
+    loadHealth(INT32_MAX - 10);
+    player->RestoreHeaderStatistics(INT32_MAX, 0, 0, 0);
+    CHECK(player->UseItem(0) == 1);
+    CHECK(player->GetHealth() == INT32_MIN + 39);
+    CHECK(player->GetItemUseCount() == INT32_MIN);
+    CHECK(player->GetHealthPackCount() == 0 && !player->HasItem(1));
+
+    player->AddGunExperience(INT32_MAX);
+    CHECK(player->GetGunExperience() == INT32_MAX && player->GetGunLevel() == 2);
+    player->AddGunExperience(1);
+    CHECK(player->GetGunExperience() == INT32_MIN && player->GetGunLevel() == 2);
+
+    player->RestoreHeaderStatistics(0, INT32_MAX, INT32_MAX, INT32_MAX);
+    player->NotifyEnemyKilled(0);
+    CHECK(player->GetKillCount() == INT32_MIN);
+    loadHealth(1);
+    player->Damage(1000);
+    CHECK(player->GetDeathCount() == INT32_MIN);
+    for (int frame = 0; frame < 16; ++frame) player->Update();
+    CHECK(player->GetPlayTime() == INT32_MIN);
+}
+
+void TestNativeInterruptionPriority()
+{
+    static constexpr int deathInterrupts[] = {
+        game::PlayerStand, game::PlayerRun,
+        game::PlayerAttackA1, game::PlayerAttackA2, game::PlayerAttackA3,
+        game::PlayerAttackB1, game::PlayerAttackB2, game::PlayerAttackB3,
+        game::PlayerAttackC1, game::PlayerAttackC2, game::PlayerAttackC3,
+        game::PlayerHurt, game::PlayerHurt4, game::PlayerQTE,
+    };
+    static constexpr int noDeathInterrupt[] = {
+        game::PlayerHurt2, game::PlayerHurt3, game::PlayerPush, game::PlayerHide, game::PlayerFPS,
+    };
+    GameFixture fixture;
+    TestPushable pushable(fixture.scene->GetResources(), &fixture.engine.GetRenderer());
+    CHECK(pushable.LoadObjects(u"r_ken_a", nullptr, 1) == soft3d::S3D_OK);
+    auto runDeathCase = [&](int state, bool interrupted) {
+        fixture.engine.StartNewGame();
+        auto* player = fixture.scene->GetPlayer();
+        if (state == game::PlayerHurt3) {
+            player->LoadSpecialAnimations(fixture.scene->GetUnitManager()->GetData(), false);
+        }
+        if (state == game::PlayerPush) {
+            player->StartPush(&pushable);
+        } else {
+            player->ChangeState(state);
+        }
+        player->Damage(1000);
+        auto* next = player->GetState(state)->Update(player);
+        CHECK(next == (interrupted ? player->GetState(game::PlayerDie) : nullptr));
+    };
+    for (int state : deathInterrupts) runDeathCase(state, true);
+    for (int state : noDeathInterrupt) runDeathCase(state, false);
+
+    fixture.engine.StartNewGame();
+    auto* player = fixture.scene->GetPlayer();
+    player->LoadSpecialAnimations(fixture.scene->GetUnitManager()->GetData(), false);
+    TestEnemy enemy;
+    player->DamageFrom(&enemy);
+    player->DamageHurt2();
+    player->DamageHurt3(&enemy, 0x8000);
+    player->RequestHurt4();
+    CHECK(player->CommonTransition() == player->GetState(game::PlayerHurt));
+    player->ChangeState(game::PlayerHurt);
+    player->ChangeState(game::PlayerStand);
+    CHECK(player->CommonTransition() == player->GetState(game::PlayerHurt2));
+    player->ChangeState(game::PlayerHurt2);
+    player->ChangeState(game::PlayerStand);
+    CHECK(player->CommonTransition() == player->GetState(game::PlayerHurt3));
+    player->ChangeState(game::PlayerHurt3);
+    player->ChangeState(game::PlayerStand);
+    CHECK(player->CommonTransition() == player->GetState(game::PlayerHurt4));
+    player->ChangeState(game::PlayerHurt4);
+    player->ChangeState(game::PlayerStand);
+    CHECK(player->CommonTransition() == nullptr);
+    player->Damage(1000);
+    player->DamageFrom(&enemy);
+    CHECK(player->CommonTransition() == player->GetState(game::PlayerDie));
+}
+
+void TestMaterialAndAnimationOverrides()
+{
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        auto* player = fixture.scene->GetPlayer();
+        auto* resources = fixture.scene->GetResources();
+        auto expected = [resources](const char16_t* name) {
+            return dynamic_cast<soft3d::TextureRes*>(resources->GetResource(
+                soft3d::ResourceTexture, 2, name))->GetTexture();
+        };
+        auto check = [player](const soft3d::Texture* texture) {
+            for (std::size_t index = 0; index < player->GetObjectCount(); ++index) {
+                CHECK(player->GetObject(index)->GetMaterialTexture(0) == texture);
+            }
+        };
+        soft3d::VisUnit* visual = player;
+        fixture.scene->SetEventFlag(1000);
+        CHECK(visual->LoadMaterials() == soft3d::S3D_OK);
+        check(expected(u"dj_ken_ab"));
+        fixture.scene->SetEventFlag(1001);
+        CHECK(visual->LoadMaterials() == soft3d::S3D_OK);
+        check(expected(u"dj_ken_ab"));
+        fixture.scene->ClearEventFlags();
+        fixture.scene->SetEventFlag(1001);
+        CHECK(visual->LoadMaterials() == soft3d::S3D_OK);
+        check(expected(u"dj_ken_ac"));
+        player->SetYoung(true);
+        const soft3d::Texture* before = player->GetObject(0)->GetMaterialTexture(0);
+        CHECK(visual->LoadMaterials() == soft3d::S3D_OK);
+        CHECK(player->GetObject(0)->GetMaterialTexture(0) == before);
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        auto* player = fixture.scene->GetPlayer();
+        player->PrepareWeapon(fixture.scene->GetUnitManager()->GetData(), 3);
+        player->SetWeapon(3);
+        player->AddGunExperience(100);
+        player->EnableShadow(false);
+        player->GetShadowObject()->SetAnimationSpeed(300);
+        player->StartHeavyAttack();
+        CHECK(player->GetObject(0)->GetAnimationSpeed() == 0x1c2);
+        CHECK(player->GetShadowObject()->GetAnimationSpeed() == 300);
+        player->EnableShadow(true);
+        player->ChangeState(game::PlayerAttackC3);
+        CHECK(player->GetShadowObject()->GetAnimationSpeed() == 0x1c2);
+    }
+}
+
 } // namespace
 
 int main()
@@ -719,9 +1177,18 @@ int main()
         TestAttackChainsAndDamage();
         TestHurtDeathQteHideAndPush();
         TestInventoryAndPersistence();
+        TestHealthPackSnapshotPersistence();
+        TestNativeWrappingArithmetic();
         TestPlayerCommands();
         TestPushDetection();
         TestRecoveredPlayerApis();
+        TestSpecialAnimationPaths();
+        TestSwordConstructionAndCulling();
+        TestDamageAndResetBoundaries();
+        TestAttackRangeAndTargetFiltering();
+        TestNativeQteKeySelection();
+        TestNativeInterruptionPriority();
+        TestMaterialAndAnimationOverrides();
         TestEngineInputAndFrames();
         std::cout << "game player tests passed\n";
         return 0;

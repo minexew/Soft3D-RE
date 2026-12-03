@@ -70,6 +70,9 @@ void Player::LoadWeaponAnimations(const GameData& data, int type)
             resourceManager->GetResource(soft3d::ResourceAnimation, 2,
                                          data.GetAnimationName(name)));
     }
+    if (type == 3 || type == 4) {
+        gunFire.LoadTextures(resourceManager);
+    }
 }
 
 void Player::PrepareWeapon(const GameData& data, int type)
@@ -80,12 +83,10 @@ void Player::PrepareWeapon(const GameData& data, int type)
     if (type < 1 || type > 4) {
         return;
     }
-    sword->LoadModel(type, modelNames[type]);
-    sword->LoadAnimations(data, type);
-    LoadWeaponAnimations(data, type);
-    if (type == 3 || type == 4) {
-        gunFire.LoadTextures(resourceManager);
+    if (sword->LoadModel(type, modelNames[type]) == soft3d::S3D_OK) {
+        sword->LoadAnimations(data, type);
     }
+    LoadWeaponAnimations(data, type);
 }
 
 void Player::LoadBullyQteAnimations(const GameData& data)
@@ -109,14 +110,21 @@ void Player::LoadSpecialAnimations(const GameData& data, bool alternate)
     };
     animations[0][12] = load(34);
     if (!alternate) {
-        animations[3][12] = load(36);
+        animations[3][12] = load(34);
         sword->LoadQteAnimations(data, 3, false);
-        sword->UseStandForSpecial(3);
     } else {
-        animations[4][12] = load(36);
+        animations[4][12] = load(40);
         sword->LoadQteAnimations(data, 4, true);
-        sword->UseStandForSpecial(4);
     }
+}
+
+void Player::SelectSpecialAnimation(const GameData& data, bool alternate)
+{
+    const int type = alternate ? 4 : 3;
+    animations[static_cast<std::size_t>(type)][12] =
+        dynamic_cast<const soft3d::Animation*>(resourceManager->GetResource(
+            soft3d::ResourceAnimation, 3, data.GetAnimationName(36)));
+    sword->UseStandForSpecial(type);
 }
 
 const soft3d::Animation* Player::GetActionAnimation(int type, int action) const
@@ -132,11 +140,12 @@ void Player::LoadAdultModel(bool snap)
     LoadObjects(u"r_ken_a", nullptr, 1);
     LoadAlternateObject(u"r_ken_shadow_a");
     EnableShadow(true);
-    LoadMaterials();
-    const int outfit = scene->GetNewGameOptions().outfit;
-    if (outfit == 1 || outfit == 2) {
+    VisUnit::LoadMaterials();
+    const char16_t* replacement = scene->GetEventFlag(1000) ? u"dj_ken_ab"
+        : scene->GetEventFlag(1001) ? u"dj_ken_ac" : nullptr;
+    if (replacement != nullptr) {
         for (std::size_t index = 0; index < GetObjectCount(); ++index) {
-            GetObject(index)->LoadTextureOverride(0, outfit == 1 ? u"dj_ken_ab" : u"dj_ken_ac", 2);
+            (void)GetObject(index)->LoadTextureOverride(0, replacement, 2);
         }
     }
     animations[0][0] = defaultStand;
@@ -154,12 +163,28 @@ void Player::LoadAdultModel(bool snap)
     }
 }
 
+soft3d::result Player::LoadMaterials(const char16_t* directory)
+{
+    const soft3d::result status = VisUnit::LoadMaterials(directory);
+    if (status != soft3d::S3D_OK || young != 0) {
+        return status;
+    }
+    const char16_t* replacement = scene->GetEventFlag(1000) ? u"dj_ken_ab"
+        : scene->GetEventFlag(1001) ? u"dj_ken_ac" : nullptr;
+    if (replacement != nullptr) {
+        for (std::size_t index = 0; index < GetObjectCount(); ++index) {
+            (void)GetObject(index)->LoadTextureOverride(0, replacement, 2);
+        }
+    }
+    return soft3d::S3D_OK;
+}
+
 void Player::LoadYoungModel()
 {
     LoadObjects(u"r_xiaoken_a", nullptr, 1);
     LoadAlternateObject(u"r_xiaoken_shadow_a");
     EnableShadow(true);
-    LoadMaterials();
+    VisUnit::LoadMaterials();
     animations[0][0] = defaultStand;
     animations[0][1] = defaultRun;
     animations[0][11] = defaultHurt2;
@@ -187,7 +212,6 @@ void Player::ResetAll(const GameData& data)
     notes.fill(0);
     notesDayStart.fill(0);
     healthPackDayStart = 0;
-    scene->GetUnitManager()->SetHealthPackCount(0);
     itemUseCount = 0;
     itemTriggerCount = 0;
     killCount = 0;
@@ -195,7 +219,6 @@ void Player::ResetAll(const GameData& data)
     savedKillCount = 0;
     playTime = 0;
     deathCount = 0;
-    selectedNote = 0;
     Reset(data);
 }
 
@@ -204,6 +227,7 @@ void Player::Reset(const GameData& data)
     (void)data;
     sword->SetType(0);
     LoadAdultModel(false);
+    navigating = 0;
     position = {};
     SetDirection({0, 0, soft3d::fixedOne});
     maxHealth = 100;
@@ -221,10 +245,11 @@ void Player::Reset(const GameData& data)
     autoTarget = nullptr;
     externalVelocity = {};
     usedItem = 0;
+    for (int slot = 1; slot < 9; ++slot) {
+        inventory[static_cast<std::size_t>(slot)] = 0;
+    }
     sword->Reset();
     frameCounter = 0;
-    selectedNote = -1;
-    selectedItem = 1;
     qteResult = -1;
     hideReturnFPS = 0;
     hidden = 0;
@@ -316,12 +341,12 @@ void Player::SetOrbitRotationEnabled(bool enabled)
     scene->GetCameraController()->SetOrbitRotationEnabled(enabled);
 }
 
-bool Player::NavigateTo(const soft3d::Vec3& target, soft3d::Fixed radius)
+bool Player::NavigateTo(const soft3d::Vec3& target, soft3d::Fixed)
 {
     if (navigating == 0) {
         navigating = 1;
     }
-    const bool reached = Creature::NavigateTo(target, radius == 0 ? GetNavigationSpeed() : radius);
+    const bool reached = Creature::NavigateTo(target, GetNavigationSpeed());
     if (reached) {
         navigating = 0;
     }
@@ -508,7 +533,8 @@ void Player::SelectAttackTarget()
     if (deathState != 0 || scene->GetUnitManager() == nullptr) {
         return;
     }
-    attackRange = GetWeapon() < 3 || gunLevel == 0 ? 0xf0000 : static_cast<soft3d::Fixed>(0x270f0000);
+    attackRange = GetWeapon() > 2 && gunAttackActive != 0
+        ? static_cast<soft3d::Fixed>(0x270f0000) : static_cast<soft3d::Fixed>(0xf0000);
     autoTarget = nullptr;
     soft3d::Fixed nearest = static_cast<soft3d::Fixed>(0x7fff0000);
     for (soft3d::GameUnit* unit = scene->GetUnitManager()->GetFirstUnit(0); unit != nullptr;
@@ -545,17 +571,16 @@ void Player::Update()
     if (usedItemHealing != 0) {
         health = maxHealth;
     }
-    ++frameCounter;
+    frameCounter = soft3d::AddFixed(frameCounter, 1);
     if (frameCounter == 16) {
         frameCounter = 0;
-        ++playTime;
+        playTime = soft3d::AddFixed(playTime, 1);
     }
     if (deathState == 0 && IsNavigationEnabled()) {
         SetVelocity({});
         if (IsShadowEnabled()) {
             UpdateShadow();
         }
-        pushing = 0;
         itemTriggerCount = 0;
         return;
     }
@@ -622,7 +647,7 @@ void Player::UpdateGunTargets()
     for (soft3d::GameUnit* unit = scene->GetUnitManager()->GetFirstUnit(0); unit != nullptr;
          unit = unit->GetNextUnit()) {
         auto* combat = dynamic_cast<CombatTarget*>(unit);
-        if (combat == nullptr || !combat->IsAttackable() || !SelectGunTarget(unit)) {
+        if (combat == nullptr || combat->IsRemoved() || !SelectGunTarget(unit)) {
             continue;
         }
         if (gunTargets[0] == nullptr) {
@@ -720,7 +745,7 @@ int32_t Player::GetAttackDamage(soft3d::GameUnit* target)
         int32_t damage = 0;
         for (int index = 0; index < 2; ++index) {
             if (gunTargets[index] == target) {
-                damage += GetGunDamage(index, target);
+                damage = soft3d::AddFixed(damage, GetGunDamage(index, target));
             }
         }
         return damage;
@@ -768,7 +793,7 @@ void Player::SetHealth(int32_t value)
 
 void Player::AddHealth(int32_t value)
 {
-    health += value;
+    health = soft3d::AddFixed(health, value);
     health = std::clamp(health, 0, maxHealth);
     if (health == 0) {
         deathState = 1;
@@ -806,13 +831,13 @@ void Player::StartAttack(bool heavy) { EnterState(heavy ? PlayerAttackC1 : Playe
 
 void Player::NotifyEnemyKilled(int32_t gunExperience)
 {
-    ++killCount;
+    killCount = soft3d::AddFixed(killCount, 1);
     AddGunExperience(gunExperience);
 }
 
 void Player::DamageFrom(soft3d::GameUnit* source)
 {
-    if (young != 0 || usedItemHealing != 0) {
+    if (usedItemHealing != 0) {
         return;
     }
     attacker = source;
@@ -825,13 +850,16 @@ void Player::Damage(int32_t amount)
         return;
     }
     if (amount < 1) {
+        if (attacker == nullptr) {
+            return;
+        }
         const auto* source = dynamic_cast<const CombatTarget*>(attacker);
         amount = source != nullptr ? source->GetAttackPower() : 1;
         amount = std::max(amount, 1);
     }
-    health -= amount;
+    health = soft3d::SubtractFixed(health, amount);
     if (health < 1) {
-        ++deathCount;
+        deathCount = soft3d::AddFixed(deathCount, 1);
         deathState = 1;
     } else {
         hurtRequest = 1;
@@ -843,9 +871,9 @@ void Player::DamageHurt2()
     if (deathState != 0 || hurt2Request != 0) {
         return;
     }
-    health -= 30;
+    health = soft3d::SubtractFixed(health, 30);
     if (health < 1) {
-        ++deathCount;
+        deathCount = soft3d::AddFixed(deathCount, 1);
         hurt2Request = 1;
         deathState = 1;
     } else {
@@ -861,9 +889,9 @@ void Player::DamageHurt3(soft3d::GameUnit* source, soft3d::Fixed speed)
     attacker = source;
     const auto* combat = dynamic_cast<const CombatTarget*>(source);
     const int32_t amount = std::max(combat != nullptr ? combat->GetAttackPower() : 1, 1);
-    health -= amount;
+    health = soft3d::SubtractFixed(health, amount);
     if (health < 1) {
-        ++deathCount;
+        deathCount = soft3d::AddFixed(deathCount, 1);
         hurt3Request = 1;
         deathState = 1;
     } else {
@@ -939,7 +967,7 @@ void Player::AddGunExperience(int32_t amount)
     if (scene->GetEventFlag(1002)) {
         return;
     }
-    gunExperience += amount;
+    gunExperience = soft3d::AddFixed(gunExperience, amount);
     if (gunLevel == 2) {
         return;
     }
@@ -984,7 +1012,8 @@ void Player::AddItem(int32_t itemId, bool playSound)
             unlocks.models[static_cast<std::size_t>(itemId)] = 1;
         }
         if (itemId == 1) {
-            scene->GetUnitManager()->SetHealthPackCount(GetHealthPackCount() + 1);
+            scene->GetUnitManager()->SetHealthPackCount(
+                soft3d::AddFixed(GetHealthPackCount(), 1));
             if (playSound) {
                 selectedItem = 0;
             }
@@ -1068,9 +1097,10 @@ int32_t Player::UseItem(int32_t slot)
         if (health == maxHealth) {
             return 0;
         }
-        ++itemUseCount;
-        health = std::min(health + (maxHealth >> 1), maxHealth);
-        scene->GetUnitManager()->SetHealthPackCount(GetHealthPackCount() - 1);
+        itemUseCount = soft3d::AddFixed(itemUseCount, 1);
+        health = std::min(soft3d::AddFixed(health, maxHealth >> 1), maxHealth);
+        scene->GetUnitManager()->SetHealthPackCount(
+            soft3d::SubtractFixed(GetHealthPackCount(), 1));
         if (GetHealthPackCount() < 1) {
             inventory[slot] = 0;
             CompactInventory();
@@ -1155,12 +1185,7 @@ void Player::SetAnimationPaused(bool paused)
 
 void Player::SetAnimationSpeed(int32_t speed)
 {
-    for (std::size_t index = 0; index < GetObjectCount(); ++index) {
-        GetObject(index)->SetAnimationSpeed(speed);
-    }
-    if (shadowObject != nullptr) {
-        shadowObject->SetAnimationSpeed(speed);
-    }
+    VisUnit::SetAnimationSpeed(speed);
 }
 
 int32_t Player::GetAnimationTime() const
@@ -1198,7 +1223,7 @@ void Player::SaveState(soft3d::OutputStream& stream) const
     stream.WriteInt32(fpsActive);
     for (int32_t value : inventory) stream.WriteInt32(value);
     for (int32_t value : inventoryDayStart) stream.WriteInt32(value);
-    stream.WriteInt32(GetHealthPackCount());
+    stream.WriteInt32(healthPackDayStart);
     for (int32_t value : notes) stream.WriteInt32(value);
     for (int32_t value : notesDayStart) stream.WriteInt32(value);
 }
@@ -1226,7 +1251,7 @@ void Player::LoadState(soft3d::InputStream& stream)
     for (int32_t& item : inventory) stream.ReadInt32(item);
     for (int32_t& item : inventoryDayStart) stream.ReadInt32(item);
     stream.ReadInt32(value);
-    scene->GetUnitManager()->SetHealthPackCount(value);
+    healthPackDayStart = value;
     for (int32_t& note : notes) stream.ReadInt32(note);
     for (int32_t& note : notesDayStart) stream.ReadInt32(note);
     StateMachine<Player>::Reset(this);

@@ -102,6 +102,14 @@ Point, segment, and bounds queries at `0x000721b8`–`0x00072260` reject states 
 Submission skips only state 17. Enemy collision queries additionally append the player to the
 unit-query result when their bounds overlap.
 
+`Enemy_Damage` subtracts health with wrapping 32-bit `rsb` semantics at `0x00075320`, then uses a
+signed `health <= 0` death test. For example, health 50 minus `INT32_MIN` becomes `INT32_MIN + 50`
+and dies. The inline overrides in Victor (`0x00012744`), Lord (`0x0001c954`), BullyDay3
+(`0x0008d29c`), BullyDay5 (`0x000248a4`), Lamper (`0x00090ac4`), and Weed (`0x00091680`) use the
+same wrapping subtraction before their respective branches. Portable code expresses these
+operations through the wrapping fixed-point helpers to avoid host undefined behavior without
+changing ordinary results.
+
 ## State machine and perception
 
 The common state values are:

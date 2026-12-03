@@ -647,7 +647,7 @@ bool BullyDay3::ReceivePlayerAttack()
         return false;
     }
     StopSound();
-    health -= damage;
+    health = soft3d::SubtractFixed(health, damage);
     blood.Trigger(soft3d::Subtract(position, soft3d::Scale(GetForward(), 0x30000)),
                   player->GetSword()->GetHitVelocity(), static_cast<MyGameUnitMgr*>(unitManager));
     stateTime = 0;
@@ -1037,7 +1037,7 @@ void BullyDay5::Spawn(const soft3d::Vec3& value)
     saw->SetPosition(value);
     StopMotion();
     if (player != nullptr) {
-        player->LoadSpecialAnimations(data, player->GetScene()->GetEventFlag(1002));
+        player->SelectSpecialAnimation(data, player->GetScene()->GetEventFlag(1002));
     }
     stateTime = 16;
     slamCooldown = 220;
@@ -1213,7 +1213,7 @@ bool BullyDay5::ReceivePlayerAttack()
         return false;
     }
     StopSound();
-    health -= damage;
+    health = soft3d::SubtractFixed(health, damage);
     if (health < 1) {
         EndThrow(true);
         Die();

@@ -128,7 +128,7 @@ bool Victor::ReceivePlayerAttack()
         return false;
     }
     StopSound();
-    health -= damage;
+    health = soft3d::SubtractFixed(health, damage);
     if (health < 1) {
         Die();
         return true;

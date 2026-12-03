@@ -408,7 +408,7 @@ bool Lamper::ReceivePlayerAttack()
         return false;
     }
     VisUnit::StopSound();
-    health -= damage;
+    health = soft3d::SubtractFixed(health, damage);
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
     physicsFlags &= ~soft3d::PhysicUseMoveSlide;
@@ -469,7 +469,7 @@ bool Weed::ReceivePlayerAttack()
         return false;
     }
     VisUnit::StopSound();
-    health -= damage;
+    health = soft3d::SubtractFixed(health, damage);
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
     physicsFlags &= ~soft3d::PhysicUseMoveSlide;

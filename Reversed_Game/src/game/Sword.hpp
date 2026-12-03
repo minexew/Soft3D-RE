@@ -61,7 +61,7 @@ private:
     soft3d::Vec3 previousFirst;
     soft3d::Vec3 hitVelocity;
     int16_t hitActive = 0;
-    int16_t hitHistoryIndex = 0;
+    int16_t hitHistoryIndex = -1;
     int type = 0;
     bool animationFinished = false;
 };

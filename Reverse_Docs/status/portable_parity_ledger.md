@@ -503,7 +503,7 @@ candidate causes, not claimed closure.
 
 | Scope ID | Portable files/symbols | Native starting points | Existing test baseline | Matrix state |
 |---|---|---|---|---|
-| P11 | `Player.*`, `PlayerStates.*`, `Sword.*`; all 20 states, combat/QTE/hide/FPS/push, inventory and commands | `../game/symbian3rd_player.md`, `../game/game_object_inventory.md` | `game_player`, `game_ui`, real map-2008 frames | pending |
+| P11 | `Player.*`, `PlayerStates.*`, `Sword.*`; all 20 states, combat/QTE/hide/FPS/push, inventory and commands | `../game/symbian3rd_player.md`, `../game/game_object_inventory.md` | `game_player`, `game_ui`, real map-2008 frames | session-11 instruction audit complete: all states/functions grouped below; weapon-4 heavy-attack stack value remains UNVERIFIED; no human-playthrough claim |
 | P12 | `Enemy.*` common AI/death/combat/blood/persistence; `MyGameUnitMgr.*` pools/spawn reuse | `../game/symbian3rd_enemy.md` | `game_enemy`, `soft3d_bsp_render`, real `einfo` encounters | pending |
 | P13 | `MaidBully.*`; all seven classes and every override | `../game/symbian3rd_maidbully.md` | `game_enemy`, real map/SST encounters | **priority audit for D2-B001**, then complete the Maid/Bully audit |
 | P14 | `SpecialEnemies.*`; Worm/Ghost/Lamper/Weed and RNG ordering | `../game/symbian3rd_specialenemies.md` | `game_enemy`, real native maps | pending |
@@ -1390,3 +1390,281 @@ English validation. Python suites passed **6/6 SOJ and 8/8 S3DTEX**. All variant
 clock-skew warnings and the pre-existing unused-function warning in `test_game_enemy.cpp` did not
 block them. These green suites are regression and scenario evidence, not a human-completability or
 whole-game behavioral-equivalence claim.
+
+
+## P11 — Player, Sword, and all player states (session 11, in progress)
+
+Audited source baseline: `16fd3b64e5c3c299d8305826a926b41877e8bcec`, plus the corrections below.
+This initial correction batch is not a claim that every P11 function has already been classified.
+Native listings were captured independently before consulting the current documents. The focused
+`game_player` and `game_triggers` suites pass after the corrections and new directed tests.
+
+### P11 initial correction evidence
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P11-A01 | `0x00027228`–`0x00027417`, `0x00027420`–`0x0002760f` Sword constructors | `Sword::Sword`, `src/game/Sword.*` | Both constructors store signed halfword history index -1 at `+0x6e`, clear active, create inverted bounds, and initialize four interleaved point pairs. | corrected | `TestSwordConstructionAndCulling` checks initial -1; both native bodies read independently. | `Sword_Reset` intentionally writes zero, so constructor/reset remain distinct. | Portable initializer changed 0 to -1. Native constructor plates/EOL/prototypes/tags read back. |
+| P11-A02 | `0x000287e4`–`0x000288bf` `Sword_SubmitRenderables` | `Sword::SubmitRenderables`, `src/game/Sword.cpp` | Calls `Object_UpdateFrustumVisibility` at `0x28810`, rejects nonzero culled byte, then computes signed sort depth and submits queues 3/2. | corrected | Secondary-stream refresh clears a forced cull and submits both; far normal geometry rejects both. | Object/frustum internals remain P19; this row verifies Sword's calls and gate. | Added refresh/cull before depth. Plate/EOL/tag saved/read back. |
+| P11-A03 | `0x000289c8`–`0x00028dcf` `Sword_UpdateHitBounds` | `Sword::UpdateHitBounds`, `src/game/Sword.cpp` | Changed first point computes normalized `(first-previous)*10`, expands current/history points, preincrements/clamps 3; inactive decrements/clamps -1. Native history is four interleaved `{first,second}` pairs at `+0xdc`, stride 24. | matches; DOC-WRONG for old layout | Existing real attack/hit paths plus constructor boundary. | Portable separate arrays preserve effective indexing/shifts; native null accesses are not claimed safe. | Created/read back `SwordHitHistoryEntry` (24 bytes) and `aHitHistory[4]` at `0xdc`; plate corrected. |
+| P11-A04 | Lord `0x0003b0b8`–`0x0003b1db`; Sword helper `0x000281e8`–`0x00028243` | `Player::LoadSpecialAnimations`, `Sword::LoadQteAnimations`, Lord caller | Lord always loads base action 12/name 34. Event clear: type-3 player action 12/name 34 and sword action 0/name 77. Event set: type-4 player action 12/name 40 and sword action 0/name 85 at `0x3b17c`. | corrected | `TestSpecialAnimationPaths` checks real resource identity for both branches and action slots. | Native helpers return zero; portable callers ignore the result. | Replaced the conflated names/slots and removed Lord's stand copy. Lord/Sword plates, EOLs, prototypes/tags read back. |
+| P11-A05 | BullyDay5 `0x0003b1dc`–`0x0003b2af`; caller `0x00023edc` | `Player::SelectSpecialAnimation`, BullyDay5 caller in `MaidBully.cpp` | Loads selected player type 3/4 action 12/name 36, copies existing sword action 0 to action 12, and never writes base-player action 12. | corrected | Both branches of `TestSpecialAnimationPaths`; base action 12 remains null in a fresh state. | Portable `LoadQteAnimations` groups native resource assignment but final effective slots are tested. | Added the separate portable selector and rerouted BullyDay5. Plates/EOL/prototype/tags read back. |
+| P11-B01 | `0x00033ff4`–`0x000340fb` `CAttackB2::Enter` | `CAttackB2::Enter` macro instantiation, `src/game/PlayerStates.cpp` | `str 2,[owner+0x7f8]` at `0x34020`; timer/counter and hit window match A2, but B2 sounds cover only types 1/2. | corrected | `TestAttackRangeAndTargetFiltering`: B2 phase 2 and type-2 damage 50, not phase-1 damage 20. | No native invalid weapon/type bounds are made safe by this finding. | Macro argument changed to phase 2; its phase-sensitive sound condition now also matches native B2. Plate/EOL/prototype/tags read back. |
+| P11-B02 | `0x00036158`–`0x00036477` `CQTE::Update`, key block `0x3621c`–`0x36248` | `CQTE::Update`, `src/game/PlayerStates.cpp` | Native sequence forms `(Random_Next()%1024)>>8` then +1. Wrong/correct click, mash timeout and death branches otherwise match. | corrected | Seed 0 -> draw 38/key 1; seed `0x12345678` -> draw 13289/key 4; real map-2008 QTE frame hash `0x73bbc745`. | Other four real-frame hashes remain unchanged. No extra RNG draw was introduced. | Replaced `%4+1`; replaced stale Ghidra plate and added exact EOL, prototype/tag readback. |
+| P11-B03 | `0x0003c08c`–`0x0003c163` `Player_Damage` | `Player::Damage`, `src/game/Player.cpp` | Nonpositive amount with null attacker branches directly to return at `0x3c0e0`; no fallback 1 is applied. Valid attacker ATK clamps to >=1 and health subtraction wraps. | corrected | `TestDamageAndResetBoundaries` checks `Damage(0)` and `DamageFrom(nullptr)` preserve 100 HP and stand. | Portable dynamic-cast fallback for a non-CombatTarget attacker remains a host safety boundary. | Added null-attacker return and wrapping subtraction. Plate/EOL/tags read back. |
+| P11-B04 | `0x0003b9c0`–`0x0003ba0b` `Player_DamageFrom` | `Player::DamageFrom`, `src/game/Player.cpp` | Only `usedItemHealing` suppresses damage; young flag is never read. Stores attacker then calls Damage(0). | corrected | Young Ken takes the test attacker's 7 damage, 100 -> 93; healing behavior remains covered by existing tests. | None for valid attacker input. | Removed invented young immunity. Plate/EOL/tag read back. |
+| P11-B05 | `0x0003ba0c`–`0x0003bd7f` `Player_SelectAttackTarget` | `Player::SelectAttackTarget`, `src/game/Player.cpp` | Extended range requires weapon>2 AND gunAttackActive!=0 at `0x3ba34`–`0x3ba50`, otherwise `0xf0000`; no gun-level read. Removed and dying targets are rejected. | corrected | Held C1 accepts a synthetic long-range target at level 0; level-1 A1 outside active gun attack rejects it. Real map geometry remains visible in the fixture. | Existing adjacent-stack special-weapon-4 branch remains separately unresolved at P09-A19. | Replaced gun-level gate; plate/EOL/prototype/tag read back. |
+| P11-B06 | `0x0003db24`–`0x0003dd1b` `Player_UpdateGunTargets`; `Enemy_IsRemoved` `0x000720e4` | `Player::UpdateGunTargets`, `CombatTarget`, `src/game/Player.*` | Gun refresh excludes only removed states 16/17; dying state 15 is not rejected. Melee uses the separate state-15 filter. | corrected | Dying/nonremoved target with controlled native adjacency bound receives level-1 gun damage 40; removed case remains filtered. | `CombatTarget::IsRemoved` is a portable adapter to the native enemy predicate, not a claimed extra native virtual slot. | Replaced `IsAttackable` only in gun refresh; melee unchanged. Native plate/EOL/prototype/tag read back. |
+| P11-B07 | Reset `0x00039084`–`0x000395d7`; ResetAll `0x00038f64`–`0x00038ffb`; constructors `0x0003867c`, `0x00038234` | `Player::Reset/ResetAll`, `src/game/Player.*` | Reset clears navigating `+0x6d0`; neither reset writes selections. Both constructors initialize selectedNote/selectedItem to -1. | corrected | New-game selections are -1; selections survive ResetAll; movement works after resetting an active navigation request. | Portable statistics initialization is not misrepresented as native ResetAll stores. | Removed selection writes, initialized selectedItem=-1, cleared navigating. Native constructor/reset plates and prototypes/tags read back. |
+| P11-B08 | `0x0003b4a4`–`0x0003b727` `Player_Update`, navigation branch `0x3b51c`–`0x3b56c` | `Player::Update`, `src/game/Player.cpp` | Navigation-only branch clears velocity, conditionally updates shadow, clears item-trigger count and returns; no `pushing` store exists. | corrected | Push + hurt2 + navigation followed by Update retains `IsPushing()`. | This does not assert that all other states ignore navigation; only this branch was changed. | Removed the extra store. Plate/EOL/prototype/tag read back. |
+| P11-B09 | Save `0x0003d4f4`–`0x0003d70f`; load `0x0003d278`–`0x0003d4f3`; ResetAll `0x38f64`; `GameEngine_LoadSaveSlot` `0x7143c` | `Player::SaveState/LoadState`, `src/game/Player.cpp` | Serialized word is day-start healthPackDayStart `+0xb30`, loaded back into that field; live manager count is not written by these bodies or native ResetAll. | corrected | `TestHealthPackSnapshotPersistence`: distinct live count survives reset/load, then RestoreDayState installs serialized snapshot. | Full save schema and visual replay remain P18; this row does not claim complete persistence parity. | Save/load now use `healthPackDayStart`; ResetAll no longer clears live count. Plates/EOL/prototypes/tags read back. |
+| P11-T01 | Stream sentinel consumers in both inventory fixtures; native stream rules at P05-B | `test_game_player.cpp` fixture construction | Output GetSize excludes the stored sentinel; constructing input without it makes the final derived read fail. Debugger first located the same pre-existing error in the older test. | corrected test fixture | Both fixtures now copy `GetSize()+1`; new loader no-error assertion passes and second-save comparison remains exact. | This is test-fixture correction, not a native gameplay behavior change. | Both copies corrected; temporary diagnostics removed. |
+| P11-D01 | Player table `0x824`; Sword table `0x13c`; load/set indexing at `0x3a050`, `0x3a1d4`, `0x288c0` | Animation arrays in `Player.hpp`, `Sword.hpp` | Both native tables contain five rows of 16 pointers, not 20. Portable row length 20 is an internal representation only and is not exposed as native layout. | DOC-WRONG; intentional representation difference | Real resource-identity tests across all four special branches and existing weapon loads. | No native ABI layout is inferred from host `std::array` layout. | Created/read back `PlayerAnimationSlots` (five 16-pointer rows, 320 bytes) and embedded it at both exact native offsets. Active docs corrected. |
+
+### Initial P11 write-back and unresolved boundary
+
+Ghidra readback covered 21 replacement plates, 15 address-anchored EOL comments, 13 corrected
+prototypes, and `session11`/`bugfix-verified` tags. `PlayerAnimationSlots` and
+`SwordHitHistoryEntry` were created and read back. The first Sword structure edit exposed a tool
+layout failure: the animation tail disappeared and size became 540, and the first add/resize attempts
+reported errors. The tail was then restored at `0x13c`, total size verified as native 636, and the
+program saved again. Those failed/intermediate writes are not counted as successful evidence.
+
+The final initial-batch save succeeded; token after the first save was
+`1796315349035:ea8bef9d:10657`, followed by the repaired structure save. Full P11 audit coverage,
+remaining state bodies, all commands, complete validation, and the final change token are still
+pending. P09-A19's adjacent-stack special-heavy-attack value remains unresolved and has not been
+patched.
+
+
+### P11 second correction batch: virtual slots and material/speed propagation
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P11-C01 | `0x0003cce0`–`0x0003cd93`, formerly generic `Function` | `Player::SetAction`, `src/game/Player.cpp` | Stores action/direction/loop, indexes `weapon*16+action` at `0x3cd38`–`0x3cd58`, calls PhysicUnit then Sword with stack time zero. | matches | All state-entry and special-animation resource tests exercise it. | Native unchecked indices remain a caller contract; portable guards are a safety boundary. | Renamed to `Player_SetAction`, prototyped/plated/tagged and read back. |
+| P11-C02 | `0x0003b2b0`–`0x0003b363` `Player_LoadMaterials`; Scene virtual call at `0x0002ca14` | `Player::LoadMaterials`, `Scene::LoadMap`, `src/game/Player.*`, `Scene.cpp` | Base materials first; adult event 1000 -> `dj_ken_ab`, else event 1001 -> `dj_ken_ac`; young suppresses overrides. Scene uses native vtable slot `0x34`. | corrected | `TestMaterialAndAnimationOverrides` uses a VisUnit base pointer, real textures, both events together for priority, and young suppression. | Native return is ignored by Scene; portable initializes the young success result instead of returning an uninitialized local. | Added the missing virtual override and event mapping. Native plate/prototype/tags saved/read back. |
+| P11-C03 | Adult `0x0003ad28`–`0x0003af83`; young `0x0003aaa4`–`0x0003ad1f` | `LoadAdultModel/LoadYoungModel`, `src/game/Player.cpp` | Adult directly applies event-1000/1001 texture selection regardless of previous young state; young directly calls base materials and loads names 41/42/43. | corrected | Both model directions and event-priority real-resource checks pass. | No direct use of `NewGameOptions::outfit` remains in these native event-driven paths. | Replaced the option-value branch and prevented accidental virtual dispatch during young loading. Plates/tags read back. |
+| P11-C04 | `0x000138a4`–`0x0001393b` `VisUnit_SetAnimationSpeed`; C1 `0x345c4`, C3 `0x34b10` | `Player::SetAnimationSpeed`, `src/game/Player.cpp` | Every primary object updates; shadow updates only when shadowEnabled and nonnull. | corrected | `TestMaterialAndAnimationOverrides`: disabled shadow retains 300 while primary becomes `0x1c2`; enabled shadow then follows. | Null primary-object behavior remains a native caller contract; generic helper body otherwise matches. | Player delegates to the native-equivalent VisUnit helper. Plate/prototype/tags read back. |
+
+Second-batch focused `game_player` and `game_triggers` pass. Ghidra writes were saved and read back;
+token after this batch is `1796316784001:ea8bef9d:10761` with `unsaved_changes=false`. Rename-quality
+warnings for the established `Player_SetAction` spelling were reported by the tool; the verified name
+was nevertheless written and read back correctly. The audit remains in progress for the complete P11
+surface and systemic sweep.
+
+
+### P11 third correction batch: reset inventory and push cache ordering
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P11-R01 | `Player_Reset` inventory loop `0x000394ac`–`0x000394e8` | `Player::Reset`, `src/game/Player.cpp` | Signed index starts 1, continues while <=8, stores zero to current inventory; slot 0, notes, and day-start arrays are not cleared by this loop. | corrected | Reset with health pack/item/note preserves only slot 0 and note among those three; navigation/selection regressions also pass. | ResetAll separately clears all current/day-start arrays; this row concerns Reset's own additional loop. | Added the eight-slot loop at native order before Sword reset. Reset plate/EOL/tag read back. |
+| P11-R02 | `CRun_Update` `0x000334b4`–`0x00033500`, accepted store `0x33624` | `CRun::Update`, `src/game/PlayerStates.cpp` | Sole type-0x1d hit is written to manager+0x08 before push-enabled/displacement/dot filters; Player+0x9bc is written only after acceptance. | corrected | `TestPushDetection` accepts both axes, then rejects opposite alignment while requiring the manager cache to contain the rejected target. | Portable manager cache accessor expresses the native cached pointer; no extra push transition occurs on rejection. | Moved cache assignment before filters and removed the later duplicate store. Plate/EOL/tags read back. |
+| P11-R03 | Player constructors `0x38234`/`0x3867c`; command 117 `0x679a4`–`0x67a5c` | Player constructor adapter and `GameSI::SetPlayerDirection` | Alternate constructor has the primary parameter order and no distinct game behavior. Command 117 directly calls Creature_SetDirection; current SceneCameraSpot forwards the same axis to the same player, making its adapter write effectively neutral. | matches; corrected Ghidra prototype | Both constructors' selected-index stores and complete scoped call sequences reviewed; command 117 real script call passes. | No native scene helper is claimed; no source change was made for the neutral adapter. | Duplicate prototype, command prototype/plate/EOL and tags read back. |
+
+Third-batch focused `game_player` and `game_triggers` pass. The Ghidra save/readback token was
+`1796317539375:ea8bef9d:10864` before one EOL address correction. A mistyped EOL initially targeted
+`0x3cc24`; that record was cleared and read back as absent, then the correct command-call comment was
+written at `0x67a54` and saved. The failed/mistyped write is not counted as evidence. Full
+instruction-to-source and validation work continues.
+
+
+### P11 propagation correction: new-game versus load health-pack ownership
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P11-R04 | `GameEngine_StartNewGame` `0x00071250`–`0x00071353`, live clear `0x71284` | `Scene::StartNewGame`, `src/game/Scene.cpp`; depends on P11-B09 | Native new game clears the live manager health-pack count before `Player_ResetAll`; native load has no equivalent clear. Removing the clear from ResetAll therefore required a new-game caller correction. | corrected | `TestHealthPackSnapshotPersistence` now covers load-style preservation, explicit day restore, and a repeated new game clearing the count. | Scene owns the portable manager-facing equivalent because generic `soft3d::GameEngine` must not acquire a game-specific health-pack rule. | Added the clear at the portable new-game entry. Native plate/EOL/tags saved/read back. |
+
+Normalized Capstone comparison independently decoded the raw binary at native-minus-`0x8000` file
+offsets. Both Player constructor pairs and both Sword constructor pairs have zero normalized semantic
+differences after resolving local branches and literal-pool contents. Player/Sword destructor pairs
+differ only in `1&2` versus `1&3`; both yield zero before the same conditional-delete branch. Scoped
+secondary thunks target their respective real destructors. No falsely suppressed behavioral variant
+was found in this sweep, and no new portable implementation was invented for a true duplicate.
+
+
+### P11 fourth batch: native wrapping arithmetic and inventory counters
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P11-M01 | `GameSI_AddPlayerHealth` `0x000683c4`–`0x000684a8`; add at `0x6840c` | `Player::AddHealth`, `src/game/Player.cpp`; command 132 | Sign-extend the short delta, add modulo 2^32, clamp negative then above-maximum, and set death fields only at exactly zero. | corrected host arithmetic | Raw saved health `INT32_MAX`, then command 132(+1), wraps negative and clamps to zero/death. | Native command deltas are signed16; the extreme health is introduced through a crafted raw state to exercise the confirmed instruction edge. | Use `AddFixed` before the unchanged clamps. Plate/EOL/tags saved and read back. |
+| P11-M02 | `Player_DamageHurt2` `0x3d030`–`0x3d0c8`; `Player_DamageHurt3` `0x3d0cc`–`0x3d1b8` | Same methods in `Player.cpp` | Subtract 30 or clamped attacker power with 32-bit wrap, then use signed `health<=0`; request and death stores remain in native order. | corrected host arithmetic | Initial `INT32_MIN` survives as `INT32_MAX-29` and `INT32_MAX-6`; Hurt2 still enters its state. Ordinary hurt/death suites pass. | Native Hurt3 dereferences attacker+`0x6fc`; portable type/null fallback is a safety boundary. | Use `SubtractFixed`; replacement plates/EOLs/prototypes/tags read back. |
+| P11-M03 | `Player_UseItem` `0x3c76c`–`0x3c93c`; updates at `0x3c7e4`, `0x3c804`, `0x3c858` | `Player::UseItem`, `src/game/Player.cpp` | Health-pack success requires `health!=maxHealth`, increments item-use count, adds `maxHealth ASR 1`, clamps only signed `health>maxHealth`, decrements live packs, and compacts at signed packs<=0. | corrected host arithmetic; DOC-WRONG for old “below max” wording | Health `INT32_MAX-10` heals to `INT32_MIN+39`; item-use count `INT32_MAX` wraps to `INT32_MIN`; the last pack is consumed. | Native has no slot bounds check; portable retains its guard. | Use wrapping helpers for count, health, and pack decrement without changing valid-input results. Plate/EOLs/tags read back. |
+| P11-M04 | `Player_AddGunExperience` `0x3dd1c`–`0x3de48`; add at `0x3dd70`; `Player_AddItem` pack add `0x3c404` | `AddGunExperience`, `AddItem`, `src/game/Player.cpp` | Both counters add modulo 2^32. Gun addition occurs before gun-level-2 return and signed 50/100 checks; both upgrades can run sequentially. | corrected host arithmetic | `INT32_MAX` experience selects level 2, then +1 wraps to `INT32_MIN` without lowering the level. Existing ordinary 49/50/100 thresholds pass. | Extreme values are synthetic instruction-edge coverage, not observed retail progression. | Use `AddFixed`; corrected generic AddItem receiver to `Player*`; plates/EOLs/tags read back. |
+| P11-M05 | Common `Enemy_Damage` `0x752f0`–`0x75614`, subtraction `0x75320`; Victor `0x12744`, Lord `0x1c954`, BullyDay3 `0x8d29c`, BullyDay5 `0x248a4`, Lamper `0x90ac4`, Weed `0x91680` | Health subtraction in `Enemy.cpp`, `NamedEnemies.cpp`, `Lord.cpp`, `MaidBully.cpp`, `SpecialEnemies.cpp` | Every discovered inline/common health subtraction is a 32-bit `rsb`/wrap before its signed death or stage tests. Enemy dispatcher itself does not subtract. | corrected host arithmetic across the sibling sweep | Common health 50 damaged by `INT32_MIN` becomes `INT32_MIN+50` and enters dying; all ordinary enemy encounter tests pass. | This is not a reclassification of whole concrete enemy encounters, which retain their P12–P15 owners. | Replaced all seven raw sites; no remaining `health -=`/`health +=` in `src/game`. Corrected Enemy_Damage return to void; 13-function comment/tag/prototype readback saved. |
+| P11-T02 | Native stream byte order at the existing `Read/WriteUInt32` implementation; player field order `0x3d4f4` | `TestNativeWrappingArithmetic`, `test_game_player.cpp` | The first fixture wrote little-endian health into the big-endian save-stream field and read -129. The field offset itself was confirmed by debugger at the native-equivalent load read. | corrected test fixture | Write the crafted words most-significant byte first; both focused suites then pass. | This is test-only correction, not a game behavior change. | Temporary debugger inspection only; no diagnostic source remains. |
+
+The fourth-batch Ghidra save/readback token is `1796319385509:ea8bef9d:10967`, with
+`unsaved_changes=false`. Twenty-two plate/EOL comments were re-read exactly across 13 functions;
+both corrected prototypes and all requested tags were also read back. An initial localhost schema
+request went through the configured proxy and failed; direct no-proxy REST access then succeeded.
+The failed request made no writes. Fresh focused `game_player` and `game_enemy` tests pass after the
+fixture correction. Full-scope classification and variant validation remain pending.
+
+
+### P11 fifth batch: resource failure and Sword history boundaries
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P11-F01 | `Sword_LoadModel` `0x28244`–`0x2857c`; ignored loads `0x283a8`/`0x28568`; material `0x28400` | `Sword::LoadModel`, `src/game/Sword.cpp` | Native discards both Object_Load results, returns FILE for null primary Object allocation, propagates primary material failure, attempts shadow only after material success, then returns zero. | corrected resource-call semantics | Real weapon load still succeeds; missing primary returns FILE with an allocated Object whose model is null. Existing real-map/player/enemy frames pass. | Portable allocation throws instead of native null-return and retains type guards. No isolated shadow-only failure injector exists; static branch evidence covers its discarded return. | Ignore primary/shadow load statuses and return OK after shadow attempt; propagate only material status. Replacement plate/EOLs/tags saved/read back. |
+| P11-F02 | `Player_PrepareWeaponModel` `0x3b370`–`0x3b48f`; representative gate `0x3b3b8`; manager call sites including `0x42dcc`/`0x42df4` | `Player::PrepareWeapon`, `src/game/Player.cpp`; caller in `MyGameUnitMgr.cpp` | Model failure skips only Sword_LoadAnimations inside the helper. Native manager discards that return and still calls Player_LoadWeaponAnimations. | corrected failure branch | All four real weapon resource paths and day-preparation scene/enemy tests pass after propagation review. | No current fixture removes one shipped weapon from the real archive; the missing-model direct test covers terminal state, not the manager's full malformed-archive path. | Gate Sword animations on LoadModel==OK, but keep player animation loading. Plates/EOLs/tags read back. |
+| P11-F03 | `Player_LoadWeaponAnimations` `0x3a1d4`–`0x3aa9f`; GunFire calls `0x3a8d8`/`0x3aa94`; direct DarkKen caller `0x1fdbc` | `LoadWeaponAnimations`, `PrepareWeapon`, `src/game/Player.cpp`; `DarkKen::Spawn` dependent | Native player loader itself calls GunFire_LoadTextures for types 3/4; its direct DarkKen type-1 call does not. | corrected native call ownership | Ordinary PrepareWeapon order remains model, Sword animations, player animations, then gunfire for guns; existing special-animation identity and real encounter tests pass. | Portable GunFire loader takes an explicit manager as a host adapter. | Moved the existing call into LoadWeaponAnimations and removed the duplicate outer responsibility. Plate/EOLs/tags read back. |
+| P11-F04 | `Sword_UpdateHitBounds` `0x289c8`–`0x28dcc`; active `0x28bdc`, inactive `0x28d00` | `Sword::UpdateHitBounds`, `src/game/Sword.cpp` | Active changed samples preincrement/clamp signed halfword index to 3, shift six interleaved vectors at overflow, then store. Inactive decrements, shifts when signed >0, and clamps below -1. | matches; added missing boundary coverage | Six updates cycling through three real attack morph keyframes produce 0,1,2,3,3,3; inactive updates produce 2,1,0,-1,-1 and inverted/empty bounds; Reset yields zero. | Separate portable arrays preserve effective native indexing. Null shadow behavior is not made a parity claim. | No source correction; new EOLs/tags read back. |
+| P11-T03 | Real weapon animation data, three morph keyframes at times 0/300/600 | `TestSwordConstructionAndCulling`, `test_game_player.cpp` | Initial fixture wrongly demanded six keyframes; cycling the actual three supplies six changed samples without weakening the native index assertions. | corrected test fixture | Focused game_player passes; scene and enemy dependents also pass after the production correction. | Resource keyframe count is actual shipped-data evidence, not a native code assumption. | Temporary debugger count inspection only; no diagnostic source remains. |
+
+
+### P11 sixth batch: navigation, complete state interruption matrix, and counter sweep
+
+The fifth-batch Ghidra token was `1796320988615:ea8bef9d:10988`, saved with no pending changes.
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P11-N01 | `Player_NavigateTo` `0x38ffc`–`0x39080`, call `0x39050`; `GameSI_NavigatePlayer` `0x67cb0`–`0x67da4` | `Player::NavigateTo`, `src/game/Player.cpp`; command 122 | Incoming r2 is never saved/read. Native accepts target only and always passes navigation speed +`0x6b4` to Creature_NavigateTo. First call sets navigating; arrival clears it. | corrected | Close target `x=0x100`, caller radius 1 reaches through native speed and moves to target; distant target remains unresolved. Game SI has only XYZ and passes portable zero adapter. | Portable retains an unnamed radius only to satisfy the generic Creature virtual interface; no native radius behavior is claimed. | Always use GetNavigationSpeed. Native plate/EOL and corrected tags saved/read back. |
+| P11-S01 | All 20 native state enter/update/exit bodies in `0x32dfc`–`0x36920`; exact address table in active player doc | `PlayerStateSet`, `src/game/PlayerStates.cpp` | Independently checked all state actions, loop flags, physics masks, attack counters/windows, hurt/death timers, push geometry, QTE/hide/FPS and registration. A/B duplicates differ only in verified action/blend/next-state constants; B2 remains the separately corrected phase-2 case. | matches after prior B2/QTE corrections | Existing enter/update/exit and attack-chain tests plus new interruption matrix; every ID 0..19 remains registered and enabled. | Native null/type/unchecked-index cases are not made safe parity claims. Portable macros do not imply native deduplication. | 79 native enter/exit/update/register prototypes corrected from undefined where needed and read back; session tags applied. |
+| P11-S02 | Stand representative `0x32e88`; Hurt4 `0x354a8`; Hurt2 `0x35088`; Hurt3 `0x35270`; Push `0x35ea0`; QTE `0x36158`; Hide `0x36688`; FPS `0x368dc`; Die `0x356f0` | `CommonTransition` and state updates, `Player.cpp`, `PlayerStates.cpp` | Common order is death,hurt1,hurt2,hurt3,hurt4. Hurt4 omits self; Hurt2/3 and Push do not test death; QTE tests death only; Hide/FPS have no damage interrupt; Die returns no next state. | matches; intentional original asymmetry | Direct native-derived matrix: stand/run/A1..C3/hurt1/hurt4/QTE return Die after lethal damage; hurt2/hurt3/push/hide/FPS return null. Simultaneous hurt requests peel off in 1/2/3/4 order, then death wins. | Tests call the native-equivalent state update directly to isolate branch priority; full engine frames separately cover normal integration. | No source policy change. Address-anchored EOLs and state prototypes saved/read back. |
+| P11-S03 | `CRun_Update` `0x3315c`–`0x3365c`; comparisons `0x33554`/`0x33590`; helpers `FixedLess` `0x1de6c`, `FixedGreater` `0x1151c` | `CRun::Update`, `CPush::Update`, `PlayerStates.cpp` | FixedLess is signed `<`, FixedGreater signed `>`. Run accepts push only when either absolute displacement is `<0x20000`, normalized velocity/target dot is `>0x9999`, and earlier gates pass. Push completion uses `!moving||turning` -> Stand and dot<=`0x9999` -> Run. | matches | Both axes, rejected-alignment cache, interruption and real-input tests pass. | The comparison helpers were read because their names alone were not treated as evidence. | Added exact EOLs; no source correction. |
+| P11-M06 | Player update adds `0x3b4e4`/`0x3b514`; Enemy_Die kill add `0x75664`; damage death add `0x3c14c`; gun sum `0x3bfe8`; native state/QTE add/sub sites | Statistics and state arithmetic in `Player.cpp`, `PlayerStates.cpp`; `NotifyEnemyKilled` dependent | Native counters/timers use wrapping 32-bit adds/subs. Run's four query-bound expansions are wrapping fixed operations. | corrected host arithmetic | Existing statistic restoration sets kill/death/play time to INT32_MAX; kill notification, lethal damage and 16 player updates produce INT32_MIN. All ordinary state/QTE/real-map tests retain their results. | Bounded host loop indices were left alone. Sword's signed-halfword history uses explicit truncating stores in native and existing host representation. | Replaced raw scoped increments/dec/sums/query expansion with wrapping helpers at the same sequence points. Exact EOLs read back. |
+| P11-V01 | `Sword_Render_Empty` `0x26f6c`, CStand exit `0x32e30`, scoped constructors/destructors/thunks and Player/Sword virtual helpers | Virtual/no-op/ownership surfaces in `Player.*`, `Sword.*`, `PlayerStates.cpp` | Original empty bodies stay empty; constructor pairs have no normalized semantic difference; destructor flag differences are equivalent before conditional deletion. Simple getters/axes/navigation/reset/post/submit calls match their native targets. | matches / intentional portable safety difference | Construction, registration, all-state, teardown and real-resource tests. | RAII, fallback axes, null/type/bounds guards and initialized storage are deliberate host safety. Push's no-outside-branch native direction is indeterminate; portable zeroes it. | No false behavioral duplicate or invented no-op implementation found. Ghidra plates/EOLs document the gunfire and push representations. |
+| P11-K01 | Commands 114–148 and 255–257 at `0x678ac`–`0x68b74`, `0x6d988`–`0x6da70`; representative converters `0x6db40`, `0x6dbc8`, `0x6db9c`, `0x6dbfc`, `0x6dc28` | Handlers in `src/game/GameSI.cpp`; inventory in `Player.cpp` | Rechecked argument counts/order, signed-byte weapon, signed-short health/QTE/item IDs, full fixed coordinates/speed, output predicates, missing-unit hearing, item loops, native combination stride and snapshot ownership. | matches | Existing every-command script fixtures plus navigation and overflow edge tests; real VM startup/map paths remain integration evidence. | Portable RequireArguments/null/class/bounds guards remain safety differences. Native UseItem still has no slot bounds check. | Session tags applied to the scoped native handlers; no additional source correction beyond navigation/arithmetic. |
+
+Sixth-batch Ghidra write-back saved and read back 21 new/replacement comments and 79 state
+prototypes, then applied session tags to 252 Player/PlayerStateSet/Sword/GameSI functions. This
+includes matches as audit coverage, not an assertion that every function required a bug fix. The
+complete validation matrix and final P11 coverage/residual-risk census remain pending.
+
+
+### Session-11 parity ledger for observed and audit-found defects
+
+No new human symptom was supplied or reproduced for these corrections. “Corrected” below means the
+native-derived portable defect was fixed and exercised by the stated tests; it does not assign an
+unrelated human symptom to that root cause.
+
+| Observed bug or audit finding | Native-derived root cause | Status |
+|---|---|---|
+| Sword began with history index 0 | Both constructors store signed halfword -1; only Reset stores zero. | **Corrected**; constructor and Reset remain distinct. |
+| Sword submitted stale/culled geometry | Native submission refreshes visibility and rejects a culled primary before depth/queue work (`0x28810`). | **Corrected and real-resource tested.** |
+| Lord special animations used conflated resources | Native Lord helper loads base/name 34, event-specific player name 34/40 and sword action-0 name 77/85; no stand copy. | **Corrected** with resource-identity tests for both branches. |
+| BullyDay5 shared Lord's helper | Native selector loads player type-3/4 action 12/name 36 and copies existing sword action 0 to action 12 only. | **Corrected** through a separate portable selector. |
+| B2 used attack phase 1 | Native stores phase 2 at `0x34020`; its sound branch excludes weapon 3. | **Corrected**; damage and sound conditions match. |
+| QTE key used `%4+1` | Native computes `((NextRandom()%1024)>>8)+1` at `0x3621c`–`0x36248`. | **Corrected**; seeds 0/`0x12345678` yield keys 1/4 and real QTE frame hash is `0x73bbc745`. |
+| Long-range targeting depended on gun level | Native requires weapon>2 and gunAttackActive!=0, not gun level (`0x3ba34`–`0x3ba50`). | **Corrected**; held-C1 level-0 and non-gun-attack controls pass. |
+| Gun refresh incorrectly rejected dying targets | Native excludes only removed states 16/17; melee separately excludes dying state 15. | **Corrected** with a portable CombatTarget adapter and controlled target test. |
+| Nonpositive damage without attacker invented fallback damage | Native returns before attacker-power lookup at `0x3c0d0`–`0x3c0e0`. | **Corrected**; health/state remain unchanged. |
+| Young mode incorrectly granted damage immunity | Native DamageFrom checks only the healing flag at `0x3b9d8`. | **Corrected**; young player takes the same 7 damage. |
+| Reset left active script navigation and current slots 1–8 | Native clears navigating and loops signed slots 1 through 8, preserving slot 0/notes/day-start arrays. | **Corrected**; movement, item and note preservation tests pass. |
+| Constructors/Reset paths rewrote selected indices | Both native constructors initialize -1; neither Reset nor ResetAll rewrites selections. | **Corrected**; initial and preserved selections are tested. |
+| Navigation-only update cleared pushing | Native branch has no pushing store at `0x3b53c`–`0x3b56c`. | **Corrected**; simultaneous push+hurt2+navigation remains pushing. |
+| Run cached a push candidate only after acceptance | Native stores the sole type-0x1d hit to manager+8 before later filters (`0x334d0`). | **Corrected**; rejected alignment still leaves the manager cache. |
+| Player save/load used live health-pack count | Native serializes day-start +`0xb30`, preserves live count on load/ResetAll, and clears it only in new-game caller `0x71284`. | **Corrected**, including portable Scene::StartNewGame propagation; load, day restore and repeated-new-game cases pass. |
+| Scene map load missed Player material override | Native virtual Player_LoadMaterials applies base then event 1000 `dj_ken_ab`, else event 1001 `dj_ken_ac`, with young suppression. | **Corrected**; virtual dispatch, event priority, both model directions and young suppression are tested. |
+| Disabled shadow received animation-speed changes | Native VisUnit helper updates shadow only when enabled and present. | **Corrected** by delegating Player::SetAnimationSpeed. |
+| Host signed overflow could replace ARM health/stat results with UB | Native health, counters, attack/QTE timers and Run bounds use wrapping 32-bit operations and signed branches. | **Corrected** through wrapping helpers at the verified sites; directed INT32 edges and ordinary suites pass. |
+| Sword model loading returned too early/propagated shadow status | Native discards primary/shadow Object_Load results and propagates only primary material failure (`0x283a8`, `0x28400`, `0x28568`). | **Corrected**; missing-model and real-load tests pass. Isolated shadow-only dynamic injection remains unavailable. |
+| Weapon preparation loaded Sword animations after model failure | Native Player_PrepareWeaponModel gates that call, while manager ignores the return and still loads player animations. | **Corrected**; ordinary call order and real day preparation pass. |
+| Gunfire textures lived only in combined portable preparation | Native Player_LoadWeaponAnimations loads them for types 3/4, including its direct-call semantics (`0x3a8d8`/`0x3aa94`). | **Corrected**; DarkKen's direct type-1 dependent remains unchanged. |
+| Player navigation honored an invented nonzero radius | Native Player_NavigateTo has target only and always supplies navigation speed at `0x39050`; command 122 has only XYZ. | **Corrected**; close target with caller radius 1 now reaches exactly as native instructions require. |
+| Inventory fixtures omitted the stream sentinel | Output GetSize excludes the sentinel; final derived reads failed without it. | **Corrected test fixtures**, including the older persistence case. The crafted arithmetic fixture also had to use the stream's big-endian words. |
+| D2-B001 Bully appearance/cutscene hang | No P11 player/Sword correction establishes the concrete Bully encounter root cause; no failing native/portable encounter trace was captured here. | **Still open and unexplained.** Next action is the prioritized P13 concrete encounter replay/state/VM trace and human continuation test. |
+| Weapon-4 heavy-attack radius | Native caller `0x3bd80` passes a stack-local start at `0x3bea8`; callee `0x77a18` reads the following indeterminate stack word. | **UNVERIFIED, not patched.** Capture the actual native stack word/history at that call before selecting a portable adaptation. |
+| Uncalled state-link helper P09-A07 | Native body exists at `0x32204`, but no direct or identified indirect game-state caller exists and portable SetNext is unused here. | **UNVERIFIED with no behavior change.** Find an indirect caller before assigning portable semantics. |
+| Human graphics, persistence and camera umbrella issues | P11 does not decompose or reproduce those frames/saves; full native save format and renderer/UI internals remain outside this scope. | **Still open under their existing owners.** No closure inferred from green player tests. |
+
+### Session-11 systemic sweeps
+
+- **State/control-flow sweep:** all 20 enter/update/exit bodies, registration bodies, native A/B
+  duplicates, hurt/death interruption combinations, push/QTE/hide/FPS and original empty virtuals were
+  classified from instructions. The per-state death matrix and simultaneous-hurt priority tests pass.
+  No duplicate-looking native function with different unimplemented behavior was found.
+- **Constructor/destructor sweep:** normalized raw Capstone comparison found zero semantic differences
+  in both Player and Sword constructor pairs. Destructor `1&2` versus `1&3` differences both produce
+  zero before the same conditional-delete branch; secondary thunks target the expected destructors.
+- **Health arithmetic sweep:** all raw `health +=`/`health -=` occurrences in `src/game` were enumerated
+  and replaced only after reading their exact native add/sub sites. No raw health compound assignment
+  remains. Common Enemy_Damage plus Victor/Lord/BullyDay3/BullyDay5/Lamper/Weed inline siblings were
+  covered without claiming their whole encounters audited.
+- **Counter/timer sweep:** native-visible play/kill/death/item/gun counters, dual-gun damage sum,
+  attack/Hurt3/Hurt4/QTE timers and Run push-query expansions now use explicit wrapping at the same
+  sequence points. Remaining Player `++` sites are bounded loop indices or the capacity-bounded item
+  trigger insertion; PlayerStates has no remaining raw compound increment/decrement. Sword history
+  retains native signed-halfword decrement/increment and clamp semantics.
+- **RNG sweep:** no other player QTE `%4+1` sibling exists. The only related game result is DarkKen's
+  distinct native `%4096` taunt calculation, which was not changed. QTE still consumes exactly one draw
+  when the delay reaches zero.
+- **Target filtering sweep:** CombatTarget removal/attackability uses were enumerated. Only gun refresh
+  moved to the removed predicate; melee dying rejection remains intact. No other `%4` QTE or target
+  sibling was patched speculatively.
+- **Resource/caller propagation:** real SPK resources, exact animation identities and the real attack's
+  three morph keyframes were used. Sword model/material/shadow returns, Player model caller, manager
+  day preparation, GunFire ownership, DarkKen direct loader, Scene new-game health packs, and trigger
+  combat stubs were checked. Full malformed-archive and isolated shadow-failure runtime harnesses are
+  not present; that limitation is not hidden by the valid-resource tests.
+- **Inventory/commands:** all commands 114–148/255–257 were checked for argument order, conversion
+  width/sign, outputs and consumers. Inventory slot/note endpoints, health-pack ownership, native
+  combination record stride, snapshots and second-save fixtures were swept. Portable null/type/index/
+  argument guards remain explicit safety differences.
+- **Dependents:** focused player, trigger, scene and enemy suites were rerun after their respective
+  corrections before the full matrix. No caller needed an additional compensating rewrite beyond the
+  documented Scene new-game clear and native GunFire call ownership.
+
+### Session-11 residual risk, ranked
+
+1. **P0 D2-B001, observed and unexplained:** replay the day-2 Bully appearance encounter under a
+   comparable trace, identify its task/unit/state sequence, and compare concrete Bully/common Enemy/VM
+   behavior with native. P11's corrections are not a demonstrated cure and no human continuation was
+   performed here.
+2. **P09-A19, potential special-heavy-attack outcome:** capture native stack history at call
+   `0x0003bea8` and the exact word consumed through `Creature_IsWithinRadius` `0x77a18`. The existing
+   UNVERIFIED bookmark is anchored at function `0x0003bd80` and was read back. Until then the current
+   portable weapon-4 branch is not claimed native-equivalent.
+3. **P09-A07, currently unreachable state-link helper:** identify an indirect player-state caller for
+   native `0x00032204`; its bookmark and next step were read back. No unused portable behavior was
+   invented, so this is lower immediate risk than the two items above.
+4. **Resource-error runtime coverage:** construct a failing allocation or resource-manager harness that
+   can fail only the shadow load and a malformed-archive day-preparation case. Static call/return
+   semantics are verified, but those dynamic branches were not differentially executed.
+5. **Other platform/resource variants and human umbrellas:** matching English resources, other native
+   binaries, full persistence bytes, arbitrary camera/renderer/UI frames, and live Symbian runtime
+   behavior remain unverified in their owning rows. P11 does not lower those existing risks.
+
+### Session-11 coverage statement
+
+The source-surface matrix advances from 20 to **21 of 39 rows (53.8% by row count)**. This is not a
+percentage of repository code, ARM instructions, runtime frames, or human gameplay. Within P11, all
+20 states and the captured Player/PlayerStateSet/Sword bodies, virtual/no-op slots, inventory paths,
+and commands 114–148/255–257 have grouped instruction-derived ledger classifications. Two inherited
+items remain explicitly unresolved: the weapon-4 heavy-attack stack value and the uncalled state-link
+helper. Generic Object/renderer/raster/mixer internals, concrete enemy encounters, full save schemas,
+and unrelated UI/camera/platform surfaces were not silently re-derived.
+
+The native evidence in this pass is raw ARM instruction listings, literal data, and actual resource
+content. No new original-emulator differential trace was obtained. Portable runtime
+checks include real resources and real engine frames, but no continuous human new-game-to-ending run,
+no failing Bully encounter, and no exhaustive audiovisual comparison was performed. The P11 static
+audit is complete; whole-game behavioral equivalence is not thereby established.
+
+### Session-11 final Ghidra and validation record
+
+Ghidra writes were saved and read back after each batch. This includes corrected names, receivers,
+return types, native structure layouts, plates, EOLs, tags, and the retained UNVERIFIED bookmarks.
+The fifth-batch token was `1796320988615:ea8bef9d:10988`; the sixth-batch token was
+`1796322598882:ea8bef9d:12809`. After replacing the stale weapon-4 plate with its explicit native
+stack warning, the final token is `1796324944431:ea8bef9d:12811` with `unsaved_changes=false`.
+Seventy-nine state enter/exit/update/register prototypes were written and read back without residual
+undefined signatures, and all 20 state updates were additionally read back as a complete group.
+Comment verification compared exact stored text. The existing A19/A07 bookmarks were re-read rather
+than assumed present.
+
+Earlier tool failures remain documented: the Sword structure tail was repaired and resized to native
+636, the mistyped EOL was cleared and rewritten at its intended address, and the failed bulk tag/proxy
+requests were not counted as writes. No failed operation is represented as a successful update.
+
+Fresh final validation after a complete default rebuild: **44/44 default, 37/37 core, 44/44 STDIO,
+44/44 host-math, 44/44 WAR, and 37/37 ASan/UBSan** tests pass. The sanitizer run includes the new
+wrapped health/statistics/inventory cases. Python suites pass **6/6 SOJ and 8/8 S3DTEX**. Clock-skew
+warnings did not block the builds or tests.
+
+The unrestricted English-layout run passed 26 and failed 18 entrypoints. Every failure was inspected
+at its initialization/direct bundled-Chinese-archive dependency; five application failures explicitly
+reported resource initialization failure. The remaining **26/26 applicable English-layout** tests pass
+with exactly those 18 entrypoints excluded. This is not successful English real-resource validation;
+no matching English archive exists in the repository. Variant build directories created for this
+validation were removed after recording results. These suites are regression/scenario evidence, not a
+human completability or native full-parity claim.

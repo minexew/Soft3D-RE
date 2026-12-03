@@ -824,7 +824,7 @@ bool Lord::ReceivePlayerAttack()
     const int32_t damage = player->GetAttackDamage(this);
     if (damage == 0) return false;
     StopSound();
-    health -= damage;
+    health = soft3d::SubtractFixed(health, damage);
     blood.Trigger(soft3d::Subtract(position, soft3d::Scale(GetForward(), 0x30000)),
                   player->GetSword()->GetHitVelocity(), static_cast<MyGameUnitMgr*>(unitManager));
     PlaySound(sounds[4], false);

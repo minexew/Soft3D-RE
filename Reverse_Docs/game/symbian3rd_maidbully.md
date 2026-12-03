@@ -211,9 +211,11 @@ effects.
 Spawn (`0x00023d8c`) loads cache-3 `r_bullyx_a`, creates a radius-2 fake shadow, resets charge
 phase, positions the saw, selects special player resources by event 1002, and sets state time 16 and
 slam cooldown 220. It deliberately does not reset saw state or throw phase.
-`Player_SelectSpecialAnimation` (`0x0003b1dc`) loads animation index 36 in both event branches and
-copies each sword type's stand resource into special action 12; the portable alternate branch was
-corrected accordingly.
+`Player_SelectSpecialAnimation` (`0x0003b1dc`) loads player type 3/4 action 12 from animation index
+36 in both event branches and copies that type's existing sword stand resource into sword action 12
+(`0x0003b254`/`0x0003b2a0`). It does not write base-player action 12. BullyDay5 calls this distinct
+helper, not Lord's `Player_LoadSpecialAnimations` at `0x0003b0b8`; portable
+`Player::SelectSpecialAnimation` now preserves that distinction.
 
 Idle (`0x000240b4`) and chase (`0x000244e8`) select ordinary attacks, throws beyond 15.0, and slams
 within 40.0 under their native random, hurt4, cooldown, and `SelectAttack` conditions. A missing saw

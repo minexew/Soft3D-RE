@@ -792,7 +792,7 @@ bool Enemy::ReceivePlayerAttack()
 void Enemy::Damage(int32_t amount)
 {
     StopSound();
-    health -= amount;
+    health = soft3d::SubtractFixed(health, amount);
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
     physicsFlags &= ~soft3d::PhysicUseMoveSlide;

@@ -412,6 +412,7 @@ void TestDoorTrigger()
 class AttackingEnemy final : public soft3d::GameUnit, public game::CombatTarget {
 public:
     bool IsAttackable() const override { return true; }
+    bool IsRemoved() const override { return false; }
     bool IsAttacking() const override { return true; }
     int32_t GetAttackPower() const override { return 1; }
     soft3d::Fixed GetPlayerDistance() const override { return 0; }

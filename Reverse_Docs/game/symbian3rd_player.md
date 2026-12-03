@@ -29,8 +29,9 @@ renderer, BSP, scene, audio, and state set. The native player is **0xf44 bytes**
 The player creates a **0x27c-byte** `Sword` at `0x00027420`. `Sword` derives from `GameUnit` and has
 a secondary `Renderable` base at `0x54`, unit type 7, five model slots and five shadow slots at
 `0xa0`/`0xb4`, current object pointers at `0xc8`/`0xcc`, signed 16-bit type at `0xd0`, current
-animation at `0xd4`, completion at `0xd8`, four-entry morph history at `0xdc`/`0x10c`, and 20
-animation pointers per weapon type at `0x13c`.
+animation at `0xd4`, completion at `0xd8`, four interleaved `{first, second}` morph-history pairs
+at `0xdc` with a 24-byte stride, and 16 animation pointers per weapon type at `0x13c`.
+Both constructors initialize the signed history index to -1; `Sword_Reset` instead writes zero.
 
 Important player fields are:
 
@@ -54,7 +55,7 @@ Important player fields are:
 | `0x7ec` | Automatically selected melee target. |
 | `0x7f8`, `0x7fc`, `0x800` | Attack phase, gun-attack flag, and attack-input disable word. |
 | `0x804`, `0x808`–`0x820` | Target range and per-weapon attack blend values. |
-| `0x824` | Eighty animation pointers: 20 actions for each of five player/weapon types. |
+| `0x824` | Eighty animation pointers: 16 actions for each of five player/weapon types. |
 | `0x964`–`0x96c` | Default stand/run/hurt-2 resources used when restoring adult mode. |
 | `0x970`, `0x97c` | Cached camera forward and right vectors. |
 | `0x988`–`0x9bc` | Push flag, original/combined bounds, and push target. |
@@ -101,21 +102,32 @@ rather than pretending the object has a modern separated layout.
 | 18 | `CHide` | `0x3647c` | `0x3659c` | `0x36670` | `0x36974` |
 | 19 | `CFPS` | `0x36734` | `0x3684c` | `0x368c4` | `0x36924` |
 
-Every state has separate portable enter/exit/update/register bodies. Registration only stores the
-borrowed pointer and sets enabled. The generic machine preserves child-first enter/transition order
-and outer-first exit order.
+Every native state body was checked independently, including duplicate-looking A/B
+implementations. Portable macros share only instruction-verified common behavior; inherited base
+registration is not a claim that the native binary lacked a duplicate compiled body. Registration
+only stores the borrowed pointer and sets enabled. The generic machine preserves child-first
+enter/transition order and outer-first exit order.
 
 The usual interrupt priority is death, hurt 1, hurt 2, hurt 3, hurt 4. `CHurt2` and `CHurt3` wait
-for animation completion without accepting ordinary attack/run interrupts. `CHurt4` has its own
-24-frame countdown and omits a redundant self-transition. `CDie` never leaves through its update
-callback.
+for animation completion without testing even death in their own update bodies. `CHurt4` has its
+own 24-frame countdown and omits a redundant self-transition. `CPush` likewise has no death/hurt
+checks; `CQTE` checks death only; `CHide` and `CFPS` do not interrupt for damage. `CDie` never leaves
+through its update callback. These are intentional asymmetries covered by a direct per-state matrix,
+not candidates for a uniform interruption policy.
 
 ## Movement and ordinary states
 
 `Player_Update` (`0x0003b4a4`) handles healing and play time first. The play-time word advances
-every 16 player updates. Navigation-only mode zeros velocity and skips normal state/physics updates.
-Otherwise it polls the state machine, adds external velocity, runs `PhysicUnit_Update`, synchronizes
-the sword's position/right/up/forward, updates hit history, and refreshes gun targets.
+every 16 player updates. Its increment, the frame counter, and the kill/death statistics use native
+wrapping 32-bit arithmetic (`0x0003b4e4`, `0x0003b514`, `0x00075664`, and `0x0003c14c`).
+Navigation-only mode zeros velocity and skips normal state/physics updates. Otherwise it polls the
+state machine, adds external velocity, runs `PhysicUnit_Update`, synchronizes the sword's
+position/right/up/forward, updates hit history, and refreshes gun targets.
+
+`Player_NavigateTo` (`0x00038ffc`) always passes the player's navigation speed to the Creature
+helper at `0x00039050`; it has no radius parameter and incoming r2 is unused. The portable override
+retains an unnamed radius only for generic interface compatibility. Script command 122 supplies only
+XYZ (`0x00067cb0`). Active navigation starts on the first call and clears on arrival.
 
 `Player_UpdateMovement` (`0x00039860`) uses camera forward/right and the real control map. Outside
 FPS mode, cached camera axes refresh on action **first-down** edges or camera-instant state, not on
@@ -135,11 +147,12 @@ horizontal velocity or nonzero yaw velocity. With a weapon and attacks enabled, 
 selects `A1`, except type 4 selects `C1`; action 5 press selects `B1`, except type 3 selects `C1`.
 
 `CRun` also queries thing bucket 2 using the current collision bounds expanded by `0xfd70`: minimum
-X/Z decrease and maximum X/Z increase. Exactly one hit of type `0x1d`, with push enabled, X or Z
-displacement below `0x20000`, and a dot product between normalized **velocity** and normalized
-target displacement greater than `0x9999`, selects `CPush` and stores the target. The direction
-input is velocity, not `GetForward`; `test_game_player.cpp` checks both axes through real mapped
-input.
+X/Z decrease and maximum X/Z increase. Exactly one hit of type `0x1d` is cached immediately at
+manager `+0x08` (`0x000334d0`–`0x000334dc`), even if a later check rejects the push. Push enabled,
+X or Z displacement below `0x20000`, and a dot product between normalized **velocity** and normalized
+target displacement greater than `0x9999` then select `CPush` and store the player target. The
+direction input is velocity, not `GetForward`; `test_game_player.cpp` checks both axes and the
+rejected-alignment cache side effect through real mapped input.
 
 ## Attacks and damage
 
@@ -151,7 +164,7 @@ Actions map directly into the per-type animation table:
 | `A2` | 3 | Phase 1, hit active/history -1, timer 1, counter 0; third finished poll → `A3`. |
 | `A3` | 4 | Finished → stand. |
 | `B1` | 5 | Same target selection; finished → `B2`. |
-| `B2` | 6 | Same hit-window timing as `A2`; third finished poll → `B3`. |
+| `B2` | 6 | Phase 2, with A2's hit-window timing; third finished poll → `B3`. |
 | `B3` | 7 | Finished → stand. |
 | `C1` | 5 | Type 3 exits to stand when action 5 is up on both bindings; otherwise finished → `C2`. |
 | `C2` | 6 | Phase 2 on entry, gunfire one frame, sound 24; third finished poll → `C3`. |
@@ -160,10 +173,11 @@ Actions map directly into the per-type animation table:
 `A2`/`B2` disable simple movement and enable keep-direction/step-offset. A positive counter disables
 sword hits and clears the attack phase. The first completed update with timer 1 clears timer and
 counter; subsequent completed updates increment the counter. This is intentionally three update
-calls after completion, not a direct transition.
+calls after completion, not a direct transition. B2's phase-2 store is at `0x00034020`; unlike A2,
+B2 has no type-3 sound branch (`0x000340ac`–`0x000340f4`).
 
 Type-3 level-2 attacks set player and weapon animation speed to `0x1c2`. Sounds are weapon 1 → 22,
-weapons 2/3 in the shared second-attack path → 23, gun `C2` → 24, hurt → 25, death → 26. The
+weapon 2 in A2/B2 and weapon 3 only in A2 → 23, gun `C2` → 24, hurt → 25, death → 26. The
 original decompiler sometimes shows a sound's `this` as the weapon index; disassembly confirms that
 the player is the receiver.
 
@@ -179,11 +193,19 @@ Ordinary melee damage is read from `0x730 + 4 * (type * 2 + attackPhase)`:
 
 The unarmed alias is original behavior, not a documentation mistake. Melee deliberately invokes the
 target's **point-query** virtual with `sword.hitBounds.minimum`; it is not replaced by a more
-plausible bounds query.
+plausible bounds query. Nonpositive damage with no attacker returns without changing health or
+state (`0x0003c0d0`–`0x0003c0e0`). `Player_DamageFrom` checks only the healing flag at
+`0x0003b9d8`; young mode does not grant immunity. All three damage paths use wrapping 32-bit
+subtraction before a signed death test. In particular, `DamageHurt2` subtracts 30 at `0x0003d070`
+and `DamageHurt3` subtracts the clamped attack at `0x0003d148`; an initial `INT32_MIN` therefore
+wraps positive and survives. Portable wrapping helpers reproduce the ARM result without signed-
+overflow undefined behavior.
 
 Target selection (`Player_SelectAttackTarget`, `0x0003ba0c`) uses range `0xf0000`, or `0x270f0000`
-for a leveled type-3 weapon, rejects BSP occlusion and targets outside the forward cone, and faces
-the nearest accepted enemy. Enemy states 16/17 are excluded through the combat interface.
+when weapon > 2 and `gunAttackActive != 0` (`0x0003ba34`–`0x0003ba50`), regardless of gun level. It
+rejects BSP occlusion and targets outside the forward cone and faces the nearest accepted enemy.
+Enemy states 16/17 and dying state 15 are excluded. Gun-target refresh at `0x0003db24` instead
+excludes only removed states 16/17; dying targets remain eligible there.
 
 Gun phase 2 maintains two targets. Damage uses target distance against thresholds 0, `0x280000`, and
 `0x3c0000`, with a fourth fallback tier:
@@ -214,26 +236,41 @@ and use computed bounds. `Sword_SetAnimation` (`0x000288c0`) indexes `(type * 16
 completion. `Sword_Update` updates the primary transform, copies its matrix to the shadow, and
 rebuilds hit bounds. `Sword_PostUpdate` advances both animations and records primary completion.
 
+`Sword_LoadModel` (`0x00028244`) deliberately discards primary and shadow `Object_Load` results. It
+propagates primary material failure, attempts the shadow only after material success, and otherwise
+returns zero; its native null-primary branch returns `S3D_FILE`. `Player_PrepareWeaponModel`
+(`0x0003b370`) gates only Sword animation loading on this result. Day preparation ignores the result
+and still calls `Player_LoadWeaponAnimations`, whose type-3/4 branches load gunfire textures at
+`0x0003a8d8`/`0x0003aa94`. Portable allocation exceptions and type guards are safety boundaries,
+not native error-return claims.
+
 Hit reconstruction (`0x000289c8`) samples morph targets 0 and 1 in model space and transforms them
 by the model matrix. On a changed first point it computes normalized `(first - previousFirst) * 10`,
 expands current bounds by both points and the indexed history pair, advances the signed history
 index, clamps it to 3, shifts history, and stores the new pair. An unchanged first point leaves the
 reset bounds empty for that update. Inactive hits decrement the index and clamp at -1.
 
-Player submission suppresses the model in FPS/hide, suppresses sword animation/submission during
-push and hurt 2/4, copies object intensity and shadow transform, and submits gunfire in queue 5 when
-frames remain. The muzzle position is sword morph target 0. `C2` sets one remaining frame.
+`Sword_SubmitRenderables` (`0x000287e4`) refreshes frustum visibility and rejects a culled primary
+before computing depth; it submits primary to queue 3 and shadow to queue 2. Player submission
+suppresses the model in FPS/hide, suppresses sword animation/submission during push and hurt 2/4,
+copies object intensity and shadow transform, and submits gunfire in queue 5 when frames remain.
+The muzzle position is sword morph target 0. `C2` sets one remaining frame without sampling a new
+position at entry (`0x00034894`–`0x0003489c`).
 
 The exact animation-table consumers are preserved. For example, sword type 1 actions 0–9 use fixed
 names 44–53, type 2 uses 54–63, type 3 uses 68–77, and type 4 uses 79/80, 81–84, and 86 in its
 populated slots. Player type 1 uses stand/run/hurt/death/push from the base set and knife attacks
-5–10; type 2 uses sword resources 11–20; type 3 uses gun resources 25–35. The separate special
-loader installs base action 12 from name 34 and type-3 or type-4 action 12 from name 36 in both
-event-1002 branches, then selects the corresponding sword stand resource for the special consumer.
-The alternate branch uses name 36, not name 40. The distinct Day3 helper `Player_LoadQteAnimations`
-(`0x0003af98`) fills all four type-2 player actions 12–15 from names 21–24 and calls the sword's
-type-2 QTE loader; portable `Player::LoadBullyQteAnimations` implements that path. See
-`symbian3rd_maidbully.md`.
+5–10; type 2 uses sword resources 11–20; type 3 uses gun resources 25–35.
+
+Lord and BullyDay5 use different special-resource functions. Lord's `Player_LoadSpecialAnimations`
+(`0x0003b0b8`) always loads base-player action 12/name 34. With event 1002 clear it loads player
+type 3 action 12/name 34 and sword type 3 action 0/name 77; with the event set it loads player type 4
+action 12/name 40 and sword type 4 action 0/name 85 (`0x0003b17c`). BullyDay5's
+`Player_SelectSpecialAnimation` (`0x0003b1dc`) instead loads player type 3/4 action 12/name 36 and
+copies the corresponding existing sword stand to action 12, without writing base action 12.
+The distinct Day3 helper `Player_LoadQteAnimations` (`0x0003af98`) fills all four type-2 player
+actions 12–15 from names 21–24 and calls the sword's type-2 QTE loader for names 64–67. Portable
+`Player::LoadBullyQteAnimations` implements that path. See `symbian3rd_maidbully.md`.
 
 ## Hurt, death, push, QTE, hide, and FPS
 
@@ -257,9 +294,11 @@ type-2 QTE loader; portable `Player::LoadBullyQteAnimations` implements that pat
   completed, no movement/turning exits to stand; movement away from forward exits to run; aligned
   movement restores the push animation and uses forward * speed * `0x4000`.
 - `CQTE`: clears slide and sets restore-X/Y/Z. Entry copies delay/duration/required hits and sets
-  result -1. After delay, key is `Random()%4+1`; single-hit mode uses UI mode 0 and mash mode 2. A
-  wrong click fails single-hit immediately; the correct click succeeds it. Mash mode compares hits
-  with the requirement at timeout. Result remains 0/1 and does not automatically select stand.
+  result -1. After delay, key is `((Random_Next() % 1024) >> 8) + 1` at
+  `0x0003621c`–`0x00036248`, not `%4+1`; single-hit mode uses UI mode 0 and mash mode 2. A wrong
+  click fails single-hit immediately; the correct click succeeds it. Mash mode compares hits with
+  the requirement at timeout. Result remains 0/1 and does not automatically select stand. Seed 0
+  produces key 1, while seed `0x12345678` produces key 4 in the directed tests.
 - `CHide`: freezes the camera, enters limited first-person mode, activates the optional mask, hides
   the model, and clears slide while setting restore-X/Y/Z. Action 5 or 7 click clears input and
   returns to stand or FPS. Exit restores position and visibility, unfreezes the camera, and disables
@@ -269,6 +308,14 @@ type-2 QTE loader; portable `Player::LoadBullyQteAnimations` implements that pat
   restores the model's original primary bounds and presentation visibility. Its native store at
   `0x00036890` also clears `fpsActive`; therefore `StateMachine_Reset` can clear an actively running
   FPS state before `Scene_FinishMapLoad` tests the field.
+
+`Player_Reset` (`0x00039084`) clears both navigation-enabled and active script navigation. Its loop
+at `0x000394ac`–`0x000394e8` clears current inventory slots 1–8 while preserving slot 0, notes, and
+day-start arrays. Neither Reset nor `ResetAll` writes selected-note/item indices; both native
+constructors initialize those to -1 (`0x00038908`–`0x0003891c`, duplicated at
+`0x000384c4`–`0x000384d4`). Navigation-only
+`Player_Update` does not clear `pushing` (`0x0003b53c`–`0x0003b56c`), including simultaneous
+push/hurt/navigation states.
 
 `Player_ResetForMap` (`0x000395dc`) resets transient navigation/combat/QTE/death state but does not
 store health, maximum health, generic `GameUnit` visibility, FPS/hide-return state, or the debug
@@ -283,9 +330,12 @@ occupies slot zero, increments the manager's health-pack count, and recursively 
 slot-zero content. Other items use the first empty slot. Pickup sound is index 141. Adding items
 updates model/document/photo unlocks through the existing configuration owner.
 
-`Player_UseItem` (`0x0003c76c`) uses a health pack only below max HP, adds `maxHP >> 1` with
-clamping, decrements the pack count, and removes/compacts the slot when no packs remain. Other items
-return result 2 and set `usedItem` only when an overlapping enabled `ItemTrigger` accepts the ID.
+`Player_UseItem` (`0x0003c76c`) uses a health pack when health is not exactly max HP, increments
+its item-use statistic, and adds `maxHP ASR 1` with 32-bit wrapping. Only a signed result above max
+HP is then clamped (`0x0003c7ec`–`0x0003c830`); wrapped negative health is not repaired. It decrements
+the live pack count and removes/compacts the slot when the count is nonpositive. Other items return
+result 2 and set `usedItem` only when an overlapping enabled `ItemTrigger` accepts the ID. Native
+has no slot bounds check; the portable slot guard is a deliberate safety difference.
 The player clears its transient trigger-registration list in both `Player_Update` branches; this
 list at native `0xa1c`/`0xa20` is distinct from the persistent item-use statistic at `0x70c`.
 Ordinary health-pack success returns 1. Directional combination consumes both inputs and adds the
@@ -300,16 +350,24 @@ statistic counters. Game-over restart restores these before reloading the day.
 ```text
 navigationEnabled, health, maxHealth, hidden, hideMask,
 hideReturnPosition (three words), weapon, gunExperience, gunLevel, fpsActive,
-inventory[9], inventoryDayStart[9], healthPackCount,
+inventory[9], inventoryDayStart[9], healthPackDayStart,
 notes[128], notesDayStart[128]
 ```
 
-`Player_LoadState` (`0x0003d278`) resets first, skips the consumed four-byte type word, restores
-those fields in the same order, reapplies weapon resources, and resets to stand. The full scene path
-uses this loader. To make immediate second saves byte-deterministic, the portable implementation
-additionally replays the saved visual record after those native resets so animation time and other
-visual fields are not cleared; this deliberate completion correction is documented in
-`symbian3rd_savegame.md`.
+The serialized health-pack word is the day-start snapshot at native `+0xb30`, not the manager's live
+count (`0x0003d660`–`0x0003d66c`). `Player_LoadState` restores that snapshot directly at
+`0x0003d43c`–`0x0003d44c` and does not write the live count. Native `ResetAll` also preserves the
+live count; consequently a load can preserve the pre-load live count until `RestoreDayState` is
+explicitly requested. By contrast, `GameEngine_StartNewGame` clears the live count at `0x00071284`
+before calling `ResetAll`; portable `Scene::StartNewGame` performs the same clear. The load/new-game
+distinction is intentional and covered by state-sequence regressions rather than replaced by a
+conventional current-count restore.
+
+`Player_LoadState` (`0x0003d278`) otherwise resets first, skips the consumed four-byte type word,
+restores the fields in the same order, reapplies weapon resources, and resets to stand. To make
+immediate second saves byte-deterministic, the portable implementation additionally replays the
+saved visual record after those native resets so animation time and other visual fields are not
+cleared; this deliberate completion correction is documented in `symbian3rd_savegame.md`.
 
 ## `GameSI` player commands
 
@@ -370,6 +428,14 @@ addresses:
   `killCount` is the recovered name for native `0x710`; gun upgrades check scene event 1002, and
   tutorials 41/42 are timed GameUI messages.
 
+`Player_LoadMaterials` (`0x0003b2b0`) is the virtual slot used by `Scene_LoadMap`. After base
+material loading, event 1000 selects `dj_ken_ab`, otherwise event 1001 selects `dj_ken_ac`; young mode
+suppresses the override. Adult loading applies the same event rule directly, while young loading
+calls the base material loader directly. `Player_SetAction` (`0x0003cce0`) uses
+`weapon*16+action`, calls `PhysicUnit_SetAnimation`, then updates the sword with time zero.
+`VisUnit_SetAnimationSpeed` (`0x000138a4`) updates the shadow only when shadow-enabled and present;
+the portable player now calls it instead of updating disabled shadows.
+
 ### Additional player APIs
 
 `Player_ConfigureOrbitCamera` (`0x0003b920`) and `Player_SetOrbitRotationEnabled` (`0x0003b97c`)
@@ -392,15 +458,23 @@ semantics are detailed in `symbian3rd_camera.md`.
 path, all attack chains, hit windows and melee/gun damage, hurt/death variants, QTE
 success/failure/timeout, hide/FPS, push attach/detach, inventory/use/combine/snapshot/save round
 trips, every command above, and real `GameEngine::RunFrame` movement/combat input on map 2008.
+Directed additions pin B2 phase 2, extended-range gating, dying-versus-removed gun targets,
+no-attacker and young damage, selection/reset preservation, navigation-only pushing, Sword initial
+history/culling, all Lord/Bully special-resource branches, and exact QTE seeds. The persistence
+fixtures include the output sentinel (`GetSize()+1`); omitting it caused a false end-of-stream read.
+Additional native-derived cases cover the per-state death-interrupt matrix, simultaneous hurt
+priority, real-animation history clamps 3/-1, resource-failure returns, navigation-speed precedence,
+and wrapping health/statistics/inventory counters. These are directed portable checks against ARM
+semantics, not original-emulator or human-playthrough evidence.
 
 Exact default dummy-presented FNV-1a hashes over 320×240 XRGB pixels are:
 
 ```text
-stand  0x5f479d45
-run    0xb9c5111d
-attack 0x23600cd5
-hurt   0xa1e688d5
-QTE    0x940dd665
+stand  0x729a07b5
+run    0x43ce512d
+attack 0x4293f1dd
+hurt   0xcf566fe5
+QTE    0x73bbc745
 ```
 
 The frame hashes above include the HUD and the ARM-confirmed CameraSpot/orbit-clipping,

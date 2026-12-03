@@ -98,7 +98,7 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 113 | `0x00067760` | `fixed×6` | BSP vector storage | `GameSI::SetBspScriptVectors` | scene, integration |
 | 114 | `0x000678ac` | `bool` | Player presentation | `GameSI::SetPlayerPresentationVisible` | scene, integration |
 | 115 | `0x000678f8` | `bool`; nonzero disables | Input | `GameSI::SetControlsDisabled` | scene, integration |
-| 116 | `0x00067948` | `bool` | Player visibility | `GameSI::SetPlayerVisible` | scene, integration |
+| 116 | `0x00067948` | `bool` | Player navigation enable; not presentation visibility | `GameSI::SetPlayerVisible` (legacy portable name) | player, integration |
 | 117 | `0x000679a4` | `fixed×3` | Player direction | `GameSI::SetPlayerDirection` | player, integration |
 | 118 | `0x00067a60` | `bool` | Player clipping | `GameSI::SetPlayerClipping` | player, integration |
 | 119 | `0x00067ab8` | `string,bool` | Player animation | `GameSI::SetPlayerAnimation` | player, integration |

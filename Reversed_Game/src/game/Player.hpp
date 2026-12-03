@@ -19,6 +19,7 @@ class CombatTarget {
 public:
     virtual ~CombatTarget() = default;
     virtual bool IsAttackable() const = 0;
+    virtual bool IsRemoved() const = 0;
     virtual bool IsAttacking() const = 0;
     virtual int32_t GetAttackPower() const = 0;
     virtual soft3d::Fixed GetPlayerDistance() const = 0;
@@ -134,6 +135,7 @@ public:
            Scene* scene, soft3d::AudioManager* audio);
 
     soft3d::result Initialize(const GameData& data);
+    soft3d::result LoadMaterials(const char16_t* directory = nullptr) override;
     Scene* GetScene() const { return scene; }
     void ResetAll(const GameData& data);
     void Reset(const GameData& data);
@@ -213,6 +215,7 @@ public:
     void LoadWeaponAnimations(const GameData& data, int type);
     void LoadBullyQteAnimations(const GameData& data);
     void LoadSpecialAnimations(const GameData& data, bool alternate);
+    void SelectSpecialAnimation(const GameData& data, bool alternate);
     void SetYoung(bool value);
     void SetCustomAnimation(const soft3d::Animation* animation, bool loop);
     void SetAttacksDisabled(bool disabled) { attacksDisabled = disabled ? 1 : 0; }
@@ -296,7 +299,9 @@ private:
     void LoadYoungModel();
     void LoadDefaultAnimations(const GameData& data);
     const soft3d::Animation* GetActionAnimation(int type, int action) const;
+public:
     void UpdateGunTargets();
+private:
     bool SelectGunTarget(soft3d::GameUnit* target) const;
     int32_t GetGunDamage(int32_t targetIndex, soft3d::GameUnit* target) const;
     void RestoreHiddenState();
@@ -387,7 +392,7 @@ private:
     int32_t qteResult = -1;
     int32_t usedItem = 0;
     int32_t selectedNote = -1;
-    int32_t selectedItem = 0;
+    int32_t selectedItem = -1;
 };
 
 } // namespace game

@@ -181,6 +181,7 @@ void Scene::StartNewGame(const soft3d::NewGameOptions& options)
     gameOverStage = 0;
     specialDoorIndex = -1;
     eventFlags.fill(0);
+    unitManager->SetHealthPackCount(0);
     player->ResetAll(unitManager->GetData());
     player->SetPosition({});
     player->SetDirection({0, 0, soft3d::fixedOne});

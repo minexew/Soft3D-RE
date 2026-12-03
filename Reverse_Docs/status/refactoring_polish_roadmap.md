@@ -284,6 +284,15 @@ encounters.
 **Exit:** every player/state/sword function has a ledger entry and transition-exact tests; no
 first-room workaround remains in player logic.
 
+**Status:** P11's scoped instruction audit is complete at grouped-function granularity. All 20
+states, Sword behavior, inventory/snapshots, and commands 114–148/255–257 were classified. Native
+corrections cover combat/QTE selection, damage/reset/inventory ownership, material and special-
+animation paths, Sword submission/resource handling, navigation, and wrapping arithmetic. The
+weapon-4 heavy-attack callee still reads an indeterminate adjacent stack word at native call
+`0x0003bea8`; its runtime value remains UNVERIFIED and was not guessed. This is not a human
+playthrough or whole-game equivalence claim, and D2-B001 remains open for its concrete encounter
+owner. Exact findings, systemic sweeps, and fresh validation are in `portable_parity_ledger.md`.
+
 ### Common enemy AI, pooling, perception, and combat
 
 Audit `Enemy.*` common behavior and the corresponding manager pools: construction configuration,

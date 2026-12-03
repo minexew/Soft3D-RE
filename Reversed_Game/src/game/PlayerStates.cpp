@@ -126,12 +126,13 @@ soft3d::State<Player>* PlayerStateSet::CRun::Update(Player* player)
     if (!Moving(player) && !Turning(player)) return player->GetState(PlayerStand);
 
     soft3d::ObjectBounds query = player->GetCollisionBounds();
-    query.minimum.x -= 0xfd70;
-    query.maximum.x += 0xfd70;
-    query.minimum.z -= 0xfd70;
-    query.maximum.z += 0xfd70;
+    query.minimum.x = soft3d::SubtractFixed(query.minimum.x, 0xfd70);
+    query.maximum.x = soft3d::AddFixed(query.maximum.x, 0xfd70);
+    query.minimum.z = soft3d::SubtractFixed(query.minimum.z, 0xfd70);
+    query.maximum.z = soft3d::AddFixed(query.maximum.z, 0xfd70);
     const auto& hits = player->scene->GetUnitManager()->QueryBounds(query, 2, nullptr);
     if (hits.count != 1 || hits.units[0]->GetUnitType() != 0x1d) return nullptr;
+    player->scene->GetUnitManager()->SetPushTarget(hits.units[0]);
     auto* target = dynamic_cast<PushableTarget*>(hits.units[0]);
     if (target == nullptr || !target->CanBePushed()) return nullptr;
     const soft3d::Vec3 delta = soft3d::Subtract(hits.units[0]->GetPosition(), player->GetPosition());
@@ -140,7 +141,6 @@ soft3d::State<Player>* PlayerStateSet::CRun::Update(Player* player)
     const soft3d::Vec3 normalized = soft3d::Normalize(delta);
     if (soft3d::Dot(direction, normalized) <= 0x9999) return nullptr;
     player->pushTarget = hits.units[0];
-    player->scene->GetUnitManager()->SetPushTarget(hits.units[0]);
     return player->GetState(PlayerPush);
 }
 
@@ -198,7 +198,7 @@ soft3d::State<Player>* PlayerStateSet::CAttackB1::Update(Player* player)
     }
 
 ATTACK_SECOND_ENTER(CAttackA2, 3, 1)
-ATTACK_SECOND_ENTER(CAttackB2, 6, 1)
+ATTACK_SECOND_ENTER(CAttackB2, 6, 2)
 #undef ATTACK_SECOND_ENTER
 
 void PlayerStateSet::CAttackA2::Exit(Player* player)
@@ -232,7 +232,7 @@ void PlayerStateSet::CAttackB2::Exit(Player* player)
         } \
         if (player->IsAnimationFinished()) { \
             if (player->stateCounter == 2) return player->GetState(nextState); \
-            ++player->stateCounter; \
+            player->stateCounter = soft3d::AddFixed(player->stateCounter, 1); \
         } \
         return nullptr; \
     }
@@ -324,9 +324,9 @@ soft3d::State<Player>* PlayerStateSet::CAttackC2::Update(Player* player)
     }
     if (player->IsAnimationFinished()) {
         if (player->stateCounter == 2) return player->GetState(PlayerAttackC3);
-        ++player->stateCounter;
+        player->stateCounter = soft3d::AddFixed(player->stateCounter, 1);
     } else {
-        ++player->stateTimer;
+        player->stateTimer = soft3d::AddFixed(player->stateTimer, 1);
     }
     return nullptr;
 }
@@ -422,7 +422,7 @@ void PlayerStateSet::CHurt3::Exit(Player* player)
 }
 soft3d::State<Player>* PlayerStateSet::CHurt3::Update(Player* player)
 {
-    ++player->stateTimer;
+    player->stateTimer = soft3d::AddFixed(player->stateTimer, 1);
     if (player->stateTimer < 5) {
         player->velocity = soft3d::Add(player->velocity,
             soft3d::Scale(player->GetForward(), 0x4000));
@@ -459,7 +459,7 @@ soft3d::State<Player>* PlayerStateSet::CHurt4::Update(Player* player)
     if (player->hurtRequest != 0) return player->GetState(PlayerHurt);
     if (player->hurt2Request != 0) return player->GetState(PlayerHurt2);
     if (player->hurt3Request != 0) return player->GetState(PlayerHurt3);
-    --player->stateTimer;
+    player->stateTimer = soft3d::SubtractFixed(player->stateTimer, 1);
     return player->stateTimer < 1 ? player->GetState(PlayerStand) : nullptr;
 }
 
@@ -556,7 +556,7 @@ soft3d::State<Player>* PlayerStateSet::CQTE::Update(Player* player)
                     return nullptr;
                 }
             } else {
-                ++player->qteHits;
+                player->qteHits = soft3d::AddFixed(player->qteHits, 1);
                 if (player->qteRequiredHits == 1 && player->qteHits == player->qteRequiredHits) {
                     player->qteResult = 1;
                     player->scene->ShowQte(player->qteKey, 0, 0);
@@ -564,7 +564,8 @@ soft3d::State<Player>* PlayerStateSet::CQTE::Update(Player* player)
                 }
             }
         }
-        if (player->stateCounter > 0 && --player->stateCounter == 0) {
+        if (player->stateCounter > 0 &&
+            (player->stateCounter = soft3d::SubtractFixed(player->stateCounter, 1)) == 0) {
             if (player->qteHits < player->qteRequiredHits) {
                 player->qteResult = 0;
                 player->scene->FailQte();
@@ -576,8 +577,9 @@ soft3d::State<Player>* PlayerStateSet::CQTE::Update(Player* player)
         return nullptr;
     }
 
-    if (--player->stateTimer == 0) {
-        player->qteKey = static_cast<int32_t>(player->scene->GetUnitManager()->NextRandom() % 4) + 1;
+    if ((player->stateTimer = soft3d::SubtractFixed(player->stateTimer, 1)) == 0) {
+        player->qteKey = static_cast<int32_t>(
+            (player->scene->GetUnitManager()->NextRandom() % 1024) >> 8) + 1;
         player->qteHits = 0;
         player->scene->ShowQte(player->qteKey, player->qteDuration,
                                player->qteRequiredHits == 1 ? 0 : 2);

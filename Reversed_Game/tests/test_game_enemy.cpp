@@ -496,6 +496,10 @@ void TestCommonAiAndPersistence()
     CHECK(saved.GetSize() >= 16);
     const uint8_t* tail = saved.GetData() + saved.GetSize() - 16;
     CHECK(tail[0] == 0 && tail[1] == 0 && tail[2] == 0 && tail[3] == 0);
+
+    restored.Damage(INT32_MIN);
+    CHECK(restored.GetHealth() == INT32_MIN + 50);
+    CHECK(restored.GetState() == game::EnemyDying);
 }
 
 void TestPoolsAndCommands()
