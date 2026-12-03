@@ -583,6 +583,7 @@ void TestRealMapEntities()
             ++mapUnits;
             CHECK(unit->GetUnitType() == 3 && unit->GetUnitId() == 0);
             CHECK(unit->GetObject() != nullptr);
+            unit->GetObject()->SetFrustumCulled(true);
             unit->GetObject()->SetExternalTransformEnabled(true);
             unit->Submit(fixture.engine.GetRenderQueues());
         }

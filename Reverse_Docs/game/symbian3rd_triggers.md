@@ -104,8 +104,11 @@ as follows:
    without pickup.
 
 A successful pickup calls `Pickable_PickUp`, destroys the linked bucket-2 unit, nulls the trigger
-pointer, and hides the prompt. Disabling with `PickTrigger_SetEnabled` (`0x0003ef34`) hides an
-active prompt immediately; the next update clears the remaining proximity/attack state.
+pointer, and hides the prompt. `PickTrigger_TryPickUp` then clears dialog-active at `+0x60`, not
+prompt-active at `+0x5c` (`0x0003f42c`–`0x0003f434`). The following update observes the unavailable
+link and clears prompt/attack state; picking up an item therefore does not itself re-enable attacks.
+Disabling with `PickTrigger_SetEnabled` (`0x0003ef34`) hides an active prompt immediately; the next
+update clears the remaining proximity/attack state.
 
 The `+0x04` gameitem word is therefore a **dialog title text ID**, not a sound index. The actual
 generic item-acquisition sound is separately played by `Player_AddItem` at index 141.
@@ -139,21 +142,25 @@ and restores the pointer.
 - Door IDs 10000 and above use the manager's door-state array. State 1 opens without another item
   check; state 2 records a missing positive item; state 3 records a negative-item lock; successful
   access stores state 1.
-- Door ID 10000 additionally checks registration and calls `Scene_BeginAuthorization` (`0x00030dd0`)
-  plus input clearing when registration is incomplete. The portable scene records the same two
+- Door ID 10056 additionally checks registration and calls `Scene_BeginAuthorization` (`0x00030dd0`)
+  plus input clearing when registration is incomplete. The compare at `0x000761fc`–`0x00076210`
+  constructs 0x2748; ID 10000 has no such check. The portable scene records the same two
   authorization words; the network/license protocol is implemented by `License.*`.
 
 `DoorTrigger_OpenDoor` calls `Scene_SetLoadMapParams` with black, then `Scene_LoadNextLevel`, and
 hides the prompt. Disabling a prompted door hides the prompt and resets unlocking/timer
 (`0x00075f48`).
 
-The manager owns 1024 32-bit door states at native `0x2500c` (0x1000 bytes).
-`MyGameUnitMgr_LoadDayContent` (`0x00043de4`) clears this block on every day load. It is distinct
-from the scene's two 0x2800-byte event/snapshot blocks.
+The manager owns 1024 32-bit door states at native `0x2500c` (0x1000 bytes). Native tracking
+computes `unitId-10000` and has no upper-bound branch; the portable helper rejects indices above
+1023 instead of performing that out-of-bounds access. `MyGameUnitMgr_LoadDayContent`
+(`0x00043de4`) clears this block on every day load. It is distinct from the scene's two 0x2800-byte
+event/snapshot blocks.
 
-Door persistence (`0x00076518`/`0x000765cc`) includes resource index, next map/episode, spawn
-position/direction, required item, and locked text. It excludes enabled, unlocking, timer, prompt,
-and dialog state.
+Door persistence (`0x00076518`/`0x000765cc`) includes enabled, resource index, next map/episode,
+spawn position/direction, required item, and locked text, in that order. The first derived write at
+`0x0007653c`–`0x00076548` and read at `0x000765f0`–`0x00076600` both target enabled at `+0x5c`.
+Unlocking, timer, prompt, and dialog state remain transient.
 
 ### `ActTriggerLayout` — 0xa0 bytes
 
@@ -259,8 +266,9 @@ A camera record is 0x1c bytes: `{int32 actorId; Vec3 target; Vec3 axisX}`. Actor
 player; other IDs select bucket-2 things. A line record is four bytes: `{int16 textId; uint8
 duration; int8 cameraIndex}`.
 
-`TalkTrigger_Update` (`0x00093b70`) shows prompt 5 only nearby with no attacking enemy. Action 5
-also requires navigation to be disabled. Interaction writes native suppression value 1 to controls
+`TalkTrigger_Update` (`0x00093b70`) shows prompt 5 only nearby with no attacking enemy. A new
+interaction requires prompt-active, running==0, active==0, an action-5 click, and navigation to be
+disabled; the entry gate has no phase test. It writes native suppression value 1 to controls
 6, 7, and 1–4, sets running, timer 6, and starts a black five-frame fade-out. At timer zero,
 `TalkTrigger_StartDialogue` (`0x000941ac`):
 
@@ -319,8 +327,8 @@ All handlers use the standard argument array/count/output convention.
 
 | ID | Handler | Arguments and behavior |
 |---:|---|---|
-| 149 | `GameSI_AddEventTrigger` `0x68b78` | Short ID, integer count truncated to 16 bits, short text ID, six fixed bounds values. |
-| 150 | `GameSI_SetEventTriggerCount` `0x68cbc` | Sets the signed 16-bit count. |
+| 149 | `GameSI_AddEventTrigger` `0x68b78` | Short ID, signed low-byte count stored into 16 bits, short text ID, six fixed bounds values. |
+| 150 | `GameSI_SetEventTriggerCount` `0x68cbc` | Sign-extends the low byte and stores the signed 16-bit count. |
 | 151 | `GameSI_SetEventTriggerText` `0x68d24` | Sets the text ID. |
 | 152 | `GameSI_IsEventTriggerInside` `0x68d8c` | Returns `outside == 0`, including the finite completion latch. |
 | 153 | `GameSI_AddPickTrigger` `0x68df0` | Short trigger ID, linked thing ID, dialog title text ID, six bounds values. |

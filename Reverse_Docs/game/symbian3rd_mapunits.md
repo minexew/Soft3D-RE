@@ -114,12 +114,14 @@ allocates `BspUnit` only for entity types -1 and 0. Other records dispatch to
 shorts to fixed-point local bounds, and borrows the model's object, animation, and secondary
 vertices. `BspUnit_Update` and `BspUnit_PostUpdate` (`0x000fd920`/`0x000fd904`) are original no-ops.
 
-`BspUnit_Submit` (`0x000fd790`) updates an externally driven transform, otherwise evaluates the
-object against the renderer frustum. Culled objects are skipped. A visible object advances its map
-animation, installs secondary vertices, and enters queue 3 with negated camera depth when opaque or
-queue 4 with positive depth when transparent. `Object_UpdateFrustumVisibility` (`0x0001e110`)
-bypasses culling for non-normal render modes and otherwise tests sign-selected bounds points against
-the near and four side planes in native order 4, 0, 1, 2, 3.
+`BspUnit_Submit` (`0x000fd790`) updates an externally driven transform and never reads the
+frustum-culled byte on that path. Otherwise it calls `Object_UpdateFrustumVisibility` and skips the
+object only when that path leaves the byte nonzero (`0x000fd7c8`–`0x000fd800`); a stale culled flag
+therefore cannot suppress an externally transformed object. A visible object advances its map
+animation, installs secondary vertices at index zero, and enters queue 3 with negated camera depth
+when opaque or queue 4 with positive depth when transparent. `Object_UpdateFrustumVisibility`
+(`0x0001e110`) bypasses culling for non-normal render modes and otherwise tests sign-selected bounds
+points against the near and four side planes in native order 4, 0, 1, 2, 3.
 
 Portable `Bsp` retains model and vertex storage while entities borrow it. `FreeLastLevel` destroys
 entities before clearing models, preventing dangling submissions during repeated loads.
@@ -177,7 +179,7 @@ Portable calls validate the bucket-2 class where ARM would otherwise dereference
 | 222 | `0x6c31c` `GameSI_SetThingDirection` | ID and fixed direction XYZ through the visual direction slot. |
 | 223 | `0x6c3e8` `GameSI_SetPickableItem` | ID and short item ID. |
 | 224 | `0x6c458` `GameSI_SetThingCollision` | ID and collision-enabled boolean. |
-| 225 | `0x6c4c0` `GameSI_SetThingIntensityBounce` | ID, fixed minimum/maximum, short period. |
+| 225 | `0x6c4c0` `GameSI_SetThingIntensityBounce` | ID, fixed minimum/maximum, raw 32-bit period. The handler calls `ScriptValue_GetFixed` at `0x0006c544`; the material callee performs the 32-bit `period << 16`. |
 | 226 | `0x6c564` `GameSI_SetThingVisible` | ID and visibility boolean. |
 | 227 | `0x6c5cc` `GameSI_IsThingVisible` | ID; returns visibility. |
 | 228 | `0x6c63c` `GameSI_SetThingAnimation` | ID, animation name, integer speed, signed-byte direction and loop flag; loads the resource and applies playback/speed to every LOD and optional shadow object. A missing resource is nonfatal in ARM; no exception is raised. It clears the animation and resets time to zero; speed is still applied, while playback leaves direction and looping unchanged with no animation. Map 1010 requests `r_bug_stand_a`/`r_bug_run_a`, whereas the shipped resources omit `_a`; the native call does not alias them. |

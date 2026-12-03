@@ -220,12 +220,11 @@ void BspUnit::Submit(soft3d::RenderQueues& queues)
     }
     if (object->IsExternalTransformEnabled()) {
         object->UpdateTransform();
-    }
-    if (!object->IsExternalTransformEnabled()) {
+    } else {
         object->UpdateFrustumVisibility();
-    }
-    if (object->IsFrustumCulled()) {
-        return;
+        if (object->IsFrustumCulled()) {
+            return;
+        }
     }
     if (mapAnimation != nullptr) {
         object->AdvanceAnimation();

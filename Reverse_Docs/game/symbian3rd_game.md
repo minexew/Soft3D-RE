@@ -264,6 +264,11 @@ are:
 - `MyGameUnitMgr_SubmitRenderables` `0x00045414`;
 - `MyGameUnitMgr_LoadUnitState` `0x00048314`.
 
+`MyGameUnitMgr_GetEnemyBucket` (`0x00047cb0`) was formerly mislabeled as a Talk pre-pass. It only
+returns bucket zero's count/head record; the sole `bl` at `0x00045408` discards the result and has no
+state-writing side effect. The actual Talk pre-pass is the type-filtered bucket-4 loop at the start
+of `MyGameUnitMgr_Update`, followed by the ordinary unpaused second update documented with Talk.
+
 The SBP factory handles camera triggers (type 10), light triggers (type 11), six fog/header words
 (type 102), and lensflare entities (type 202), alongside the ordinary map-model path.
 `BspUnit_LoadEntity` (`0x000fd5c0`) and `BspUnit_Submit` (`0x000fd790`) implement concrete map-model

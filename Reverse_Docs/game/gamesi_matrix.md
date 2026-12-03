@@ -207,7 +207,7 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 222 | `0x0006c31c` | `short,fixed×3` | Thing direction | `GameSI::SetThingDirection` | mapunits, integration |
 | 223 | `0x0006c3e8` | `short,short` | Pickable item | `GameSI::SetPickableItem` | mapunits, integration |
 | 224 | `0x0006c458` | `short,bool` | Thing collision | `GameSI::SetThingCollision` | mapunits, integration |
-| 225 | `0x0006c4c0` | `short,fixed,fixed,short` | Thing lighting/bounce | `GameSI::SetThingIntensityBounce` | mapunits, integration |
+| 225 | `0x0006c4c0` | `short,fixed,fixed,fixed` | Thing lighting/bounce | `GameSI::SetThingIntensityBounce` | mapunits, integration |
 | 226 | `0x0006c564` | `short,bool` | Thing visibility | `GameSI::SetThingVisible` | mapunits, integration |
 | 227 | `0x0006c5cc` | `short -> bool` | Thing visibility | `GameSI::IsThingVisible` | mapunits, integration |
 | 228 | `0x0006c63c` | `short,string,int,byte,byte` | Thing animation | `GameSI::SetThingAnimation` | mapunits, integration |

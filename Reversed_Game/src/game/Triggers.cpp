@@ -275,7 +275,7 @@ void PickTrigger::TryPickUp()
     if (ui != nullptr) {
         ui->SetPrompt(-1);
     }
-    promptActive = 0;
+    dialogActive = 0;
 }
 
 void PickTrigger::Update()
@@ -468,6 +468,7 @@ void DoorTrigger::Update()
 void DoorTrigger::SaveState(soft3d::OutputStream& stream) const
 {
     GameUnit::SaveState(stream);
+    stream.WriteInt32(enabled);
     stream.WriteInt32(doorResourceIndex);
     stream.WriteInt32(nextMapId);
     stream.WriteInt32(nextEpisodeId);
@@ -480,6 +481,7 @@ void DoorTrigger::SaveState(soft3d::OutputStream& stream) const
 void DoorTrigger::LoadState(soft3d::InputStream& stream)
 {
     GameUnit::LoadState(stream);
+    stream.ReadInt32(enabled);
     stream.ReadInt32(doorResourceIndex);
     stream.ReadInt32(nextMapId);
     stream.ReadInt32(nextEpisodeId);
@@ -996,7 +998,7 @@ void TalkTrigger::Update()
     }
 
     const bool click = scene != nullptr && InteractionClick(controls, scene->GetEngine());
-    if (promptActive != 0 && running == 0 && active == 0 && phase == 0 && click &&
+    if (promptActive != 0 && running == 0 && active == 0 && click &&
         !player->IsNavigationEnabled()) {
         SetDialogueControls(false);
         running = 1;

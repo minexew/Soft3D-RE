@@ -262,6 +262,15 @@ confirmed original double updates and no-op methods.
 **Exit:** every map-unit/trigger virtual and command consumer is classified; real maps and all
 interaction state machines pass end-to-end tests.
 
+**Status:** P10-A through P10-C are complete at scoped source-family granularity. Five corrections
+restore external-transform BspUnit submission, Pickup dialog/prompt state, Door enabled persistence,
+Talk's native entry conditions, and command 225's raw 32-bit period conversion. The falsely labeled
+Talk helper is actually a discarded bucket-zero lookup; the confirmed Talk pre-pass/double update
+remains unchanged. A raw nonzero period whose low 16 bits are zero still has an unresolved native
+zero-divisor outcome at `0x000ed69c`; no result was guessed. No observed Bully, graphics,
+persistence, or camera symptom is declared closed by this session. Exact addresses, safety
+boundaries, systemic sweeps and the fresh validation matrix are in `portable_parity_ledger.md`.
+
 ### Player, sword, and all player states
 
 Audit `Player.*`, `PlayerStates.*`, and `Sword.*`: all 20 states and virtual slots, input/control

@@ -495,9 +495,9 @@ candidate causes, not claimed closure.
 | P08-B | `CameraController.*`, `MenuBackdrop.*`; eight game modes, triggers, orbit/SPL, menu path | `../game/symbian3rd_camera.md`, `../formats/spl_format.md` | `game_camera`, `soft3d_spl`, `game_scene` | session-08 scoped audit complete: all eight modes and triggers re-derived; arbitrary prior native menu-controller state remains a scoped unresolved item |
 | P09-A | `Units.*`, `StateMachine.hpp`; messaging, manager buckets, visual/physics/creature bases, state order | `../engine/symbian3rd_units.md`; `PhysicUnit_Update` `0x000e64b8`, slide/simple `0x000e6b78`/`0x000e74b4` | `soft3d_units`, real map-2019 movement | session-09 scoped audit complete: navigation, reuse, LOD/transform, animation and signed-destruction corrections; Bully and heavy-attack residuals below |
 | P09-B | `Bsp.*`, `BspCollision.cpp`; collision, ground, brushes, path nodes/edges, dynamic-light queries | `../formats/sbp_format.md`, `../engine/symbian3rd_units.md`; `Bsp_Trace` `0x00011378` | `soft3d_bsp`, `soft3d_units`, `soft3d_bsp_render` | session-09 scoped audit complete: collision/path behavior classified; light-sampler reciprocal and return corrected; real-map native-trace harness failure disclosed below |
-| P10-A | `MapUnits.*`; all Things variants, BspUnit, ElectricSaw, Trap, StayBox, lensflare submission | `../game/symbian3rd_mapunits.md` | `game_mapunits`, real maps 2008/2009/2019 | pending |
-| P10-B | `Triggers.*`; all nine interaction trigger classes and interaction state | `../game/symbian3rd_triggers.md` | `game_triggers`, `game_scene`, `game_save` | pending |
-| P10-C | `MyGameUnitMgr.*` entity factory, map finalization, item spawning, update ordering, door states | `../game/symbian3rd_game.md`, `../game/symbian3rd_mapunits.md`, `../game/symbian3rd_triggers.md` | `game_data`, `game_mapunits`, `game_triggers` | pending |
+| P10-A | `MapUnits.*`; all Things variants, BspUnit, ElectricSaw, Trap, StayBox, lensflare submission | `../game/symbian3rd_mapunits.md` | `game_mapunits`, real maps 2008/2009/2019 | session-10 complete: external-transform BspUnit culling corrected; safety boundaries recorded below |
+| P10-B | `Triggers.*`; all nine interaction trigger classes and interaction state | `../game/symbian3rd_triggers.md` | `game_triggers`, `game_scene`, `game_save` | session-10 complete: Pickup/Door persistence and Talk entry corrected; all nine classes/no-op slots classified below |
+| P10-C | `MyGameUnitMgr.*` entity factory, map finalization, item spawning, update ordering, door states | `../game/symbian3rd_game.md`, `../game/symbian3rd_mapunits.md`, `../game/symbian3rd_triggers.md` | `game_data`, `game_mapunits`, `game_triggers` | session-10 complete: command-225 raw period corrected; false Talk helper renamed; imported zero-divisor edge remains bookmarked |
 
 ### Player and concrete enemies
 
@@ -1171,3 +1171,222 @@ Variants were built sequentially in separate build directories to avoid competin
 saturated CPU. Their CTest invocations were then run concurrently across those directories, with
 `--parallel` within each suite. These are fresh results for the final session-09 source, not a
 human playthrough or a claim of repository-wide behavioral parity.
+
+
+## Session-10 map units and interaction triggers
+
+Audited source baseline: `b93dac79a2fcd6ed356bf1a3439c34c06fd55537`, plus the uncommitted
+corrections below. Addresses refer to the existing corrected `out.bin` view; no additional `0x8000`
+bias was applied. Native semantics below were derived from the ARM listings before comparing source.
+The initial focused baseline passed `game_mapunits`, `game_triggers`, `game_scene`, `game_save`, and
+`game_data`; those results are a regression baseline, not evidence of native parity.
+
+### P10-A map-unit evidence
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P10-A01 | `0x000825dc`–`0x0008299b`; Breakable update `0x00082688`–`0x000827fb` | `Breakable`, `src/game/MapUnits.cpp` | Constructor clears sound/player/event/latch and sets type 0x1c. Update uses signed attack/halfword event/latch tests, strict hit-latch gate, signed weapon `blt`, sound, alternate speed 300, event 1, destruction 32, then base update. Save/load appends weapon and sound name. | intentional portable safety difference | Existing break hit/latch/weapon gates and second-save tests; source instruction diff covers the zero-attack reset and required-weapon -1 path. | Portable guards null player/sword/alternate and validates audio type; native dereferences those pointers. | No valid-input behavior change; native field offsets and branches independently checked. |
+| P10-A02 | Ctors `0x00032298`/`0x00032338`; setter `0x000323d8`; update `0x0003246c`–`0x00032543`; persistence `0x00032544`/`0x000325ac` | `Pushable`, `src/game/MapUnits.cpp/.hpp` | Both constructor bodies store enabled=1, sound/pusher=null, type 0x1d, physics 0x100. Enabled update derives current-minus-previous player position, signed squared-length `<0x28f` clears velocity, calls base update, then clears native leaf pointer. Null pusher assignment also clears velocity. | matches | `game_mapunits`, real map-2019 push puzzle and release-without-coasting regression; persistence second-save equality. | Portable leaf index -1 represents native null; RAII replaces native deletion. | No correction; both constructor duplicates independently match. |
+| P10-A03 | Ctors `0x0003f824`/`0x0003f8d0`; update/pickup `0x0003f97c`/`0x0003f9c8`; persistence `0x0003fa1c`/`0x0003fa94`; item predicate `0x0003f7c8` | `Pickable`, `src/game/MapUnits.cpp` | Type 0x1e/physics 0x1e0/item -1; update forces object intensity zero after base update. Pickup calls `Player_AddItem(item,1)` before clearing the linked spawn record's first word. Item availability is exactly `itemId != -1`. | intentional portable safety difference | Pickup/spawn-record clearing, real map-2008 acquisition/non-respawn and second-save tests. | Portable permits a null player without the native invalid call and type-checks the resource/manager links. Valid calls retain native ordering. | No correction; both constructor bodies match. |
+| P10-A04 | `0x000529d0`; `0x000fd5c0`–`0x000fd78f`; model loader `0x0010f838`–`0x00110083` | `BspUnit::BspUnit/LoadEntity`, `src/game/MapUnits.cpp` | Unit ID is the entity type. Six `ldrsh`/`lsl #16` pairs fill local bounds when the brush pointer is nonnull. Model pointers are copied only when the model pointer is nonnull; entity state is cleared last. The model loader leaves secondary pointer null unless mode 1/count/vertex storage satisfy its branches. | matches | Real map-2008 creates 15 units; loader tests cover signed brushes and valid/missing model/brush records. Actual SBP records are 16 bytes and native model records are 88 bytes. | Portable checked indices stand in for native pointers and reject malformed indices. Empty secondary streams map to the native null pointer. | No correction; pointer-versus-index representation and secondary-stream condition verified from native stores. |
+| P10-A05 | `0x000fd790`–`0x000fd8bf` `BspUnit_Submit` | `BspUnit::Submit`, `src/game/MapUnits.cpp` | `ldrsb Object+0x6b` selects external transform. External calls update at `0xfd7bc`–`0xfd7c4` and branches directly to animation at `0xfd800`. Only non-external code calls visibility at `0xfd7e4`, reads `Object+0x68` at `0xfd7f0`, and returns on nonzero. Opaque sort is `rsb depth,0`; transparent sort is positive depth. | corrected | `TestRealMapEntities` now forces every real map-2008 external-transform object's culled byte true and still requires all 15 submissions. Focused `game_mapunits` passes after the fix. | Null-object guard remains portable safety; no other behavioral exception is claimed. | Moved the culled test into the non-external branch. Native plate/EOL at `0xfd790`/`0xfd7e8` replaced, `bugfix-verified`/`session10` tags added, saved and read back. |
+| P10-A06 | Ctors `0x00022800`/`0x0002285c`; update `0x00022c04`–`0x00022d33`; animation loads `0x000229bc`–`0x00022c03` | `ElectricSaw`, `src/game/MapUnits.cpp`; `BullySaw::InitializeAnimations`, `src/game/MaidBully.cpp` | Both constructors only initialize the VisUnit base/vtable. Update performs visual update, translates local bounds by position, then expands X/Z by 0x20000 and Y by 0xa0000 in native store order. Eleven animation lookups use 128-byte name strides corresponding to IDs 223,224,224,225,226,227,228,229,230,231,232. | matches | Existing exact ElectricSaw expansion test; BullySaw resource-table test covers all eleven pointers. Day-5 encounter behavior remains outside this row. | Null/resource failure checks remain portable host adaptations. | No correction; duplicate constructors are equivalent and the repeated ID 224 lookup is preserved. |
+| P10-A07 | Ctors `0x000269c0`/`0x00026a20`; update `0x00026a80`–`0x00026b23`; persistence `0x00026b24`/`0x00026b64` | `Trap`, `src/game/MapUnits.cpp` | Type 0x1f and zero impulse/player. Overlap copies impulse to player external velocity; outside clears it only when all three components still equal this trap's impulse. Persistence appends XYZ to GameUnit. | intentional portable safety difference | Entry/exit, another trap's velocity preservation, removal and exact second-save tests. | Portable returns for null player; native dereferences it. | No correction; both constructor bodies match. |
+| P10-A08 | `0x00029078`–`0x00029abb` StayBox and support records | `StayBox`, `src/game/MapUnits.cpp/.hpp` | Defaults are outside=0/spawned=1. Region/record insertion is head-first. Update tests enemy against local bounds, then allowed/spawn and denied/despawn in that order. Spawn consumes active bytes and restores spawn state/return position; despawn snapshots configured return position/type/health/spawn state before removal and clears active on missing or state>14. Only outside/spawned words persist. | intentional portable safety difference | Synthetic allowed/denied, active-record, removal/state and persistence boundaries; real command consumers. | Portable null/type guards avoid native invalid accesses; value initialization replaces the native record constructor's uninitialized type/active/spawn bytes. Host calls express native enemy->manager operations. | No valid-input correction; list order and both same-frame allow/deny branches match. |
+| P10-A09 | BspUnit `0x000fd544`, `0x000fd904`, `0x000fd920`; Trap `0x00026984`, `0x000269a0` | Empty/inherited virtual slots, `src/game/MapUnits.hpp` | Bodies contain no semantic stores or calls; BspUnit update/post-update and Trap submit/post-update remain empty. | original no-op | Vtable/native body inspection and ordinary frame tests ensure no replacement behavior was invented. | None. | No implementation added. |
+| P10-A10 | Scoped destructors, including BspUnit `0x000fd93c`/`0x000fda48` and StayBox `0x00029210`/`0x0002931c` | Destruction/ownership in `MapUnits.hpp`, `Bsp.cpp` and manager containers | Native destructors release owned extension storage; BspUnit deletes its object and secondary stream. StayBox frees record, allowed and denied lists in that order. Inspected duplicate destructor bodies differ only in their deletion flag path. | intentional portable safety difference | Repeated real map teardown, pool/box destruction and focused/default regression frames. | Portable Bsp owns model storage and destroys entities before models; vectors/unique_ptr replace native manual deletes. Valid teardown ordering avoids dangling submissions and double deletion. | No falsely marked behavioral duplicate found in the scoped constructor/destructor sweep. |
+
+P10-A systemic sweep: every scoped `CtorDuplicate`/destructor pair was read independently; no hidden
+behavioral variant was found. All production `IsExternalTransformEnabled` uses were enumerated. The
+stale-cull divergence was unique to `BspUnit::Submit`; the other visibility/cull call sites do not
+implement this external-transform branch and were not changed. Native null dereferences and
+uninitialized allocation contents remain documented safety differences, not silent parity claims.
+P10-A covers its map-unit families only; lensflare orchestration and entity creation are classified
+with P10-C, and concrete BullyDay5 behavior remains P13. No observed bug, including D2-B001, is
+claimed closed by this batch.
+
+
+### P10-B interaction-trigger evidence
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P10-B00 | Proximity blocks in `0x00071dd8`, `0x0003ef90`, `0x00075fbc`, `0x0008ae18`, `0x00054ad8`, `0x0008f13c`, `0x00093b70`; click helper `0x00053dc0` | Shared helpers in `src/game/Triggers.cpp`; production `GameUiController` host | Non-pushing queries use player bounds +0x30; pushing translates saved push-local bounds at +0x98c by current position. Prompt writes and attack-disable stores occur before click processing. Native click receives primaryOnly=0 and respectActionGate=1; portable's fourth default argument supplies that gate. | intentional portable safety difference | Existing trigger tests exercise both bounds paths, prompts, disabled/dead exits and actual ControlMap input. | Null player/UI/control guards and class-checked dynamic casts avoid native invalid accesses. `InteractionState` is explicitly a portable fallback/test host, not a fabricated native class. | No shared-condition change; the native fourth click argument was checked rather than inferred from the three-argument portable call. |
+| P10-B01 | `0x00071cd0`–`0x00071fff` EventTrigger | `EventTrigger`, `src/game/Triggers.cpp` | Count zero returns. Entry shows event text, decrements only signed-positive count, clears outside; exit sets outside=1. Final finite activation remains latched inside after exit. Persistence is signed16 count, int32 text, signed16 outside. | matches | Finite zero/one/negative counts, entry/exit/reentry, paused dialog and exact second save. Real map-1013 VM scenario reaches an event consumer. | Null player/UI guards are portable safety. Both constructor bodies match; post/message slots are empty. | No correction; native `ldrsh`, `ldrh` decrement and branch targets checked. |
+| P10-B02 | `0x0003eea4`–`0x0003f693`; link setters `0x000498cc`/`0x000498f8` | `PickTrigger`, `src/game/Triggers.cpp` | Availability requires enabled, linked Pickable and item!=-1. Action 5 uses full-inventory rejection below 1000, otherwise two choices and item/document/photo title lookup. Native TryPickUp's final store is `str zero,[this+0x60]` at `0x3f434`; there is no store to prompt-active +0x5c. | corrected | `TestPickTrigger` now requires prompt/attack disable to survive the pickup update, dialog-active to clear immediately, and the next unavailable update to clear both prompt and attack disable. Full inventory, cancel, disable and persistence cases pass. | Invalid item-table indices and null links are guarded in portable code. Production CloseDialog preserves result; the fallback host is not claimed native. | Changed `promptActive=0` to `dialogActive=0`; stale plate replaced, EOL at `0x3f434`, tags saved/read back. |
+| P10-B03 | `0x00075df8`–`0x00076697`; tracked-state indexing `0x00076268`–`0x0007639c` | `DoorTrigger`, `src/game/Triggers.cpp` | Eight-frame unlock opens only at equality 8. Tracked index is signed `unitId-10000`; negative IDs disable tracking, while IDs >=10000 have no native upper-bound check. Authorization compare constructs 10056. Save/load begins with enabled at +0x5c before resource/map/episode/spawn/item/text. | corrected; intentional safety difference for out-of-range IDs | Existing disabled tracked door now restores `enabled==0` and produces byte-identical second save. Item/lock/timer/state/authorization and real 10056 paths pass. | Portable ignores IDs outside 10000..11023 instead of native out-of-bounds array access. Native constructor leaves several scalar fields uninitialized; portable zero initialization is a safety boundary. | Added enabled to both streams. Replaced incorrect save/load plates and stale active-docs exclusions; tags/readback saved. No retail/demo variant inference beyond examined out.bin. |
+| P10-B04 | `0x0008ac24`–`0x0008b53b` ActTrigger | `ActTrigger`, `src/game/Triggers.cpp` | Prompt 3 is combat-suppressed only with zero options. Camera override compares all components, freezes/normalizes/updates/hides on entry, then restores freeze/warmup/instant/visibility on any nonpending result before storing result+1. Enabled setter always clears both camera vectors. Seven words persist: enabled/count/four options/title. | intentional portable safety difference | Choice accept/cancel, zero-option combat gate, camera override/FPS visibility, string indices 0..6 and exact second save. | Option count/index and null camera/scene guards replace native invalid accesses. | No correction; constructor duplicates and native componentwise comparator checked. |
+| P10-B05 | `0x0005488c`–`0x00054faff`; update `0x00054ad8`–`0x00054de7` | `HideTrigger`, `src/game/Triggers.cpp` | Hidden/FPS/dead/disabled paths clear active prompt/attack state. Mask -1 enters only with no attacking enemy; other masks use title 24/options 3,4 or busy text 25. EnterHide leaves dialog-active unchanged. Enabled, two vectors, prompt/dialog and mask persist; angular limits do not. | matches | Direct/confirmed hide, attack suppression, cancel, limits reset after load and exact second save. | Null guards avoid native invalid accesses. Both constructors and all destructor variants agree on ordinary state. | No correction. |
+| P10-B06 | `0x0008eff4`–`0x0008f49b` ItemTrigger | `ItemTrigger`, `src/game/Triggers.cpp` | Eight slots start -1; AddItem takes the first signed-negative slot and stops. Update registers itself while enabled and overlapping, with no death check. AcceptsItem scans all eight; persistence stores enabled then eight 32-bit IDs. | intentional portable safety difference | Full capacity, paused registration, item use without consumption, disabled update and second save. | Portable player list/capacity and null guards avoid native unchecked writes. | No correction; constructor loop endpoints are `cmp index,#7/bgt`, not an eight-versus-nine error. |
+| P10-B07 | `0x00093818`–`0x00094c17`; update `0x00093b70`–`0x000941ab` | `TalkTrigger`, `src/game/Triggers.cpp` | Entry checks prompt, active==0, running==0, action-5 and navigation==0; native has no phase test there. Start snapshots actors, sets axis/updates, fixes camera, opens first line, adds five to nonzero byte duration. Advance/final phases, control restoration and persistence field/narrowing order match. | corrected; intentional safety difference for malformed empty/index cases | Existing two-line and fade-at-end suites run through real manager pre-pass/double updates, exact timers, dialogs, camera state, duration 7->12 and second save. | Portable guards missing actors/scenes and empty lines; native current-line/vector helper can access or grow invalid records. Those malformed states are not made parity claims. | Removed the unsupported `phase==0` entry predicate. No normal state-machine output change is claimed because native completion leaves phase zero. Plate/tags saved/read back. |
+| P10-B08 | `0x00077cc0`–`0x00078b07`; update `0x000782d4`–`0x00078618` | `CameraTrigger`, `src/game/Triggers.cpp`; camera controller helpers | Frozen controller returns. Entry applies mode, saves only at trigger count zero, appends and clears outside. Exit with <=1 restores snapshot; top-of-stack exit restores previous mode; non-top exit only unlinks. Mode 5 loads a 64-capacity SPL collection. Persistence order is mode/two vectors/time/snap/pathSpeed/active/outside/targetMode. | intentional portable safety difference | Real map-2012 entry/exit/nesting and subsequent frames; exact save/load field fixtures. | Native loader is void and unchecked; portable returns checked status and owns SPL with unique_ptr. Null/index guards protect native invalid accesses. | No new correction beyond prior P08 controller evidence; loader/persistence and duplicate bodies rechecked from ARM here. |
+| P10-B09 | `0x00052a3c`–`0x00053053` LightTrigger | `LightTrigger`, `src/game/Triggers.cpp` | On ordinary collision overlap, obtains renderer and selects normalized(player position-trigger position) when usePlayerDirection is nonzero, else stored direction. Loads three entity pairs and six signed brush shorts. Persistence writes 32-bit direction-source word then XYZ; position is not serialized. | intentional portable safety difference | Both direction sources and exact second-save fixtures; real map integration supplies entity records. | Portable null renderer/player checks and zero initialization replace native invalid access/uninitialized direction-source state before a valid load. | No correction. |
+| P10-B10 | Scoped no-op/post/message/submit and destructor bodies across all nine classes | Inherited/default virtual behavior and C++ ownership in `Triggers.hpp/.cpp` | Listed post/message/submit bodies have no semantic calls/stores. Destructors release native vector/path storage where present; other classes only run GameUnit teardown. Constructor/destructor duplicates differ only in ABI deletion path, not game state. | original no-op; intentional portable safety difference for ownership | Trigger removal, repeated scene teardown and focused/default frames; every listed native body inspected as instructions. | vector/unique_ptr/host ownership replaces native manual allocation and invalid malformed-lifetime behavior. | No false behavioral duplicate or invented virtual behavior found. |
+
+P10-B systemic sweep enumerated all prompt-active writes, all trigger action-5 calls, every scoped
+persistence reader/writer and all constructor/destructor duplicates. The `phase==0` sweep leaves the
+remaining active-dialogue condition intact because native `0x00093f20`–`0x00093f68` explicitly
+requires it there. No sibling trigger shares Pickup's mistaken final-store target after the fix.
+Focused `game_triggers` passed after each independent correction; `game_save` and `game_scene` also
+passed after the door stream correction. No observed issue is claimed closed solely by these static
+and portable-runtime checks.
+
+
+### P10-C manager, factory, command-consumer, and map-integration evidence
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P10-C00 | `0x00043b40`–`0x00043c33`; day clear `0x00043de4`–`0x00043e2f` | `MyGameUnitMgr::Reset/LoadDayContent`, `src/game/MyGameUnitMgr.cpp`, `SaveGame.cpp` | Reset destroys buckets 1,2,4,5,6,7, resets bucket heads, clears lensflare count and writes 32 timer pairs to -1. It does not clear pause or StayBox count. Day loading derives numbered resources from scene day and zeroes exactly 0x1000 door-state bytes. Manager save/load transfers that raw block. | intentional portable safety difference | New game/map/day teardown, all-day content loading, exact second saves and real frames. | Portable `mapReady`/`pushTarget` bookkeeping and day result propagation are host state/error adaptations. Door indices outside 0..1023 are rejected rather than native out-of-bounds accesses. | Native plates corrected and read back; no valid-content source correction. Full byte schema remains P18 beyond these scoped fields. |
+| P10-C01 | `0x00043c34`–`0x00043de3`; pause `0x00045cc8`–`0x00045d97`; getter `0x0003fcb0` | `SetMapId`, `SetPaused`, `IsPaused`, `src/game/MyGameUnitMgr.cpp` | Map assignment snapshots old spawn records, stores map, and resets one slot for singleton types 1,2,3,8,12,13,14,15,16 versus eight otherwise. Pause invokes native slot-0x5c on bucket-0 enemies then player, then stores the flag. | matches | Real map transitions, repeated day preparation, enemy/player pause propagation and Item/Talk pause behavior. | Portable nonnull/type checks avoid native invalid virtual calls; valid pool counts match. | No correction; pool branch list and virtual ordering checked from ARM. Concrete enemy reset internals remain P12–P15. |
+| P10-C02 | `0x00043e80`–`0x00043ed7` | `FinishMapLoad`, `src/game/MyGameUnitMgr.cpp` | restoreSavedState==0 calls SpawnMapItems then SpawnMapEnemies. Both paths clear pause and StayBox count. | matches | Real new-map versus restored-save spawning/non-respawn and continued frames. | Portable `mapReady=true` is application state, not a claimed extra native field. | Plate completed with pause/StayBox stores and read back. |
+| P10-C03 | `0x000528ec`–`0x000529cf`; `0x00043ed8`–`0x000442af`; vector helpers `0x0003fb1c`/`0x00052a3c`/`0x00077cc0` | `Scene::CreateGameEntity`, `MyGameUnitMgr::HandleMapEntity`, `src/game/Scene.cpp`, `MyGameUnitMgr.cpp`, `Triggers.cpp` | Types -1/0 allocate/load BspUnit; all others forward to manager and return null. Manager handles camera 10/bucket6, light 11/bucket7, six signed header words 102 and lensflare 202. Type 202 skips exactly count==16, loads three elements and parses pair zero. | intentional portable safety difference | Real maps 2008/2009/2012 and all-map loader coverage; real SBP 16-byte entity and 88-byte model records used. | Portable checked loaders return status/throw where native dereferences invalid records. Portable rejects count>16 too; native's equality-only guard is safe only for valid count<=16. | No valid-path correction. Native pointers map to checked record indices without changing field order. |
+| P10-C04 | `0x00044b74`–`0x00045043`; `GameSI_AddThing` `0x0006c08c`–`0x0006c31b`; override `0x00010dd0`–`0x00010e4b` | `MyGameUnitMgr::AddThing`, `GameSI::AddThing`, `src/game/MyGameUnitMgr.cpp`, `GameSI.cpp` | Signed-byte variant selects ordinary/Breakable/Pushable/Pickable. Loads model/materials, applies native option-dependent material-0 replacements, sets ID/position/axes, updates object zero, stores collision, sets manager/leaf and inserts bucket 2. Pickable then receives bounce and collision=0. Command hardcodes collision=1 and writes inverted Boolean to render mode 0/1. | intentional portable safety difference | All four variants, real models/axes, real script AddThing and subsequent frames. Native strings confirm dj_ken_ab/bb/ac/bc. | Invalid variant/resource/null results fail explicitly rather than native uninitialized/dereference paths. Returning the created pointer is a portable convenience; native command re-finds it with equivalent valid result. | No correction. `VisUnit_LoadTextureOverride` iterates native object group, so the portable per-LOD loop is not an extra behavior. |
+| P10-C05 | Helpers `0x000442bc`–`0x000449ff`, `0x00044a00`–`0x00044b73`, `0x0004505c`–`0x0004519b` | AddEvent/Pick/Door/Act/Hide/Item/Talk/Collision/Trap/StayBox and FindStayBox, `src/game/MyGameUnitMgr.cpp` | Each body allocates the confirmed native layout, installs player/control/UI/manager links, copies fields/bounds and inserts bucket 4, 1, or 5 respectively. Hide subtracts one from script mask. Talk snapshots the controller position. FindStayBox scans active 0x6c-byte slots in ascending index order. | intentional portable safety difference | Every command constructor and state consumer; real map-item pairs and save reconstruction. | Portable returns pointers, type-checks links and caps 100 StayBoxes; native uses unchecked allocation/pointers and no StayBox capacity branch. | No valid-path correction. The manager's native methods return void; portable pointer returns do not add game behavior. |
+| P10-C06 | `0x0004519c`–`0x00045413`; helper `0x00047cb0`–`0x00047cdb`; bucket accessor `0x0003e6f8` | `MyGameUnitMgr::Update`, `src/game/MyGameUnitMgr.cpp` | Type-0x28 bucket-4 pre-pass always runs. Unpaused path increments active timer pairs, updates active StayBoxes, then all units. Paused path updates bucket 1 then only Item type 0x27. Final unpaused helper returns bucket 0 and is discarded; it does not update Talk. | matches | Talk timing through real manager calls proves the intentional unpaused double update; paused Item registration and paused Talk progress are covered. | Native count/list mismatch can fault where portable linked traversal remains safe. No call was invented for the discarded bucket lookup. | Renamed `UpdateTalkPrepass` to `MyGameUnitMgr_GetEnemyBucket`, fixed signature/plate/tag and read back; Update plate also records the discarded call. |
+| P10-C07 | `0x00045414`–`0x000454a3` | `MyGameUnitMgr::SubmitRenderables`, `src/game/MyGameUnitMgr.cpp` | Base unit submission precedes active lensflares; each active lensflare enters queue 6 in ascending slot order. | matches | Real map-2009 produces one queue-6 flare and repeated menu/map teardown clears active count. | Portable unique_ptr storage and index bounds replace native fixed-record addressing. | No correction. |
+| P10-C08 | `0x00047198`–`0x0004746f`; gameitem loader `0x00046288` | `SpawnMapItems`, `src/game/MyGameUnitMgr.cpp`; real `gameitem%d.sdt` data | First map-ID group wins; zero item IDs are skipped. Each 0x60 record creates Pickable/PickTrigger with descending IDs from 9999, links the mutable item ID, then forwards title text and pickup bounds. | matches | Real map-2008 creates unit 9999/item 1005/title 26, pickup suppresses respawn, restored saves skip spawning. Group bytes and offsets were checked against actual resources. | Invalid groups/models and null allocations fail explicitly; no duplicate-group reordering was introduced. | No correction; descending decrement occurs only after a nonzero-item pair, matching the branch. |
+| P10-C09 | Trigger handlers `0x00068b78`–`0x0006a297`; StayBox/collision handlers `0x0006b3bc`–`0x0006b883`, `0x0006bd78`–`0x0006becb` | GameSI commands 149–179, 204–208, 217–218, `src/game/GameSI.cpp` | IDs and special missing-ID results follow native branches. Event count uses sign-extended low byte; Act index 0/5 aliases title and 6 targets prompt. Talk line reads signed shorts then stores text16/duration8/camera8. StayBox attaches before prepending the record. | intentional portable safety difference | All command consumers have directed tests; real episode startup and map-1013/2008 paths exercise production VM calls. | Portable argument-count/class/null checks replace native invalid accesses. Native handlers often omit output-null guards; portable checks are host safety. | Corrected Event-count docs/Ghidra semantics; no portable behavior change was needed in this family. |
+| P10-C10 | Thing handlers `0x0006becc`–`0x0006d987`, except the separately scoped period edge below | GameSI commands 219–254, `src/game/GameSI.cpp` | Trap/thing creation and removal buckets, direction/collision/visibility, animation playback order, alternate model/material/animation calls, rotations, position-versus-move bounds asymmetry, depth/lighting/texture and break event all match native consumers. Bounds Outside swaps native result predicates exactly. Magic-cube probes native X/Y/Z offsets +0x30/+0x3c/+0x24 with strict 0x1999 and signed-Y result order. | intentional portable safety difference | Every command plus all six magic-cube orientations, movement/bounds and real-resource animation tests. | Null/class/index checks replace native invalid accesses; native soft-float extremes retain their existing imported-runtime limits. | No additional correction. Native setter offsets independently corroborate the magic-cube order; no x/y/z relabeling was inferred from portable names. |
+| P10-C11 | `GameSI_SetThingIntensityBounce` `0x0006c4c0`–`0x0006c563`; material `0x000ed5bc`–`0x000ed6d3` | `GameSI::SetThingIntensityBounce`, `src/game/GameSI.cpp` | Argument 3 calls `ScriptValue_GetFixed` at `0x6c544`, preserving 32 bits into the material's period parameter. The material tests raw period!=0 before LSL16 and reciprocal/multiply. Portable formerly called GetShort. | corrected | Existing command fixture period 10 and real material frames pass after correction; instruction-level comparison supplies the width evidence. | For nonzero low16, the following LSL16 makes the old truncation invisible. No new high-period numeric expectation was fabricated where the native zero-divisor edge is unresolved. | Changed to `GetFixed()`. Plate/EOL/tags saved/read back; matrix and map-unit docs now say raw 32-bit period. |
+| P10-C12 | `0x000ed62c`–`0x000ed6a0`, call `0x000ed69c`; imported runtime through P04-S15 | Same command/material path | Raw period values such as 0x10000 are nonzero before LSL16 but produce a zero divisor. Native outcome belongs to unavailable Symbian division runtime; portable currently returns zero through its guarded arithmetic. | unresolved | No native-derived result is asserted for this edge. Ordinary nonzero periods remain covered. | UNVERIFIED: recover/trace Symbian `__aeabi_idiv0` for this exact path. This is a low-priority malformed/custom-script edge, not a claimed shipped-content failure. | `UNVERIFIED` bookmark at `0x000ed69c` with next step saved/read back. No guess-patch. |
+| P10-C13 | Manager ctor `0x0003fce4`/`0x00040490`; ClearDayResources `0x00043a04`; scoped destructor/support bodies | Manager construction and no-op slots, `src/game/MyGameUnitMgr.*` | Both manager constructors contain 200 corresponding instructions with identical callee sequence and field effects. Four textual differences are literal addressing/register allocation around the same vtable and +0x2d4 stores; both literal pools point to `0x13e298`. ClearDayResources is empty. | matches; original no-op for empty body | Real construction/teardown and focused frames. | Portable composition/RAII does not imply native ABI layout equality. | False-duplicate concern resolved by relocation-aware instruction diff plus direct readback; no second implementation was invented. |
+
+P10-C systemic command sweep covered all GameSI IDs 149–179, 204–208, 217–218, and 219–254,
+including the native conversion helpers `AsChar`, `GetShort`, `GetInt`, `GetFixed`, `GetBool`, and
+`GetString`. The only portable source correction in this family was command 225's raw period
+converter. A source-wide search found no surviving `UpdateTalkPrepass` reference. Active docs and
+Ghidra now identify the actual bucket getter and preserve the confirmed double-Talk update rather
+than adding another one. Focused `game_mapunits` and `game_triggers` passed after the correction.
+
+
+### Session-10 disposition census
+
+The three scoped batches contain **35 evidence entries**: 11 matches, five corrected behaviors, 16
+intentional portable safety differences, two original no-op groups, and one unresolved imported
+runtime edge. These are grouped evidence rows, not a count of every native function or instruction.
+The source changes are deliberately limited to P10-A05, P10-B02/B03/B07, and P10-C11. P10-C06 is a
+native naming/documentation correction: its discarded bucket-zero lookup was not a missing Talk
+update. No duplicate constructor/destructor received invented behavior.
+
+Documentation corrections also record the signed-low-byte Event count, the native unchecked upper
+bound for tracked Door IDs, the actual 10056 authorization hook, the native manager reset/finalize
+fields, and the two distinct Talk update sites. Existing portable null, type, bounds, allocation,
+and ownership guards remain explicit safety adaptations; they are not evidence that malformed native
+inputs have identical results.
+
+### Parity ledger for observed bugs
+
+| Observed bug or audit finding | Native-derived root cause | Status |
+|---|---|---|
+| Externally transformed BSP objects could inherit stale culling | Portable tested `IsFrustumCulled` after both branches; native `BspUnit_Submit` bypasses that byte on the external-transform path. | **Corrected in code.** Real map-2008 entities all submit with a deliberately stale culled byte. No human graphics symptom is thereby declared closed. |
+| Pickup cleared the wrong state word | Portable cleared prompt-active; native `0x0003f434` clears dialog-active only. | **Corrected.** Prompt and attack disable persist through the successful pickup update and clear on the following unavailable update. No separate human report was supplied. |
+| Disabled Door state was omitted from persistence | Both portable stream methods skipped native enabled `+0x5c`, the first derived 32-bit field. | **Corrected.** Disabled state survives load and the second save is byte-identical. The complete native save schema remains assigned to P18. |
+| Talk entry had an extra `phase==0` condition | Native entry checks prompt, active, running, click, and navigation, but not phase. | **Corrected.** Existing ordinary Talk scenarios still pass; normal completion already leaves phase zero, so no observed gameplay symptom is assigned to this correction. |
+| Command 225 narrowed its period before the material call | Portable used `GetShort`; native calls `ScriptValue_GetFixed` at `0x0006c544`. | **Corrected at the conversion boundary.** Ordinary material results are unchanged. The raw-nonzero/low16-zero branch remains separately unresolved below. |
+| Manager appeared to need another Talk pre-pass | The native helper at `0x00047cb0` merely returns bucket zero, and its caller discards the result. | **DOC-WRONG/native label corrected; code matches.** The genuine Talk pre-pass and intentional unpaused double update remain in place. |
+| D2-B001 Bully hang | No P10 map-unit, trigger, or manager finding establishes the encounter's root cause. | **Still open and unexplained.** No failing encounter or comparable human frame was exercised here. P13 remains the concrete-variant owner. |
+| Human graphics, persistence, or camera symptoms | P10 proves only its listed instruction/state branches, not an umbrella symptom or a full playthrough. | **No new closure claimed.** Existing human-validation statuses remain unchanged; renderer/UI internals, full persistence, and arbitrary pre-menu camera history retain their owning audits. |
+
+### Session-10 systemic sweeps
+
+- **External-transform/culling idiom:** every production `IsExternalTransformEnabled` use and the
+  associated cull calls were enumerated. Only `BspUnit::Submit` incorrectly applied stale culling to
+  the external path. Other render paths have different native branches and were not changed.
+- **Trigger state stores:** every scoped prompt-active/dialog-active write and action-5 interaction
+  was compared with native offsets and argument order. Pickup's final store was the sole wrong target.
+  The remaining Talk active-dialogue `phase==0` condition is native (`0x00093f20`–`0x00093f68`) and
+  was retained; only the entry-gate invention was removed.
+- **Persistence:** all nine triggers' stream readers/writers, field widths/order, second-save paths,
+  and the manager's 0x1000-byte door-state block were swept. Door enabled was the only new portable
+  stream omission corrected. Out-of-range door tracking remains an intentional checked safety
+  boundary, not a claim that native out-of-bounds data is reproducible.
+- **Commands and conversions:** all GameSI handlers 149–179, 204–208, 217–218, and 219–254 were
+  checked with their native argument conversions and consumers. Command 225 was the only source
+  correction in this family. Event's signed low-byte count and the magic-cube X/Y/Z field offsets
+  were independently confirmed; no x/y/z renaming was inferred from portable labels.
+- **Update order and no-op bodies:** all scoped virtual/post/message/submit bodies were checked.
+  Talk still updates in the type-0x28 pre-pass and again during the ordinary unpaused unit pass.
+  Paused Item registration remains enabled. Original empty methods remain empty; the discarded
+  bucket-zero helper was not replaced with an invented update.
+- **Factories/resources/lifetimes:** real SBP 16-byte entity and 88-byte model records, map-item
+  0x60-byte records, door table bytes, and actual map-2008/2009/2012/2019 fixtures were used. Scoped
+  constructor/destructor duplicates were read independently. In particular, both manager constructors
+  contain 200 corresponding instructions with identical effects; four textual register/literal
+  addressing differences share the literal target `0x13e298`. No hidden behavioral variant was found.
+- **Dependents:** real map submission, item pickup/non-respawn, door restore/transition, Talk timing,
+  manager reset/finalization and GameSI consumers were rerun. No caller required a compensating
+  rewrite after the five corrections.
+
+### Residual risk, ranked
+
+1. **P0 D2-B001 (observed, still unexplained):** replay and capture the day-2 Bully encounter, then
+   compare its concrete state/animation/navigation sequence with native execution. Generic P09 and
+   scoped P10 corrections are not a demonstrated cure.
+2. **P09-A19 heavy-attack adjacent-stack read (UNVERIFIED, potential combat outcome):** capture the
+   stack word read through the callee at native call `0x0003bea8`. Static instructions cannot supply
+   its runtime value, so no portable constant was chosen.
+3. **P09-A07 uncalled state-link helper (UNVERIFIED):** identify an indirect virtual caller before
+   assigning source-level behavior to the currently unused helper. No game-state behavior was changed.
+4. **P10-C12 command-225 zero-divisor edge (UNVERIFIED, low-priority custom/malformed-script case):**
+   a raw nonzero period such as `0x10000` becomes zero after the material's LSL16. Recover or trace
+   Symbian `__aeabi_idiv0` for the call at `0x000ed69c`; the current guarded portable zero is not a
+   native-proven result.
+5. **P08-B16 arbitrary native pre-menu camera history (P2):** mutate prior orbit/right/up state in a
+   native menu-load/update trace before comparing repeated return paths. P10 did not improve this
+   coverage. Retail/demo/uncracked binaries and native English resources likewise remain unverified
+   without their actual bytes.
+
+Null guards, portable result/record limits, checked resource indices, RAII ownership, and initialized
+storage are documented safety differences rather than unresolved valid-content behavior. Full save
+format parity (P18), generic UI internals (P16/P17), Object/renderer internals (P19/P20), and concrete
+enemy encounters (P12–P15) were not silently reclassified by this session.
+
+### Session-10 coverage statement
+
+P10-A/P10-B/P10-C complete their assigned source-family rows at grouped-function granularity. The
+fresh matrix count is **20 of 39 source-surface rows (51.3% by row count)**, up from 17 after P09.
+This is not 51.3% of repository code, native instructions, runtime frames, or human gameplay. It is
+not a native differential execution of the P10 functions: semantic evidence came from raw ARM and
+resource bytes, while the compiled portable implementation supplied the runtime regression checks.
+
+Not re-derived here: player/sword states, concrete common/variant enemy internals, generic and concrete
+UI internals, complete native save serialization, Object/renderer/raster/shader internals, mixer and
+license protocols, and unlisted host services. Tests with real maps are real portable engine frames,
+not original-emulator traces. No continuous human new-game-to-ending run, failing Bully encounter, or
+comparable human graphics/persistence/camera frame was performed in this pass.
+
+### Session-10 Ghidra write-back and readback
+
+Corrected plates/EOLs were saved and read back for BspUnit submission (`0x000fd790`, `0x000fd7d0`,
+`0x000fd7e8`), Pickup (`0x0003f3a4`, `0x0003f434`), Door save/load
+(`0x00076518`/`0x000765cc`), Talk update (`0x00093b70`), command 225 (`0x0006c4c0`, `0x0006c544`),
+manager reset/finalization/update, and Event creation. `0x00047cb0` was renamed from
+`MyGameUnitMgr_UpdateTalkPrepass` to `MyGameUnitMgr_GetEnemyBucket`, prototyped as returning
+`GameUnitManagerBucket*`, and read back with its discarded-result call-site evidence. Final raw-ARM
+readback corrected the call instruction address to `0x00045408`, typed `MyGameUnitMgr_Update` and
+`MyGameUnitMgr_SubmitRenderables` as void methods with the derived manager receiver, and documented
+lensflare record address `+0x2e0+0x74*i`. The RSB idiom yields a positive stride; the interim negative
+interpretation was rejected before being written as a finding. `bugfix-verified`/`session10` tags were
+applied to the six native functions in the five correction groups. The UNVERIFIED bookmark at
+`0x000ed69c` records the imported-runtime question and next action.
+
+The final save succeeded. Readback token was `1796310880505:ea8bef9d:10291`, with
+`unsaved_changes=false`. One bulk-tag request failed with `Item 0 must be an object`; subsequent
+individual tag calls succeeded and were read back. The failed bulk call is not counted as a successful
+write.
+
+### Session-10 fresh validation
+
+Focused tests passed after each independent correction, including `game_mapunits`, `game_triggers`,
+`game_scene`, `game_save`, and `game_data`. `TestRealMapEntities`, `TestPickTrigger`, and
+`TestDoorTrigger` now assert the corrected stale-cull, post-pickup, and disabled-door behavior.
+`TestTalkTrigger`/`TestTalkTriggerFadeAtEnd` exercise the real manager update paths; the command-225
+fixture and real material frames pass without inventing an expectation for the unresolved divisor
+edge.
+
+The final source passed **44/44 default, 37/37 core, 44/44 STDIO, 44/44 host-math, 44/44 WAR, 37/37
+ASan/UBSan, and 24/24 applicable English-layout** tests. Thirteen English-build entrypoints require
+the Chinese archive and were explicitly excluded; their initial failures are not counted as native
+English validation. Python suites passed **6/6 SOJ and 8/8 S3DTEX**. All variant builds succeeded;
+clock-skew warnings and the pre-existing unused-function warning in `test_game_enemy.cpp` did not
+block them. These green suites are regression and scenario evidence, not a human-completability or
+whole-game behavioral-equivalence claim.

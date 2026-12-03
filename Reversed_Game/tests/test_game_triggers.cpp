@@ -315,7 +315,11 @@ void TestPickTrigger()
     fixture.Ui().CloseDialog(); fixture.Ui().SetDialogResult(0);
     manager->Update();
     CHECK(manager->FindUnit(2, 10) == nullptr && trigger->GetPickable() == nullptr);
-    CHECK(fixture.scene->GetPlayer()->HasItem(2) && !trigger->IsPromptActive());
+    CHECK(fixture.scene->GetPlayer()->HasItem(2));
+    CHECK(trigger->IsPromptActive() && !trigger->IsDialogActive());
+    CHECK(fixture.scene->GetPlayer()->AreAttacksDisabled());
+    manager->Update();
+    CHECK(!trigger->IsPromptActive() && !fixture.scene->GetPlayer()->AreAttacksDisabled());
 
     fixture.Execute(221, AddThingArguments(11));
     fixture.Execute(223, {Argument::Short(11), Argument::Short(3)});
@@ -399,6 +403,7 @@ void TestDoorTrigger()
 
     game::DoorTrigger restored;
     CheckSecondSave(*tracked, restored);
+    CHECK(!restored.IsEnabled());
     CHECK(restored.GetRequiredItem() == 14 && restored.GetLockedText() == 101);
     CHECK(restored.GetNextMap() == 2011 && restored.GetNextEpisode() == 2021);
     CHECK(restored.GetSpawnPosition().y == 2 && restored.GetSpawnDirection().z == 0x10000);
