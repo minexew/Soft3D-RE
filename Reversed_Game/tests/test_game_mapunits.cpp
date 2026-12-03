@@ -209,10 +209,16 @@ void TestAddVariantsAndBasicCommands()
     CHECK(thing.GetAnimation() != nullptr);
     CHECK(thing.GetObject(0)->GetAnimationSpeed() == 300);
     CHECK(!thing.GetObject(0)->IsAnimationLooping());
-    fixture.Execute(228, {Argument::Short(1), Argument::String("r_bug_stand"),
+    // Deliberately missing: map 1010 uses this name; native opcode 228 clears the animation
+    // without crashing, sets speed, and leaves looping unchanged. Do not substitute r_bug_stand.
+    fixture.Execute(228, {Argument::Short(1), Argument::String("r_bug_stand_a"),
                           Argument::Int(123), Argument::Int(1), Argument::Int(1)});
+    CHECK(thing.GetAnimation() == nullptr);
+    CHECK(thing.GetObject(0)->GetAnimationTime() == 0);
     CHECK(thing.GetObject(0)->GetAnimationSpeed() == 123);
-    CHECK(thing.GetObject(0)->IsAnimationLooping());
+    CHECK(!thing.GetObject(0)->IsAnimationLooping());
+    fixture.Execute(228, {Argument::Short(1), Argument::String("ow_dianju_walk_a"),
+                          Argument::Int(300), Argument::Int(1), Argument::Int(0)});
     fixture.Execute(229, {Argument::Short(1), Argument::Bool(true)});
     CHECK(fixture.Execute(230, {Argument::Short(1)}, true) == 1);
     fixture.Execute(231, {Argument::Short(1), Argument::Int(5)});

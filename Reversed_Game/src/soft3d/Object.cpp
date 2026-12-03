@@ -336,7 +336,7 @@ void Object::SetAnimation(const Animation* resource)
     if (resource == nullptr) {
         animation = nullptr;
         primaryBounds = ToBounds(model->GetTrailer());
-        animationPaused = false;
+        animationTime = 0;
         matrixPalette.clear();
         return;
     }

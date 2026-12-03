@@ -315,8 +315,12 @@ void TestObjectApi()
         soft3d::Multiply(object.GetModelMatrix(), view));
     CHECK(object.GetMatrixPalette()[0].values == expected.values);
     object.SetBoneTransform(0, soft3d::Matrix4::Identity());
+    object.SetAnimationTime(5);
+    object.SetAnimationPaused(true);
     object.SetAnimation(nullptr);
     CHECK(object.GetAnimation() == nullptr);
+    CHECK(object.GetAnimationTime() == 0);
+    CHECK(object.IsAnimationPaused());
     CHECK(object.GetMatrixPalette().empty());
     CHECK(object.GetSurface(0) == nullptr);
     CHECK(object.GetVertexCount() == 0);

@@ -120,8 +120,11 @@ original fixed-allocation overflow risk.
 existing axes for `abs(x) < 0x28f && abs(z) < 0x28f`; otherwise it flattens Y, normalizes forward, and
 constructs right/up/forward axes. The separate axis setters use the current primary object, copy the
 vector, and recompute its length. Animation is applied to every group object and the optional shadow
-object. The group call at `0x000d98ac` clears pause after setting playback; it does not force time to
-zero. Primary and secondary bounds refresh from object zero at `0x000d987c` and `0x000e787c`.
+object. The group call at `0x000d98ac` clears pause after setting playback; it has no additional
+animation-time write. `Object_SetAnimation` itself resets time to zero when clearing a null animation
+and leaves direction, looping and pause unchanged; the group pause clear still follows. Portable code
+clears its logical matrix-palette container on null rather than retaining the native stale allocation.
+Primary and secondary bounds refresh from object zero at `0x000d987c` and `0x000e787c`.
 `VisUnit_SetDepthBias` and `VisUnit_SetLightingEnabled` (`0x000d9fdc`/`0x000dc07c`) each process
 object slots 0 and 1; portable null/range checks prevent native invalid accesses on shorter groups.
 
