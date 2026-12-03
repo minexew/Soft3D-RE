@@ -144,9 +144,14 @@ void Object::SetTransformMode(int mode)
     }
 }
 
-void Object::SetPosition(const Vec3& newPosition)
+void Object::RestorePosition(const Vec3& newPosition)
 {
     position = newPosition;
+}
+
+void Object::SetPosition(const Vec3& newPosition)
+{
+    RestorePosition(newPosition);
     UpdateTransform();
 }
 
@@ -233,6 +238,11 @@ void Object::UpdateTransform()
     if (externalTransformEnabled) {
         return;
     }
+    UpdateWorldBounds();
+}
+
+void Object::UpdateWorldBounds()
+{
     worldBounds.minimum = worldBounds.maximum = Transform(modelMatrix, localCorners[0]);
     for (std::size_t index = 1; index < localCorners.size(); ++index) {
         const Vec3 point = Transform(modelMatrix, localCorners[index]);

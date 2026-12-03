@@ -134,7 +134,11 @@ result VisUnit::LoadObjects(const char16_t* name, const char16_t* directory, int
     if (count <= 0 || name == nullptr) {
         return S3D_PARAM;
     }
-    objectGroup = std::make_unique<ObjectGroup>();
+    if (objectGroup == nullptr) {
+        objectGroup = std::make_unique<ObjectGroup>();
+    } else {
+        objectGroup->objects.clear();
+    }
     objectGroup->objects.reserve(static_cast<std::size_t>(count));
     for (int index = 0; index < count; ++index) {
         auto object = std::make_unique<Object>(renderer);
@@ -211,8 +215,10 @@ int VisUnit::PlaySound(AudioData* data, bool looping)
     } else {
         if (soundInstance == nullptr) {
             soundInstance = std::make_unique<SoundInstance>();
+            soundInstance->Initialize(audioManager, data, looping, false);
         }
-        soundInstance->Initialize(audioManager, data, looping, false);
+        soundInstance->data = data;
+        soundInstance->looping = looping;
         soundInstance->SetPosition(position);
         audioManager->AddSoundInstance(soundInstance.get());
     }
@@ -233,8 +239,9 @@ int VisUnit::PlaySound(int nameIndex, bool looping)
     } else {
         if (soundInstance == nullptr) {
             soundInstance = std::make_unique<SoundInstance>();
+            soundInstance->Initialize(audioManager, nullptr, looping, false);
         }
-        soundInstance->Initialize(audioManager, nullptr, looping, false);
+        soundInstance->looping = looping;
         soundInstance->SetPosition(position);
         audioManager->LoadSoundInstance(soundInstance.get(), nameIndex);
     }
@@ -253,8 +260,19 @@ void VisUnit::SetMaterialIntensityBounce(Fixed minimum, Fixed maximum, int32_t p
 
 void VisUnit::SetDepthBias(Fixed bias)
 {
-    if (primaryObject != nullptr) {
-        primaryObject->SetDepthBias(bias);
+    for (std::size_t index = 0; index < 2; ++index) {
+        if (Object* object = GetObject(index)) {
+            object->SetDepthBias(bias);
+        }
+    }
+}
+
+void VisUnit::SetLightingEnabled(bool enabled)
+{
+    for (std::size_t index = 0; index < 2; ++index) {
+        if (Object* object = GetObject(index)) {
+            object->SetLightingEnabled(enabled);
+        }
     }
 }
 
@@ -328,7 +346,6 @@ void VisUnit::SetAnimation(const Animation* resource, int32_t direction, bool lo
             if (resource != nullptr) {
                 object->SetAnimationPlayback(direction, loop);
             }
-            object->SetAnimationTime(0);
         }
     }
     if (shadowEnabled && shadowObject != nullptr) {
@@ -337,22 +354,22 @@ void VisUnit::SetAnimation(const Animation* resource, int32_t direction, bool lo
             shadowObject->SetAnimationPlayback(direction, loop);
         }
     }
-    if (primaryObject != nullptr) {
-        localBounds = primaryObject->GetPrimaryBounds();
+    if (GetObject(0) != nullptr) {
+        localBounds = GetObject(0)->GetPrimaryBounds();
     }
     animationFinished = false;
+    SetAnimationPaused(false);
 }
 
 result VisUnit::LoadAnimation(const char16_t* name, const char16_t* directory)
 {
-    if (resourceManager == nullptr || name == nullptr) {
+    if (resourceManager == nullptr) {
         return S3D_FILE;
     }
-    const auto* resource = dynamic_cast<const Animation*>(resourceManager->GetResource(
-        ResourceAnimation, cacheLevel, name, directory));
-    if (resource == nullptr) {
-        return S3D_FILE;
-    }
+    const auto* resource = name != nullptr
+        ? dynamic_cast<const Animation*>(resourceManager->GetResource(
+              ResourceAnimation, cacheLevel, name, directory))
+        : nullptr;
     SetAnimation(resource, 1, true);
     return S3D_OK;
 }
@@ -508,11 +525,12 @@ void VisUnit::LoadState(InputStream& stream)
 
 void VisUnit::SetDirection(const Vec3& direction)
 {
-    if (primaryObject == nullptr) {
+    Object* object = GetObject(0);
+    if (object == nullptr) {
         return;
     }
     if (AbsFixed(direction.x) < 0x28f && AbsFixed(direction.z) < 0x28f) {
-        primaryObject->UpdateTransform();
+        object->UpdateTransform();
         if (shadowEnabled && shadowObject != nullptr) {
             shadowObject->UpdateTransform();
         }
@@ -523,10 +541,10 @@ void VisUnit::SetDirection(const Vec3& direction)
     forward = Normalize(forward);
     const Vec3 up{0, fixedOne, 0};
     const Vec3 right = Normalize(Cross(up, forward));
-    primaryObject->SetAxisX(right);
-    primaryObject->SetAxisY(up);
-    primaryObject->SetAxisZ(forward);
-    primaryObject->UpdateTransform();
+    object->SetAxisX(right);
+    object->SetAxisY(up);
+    object->SetAxisZ(forward);
+    object->UpdateTransform();
     if (shadowEnabled && shadowObject != nullptr) {
         shadowObject->SetAxisX(right);
         shadowObject->SetAxisY(up);
@@ -563,7 +581,14 @@ void VisUnit::UpdateVisuals()
     }
     Object* first = objectGroup->objects.front().get();
     first->SetPosition(position);
-    first->UpdateTransform();
+    Matrix4 matrix = Transpose(AxesMatrix(first->GetAxisX(), first->GetAxisY(), first->GetAxisZ()));
+    matrix.values[12] = AddFixed(matrix.values[12], position.x);
+    matrix.values[13] = AddFixed(matrix.values[13], position.y);
+    matrix.values[14] = AddFixed(matrix.values[14], position.z);
+    for (const auto& object : objectGroup->objects) {
+        object->SetModelMatrix(matrix);
+        object->UpdateWorldBounds();
+    }
     objectGroup->cameraDepth = first->GetCameraDepth();
     if (objectGroup->objects.size() == 1) {
         objectGroup->current = 0;
@@ -576,10 +601,6 @@ void VisUnit::UpdateVisuals()
         }
     }
     primaryObject = objectGroup->objects[objectGroup->current].get();
-    const Matrix4 matrix = first->GetModelMatrix();
-    for (const auto& object : objectGroup->objects) {
-        object->SetModelMatrix(matrix);
-    }
     if (shadowEnabled) {
         if (shadowObject != nullptr) {
             shadowObject->SetPosition(position);
@@ -588,7 +609,7 @@ void VisUnit::UpdateVisuals()
             fakeShadow->SetTransform(matrix);
         }
     }
-    if (soundInstance != nullptr) {
+    if (soundInstance != nullptr && soundInstance->GetListIndex() != -1 && audioManager != nullptr) {
         soundInstance->SetPosition(position);
     }
 }
@@ -677,8 +698,8 @@ PhysicUnit::~PhysicUnit() = default;
 void PhysicUnit::SetAnimation(const Animation* resource, int32_t direction, bool loop)
 {
     VisUnit::SetAnimation(resource, direction, loop);
-    if (primaryObject != nullptr) {
-        secondaryLocalBounds = primaryObject->GetSecondaryBounds();
+    if (GetObject(0) != nullptr) {
+        secondaryLocalBounds = GetObject(0)->GetSecondaryBounds();
     }
 }
 
@@ -876,13 +897,7 @@ void PhysicUnit::Update()
         SetDirection(velocity);
     }
     if (yawVelocity != 0 && primaryObject != nullptr) {
-        SetDirection(RotateY(primaryObject->GetModelMatrix().values[8] != 0 ||
-                             primaryObject->GetModelMatrix().values[9] != 0 ||
-                             primaryObject->GetModelMatrix().values[10] != 0
-                                 ? Vec3{primaryObject->GetModelMatrix().values[8],
-                                        primaryObject->GetModelMatrix().values[9],
-                                        primaryObject->GetModelMatrix().values[10]}
-                                 : Vec3{0, 0, fixedOne}, yawVelocity));
+        SetDirection(RotateY(primaryObject->GetAxisZ(), yawVelocity));
         yawVelocity = 0;
     }
 
@@ -1015,15 +1030,16 @@ void Things::Update()
         PhysicUnit::Update();
     } else {
         destructionTimer = static_cast<uint16_t>(destructionTimer + 1);
-        if (static_cast<int16_t>(destructionDuration) - 6 <= destructionTimer &&
+        const int32_t signedTimer = static_cast<int16_t>(destructionTimer);
+        if (static_cast<int16_t>(destructionDuration) - 6 <= signedTimer &&
             alternateObject != nullptr) {
             alternateObject->SetMaterialBlendMode(0, 3);
         }
-        if (static_cast<int16_t>(destructionDuration) - 4 <= destructionTimer &&
+        if (static_cast<int16_t>(destructionDuration) - 4 <= signedTimer &&
             alternateObject != nullptr) {
             alternateObject->SetMaterialBlendMode(0, 2);
         }
-        if (static_cast<int16_t>(destructionDuration) - 2 <= destructionTimer &&
+        if (static_cast<int16_t>(destructionDuration) - 2 <= signedTimer &&
             alternateObject != nullptr) {
             alternateObject->SetMaterialBlendMode(0, 1);
         }
@@ -1034,8 +1050,11 @@ void Things::Update()
             return;
         }
     }
-    if (destroying && alternateObject != nullptr && primaryObject != nullptr) {
-        alternateObject->SetModelMatrix(primaryObject->GetModelMatrix());
+    if (destroying && alternateObject != nullptr && GetObject(0) != nullptr) {
+        const Object* source = GetObject(0);
+        alternateObject->RestorePosition(source->GetPosition());
+        alternateObject->RestoreAxes(source->GetAxisZ(), source->GetAxisX(), source->GetAxisY());
+        alternateObject->SetModelMatrix(source->GetModelMatrix());
     }
     if (primaryObject != nullptr) {
         collisionBounds = primaryObject->GetWorldBounds();
@@ -1187,11 +1206,11 @@ Creature::Creature(s3dResManager* resources, int level, Renderer* objectRenderer
     unitType = 6;
 }
 
-void Creature::SetNavigationVelocity(const Vec3& target)
+void Creature::SetNavigationVelocity(const Vec3& target, bool applyThreshold)
 {
     velocity = Subtract(target, position);
     velocity.y = 0;
-    if (AbsFixed(velocity.x) >= 0x28f || AbsFixed(velocity.y) >= 0x28f ||
+    if (!applyThreshold || AbsFixed(velocity.x) >= 0x28f || AbsFixed(velocity.y) >= 0x28f ||
         AbsFixed(velocity.z) >= 0x28f) {
         velocity = Scale(Normalize(velocity), navigationSpeed);
     }
@@ -1234,10 +1253,15 @@ bool Creature::NavigateTo(const Vec3& target, Fixed radius)
         return false;
     }
 
+    ObjectBounds nodeBounds = pathBounds;
+    nodeBounds.minimum.x = SubtractFixed(nodeBounds.minimum.x, 0x11999);
+    nodeBounds.minimum.z = SubtractFixed(nodeBounds.minimum.z, 0x11999);
+    nodeBounds.maximum.x = AddFixed(nodeBounds.maximum.x, 0x11999);
+    nodeBounds.maximum.z = AddFixed(nodeBounds.maximum.z, 0x11999);
     const BspPathNode* startNode = bsp != nullptr
-        ? bsp->FindNearestPathNode(position, pathBounds, previousPathNode) : nullptr;
+        ? bsp->FindNearestPathNode(position, nodeBounds, previousPathNode) : nullptr;
     const BspPathNode* targetNode = bsp != nullptr
-        ? bsp->FindNearestPathNode(target, pathBounds, nullptr) : nullptr;
+        ? bsp->FindNearestPathNode(target, nodeBounds, nullptr) : nullptr;
     if (startNode == nullptr || targetNode == nullptr) {
         SetNavigationVelocity(target);
         return false;
@@ -1247,7 +1271,8 @@ bool Creature::NavigateTo(const Vec3& target, Fixed radius)
         previousPathNode = currentPathNode;
         currentPathNode = startNode;
     }
-    if (SquaredLength(Subtract(startNode->position, position)) < fixedOne) {
+    const Fixed startDistance = SquaredLength(Subtract(startNode->position, position));
+    if (startDistance >= 0 && startDistance < fixedOne) {
         reachedCurrentPathNode = true;
     }
     if (startNode == targetNode) {
@@ -1277,7 +1302,7 @@ bool Creature::NavigateTo(const Vec3& target, Fixed radius)
     if (nextTrace.startSolid && !reachedCurrentPathNode) {
         SetNavigationVelocity(startNode->position);
     } else {
-        SetNavigationVelocity(nextNode->position);
+        SetNavigationVelocity(nextNode->position, true);
     }
     return false;
 }
@@ -1402,7 +1427,6 @@ void GameUnitManager::RemoveUnit(GameUnit* unit, int bucket, bool destroy)
     } else {
         previous->nextUnit = current->nextUnit;
     }
-    current->nextUnit = nullptr;
     --target.count;
     if (destroy) {
         delete current;
@@ -1429,7 +1453,6 @@ void GameUnitManager::RemoveUnitById(int32_t id, int bucket, bool destroy)
     } else {
         previous->nextUnit = current->nextUnit;
     }
-    current->nextUnit = nullptr;
     --target.count;
     if (destroy) {
         delete current;

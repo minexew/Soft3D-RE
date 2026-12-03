@@ -42,6 +42,7 @@ private:
     int listIndex = -1;
 
     friend class AudioManager;
+    friend class VisUnit;
 };
 
 Fixed CalculateFixedPointDistance(const Vec3& first, const Vec3& second);

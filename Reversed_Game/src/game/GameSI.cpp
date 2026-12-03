@@ -1696,8 +1696,7 @@ void GameSI::ThingBoundsOutside(soft3d::ScriptCommand& command) { TestThingBound
 void GameSI::SetThingLighting(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 2);
-    soft3d::Object* object = RequireThing(command).GetObject(0);
-    if (object != nullptr) object->SetLightingEnabled(command.GetArgument(1).GetBool());
+    RequireThing(command).SetLightingEnabled(command.GetArgument(1).GetBool());
 }
 
 void GameSI::SetPushableEnabled(soft3d::ScriptCommand& command)

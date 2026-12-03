@@ -50,10 +50,11 @@ Every implementation session must leave behind:
    hypotheses, and the next blocking scenario.
 
 Run the default CTest suite and the affected focused/sanitizer suites in every implementation
-session. Run the complete serial matrix—default, core, STDIO logging, host trigonometry, WAR,
-ASan/UBSan, applicable English-layout tests, and both Python suites—at every phase gate and after
-persistence, arithmetic, renderer, or build-option changes. Current counts are a baseline, not a
-target to preserve by deleting tests.
+session. Run the complete matrix—default, core, STDIO logging, host trigonometry, WAR, ASan/UBSan,
+applicable English-layout tests, and both Python suites—at every phase gate and after persistence,
+arithmetic, renderer, or build-option changes. Build each variant separately, then run the independent
+CTest suites concurrently; tests use isolated temporary/working directories. Current counts are a
+baseline, not a target to preserve by deleting tests.
 
 If a session uncovers too many divergences, stop at a coherent subsystem boundary and add a
 follow-up session. Do not finish early with a superficial audit or mix broad cosmetic edits into a
@@ -240,6 +241,14 @@ path endpoints, disabled collision, and pooled-unit reuse.
 
 **Exit:** all generic movement/collision/path behavior is native-checked and covered by state-exact
 tests through real unit updates.
+
+**Status:** P09-A/P09-B scoped audits are complete. Native corrections cover retained removal links,
+LOD/group transforms and reload state, visual command propagation, positional-sound reuse, stored-axis
+yaw, signed destruction thresholds, navigation branch/bounds/arrival behavior, and light-sampler
+arithmetic/returns. The day-2 Bully symptom still reproduces and remains open for its concrete owner.
+The heavy-attack adjacent-stack read and one uncalled state-link helper remain explicitly unresolved;
+a failed experimental real-map native loader harness is not counted as differential coverage. Fresh
+validation and exact native addresses are recorded in `portable_parity_ledger.md`.
 
 ### Map units and all interaction triggers
 

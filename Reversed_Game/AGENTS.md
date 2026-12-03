@@ -59,7 +59,13 @@ ctest --test-dir build --output-on-failure --parallel
 ctest --test-dir build-core --output-on-failure --parallel
 ```
 
-Variant suites can also run concurrently in separate build directories.
+After building each variant separately, run their CTest suites concurrently in their separate build
+directories as well as using `--parallel` within each suite. Test temporary and working directories
+are unique per test, so independent variants do not need to wait for one another. This is especially
+valuable for the slower sanitizer suite; avoid a serial variant matrix unless a newly introduced
+shared-resource race is being diagnosed. Do not assume that concurrently building all variants helps:
+compilation already saturates the CPU, so sequential variant builds followed by concurrent test runs
+are preferred.
 
 Use separate directories for incompatible options:
 

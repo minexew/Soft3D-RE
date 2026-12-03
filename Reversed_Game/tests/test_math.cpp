@@ -180,6 +180,9 @@ void TestScalars()
     CHECK(soft3d::FixedReciprocalSigned17(-0x40000) == -16384);
     CHECK(soft3d::FixedReciprocalSigned16(std::numeric_limits<int32_t>::min()) == -2097151);
     CHECK(soft3d::FixedReciprocalSigned17(std::numeric_limits<int32_t>::min()) == -16777215);
+    CHECK(soft3d::FixedReciprocalSigned17(0x2000000) == 0x00ffffff);
+    CHECK(soft3d::FixedReciprocalSigned17(0x3200000) == 0xe3);
+    CHECK(soft3d::FixedReciprocalSigned17(std::numeric_limits<int32_t>::max()) == 0x80);
 
     struct RootCase {
         soft3d::Fixed input;

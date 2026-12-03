@@ -125,6 +125,7 @@ public:
     int PlaySound(int nameIndex, bool looping = false);
     void SetMaterialIntensityBounce(Fixed minimum, Fixed maximum, int32_t period);
     void SetDepthBias(Fixed bias);
+    void SetLightingEnabled(bool enabled);
     void SetAnimationPaused(bool paused);
     void SetAnimationTime(int32_t time);
     void SetAnimationSpeed(int32_t speed);
@@ -308,7 +309,7 @@ protected:
     void ResetNavigationPathNodes();
 
 private:
-    void SetNavigationVelocity(const Vec3& target);
+    void SetNavigationVelocity(const Vec3& target, bool applyThreshold = false);
 
     Fixed navigationSpeed = 0x8000;
     const BspPathNode* previousPathNode = nullptr;

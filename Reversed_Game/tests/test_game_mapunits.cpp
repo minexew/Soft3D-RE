@@ -209,7 +209,7 @@ void TestAddVariantsAndBasicCommands()
     CHECK(thing.GetAnimation() != nullptr);
     CHECK(thing.GetObject(0)->GetAnimationSpeed() == 300);
     CHECK(!thing.GetObject(0)->IsAnimationLooping());
-    fixture.Execute(228, {Argument::Short(1), Argument::String("r_bug_stand_a"),
+    fixture.Execute(228, {Argument::Short(1), Argument::String("r_bug_stand"),
                           Argument::Int(123), Argument::Int(1), Argument::Int(1)});
     CHECK(thing.GetObject(0)->GetAnimationSpeed() == 123);
     CHECK(thing.GetObject(0)->IsAnimationLooping());

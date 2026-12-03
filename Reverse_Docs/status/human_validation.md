@@ -122,7 +122,7 @@ not detect an indefinite later cutscene.
 | First divergence | Bully appearance cutscene starts but never returns control or advances to the next required state. Incorrect state transition is a **hypothesis**, not yet a confirmed root cause. |
 | Exact location | Day 2; exact `epNNNN`, map, task, command, unit ID and player/Bully states must be captured. Do not guess between the multiple Bully encounters. |
 | Timing/replay/captures | Not yet attached. The replay-diagnostics work should make this failure replayable and identify the last successful and first divergent operations. |
-| Native comparison | Not yet isolated. Audit the concrete Bully override actually used by the encounter, common Enemy transitions, player/cutscene control masks, SST task waits, and timer update order; use `../game/symbian3rd_maidbully.md`, `../game/symbian3rd_enemy.md`, and `../game/gamesi_matrix.md` for addresses after identifying the script. |
+| Native comparison | Generic `Creature::NavigateTo` branch/bounds/arrival corrections did not resolve the maintainer's reproduction. Audit the concrete Bully override actually used by the encounter, common Enemy transitions, player/cutscene control masks, SST task waits, and timer update order; use `../game/symbian3rd_maidbully.md`, `../game/symbian3rd_enemy.md`, and `../game/gamesi_matrix.md` for addresses after identifying the script. |
 | Exit for the fix | Human passes the encounter and continues to the next required interaction/map; a real shipped-script regression reaches and leaves the same state; every implicated native/portable function receives a parity entry. |
 
 ## First-room acceptance steps

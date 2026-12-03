@@ -292,7 +292,7 @@ int SampleLightFace(const Bsp& bsp, int32_t nodeIndex, const Vec3& start,
         if (plane.type < 3) {
             middle.y = NegateFixed(plane.distance);
         } else {
-            const Fixed factor = FixedMultiply(first, TraceReciprocal(SubtractFixed(first, last)));
+            const Fixed factor = FixedMultiply(first, FixedReciprocalSigned17(SubtractFixed(first, last)));
             middle.y = AddFixed(start.y, FixedMultiply(SubtractFixed(end.y, start.y), factor));
         }
         int face = SampleLightFace(bsp, node.children[firstSide], start, middle, sample);
@@ -347,7 +347,7 @@ int SampleLightFace(const Bsp& bsp, int32_t nodeIndex, const Vec3& start,
                 }
             }
             sample = static_cast<uint8_t>(value);
-            return static_cast<int>(faceIndex);
+            return 1;
         }
         return SampleLightFace(bsp, node.children[firstSide ^ 1], middle, end, sample);
     }

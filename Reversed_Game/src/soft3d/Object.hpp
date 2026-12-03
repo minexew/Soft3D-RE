@@ -31,6 +31,7 @@ public:
     void SetTransformVectors(const std::array<Vec3, 4>& transform);
     void ResetTransform();
     void RestoreAxes(const Vec3& axisZ, const Vec3& axisX, const Vec3& axisY);
+    void RestorePosition(const Vec3& position);
     void SetModelMatrix(const Matrix4& matrix);
     void SetSecondaryTransform(const Matrix4& matrix);
     void SetTransformMode(int mode);
@@ -44,6 +45,7 @@ public:
     void Rotate(uint16_t xAngle, uint16_t yAngle, uint16_t zAngle);
     void Scale(Fixed x, Fixed y, Fixed z);
     void UpdateTransform();
+    void UpdateWorldBounds();
     void UpdateFrustumVisibility();
     const Matrix4& GetModelMatrix() const;
 

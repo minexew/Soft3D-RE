@@ -319,7 +319,8 @@ void TestAttackChainsAndDamage()
     FinishAnimation(player);
     player->Update();
     CHECK(player->GetCurrentStateId() == game::PlayerAttackC2);
-    CHECK(player->GetAttackDamage(&enemy) == 27);
+    CHECK(player->GetLocalBounds().minimum.x < 0);
+    CHECK(player->GetAttackDamage(&enemy) == 0);
     fixture.engine.GetInput().KeyUp(soft3d::Key::Accept);
     fixture.scene->GetUnitManager()->RemoveUnit(&enemy, 0, false);
     player->ChangeState(game::PlayerStand);

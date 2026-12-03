@@ -659,7 +659,9 @@ bool Player::SelectGunTarget(soft3d::GameUnit* target) const
     }
     const soft3d::Vec3 far = soft3d::Add(position,
         soft3d::Scale(forward, soft3d::FixedMultiply(0x20000, combat->GetPlayerDistance())));
-    if (!creature->IsWithinRadius(position, far.x)) {
+    (void)far;
+    // Native 0x77a18 reads the word following center instead of its third argument.
+    if (!creature->IsWithinRadius(position, GetLocalBounds().minimum.x)) {
         return false;
     }
     const soft3d::Vec3 end = soft3d::Add(position,

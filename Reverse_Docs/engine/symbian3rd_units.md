@@ -84,14 +84,16 @@ pointers at `0x7c`, and six host context pointers at `0x17c`–`0x190`.
 - `GameUnitManager_AddUnit` (`0x00049860`) links at the bucket head. It does not set the unit's
   manager back-pointer.
 - Removal supports identity and id, with optional deleting destruction (`0x000ef95c`, `0x000efa74`).
+  Both leave the removed unit's `next` field unchanged; preserving that stale link is required for
+  native nondeleting reuse, not a cleanup opportunity.
 - `ResetBuckets` (`0x000ef8dc`) only zeros counts/heads; `ClearBucket` (`0x000efb90`) can destroy
   the old chain.
 - Update, post-update, and submission visit all eight buckets. Update saves `next` before virtual
   dispatch so a unit may remove itself.
 - `FindUnit` searches only the requested bucket.
-- Bucket `-1` queries visit only buckets 0 through 2. Point and segment queries then require
-  `visible`; bounds queries do not check `visible`. Specific-bucket queries do not check `visible`.
-  This asymmetry is original behavior.
+- Bucket `-1` queries visit only buckets 0 through 2. Point, segment, **and bounds** queries then
+  require `visible`; the bounds body checks it at `0x000f00fc`–`0x000f010c`. Specific-bucket queries
+  do not check `visible`. This asymmetry is original behavior.
 
 The original result writer has no count bound. The portable result is capped at 64 hits.
 
@@ -100,24 +102,34 @@ The original result writer has no count bound. The portable result is capped at 
 `VisUnit` sets type 1 and owns an object group, optional alternate shadow object or `FakeShadow`,
 animation state, resource/renderer/audio pointers, and an optional positional `SoundInstance`.
 
-`ObjectGroup` stores count, current LOD, camera depth, objects, and renderer. LOD update
+`ObjectGroup` stores count, current LOD, camera depth, objects, and renderer. The transform update
+at `0x000ee190` builds one matrix from object zero's axes and the unit position, writes that matrix
+to every object, and recomputes every object's world bounds before LOD depth is sampled. LOD update
 (`0x000ee0a8`) starts at 70 fixed-point units and halves the threshold while moving toward object
 zero. Submission selects opaque queue 3 with negated depth or transparent queue 4 with positive
 depth. A shadow is submitted in queue 2 only when its transform is dirty, then the dirty flag
 clears.
 
-`VisUnit_LoadObjects` (`0x000d9374`) creates the group and selects object zero. The multi-entry
-loader constructs LOD names but passes the original name to `Object_Load`; those constructed names
-have no effect. Portable groups use vectors rather than reproducing the original fixed-allocation
-overflow risk.
+`VisUnit_LoadObjects` (`0x000d9374`) allocates the group only when absent, clears old objects, and
+selects object zero as the primary pointer. Existing current-LOD/depth fields survive until the next
+update. The multi-entry loader constructs LOD names but passes the original name to `Object_Load`;
+those constructed names have no effect. Portable groups use vectors rather than reproducing the
+original fixed-allocation overflow risk.
 
-`SetDirection` keeps existing axes for `abs(x) < 0x28f && abs(z) < 0x28f`; otherwise it flattens Y,
-normalizes forward, and constructs right/up/forward axes. Axis setters copy the vector and recompute
-its length. Animation is applied to every group object and the optional shadow object, with time and
-completion reset. `PhysicUnit_SetAnimation` additionally copies secondary bounds.
+`SetDirection` (`0x000d98c0`) operates on object zero even when another LOD is selected. It keeps
+existing axes for `abs(x) < 0x28f && abs(z) < 0x28f`; otherwise it flattens Y, normalizes forward, and
+constructs right/up/forward axes. The separate axis setters use the current primary object, copy the
+vector, and recompute its length. Animation is applied to every group object and the optional shadow
+object. The group call at `0x000d98ac` clears pause after setting playback; it does not force time to
+zero. Primary and secondary bounds refresh from object zero at `0x000d987c` and `0x000e787c`.
+`VisUnit_SetDepthBias` and `VisUnit_SetLightingEnabled` (`0x000d9fdc`/`0x000dc07c`) each process
+object slots 0 and 1; portable null/range checks prevent native invalid accesses on shorter groups.
 
 Direct one-shot sounds return voice -1. Positional sound uses `SoundInstance` and removal by its
 list index, not its mixer voice. `VisUnit_StopSound` (`0x000da37c`) preserves that distinction.
+Only newly allocated instances run `SoundInstance_Initialize`; replay at `0x000da178` overwrites data
+and looping while preserving distance, volume, ownership, voice, and list state. Visual position
+updates require a nonnull manager and a registered list slot (`0x000d9d58`–`0x000d9dac`).
 
 ## `PhysicUnit`
 
@@ -139,8 +151,11 @@ Flag meanings confirmed from `PhysicUnit_Update` (`0x000e64b8`) are:
 
 Update order is significant: clear axis-collision flags; save previous position; apply friction;
 update direction/yaw; move or integrate; restore selected axes; perform step/ground traces; update
-visuals and LOD; sample BSP light; update shadow; translate collision bounds. The light value minus
-`0x4ccc` is written to **object intensity at `Object + 0x5c`**, not depth bias at `+0x60`.
+visuals and LOD; sample BSP light; update shadow; translate collision bounds. Yaw reloads a signed
+halfword, rotates the current primary object's stored Z axis at `Object + 0x24`, and calls virtual
+`SetDirection` (`0x000e6590`–`0x000e6600`). It does not read the model matrix or substitute a forward
+vector for a zero axis. The light value minus `0x4ccc` is written to **object intensity at
+`Object + 0x5c`**, not depth bias at `+0x60`.
 
 `MoveSimple` (`0x000e74b4`) rejects a unit-overlap result, otherwise performs one BSP trace.
 `MoveSlide` (`0x000e6b78`) first builds per-axis candidates from `localBounds + candidatePosition`,
@@ -191,14 +206,19 @@ checked on the object is its render mode, not material blend mode. At the end of
 collision bounds are copied from the primary object's world bounds; the unit position is not
 overwritten with the world-bounds minimum.
 
-Destruction (`0x000dbf3c`) stores a signed 16-bit duration and resets the timer. At duration-6, -4,
-and -2 updates, material 0 blend becomes 3, 2, and 1. At the exact duration the unit removes itself
-from bucket 2 with deletion. The signed thresholds are preserved, including their behavior for short
-durations. `Things_Update` also performs initial ground placement and synchronizes the alternate
-model transform.
+Destruction (`0x000dbf3c`) stores a signed 16-bit duration and resets the timer. The update increments
+the timer with `LDRH`/add/`STRH`, then reloads timer and duration with `LDRSH` for all comparisons.
+At signed duration-6, -4, and -2, material 0 blend becomes 3, 2, and 1 only when the signed timer
+reaches those thresholds. Equality and removal are likewise signed reloads of the same bits. This
+includes negative/high-bit timer behavior rather than treating the timer as an unsigned C++ counter.
+`Things_Update` also performs initial ground placement. While destroying, it copies object zero's
+position, X/Y/Z axes, and model matrix into the alternate object (`0x000dbe50`–`0x000dbf14`), then
+copies the selected primary object's world bounds into the unit collision bounds.
 
-Alternate model/animation loaders return zero even when the underlying load fails; null-resource
-safety checks in the portable implementation are explicit rather than reproducing a crash.
+Alternate model/animation loaders return zero even when the underlying load fails. The main
+name-based animation helper at `0x000dbac0` likewise accepts null/missing resources, applies the
+resulting null animation, and returns zero. Null-manager/object checks in portable code are explicit
+safety boundaries rather than reproducing native invalid accesses.
 `MoveTowards` (`0x000dbf90`) compares squared distance, snaps on arrival, and otherwise takes one
 normalized fixed-point step.
 
@@ -220,8 +240,24 @@ and the optional shadow as recovered from their ARM consumers.
 4. Otherwise finds visible nearest start/target path nodes, tracks previous/current nodes, and
    follows a path-pair link.
 
+The nearest-node calls use a second bounds copy with X/Z minima reduced and maxima increased by
+`0x11999` (`0x00076fd8`–`0x00077088`); the later next-node trace uses the original Y-shrunk path
+bounds. Reaching the current node requires a nonnegative squared distance strictly below `0x10000`.
 The path-pair selection preserves the original cumulative `nodes[1]` comparison against
 `targetNode.index`; it is not replaced with an invented A* search.
+
+Direct, retry, missing-node, same-node, and blocked-next paths normalize and scale navigation velocity
+unconditionally. Only the unobstructed final next-node branch at `0x00077690` checks whether any
+absolute component is at least `0x28f` before normalizing. These are intentionally different native
+paths, not one shared threshold rule.
+
+`Creature_IsWithinRadius` (`0x00077a18`) computes `Length(center-position)` but compares it with the
+word at `center + 0x0c`, ignoring its third register argument. Native execution confirms that changing
+only this adjacent word changes the result. `Player_IsGunTarget` passes the embedded player position,
+so the effective threshold is the following `localBounds.minimum.x`; portable code passes that field
+explicitly instead of performing an out-of-field read. `Player_GetAttackDamage` instead passes a stack
+local, making its threshold an indeterminate adjacent stack word. That heavy-attack outcome remains
+UNVERIFIED pending a native stack trace; no fixed radius is inferred from the disassembly.
 
 `HearSound` (`0x00076aec`) distinguishes position-based and id-based events and clears stale state
 outside range. `SetNavigationEnabled` clears destination state and velocity when enabled.
@@ -289,8 +325,13 @@ returning `0x7fffffff`, followed by range-dependent shifts. Each range-reduced i
 trace has `startSolid == 0`; `0xffff` is the null path-node index.
 
 `Bsp_GetLightIntensity` (`0x000fe2cc`) traverses to a lower lightmapped face, applies additional
-style frames, adds positive point-light contributions, clamps, and scales. The generic unit
-implementation writes that value to object intensity as described above.
+style frames, adds positive point-light contributions, clamps, and scales. In the recursive sampler
+(`0x00105940`), non-axis split interpolation uses `Fixed_ReciprocalSigned17` at `0x00105b10`, not the
+trace reciprocal; axis splits unusually overwrite middle Y with `-plane.distance` regardless of the
+split axis. A successful face sample returns constant 1 at `0x00105ed4`, not the face index. The
+current intensity consumer distinguishes only -1 from a match. Portable bounds checks for serialized
+indices and lightmap storage are safety differences. The generic unit implementation writes the
+result to object intensity as described above.
 
 ### Leaf traversal correction
 

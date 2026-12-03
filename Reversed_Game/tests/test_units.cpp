@@ -1,4 +1,5 @@
 #include "TestTemporaryDirectory.hpp"
+#include "soft3d/AudioData.hpp"
 #include "soft3d/Bsp.hpp"
 #include "soft3d/StateMachine.hpp"
 #include "soft3d/Units.hpp"
@@ -286,6 +287,32 @@ struct TestPhysicUnit : soft3d::PhysicUnit {
     using soft3d::PhysicUnit::IsOnGround;
 };
 
+struct TestVisUnit : soft3d::VisUnit {
+    using soft3d::VisUnit::VisUnit;
+    soft3d::SoundInstance* GetSoundInstance() const { return soundInstance.get(); }
+};
+
+void TestSoundReuse()
+{
+    soft3d::AudioManager audio(nullptr, nullptr);
+    soft3d::AudioData first;
+    soft3d::AudioData second;
+    TestVisUnit unit(nullptr, 3, nullptr, &audio);
+    unit.SetPositionalAudio(true);
+    unit.PlaySound(&first, true);
+    soft3d::SoundInstance* instance = unit.GetSoundInstance();
+    CHECK(instance != nullptr && instance->GetData() == &first);
+    instance->SetListenerPosition({});
+    instance->SetPosition({3 << 16, 4 << 16, 0});
+    instance->CalculateSpatialVolume();
+    CHECK(instance->GetDistance() == 5 << 16 && instance->GetVolume() == 255);
+    unit.PlaySound(&second, false);
+    CHECK(unit.GetSoundInstance() == instance && instance->GetData() == &second);
+    CHECK(instance->GetDistance() == 5 << 16 && instance->GetVolume() == 255);
+    CHECK(instance->GetListIndex() >= 0);
+    unit.StopSound();
+}
+
 void TestManager()
 {
     soft3d::GameUnitManager manager;
@@ -323,6 +350,19 @@ void TestManager()
     CHECK(manager.QueryBounds({{-1, -1, -1}, {1, 1, 1}}, -1, &first).count == 1);
     second.SetCollisionEnabled(false);
     CHECK(manager.QueryPoint({0, 0, 0}).count == 1);
+
+    ManagedUnit removed(60);
+    ManagedUnit successor(61);
+    manager.AddUnit(&successor, 3);
+    manager.AddUnit(&removed, 3);
+    manager.RemoveUnit(&removed, 3, false);
+    CHECK(removed.GetNextUnit() == &successor && manager.GetFirstUnit(3) == &successor);
+    manager.RemoveUnit(&successor, 3, false);
+    manager.AddUnit(&successor, 5);
+    manager.AddUnit(&removed, 5);
+    manager.RemoveUnitById(60, 5, false);
+    CHECK(removed.GetNextUnit() == &successor && manager.GetFirstUnit(5) == &successor);
+    manager.RemoveUnit(&successor, 5, false);
 
     int destructions = 0;
     manager.AddUnit(new ManagedUnit(40, &destructions), 0);
@@ -495,6 +535,13 @@ void TestCreature()
     CHECK(creature.IsNavigationEnabled());
     CHECK(creature.NavigateTo({0x1000, 0, 0}, 0x2000));
     CHECK(creature.GetPosition().x == 0x1000);
+    soft3d::Creature direct;
+    CHECK(!direct.NavigateTo({1, 0, 0}, 0));
+    const soft3d::Vec3 directVelocity = soft3d::Scale(
+        soft3d::Normalize({1, 0, 0}), direct.GetNavigationSpeed());
+    CHECK(direct.GetVelocity().x == directVelocity.x &&
+          direct.GetVelocity().y == directVelocity.y &&
+          direct.GetVelocity().z == directVelocity.z);
     CHECK(creature.HearSound({0x1000, 0, 0}, 0x2000, 7));
     CHECK(!creature.HearSound({0x1000, 0, 0}, 0x2000, 7));
     CHECK(!creature.HearSound({0x40000, 0, 0}, 0x2000, 7));
@@ -539,16 +586,109 @@ void TestRealResources()
     CHECK(visual.LoadObjects(u"cg_bully_tuomao_a", nullptr, 2) == soft3d::S3D_OK);
     CHECK(visual.LoadMaterials() == soft3d::S3D_OK);
     CHECK(visual.GetObjectCount() == 2);
+    CHECK(visual.LoadAnimation(u"cg_bully_cc_aa") == soft3d::S3D_OK);
+    visual.SetAnimationPaused(true);
+    visual.SetAnimation(visual.GetAnimation(), 1, true);
+    CHECK(!visual.GetObject(0)->IsAnimationPaused() &&
+          !visual.GetObject(1)->IsAnimationPaused());
+    CHECK(visual.GetObject(0)->GetAnimationTime() == visual.GetAnimation()->GetStartTime() &&
+          visual.GetObject(1)->GetAnimationTime() == visual.GetAnimation()->GetStartTime());
     visual.SetPosition({0x10000, 0x20000, 0x30000});
+    visual.SetDepthBias(0x12345);
+    visual.SetLightingEnabled(false);
+    soft3d::Matrix4 lodView = soft3d::Matrix4::Identity();
+    lodView.values[14] = 0x1000000;
+    renderer.SetViewMatrix(lodView);
     visual.Update();
+    CHECK(visual.GetCurrentObjectIndex() == 1);
     CHECK(visual.GetObject(0) != nullptr && visual.GetObject(1) != nullptr);
     CHECK(visual.GetObject(0)->GetModelMatrix().values[12] == 0x10000);
+    CHECK(visual.GetObject(0)->GetDepthBias() == 0x12345 &&
+          visual.GetObject(1)->GetDepthBias() == 0x12345);
+    CHECK(!visual.GetObject(0)->IsLightingEnabled() &&
+          !visual.GetObject(1)->IsLightingEnabled());
+    const soft3d::Vec3 expectedForward = soft3d::Normalize({0x10000, 0, 0x10000});
     visual.SetDirection({0x10000, 0, 0x10000});
     visual.EnableShadow(true);
     visual.Update();
+    CHECK(visual.GetObject(0)->GetAxisZ().x == expectedForward.x &&
+          visual.GetObject(0)->GetAxisZ().y == expectedForward.y &&
+          visual.GetObject(0)->GetAxisZ().z == expectedForward.z);
+    CHECK(visual.GetObject(1)->GetModelMatrix().values ==
+          visual.GetObject(0)->GetModelMatrix().values);
+    CHECK(visual.GetObject(1)->GetWorldBounds().minimum.x ==
+              visual.GetObject(0)->GetWorldBounds().minimum.x &&
+          visual.GetObject(1)->GetWorldBounds().minimum.y ==
+              visual.GetObject(0)->GetWorldBounds().minimum.y &&
+          visual.GetObject(1)->GetWorldBounds().minimum.z ==
+              visual.GetObject(0)->GetWorldBounds().minimum.z &&
+          visual.GetObject(1)->GetWorldBounds().maximum.x ==
+              visual.GetObject(0)->GetWorldBounds().maximum.x &&
+          visual.GetObject(1)->GetWorldBounds().maximum.y ==
+              visual.GetObject(0)->GetWorldBounds().maximum.y &&
+          visual.GetObject(1)->GetWorldBounds().maximum.z ==
+              visual.GetObject(0)->GetWorldBounds().maximum.z);
+    renderer.SetViewMatrix(soft3d::Matrix4::Identity());
     soft3d::RenderQueues queues;
     visual.SubmitRenderables(queues);
     CHECK(queues.GetCount(3) + queues.GetCount(4) == 1);
+    CHECK(visual.LoadAnimation(nullptr) == soft3d::S3D_OK);
+    CHECK(visual.GetAnimation() == nullptr && visual.GetObject(0)->GetAnimation() == nullptr &&
+          visual.GetObject(1)->GetAnimation() == nullptr);
+    CHECK(visual.LoadObjects(u"cg_bully_tuomao_a", nullptr, 2) == soft3d::S3D_OK);
+    CHECK(visual.GetCurrentObjectIndex() == 1);
+
+    TestPhysicUnit physical(&manager, 0, &renderer, nullptr, nullptr);
+    CHECK(physical.LoadObjects(u"cg_bully_tuomao_a", nullptr, 1) == soft3d::S3D_OK);
+    soft3d::Object* physicalObject = physical.GetObject(0);
+    physical.SetPhysicsFlags(0);
+    physicalObject->SetAxisZ({});
+    physical.SetYawVelocity(1);
+    physical.Update();
+    CHECK(physical.GetYawVelocity() == 0 && physicalObject->GetAxisZ().x == 0 &&
+          physicalObject->GetAxisZ().y == 0 && physicalObject->GetAxisZ().z == 0);
+
+    physicalObject->SetAxisZ({0, 0, soft3d::fixedOne});
+    physicalObject->SetExternalTransformEnabled(true);
+    soft3d::Matrix4 external{};
+    external.values[8] = soft3d::fixedOne;
+    physicalObject->SetSecondaryTransform(external);
+    physical.SetYawVelocity(0x800);
+    physical.Update();
+    const soft3d::Vec3 expectedAxis = soft3d::Normalize(
+        soft3d::RotateY({0, 0, soft3d::fixedOne}, 0x800));
+    CHECK(physicalObject->GetAxisZ().x == expectedAxis.x &&
+          physicalObject->GetAxisZ().y == expectedAxis.y &&
+          physicalObject->GetAxisZ().z == expectedAxis.z);
+
+    soft3d::Things destructible(&manager, 0, &renderer, nullptr, nullptr);
+    CHECK(destructible.LoadObjects(u"cg_bully_tuomao_a", nullptr, 1) == soft3d::S3D_OK);
+    CHECK(destructible.LoadAlternateModel(u"cg_bully_tuomao_a") == soft3d::S3D_OK);
+    soft3d::Object* destructionSource = destructible.GetObject(0);
+    destructionSource->SetPosition({0x11111, 0x22222, 0x33333});
+    destructionSource->SetAxisX({0x20000, 0, 0});
+    destructionSource->SetAxisY({0, 0x30000, 0});
+    destructionSource->SetAxisZ({0, 0, 0x40000});
+    soft3d::Matrix4 destructionMatrix = soft3d::Matrix4::Identity();
+    destructionMatrix.values[0] = 0x55555;
+    destructionSource->SetModelMatrix(destructionMatrix);
+    destructible.StartDestruction(20);
+    destructible.Update();
+    soft3d::Object* destructionTarget = destructible.GetAlternateObject();
+    CHECK(destructionTarget->GetPosition().x == 0x11111 &&
+          destructionTarget->GetPosition().y == 0x22222 &&
+          destructionTarget->GetPosition().z == 0x33333);
+    CHECK(destructionTarget->GetAxisX().x == 0x20000 &&
+          destructionTarget->GetAxisY().y == 0x30000 &&
+          destructionTarget->GetAxisZ().z == 0x40000);
+    CHECK(destructionTarget->GetModelMatrix().values == destructionMatrix.values);
+    while (destructible.GetDestructionTimer() != 0x7fff) {
+        destructible.Update();
+    }
+    destructible.GetAlternateObject()->SetMaterialBlendMode(0, 0);
+    destructible.Update();
+    CHECK(destructible.GetDestructionTimer() == 0x8000 &&
+          destructible.GetAlternateObject()->GetMaterialBlendMode(0) == 0);
 #endif
 }
 
@@ -560,6 +700,7 @@ int main()
         TestMessagingAndGeometry();
         TestManager();
         TestStateMachine();
+        TestSoundReuse();
         TestBspCollision();
         TestPhysics();
         TestCreature();
