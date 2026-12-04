@@ -153,6 +153,12 @@ bytes from offset `0x2c` onward and compares the complete script sidecar. Enviro
 cursors, voices, camera transition state, and other fields absent from the native schema are reset
 rather than serialized.
 
+Native day loading and successful slot loading both reseed the manager from the platform clock
+through `MyGameUnitMgr_ResetRandomSeed` (`0x00043e38`). Portable replay therefore records seed
+checkpoints at `Scene::LoadDay` and `Scene::LoadSaveSlot`; it cannot restore only one initial seed.
+Movie startup embeds the current config and all existing slot/sidecar files, then redirects the
+engine to a retained, isolated replay persistence directory. See `../engine/replay_diagnostics.md`.
+
 The portable `InputStream` additionally remembers read failures for checked scene reconstruction.
 This does not change its native cursor/sentinel layout or public result codes. Direct
 `InputDataStream` construction retains the legacy rule that the last supplied byte is a sentinel;

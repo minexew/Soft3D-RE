@@ -91,29 +91,6 @@ A phase is complete only when its gate is met:
 
 ---
 
-## Phase A — Reproduce and unblock the critical path
-
-The evidence ledgers are established. The former first-room blocker and D2-B001 are resolved; do not
-recreate either failure. Use the diagnostics below for the next reproducible blocker or regression.
-
-### Add nonintrusive replay and coverage diagnostics
-
-Add an application-level input/event recording and replay facility with a build/version/resource
-identifier, initial save or new-game state, frame-indexed engine keys, and deterministic
-termination. Add opt-in tracing for frame, episode, map, script task/command ID, scene transition,
-player state, and unit creation/destruction. Add dynamic script-command coverage alongside the
-existing static host-call inventory.
-
-Keep diagnostics out of the default frame path unless explicitly enabled. Use unique per-run output
-paths. Add replay determinism tests and prove that recording disabled produces the same state/frame
-results as the uninstrumented baseline. Do not add an ARM emulator dependency merely for tracing;
-use static ARM comparison and portable traces first.
-
-**Exit:** a future active blocker can be replayed from a small artifact, and the trace identifies
-its last successful and first divergent script/scene/player/enemy operations. D2-B001 is already
-resolved by P12-A01; retain resolved-path regressions rather than recreating old failures.
-
-
 ## Phase B — Automated ARM revalidation of reachable portable logic
 
 These sessions audit complete scoped implementations, not only functions exercised by current tests.
@@ -205,8 +182,9 @@ bytes, 23 callback marshalling mismatches, camera warmup reset, and BSP fog-colo
 corrected. All 218 callback signatures and context owners are classified, including original no-ops
 and unknown-ID behavior. The serial matrix passed 44/44 default, 37/37 core, 44/44 STDIO, 44/44
 host-math, 44/44 WAR, 37/37 ASan/UBSan, 24/24 applicable English-layout tests, and 6/6 SOJ plus 8/8
-S3DTEX Python tests. Exact shipped conditional/task dynamic coverage remains UNVERIFIED because the
-replay trace does not exist; synthetic dispatch coverage is reported separately. External signed
+S3DTEX Python tests. Replay tracing and per-command dynamic coverage are now available, but exact
+shipped conditional/task coverage remains UNVERIFIED until traces are compared with the static
+inventory; synthetic dispatch coverage is reported separately. External signed
 division-by-zero and malformed uninitialized-next behavior remain bookmarked. No human-observed
 issue is claimed closed.
 
@@ -731,14 +709,15 @@ behavior.
 
 ### Interactive debugging and inspection controls
 
-Add developer-only pause, single-frame advance, speed control, screenshot/state dump, replay
-capture, script/task inspection, and optional collision/trigger/waypoint overlays. Reuse the native
-console for health/item/day/map cheats; keep new inspection UI in the app layer where possible.
+Replay capture, pause/frame advance, fast-forward, and tracing already exist; see
+`../engine/replay_diagnostics.md`. Add the remaining screenshot/state dump, script/task inspection,
+and optional collision/trigger/waypoint overlays. Reuse the native console for health/item/day/map
+cheats; keep new inspection UI in the app layer where possible.
 
 Any engine visualization hook must be compiled out or inert in faithful builds and must not mutate
 simulation state. Test debug jumps during door transitions and resource teardown under ASan/UBSan.
 
-**Exit:** a developer can capture, reproduce, pause, inspect, and resume a failure from the same
+**Exit:** a developer can inspect the state around a captured, reproducible failure from the same
 build without changing normal gameplay behavior.
 
 ---
@@ -792,15 +771,15 @@ engine, while the default archive path and all fixture hashes remain unchanged.
 
 ## Execution order and review checkpoints
 
-1. Retain the D2-B001 regression; add replay/coverage diagnostics for future blocking symptoms.
-2. Complete the ARM revalidation in Phase B, including uncalled and error branches.
-3. Prove continuous completability and walkthrough content through the human gates in Phase C.
-4. Perform behavior-preserving structural cleanup in Phase E only against the strengthened
+1. Complete the ARM revalidation in Phase B, including uncalled and error branches. Use the existing
+   replay/coverage diagnostics for reproducible symptoms and retain resolved-path regressions.
+2. Prove continuous completability and walkthrough content through the human gates in Phase C.
+3. Perform behavior-preserving structural cleanup in Phase E only against the strengthened
    regression suite.
-5. Reconcile comments, active documentation, and Ghidra in Phase F; small documentation corrections
+4. Reconcile comments, active documentation, and Ghidra in Phase F; small documentation corrections
    also belong in every earlier change.
-6. Add developer tooling in Phase G after normal behavior is stable.
-7. Treat Phase H as optional, individually selected polish rather than a parity requirement.
+5. Add remaining developer tooling in Phase G after normal behavior is stable.
+6. Treat Phase H as optional, individually selected polish rather than a parity requirement.
 
 Do not mix categories: a correctness patch proves native behavior, a refactor proves unchanged
 behavior, and an enhancement proves that the default remains faithful.

@@ -803,7 +803,7 @@ copy/fill, and signed-division imports modeled. Shipped-resource parsing used th
 | P07-A13 | `0x001371fc`, `0x001372a0`, `0x001373a8`; archive `0x00135268`, `0x00135560`, `0x00135804` | Archive size/save/load and serialized values | Records are size + exact raw payload + four-byte padding. Cleared strings retain size. Entry/primary ordinals restart independently. Native nested ordinal lookup is broken. | **corrected** | Native ClearData/WriteState exact record matched. `TestClearedStringArchive` expects size 12 and all-zero payload; real archive second-save fixture passes. | Working portable ordinal lookup and checked malformed input are intentional operability/safety differences; full native save behavior remains P18. | Raw sidecar plates and broken-lookup plate saved/read back. |
 | P07-A14 | `0x00043a20`, `0x00043a80`, `0x00043ae0`; update `0x0004519c`–`0x000452c8` | `MyGameUnitMgr` timer methods/update | 32 start/current pairs. Start {0,0}, stop {-1,-1}, elapsed current-start; only unpaused active timers increment. | matches | Timer start/elapsed/pause/resume/stop sequence and `0x100` index truncation to timer 0 pass. | Native timer index is unchecked; portable throws out_of_range only for invalid indices. | Timer plates and prototypes read back. |
 | P07-A15 | Constructors `0x00133810` and `0x00133aa0` | `SimpleScript::SimpleScript` | Both constructor bodies produce identical inline task/shared/pool/current-variable state. | matches | Native execution compared complete object state and vtable. No false duplicate recovery needed. | RAII/vector ownership replaces native pools. | Both duplicate plates saved/read back. |
-| P07-A16 | Replay/dynamic branch coverage | VM task/condition consumers | Static resources prove which records exist, not which branches execute. No replay or dynamic script tracer exists. | **unresolved** | Directed synthetic tests cover every implemented VM opcode and all generic commands; all episodes run 120 frames, but the exact unexecuted shipped branch set is unknown. | UNVERIFIED: implement Session-02 frame/task/command tracing and emit per-episode dynamic coverage; do not infer it from static records. | Kept separate from semantic VM completion; no false dynamic-coverage claim. |
+| P07-A16 | Replay/dynamic branch coverage | `TraceSink`, `SimpleScript::ExecuteCommand`, `src/app/Trace.*` | Static resources prove which records exist, not which branches execute. Frame/task/command/ordinal tracing and coverage totals now exist, but no complete shipped-script trace comparison has been performed. | **unresolved** | `seven_days_movie` checks real trace events and deterministic record/replay; directed synthetic tests cover every implemented VM opcode and all generic commands. | UNVERIFIED: record targeted movies and compare per-episode dynamic coverage with static records; do not infer branch coverage from tracer availability. | Application-only instrumentation; no native VM behavior changed. |
 
 ### P07-B GameSI table, marshalling, contexts, and errors
 
@@ -862,8 +862,8 @@ Systemic sweeps performed:
 Residual risk, ranked:
 
 1. **P07-A16 dynamic branch coverage:** exact shipped conditionals and task entry branches not hit
-   by fixed-frame runs remain UNVERIFIED. Next: implement the Session-02 replay/task/command trace
-   and emit a per-episode dynamic ledger; synthetic dispatch coverage is not a substitute.
+   by fixed-frame runs remain UNVERIFIED. Next: use the existing replay/task/command trace to emit
+   and compare a per-episode dynamic ledger; synthetic dispatch coverage is not a substitute.
 2. **P07-A07 signed division/modulus by zero:** external `__aeabi_idivmod` outcome is unknown and
    portable returns zero. Next: recover the Symbian runtime or capture a target trace.
 3. **P07-A04 malformed next-local behavior:** unimplemented IDs and unmatched switch use an
@@ -1813,3 +1813,14 @@ native-equivalent.
 Systemic sweep covered every `IsVoiceFinished` caller. The manager's instance-retirement path already
 excludes voice -1; music uses fixed voice 0; allocation scans only 1–15. The environment channel was
 the sole invalid-failure consumer, so no sibling guard was added.
+
+## Replay diagnostics evidence
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| PA-RNG01 | `MyGameUnitMgr_ResetRandomSeed` `0x00043e38`; callers `Scene_LoadDay` `0x0002c3e0` and `GameEngine_LoadSaveSlot` `0x0007143c`; `Random_Next` `0x0009a29c` | `Scene::LoadDay`, `Scene::LoadSaveSlot`, `Engine::NextRandomSeed`, `src/game/Scene.cpp`, `SaveGame.cpp` | Native reseeds the wrapping 32-bit LCG from the clock on both day load and successful save load, not only at process startup. Portable default still reads the same host clock; an optional movie source records/restores the seed without changing reset position or pause clearing. | matches | `seven_days_movie` compares uninstrumented, recorded/traced, and replayed real frames, including a save-anchored load, over pixels, scene/player/input/position/RNG state. | Replay artifacts remain code/resource-dependent and do not prove original native equivalence. Per-episode dynamic branch accounting remains unresolved at P07-A16. | Existing native names, prototypes, and reset/LCG plates were read back; no Ghidra correction was needed. |
+
+Application movie/tracing files have no native counterpart and are outside the native SDK inventory.
+Their default-off behavior, unique artifacts, crash-safe writes, isolated persistence, controls, and
+binary format are documented in `../engine/replay_diagnostics.md`. The next reproducible blocker
+should supply a movie and trace rather than relying on an unrecorded fixed-frame description.

@@ -1,6 +1,7 @@
 #include "soft3d/Units.hpp"
 
 #include "soft3d/Bsp.hpp"
+#include "soft3d/Engine.hpp"
 #include "soft3d/s3dResManager.hpp"
 
 #include <algorithm>
@@ -1404,6 +1405,10 @@ void GameUnitManager::AddUnit(GameUnit* unit, int bucket)
     unit->nextUnit = target.first;
     target.first = unit;
     ++target.count;
+    if (engine != nullptr && engine->GetTraceSink() != nullptr) {
+        engine->GetTraceSink()->OnUnit(engine->GetTraceFrame(), true, false, bucket,
+                                       unit->unitId, unit->unitType);
+    }
 }
 
 void GameUnitManager::RemoveUnit(GameUnit* unit, int bucket, bool destroy)
@@ -1427,6 +1432,10 @@ void GameUnitManager::RemoveUnit(GameUnit* unit, int bucket, bool destroy)
         previous->nextUnit = current->nextUnit;
     }
     --target.count;
+    if (engine != nullptr && engine->GetTraceSink() != nullptr) {
+        engine->GetTraceSink()->OnUnit(engine->GetTraceFrame(), false, destroy, bucket,
+                                       current->unitId, current->unitType);
+    }
     if (destroy) {
         delete current;
     }
@@ -1453,6 +1462,10 @@ void GameUnitManager::RemoveUnitById(int32_t id, int bucket, bool destroy)
         previous->nextUnit = current->nextUnit;
     }
     --target.count;
+    if (engine != nullptr && engine->GetTraceSink() != nullptr) {
+        engine->GetTraceSink()->OnUnit(engine->GetTraceFrame(), false, destroy, bucket,
+                                       current->unitId, current->unitType);
+    }
     if (destroy) {
         delete current;
     }
@@ -1463,11 +1476,17 @@ void GameUnitManager::ClearBucket(int bucket, bool destroy)
     if (!ValidBucket(bucket)) {
         return;
     }
-    if (destroy) {
+    if (destroy || (engine != nullptr && engine->GetTraceSink() != nullptr)) {
         GameUnit* current = buckets[bucket].first;
         while (current != nullptr) {
             GameUnit* next = current->nextUnit;
-            delete current;
+            if (engine != nullptr && engine->GetTraceSink() != nullptr) {
+                engine->GetTraceSink()->OnUnit(engine->GetTraceFrame(), false, destroy, bucket,
+                                               current->unitId, current->unitType);
+            }
+            if (destroy) {
+                delete current;
+            }
             current = next;
         }
     }

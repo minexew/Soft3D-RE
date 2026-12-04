@@ -20,6 +20,7 @@ GameEngine::GameEngine(EngineConfig config)
     , secondaryFont(std::make_unique<StringManager>())
     , controlMap(configuration)
 {
+    scriptEngine.SetEngine(this);
 }
 
 GameEngine::~GameEngine() = default;

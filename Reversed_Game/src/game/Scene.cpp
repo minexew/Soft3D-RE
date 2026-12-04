@@ -251,7 +251,7 @@ soft3d::result Scene::LoadDay(int value)
     if (status != soft3d::S3D_OK) {
         return status;
     }
-    unitManager->ResetRandomSeed(engine.GetCurrentTime());
+    unitManager->ResetRandomSeed(engine.NextRandomSeed());
     engine.GetScriptEngine().ClearSharedVariables();
     dayStartSnapshot = eventFlags;
     if (fadeShader.IsCompleted()) {

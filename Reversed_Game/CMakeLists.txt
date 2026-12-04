@@ -1,6 +1,29 @@
 cmake_minimum_required(VERSION 3.16)
 project(Reversed_Game LANGUAGES CXX)
 
+set(SOFT3D_BUILD_ID "" CACHE STRING "Build identifier stored in replay movies (auto-detects Git when empty)")
+set(SOFT3D_EFFECTIVE_BUILD_ID "${SOFT3D_BUILD_ID}")
+if(NOT SOFT3D_EFFECTIVE_BUILD_ID)
+    find_package(Git QUIET)
+    if(GIT_FOUND)
+        execute_process(
+            COMMAND "${GIT_EXECUTABLE}" describe --always --dirty
+            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+            RESULT_VARIABLE SOFT3D_GIT_RESULT
+            OUTPUT_VARIABLE SOFT3D_GIT_OUTPUT
+            ERROR_QUIET
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        if(SOFT3D_GIT_RESULT EQUAL 0)
+            set(SOFT3D_EFFECTIVE_BUILD_ID "${SOFT3D_GIT_OUTPUT}")
+        endif()
+    endif()
+    if(NOT SOFT3D_EFFECTIVE_BUILD_ID)
+        set(SOFT3D_EFFECTIVE_BUILD_ID "unknown")
+    endif()
+endif()
+message(STATUS "Soft3D build identifier: ${SOFT3D_EFFECTIVE_BUILD_ID}")
+
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT WIN32)
     message(FATAL_ERROR "The reconstructed game supports Linux and Windows targets")
 endif()
@@ -75,6 +98,7 @@ add_library(soft3d
 )
 target_include_directories(soft3d PUBLIC src)
 target_compile_features(soft3d PUBLIC cxx_std_17)
+target_compile_definitions(soft3d PUBLIC SOFT3D_BUILD_ID=\"${SOFT3D_EFFECTIVE_BUILD_ID}\")
 if(SOFT3D_LOG_BACKEND STREQUAL "STDIO")
     target_compile_definitions(soft3d PUBLIC SOFT3D_LOG_BACKEND_STDIO=1)
 elseif(NOT SOFT3D_LOG_BACKEND STREQUAL "NULL")
@@ -163,6 +187,8 @@ if(SOFT3D_BUILD_APP)
 
     add_executable(seven_days
         src/app/Application.cpp
+        src/app/Movie.cpp
+        src/app/Trace.cpp
         src/app/main.cpp
         src/platform/sdl/SdlAudioBackend.cpp
         src/platform/sdl/SdlClock.cpp
@@ -525,6 +551,20 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME game_license COMMAND game_license_tests)
 
+    add_executable(seven_days_movie_tests
+        tests/test_movie.cpp
+        src/app/Movie.cpp
+        src/app/Trace.cpp
+    )
+    target_link_libraries(seven_days_movie_tests PRIVATE seven_days_game)
+    target_compile_definitions(seven_days_movie_tests PRIVATE
+        SOFT3D_TEST_ARCHIVE=u"${CMAKE_CURRENT_SOURCE_DIR}/src/resources/res.spk"
+    )
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(seven_days_movie_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME seven_days_movie COMMAND seven_days_movie_tests)
+
     if(TARGET seven_days)
         add_executable(soft3d_sdl_input_tests
             tests/test_sdlinput.cpp
@@ -575,6 +615,14 @@ if(BUILD_TESTING)
         set_tests_properties(seven_days_new_game_smoke PROPERTIES
             ENVIRONMENT "SDL_VIDEODRIVER=dummy"
             PASS_REGULAR_EXPRESSION "New game: day 1, map 2008, progress 100")
+        add_test(NAME seven_days_movie_smoke
+            COMMAND "${CMAKE_COMMAND}"
+                -DSEVEN_DAYS=$<TARGET_FILE:seven_days>
+                -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/test-work/seven_days_movie_smoke/artifacts
+                -DRESOURCE_ARCHIVE=${SOFT3D_TEST_APPLICATION_ARCHIVE}
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_movie_application.cmake")
+        set_tests_properties(seven_days_movie_smoke PROPERTIES
+            ENVIRONMENT "SDL_VIDEODRIVER=dummy")
     endif()
 
     get_property(SOFT3D_TESTS DIRECTORY PROPERTY TESTS)

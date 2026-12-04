@@ -72,7 +72,7 @@ even when a field is unavailable:
 | Starting state | Clean/new game or exact save slot; attach the pre-failure `.sav` and script sidecar where possible; record prior debug jumps/cheats. |
 | Reproduction | Numbered normal-control steps and expected walkthrough/native result. |
 | Actual result | Last successful operation and first divergent operation; state whether deterministic and the reproduction rate. |
-| Input replay | Recording/replay artifact and format version if available; otherwise `unavailable`. The replay-diagnostics task owns the first replay facility. |
+| Input replay | Attach a reconstruction `.s3m` movie and its format version, or state `unavailable`. Use `--record`, `--play`, and `--trace` as documented in `../engine/replay_diagnostics.md`. |
 | Timing | Application frame number, scene/script timer values, real timestamp, and orientation/handedness. |
 | Script location | Day, episode, task/function, command ID, command arguments, and previous/next host command. |
 | World location | Map ID/progress, door ID, unit IDs/types, item IDs, event flags, player state/position, and relevant enemy state. |

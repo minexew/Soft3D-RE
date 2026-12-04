@@ -153,6 +153,7 @@ public:
     size_t GetGlobalVariableCount() const { return globals.size(); }
     size_t GetCommandCount() const { return commands.size(); }
     size_t GetVariableCount() const { return variables.size(); }
+    const std::u16string& GetName() const { return name; }
     ScriptTaskState GetTaskState(uint32_t index) const;
     const ScriptFunction& GetFunction(uint32_t index) const;
     const ScriptFunction* GetInitializer() const { return initializer.get(); }

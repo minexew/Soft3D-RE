@@ -112,6 +112,11 @@ Key TranslateEventKey(const SDL_Event& event, int controlOrientation)
 
 } // namespace
 
+void SdlInput::Clear()
+{
+    pressedKeys.fill(Key::None);
+}
+
 void SdlInput::ProcessEvent(Input& input, const SDL_Event& event, int controlOrientation)
 {
     if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {

@@ -1,5 +1,7 @@
 #include "soft3d/Input.hpp"
 
+#include <algorithm>
+
 namespace soft3d {
 
 Key TranslateSymbianKey(int scanCode)
@@ -67,6 +69,22 @@ void Input::ClearKey()
 {
     keyStates.fill(0);
     repeatCounts.fill(0);
+}
+
+Input::StateSnapshot Input::CaptureState() const
+{
+    StateSnapshot state{};
+    state[0] = anyKeyDown;
+    std::copy(keyStates.begin(), keyStates.end(), state.begin() + 1);
+    std::copy(repeatCounts.begin(), repeatCounts.end(), state.begin() + 1 + keySlotCount);
+    return state;
+}
+
+void Input::RestoreState(const StateSnapshot& state)
+{
+    anyKeyDown = state[0];
+    std::copy_n(state.begin() + 1, keySlotCount, keyStates.begin());
+    std::copy_n(state.begin() + 1 + keySlotCount, keySlotCount, repeatCounts.begin());
 }
 
 void Input::Update()

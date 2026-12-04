@@ -8,6 +8,7 @@
 #include "soft3d/Renderable.hpp"
 #include "soft3d/Renderer.hpp"
 #include "soft3d/ScreenBlitter.hpp"
+#include "soft3d/Trace.hpp"
 #include "soft3d/VID_impl.hpp"
 #include "soft3d/s3dBase.hpp"
 #include "soft3d/s3dExit.hpp"
@@ -15,6 +16,7 @@
 #include "soft3d/s3dResManager.hpp"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 
 namespace soft3d {
@@ -62,6 +64,8 @@ public:
     VID_impl& GetVideo();
     Input& GetInput();
     uint32_t GetCurrentTime() const { return clock->NowMicroseconds(); }
+    uint32_t NextRandomSeed();
+    void SetRandomSeedSource(std::function<uint32_t()> source);
     uint32_t GetFrameIntervalMicroseconds() const;
     int32_t GetRealFps() const;
     void SetFpsDisplayEnabled(bool enabled);
@@ -69,6 +73,10 @@ public:
     void SetPostUpdateEnabled(bool enabled);
     void SetSubmitEnabled(bool enabled);
     void SetPrepareEnabled(bool enabled);
+    void SetFrameLimitingEnabled(bool enabled) { frameLimitingEnabled = enabled; }
+    void SetTraceSink(TraceSink* sink) { traceSink = sink; }
+    TraceSink* GetTraceSink() const { return traceSink; }
+    uint64_t GetTraceFrame() const { return traceFrame; }
     bool IsRunning() const;
     bool IsPreUpdateEnabled() const { return preUpdateEnabled; }
     bool IsPrepareEnabled() const { return prepareEnabled; }
@@ -84,12 +92,16 @@ protected:
     bool submitEnabled = true;
     bool prepareEnabled = true;
     bool renderEnabled = true;
+    bool frameLimitingEnabled = true;
     uint32_t frameStart = 0;
     uint32_t previousFrameStart = 0;
     uint32_t targetFps = 0;
     int32_t realFps = 0;
     uint32_t frameIntervalMicroseconds = 0;
     bool fpsDisplayEnabled = false;
+    std::function<uint32_t()> randomSeedSource;
+    TraceSink* traceSink = nullptr;
+    uint64_t traceFrame = 0;
     std::unique_ptr<EngineClock> clock;
     int width;
     int height;

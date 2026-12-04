@@ -40,6 +40,7 @@ validation status, or work planning, and do not make active documentation depend
 | `engine/symbian3rd_input.md` | Input layout, state machine, and platform translation. |
 | `engine/symbian3rd_io.md` | File IO and wide formatting. |
 | `engine/symbian3rd_logging.md` | Native and portable logging. |
+| `engine/replay_diagnostics.md` | Reconstruction-only S3DM movies, replay controls, RNG checkpoints, and runtime tracing. |
 | `engine/symbian3rd_debug.md` | Memory diagnostics, FPS text, and dormant debug console. |
 | `engine/symbian3rd_streams.md` | Streams, endian rules, and generic state serialization. |
 | `engine/symbian3rd_units.md` | Messaging, units, state machines, physics, and BSP queries. |

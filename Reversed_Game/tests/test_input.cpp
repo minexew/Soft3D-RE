@@ -297,6 +297,15 @@ void TestTimerLifecycleAndFps()
     boundaryClock->now = 500 + 58823;
     CHECK(boundaryEngine.RunFrame());
     CHECK(boundaryClock->sleeps.empty());
+    boundaryEngine.SetFrameLimitingEnabled(false);
+    boundaryClock->now += 10;
+    CHECK(boundaryEngine.RunFrame());
+    CHECK(boundaryClock->sleeps.empty());
+    boundaryEngine.SetFrameLimitingEnabled(true);
+    boundaryClock->now += 20;
+    CHECK(boundaryEngine.RunFrame());
+    CHECK(boundaryClock->sleeps.size() == 1);
+    CHECK(boundaryClock->sleeps[0] == 58803);
 }
 
 } // namespace

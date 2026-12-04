@@ -86,7 +86,7 @@ public:
     soft3d::GameEngine& GetEngine() { return engine; }
     soft3d::Bsp* GetBsp() { return bsp.get(); }
     MyGameUnitMgr* GetUnitManager() { return unitManager.get(); }
-    Player* GetPlayer() { return player.get(); }
+    Player* GetPlayer() const { return player.get(); }
     CameraController* GetCameraController() { return &cameraController; }
     soft3d::GameUIDlg* GetGameUi() { return engine.GetGameUi(); }
     GameUiController* GetUiController() { return uiController.get(); }

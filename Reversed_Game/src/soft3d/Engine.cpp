@@ -72,6 +72,9 @@ bool Engine::RunFrame()
     if (backBuffer == nullptr) {
         return false;
     }
+    if (traceSink != nullptr) {
+        traceSink->OnFrameBegin(traceFrame);
+    }
     renderer.SetBackBufferPtr(backBuffer);
     if (preUpdateEnabled) {
         PreUpdate();
@@ -89,10 +92,22 @@ bool Engine::RunFrame()
     }
     audioManager.Update();
     if (!video.Update()) {
+        if (traceSink != nullptr) {
+            traceSink->OnFrameEnd(traceFrame, false);
+        }
         return false;
     }
     input.Update();
-    LimitFrameRate();
+    if (frameLimitingEnabled) {
+        LimitFrameRate();
+    } else {
+        previousFrameStart = clock->NowMicroseconds();
+        frameStart = previousFrameStart;
+    }
+    if (traceSink != nullptr) {
+        traceSink->OnFrameEnd(traceFrame, true);
+    }
+    ++traceFrame;
     return true;
 }
 
@@ -150,6 +165,16 @@ void Engine::LimitFrameRate()
         clock->SleepMicroseconds(frameIntervalMicroseconds - elapsed);
     }
     frameStart = clock->NowMicroseconds();
+}
+
+uint32_t Engine::NextRandomSeed()
+{
+    return randomSeedSource ? randomSeedSource() : GetCurrentTime();
+}
+
+void Engine::SetRandomSeedSource(std::function<uint32_t()> source)
+{
+    randomSeedSource = std::move(source);
 }
 
 void Engine::DrawFPS()

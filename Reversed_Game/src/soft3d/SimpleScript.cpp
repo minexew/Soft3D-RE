@@ -1,5 +1,6 @@
 #include "soft3d/SimpleScript.hpp"
 
+#include "soft3d/Engine.hpp"
 #include "soft3d/s3dIO.hpp"
 
 #include <algorithm>
@@ -1089,6 +1090,17 @@ ScriptCommand* SimpleScript::ExecuteCommand(ScriptCommand* command)
 {
     if (command == nullptr) {
         return nullptr;
+    }
+    if (engine != nullptr && engine->GetTraceSink() != nullptr) {
+        int32_t task = -1;
+        for (std::size_t index = 0; index < functions.size(); ++index) {
+            if (command->function == functions[index].get()) {
+                task = static_cast<int32_t>(index);
+                break;
+            }
+        }
+        engine->GetTraceSink()->OnScriptCommand(engine->GetTraceFrame(), name, task,
+                                                command->id, command->ordinal);
     }
     ScriptCommand* next = command->next;
     const auto evaluateConditions = [this, command]() {

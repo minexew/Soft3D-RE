@@ -14,10 +14,12 @@ ScriptValue* output)`.
 the production BSP/entity factory, and runs every shipped episode for 120 real engine frames after
 its actual day/episode selection. `common/menu.sbp`, the 152nd shipped SBP, is exercised by engine
 startup. These tests distinguish static call-record coverage from conditional runtime coverage; they
-do not claim that every branch of every episode is reached in 120 frames. No replay/dynamic-command
-trace exists yet, so the exact set of unexecuted shipped conditionals and task entry branches is
-UNVERIFIED. Directed synthetic tests cover the implemented VM opcodes and every callback slot, but
-that is dispatch coverage, not a substitute for a shipped-script dynamic coverage ledger.
+do not claim that every branch of every episode is reached in 120 frames. The application tracer now
+records frame-indexed script/task/command/ordinal events and clean-shutdown coverage totals; see
+`../engine/replay_diagnostics.md`. No complete per-episode trace comparison has been performed, so
+the exact set of unexecuted shipped conditionals and task entry branches remains UNVERIFIED.
+Directed synthetic tests cover the implemented VM opcodes and every callback slot, but that is
+dispatch coverage, not a substitute for a shipped-script dynamic coverage ledger.
 
 IDs 69, 82, 258, and 260 are confirmed original empty callbacks. ID 82 is `CalcRank`; no ranking
 algorithm should be invented. ID 259 writes one to shared word 255 and does not produce a command

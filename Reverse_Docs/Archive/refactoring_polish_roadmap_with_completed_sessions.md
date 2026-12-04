@@ -60,13 +60,53 @@ Define a common bug packet: severity, build/resource variant, save before the fa
 
 **Status:** Complete at `d5e2fee5d`, with the obsolete open-first-room requirement replaced by a resolved historical FR-001 packet and an active D2-B001 day-2 Bully blocker packet. `human_validation.md` freezes the build/resource baseline, maintainer-observed day-1 main-path completion, known discrepancies, common bug packet, daily continuation matrix, and whole-walkthrough/extras checklist. `portable_parity_ledger.md` covers every portable source subsystem, defines per-function dispositions, seeds the corrected first-room evidence, and routes all known open divergences. The fresh default suite passes 44/44; this does not close the recorded human-observed issues or the Phase-B parity gate.
 
-### Session 02 — Add nonintrusive replay and coverage diagnostics
+### Phase A replay and coverage diagnostics — completed
 
-Add an application-level input/event recording and replay facility with a build/version/resource identifier, initial save or new-game state, frame-indexed engine keys, and deterministic termination. Add opt-in tracing for frame, episode, map, script task/command ID, scene transition, player state, and unit creation/destruction. Add dynamic script-command coverage alongside the existing static host-call inventory.
+Add an application-level input/event recording and replay facility with a build/version/resource
+identifier, initial save or new-game state, frame-indexed engine keys, and deterministic
+termination. Add opt-in tracing for frame, episode, map, script task/command ID, scene transition,
+player state, and unit creation/destruction. Add dynamic script-command coverage alongside the
+existing static host-call inventory.
 
-Keep diagnostics out of the default frame path unless explicitly enabled. Use unique per-run output paths. Add replay determinism tests and prove that recording disabled produces the same state/frame results as the uninstrumented baseline. Do not add an ARM emulator dependency merely for tracing; use static ARM comparison and portable traces first.
+Keep diagnostics out of the default frame path unless explicitly enabled. Use unique per-run output
+paths. Add replay determinism tests and prove that recording disabled produces the same state/frame
+results as the uninstrumented baseline. Do not add an ARM emulator dependency merely for tracing;
+use static ARM comparison and portable traces first.
 
-**Exit:** the active blocker—currently D2-B001, the day-2 Bully appearance cutscene hang—can be replayed from a small artifact, and the trace identifies the last successful and first divergent script/scene/player/enemy operations. Retain FR-SMOKE-01 as a resolved-path regression scenario rather than recreating the old first-room failure.
+**Original exit target:** a future active blocker can be replayed from a small artifact, and the trace
+identifies its last successful and first divergent script/scene/player/enemy operations. Resolved
+blockers must retain their regressions rather than being recreated.
+
+**Status: complete.** The SDL application implements reconstruction-only S3DM version 1 movies from
+boot, new game, or a save. The stream embeds config/all save slots and sidecars, the resource size
+and SHA-256, build/sync identity, the initial RNG state, exact pre-frame 49-byte input snapshots, and
+seed records at both native clock-seeded reset sites. Recording is unbuffered and writes input before
+the frame; clean end markers are distinguished from crash tails and malformed truncation.
+
+Replay uses a unique, retained persistence directory and never redirects reads back to normal player
+saves. Completion and F8 return manual control without stopping the engine. F6/F7 provide pause and
+single-frame advance, Tab provides temporary fast-forward, and CLI options support initial pause and
+fast-forward targets. Opt-in unbuffered tracing covers frame, scene/episode/map/transition, player,
+script task/command/ordinal, unit add/remove, and dynamic coverage totals. See the active
+`../engine/replay_diagnostics.md` for current behavior and format details.
+
+**Session exit notes:**
+
+- Native RNG evidence is `MyGameUnitMgr_ResetRandomSeed` `0x00043e38`, called by `Scene_LoadDay`
+  `0x0002c3e0` and `GameEngine_LoadSaveSlot` `0x0007143c`; the LCG at `Random_Next` `0x0009a29c`
+  already matched. Existing Ghidra names/comments were read and required no correction.
+- `seven_days_movie` proves binary validation, crash-tail handling, new-game baseline/record/replay
+  equality, save-anchored replay, and trace events. `seven_days_movie_smoke` proves actual CLI
+  record/replay, clean termination/manual takeover, and host-save isolation. The fresh phase-gate
+  matrix passed 46/46 default, 38/38 core, 46/46 STDIO, 46/46 host-math, 46/46 WAR, 46/46
+  ASan/UBSan, 26/26 applicable English-layout tests (20 Chinese-archive-dependent tests excluded),
+  and 6 SOJ plus 8 S3DTEX Python tests. A real X11/SDL input run also verified recording F8 with
+  continued engine frames, initially paused replay, F7 stepping, replay F8 takeover, F6
+  resume/pause, and held-Tab fast-forward.
+- Remaining limitation: tracer availability is not a completed per-episode dynamic coverage audit.
+  Exact unexecuted shipped conditionals remain UNVERIFIED. Movies are not arbitrary whole-process
+  savestates or evidence of native equivalence. The next blocking scenario should be captured with
+  a unique movie plus trace and compared against the relevant static script/scene evidence.
 
 ### Session 03 — Audit and fix the complete first-room critical path
 

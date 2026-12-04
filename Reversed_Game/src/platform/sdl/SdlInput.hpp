@@ -12,6 +12,7 @@ Key TranslateSdlKey(SDL_Keycode key, int controlOrientation = 0);
 
 class SdlInput {
 public:
+    void Clear();
     void ProcessEvent(Input& input, const SDL_Event& event, int controlOrientation = 0);
 
 private:

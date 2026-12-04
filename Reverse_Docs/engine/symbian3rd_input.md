@@ -159,3 +159,9 @@ threshold, persistent press state, simultaneous keys, lifecycle clearing, determ
 timing, and opt-in FPS text. `tests/test_sdlinput.cpp` covers both landscape compensation rotations,
 SDL aliases, digits, soft/accept keys, repeat events, simultaneous keys, and ignored non-key events.
 `tests/test_menu.cpp` exercises orientation-dependent navigation and configuration round trips.
+
+For reconstruction diagnostics, `Input::CaptureState` and `RestoreState` expose the exact 49-byte
+state (`anyKeyDown`, all 24 key-state slots, and all 24 repeat counters). The application writes that
+snapshot immediately before each recorded frame and restores it during replay, avoiding dependence
+on host event timing. These are portable debugging APIs, not additional native Input methods. See
+`replay_diagnostics.md` for the S3DM stream and manual takeover rules.

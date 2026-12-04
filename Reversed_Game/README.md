@@ -157,6 +157,14 @@ Useful options:
 --no-audio                     Disable audio initialization/output
 --show-fps                     Restore the dormant FPS text helper
 --new-game                     Start day 1 immediately; print scene state on exit
+--load-slot 1..3               Load a save during startup or when recording
+--record FILE                  Record a reconstruction .s3m movie
+--play FILE                    Replay a movie's embedded start state and inputs
+--trace FILE                   Write opt-in frame/scene/script/player/unit tracing
+--frame-advance                Start paused; F6 resumes and F7 steps one frame
+--fast-forward-to N            Unlimit replay until N frames have completed
+--fast-forward-to-end          Unlimit replay until its end or crash tail
+--replay-directory DIR         Use an absent/empty isolated replay save directory
 --help                         Print command-line help
 ```
 
@@ -168,6 +176,23 @@ suspends engine frames, video, and audio; regaining focus restarts them and clea
 `--show-fps` enables the recovered text helper, but the original game does not update the underlying
 real-FPS field in this frame path; it should not be interpreted as a new FPS counter.
 
+### Replay and diagnostics
+
+```sh
+./build/seven_days --new-game --record blocker.s3m --trace blocker.trace
+./build/seven_days --play blocker.s3m --fast-forward-to-end
+./build/seven_days --load-slot 2 --record from-save.s3m
+```
+
+A movie embeds configuration and existing save/sidecar files, the initial RNG state, later seed
+checkpoints, and exact per-frame Soft3D input snapshots. Recording refuses to overwrite an existing
+file and writes input before running its frame with buffering disabled. Playback uses a unique
+isolated persistence directory, which is retained after completion or F8 takeover so later saves do
+not overwrite normal player files. `--replay-directory` selects an explicit empty location.
+The format and trace grammar are documented in `../Reverse_Docs/engine/replay_diagnostics.md`.
+This invented **S3DM** format is specific to the reconstruction; it is neither an original Soft3D
+resource format nor Scream Tracker audio.
+
 ### Controls
 
 - Arrow keys or WASD: navigate/change selection.
@@ -176,6 +201,9 @@ real-FPS field in this frame path; it should not be interpreted as a new FPS cou
 - M, Shift+8 (`*`), or keypad `*`: phone asterisk; opens the in-game map when allowed.
 - Number keys retain their phone-key bindings (3 is the native secondary menu binding; 0 is used by
   native back paths).
+- Hold Tab: temporarily fast-forward without changing simulation frames.
+- F6: toggle paused frame-advance mode; F7: run one frame while paused.
+- F8: stop recording or interrupt replay and take control without stopping the engine.
 - Escape: quit the application shell.
 
 Choosing **Exit Game** and confirming writes `config.sdt` in the process working directory. The
@@ -212,6 +240,7 @@ incompatible variants.
 | `SOFT3D_BUILD_APP` | `ON` | Build the SDL3 application. Disable it to remove the SDL dependency. |
 | `SOFT3D_SDL3_LINKAGE` | `AUTO` | Select `SHARED`, `STATIC`, or `AUTO` (shared when available, otherwise static). The selected SDL3 CMake package must provide the requested target. |
 | `BUILD_TESTING` | `ON` through CTest | Build/register the test suite. |
+| `SOFT3D_BUILD_ID` | Auto-detected Git description | Identifier stored in movies; set explicitly for standalone/reproducible builds. |
 | `SOFT3D_LOG_BACKEND` | `NULL` | `NULL` preserves release-like disabled logging; `STDIO` writes UTF-16LE `log.log` output. |
 | `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER` | `OFF` | Decode high-nibble-first WAR instead of the default low-nibble-first SAU stream order. Select this only for matching resources. |
 | `SOFT3D_SPK_ENGLISH_LAYOUT` | `OFF` | Use English archives with 32-byte path entries instead of the bundled Chinese archive's 64-byte entries. |
@@ -265,7 +294,9 @@ Coverage includes:
 - license protocol outcomes and policies, device capability failures, SMS retry/timeout/cancel,
   authorization frames, and vibration;
 - input translation, deterministic 17 FPS timing, generic scripts/units/physics, configuration round
-  trips, and SDL/dummy application lifecycle.
+  trips, and SDL/dummy application lifecycle;
+- S3DM format validation, crash-tail parsing, new-game/save replay determinism, dynamic tracing,
+  frame-limiter bypass, and executable-level replay persistence isolation.
 
 The focused test names and detailed native-derived expectations are recorded in the relevant
 documents under `../Reverse_Docs/`. Keep this README focused on how to build and run the suite

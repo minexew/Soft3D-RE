@@ -94,7 +94,9 @@ results for the current change, not cumulative historical test matrices.
 
 The executable looks for `res.spk` beside itself. Use `--resources PATH` to override it. Important
 options include `--new-game`, `--frames N`, `--orientation auto|landscape|portrait`, `--renderer`,
-`--scale`, `--no-audio`, and `--show-fps`.
+`--scale`, `--no-audio`, and `--show-fps`. Diagnostic options are `--record`, `--play`, `--trace`,
+`--frame-advance`, and the replay fast-forward targets; see `../Reverse_Docs/engine/replay_diagnostics.md`
+for movie ownership, RNG checkpoints, controls, and isolated persistence.
 
 For a nonvisual smoke run:
 

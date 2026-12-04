@@ -43,10 +43,13 @@ class Input {
 public:
     static constexpr std::size_t keySlotCount = 24;
     static constexpr std::size_t keyCount = keySlotCount - 1;
+    using StateSnapshot = std::array<uint8_t, keySlotCount * 2 + 1>;
 
     Input();
 
     void ClearKey();
+    StateSnapshot CaptureState() const;
+    void RestoreState(const StateSnapshot& state);
     void Update();
     void SetAnyKeyDown(uint8_t value);
     void KeyDown(Key key, bool hardwareEvent = false);

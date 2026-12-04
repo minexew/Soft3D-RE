@@ -142,6 +142,12 @@ Resume separately. Native start/resume/suspend also notify the Symbian phone-ser
 Engine `+0x9c`; that platform service is outside the portable engine API. `EngineClock` provides the
 microsecond limiter.
 
+The reconstruction's default frame path retains that limiter. Its optional
+`SetFrameLimitingEnabled(false)` application extension skips only sleeping and keeps clock anchors
+current for later re-enablement. `NextRandomSeed` similarly defaults to `GetCurrentTime`; movie
+recording/replay installs a host source so native day/load reseeding points remain deterministic.
+Neither hook changes ordinary engine behavior. See `replay_diagnostics.md`.
+
 `InitializeGameState` (`0x00070ee0`) is the shared new-game/load/menu transition reset. It stores the
 in-game word, enables actions 5, 6, 7, 1, 2, 3, and 4 in that order, updates scene/UI state, restarts
 the 17 FPS interval, enables pre-update, prepare-render, and presentation, and finally clears global
