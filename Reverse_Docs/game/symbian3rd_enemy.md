@@ -129,7 +129,15 @@ The common state values are:
 Spawn restores default resources, faces the player, performs the ground trace, enters idle, enables
 collision, resets timers/movement/StayBox flags, restores snapshotted alert/perception
 configuration, and selects normal rendering. Reset makes the slot available without destroying the
-pooled object.
+pooled object. Neither Reset nor Spawn clears `knockbackPending` (`+0x7f4`): a pending flag can
+intentionally survive nondeleting reuse. Spawn also leaves blood life alone and binds blood RNG to
+the manager generator at `0x0007319c`.
+
+The `Enemy_StopSound` virtual hook forwards to `VisUnit_StopSound`, but all nine internal common
+Enemy call sites use a direct base-function call instead (`0x00072d3c`, `0x00073170`, `0x00074078`,
+`0x00075890`, `0x00074ce8`, `0x0007530c`, `0x00075670`, `0x000746f0`, and `0x000738b4`). Common
+reset/spawn/motion/navigation/attack/damage/death/idle/removed-update paths therefore bypass a
+concrete class's Enemy-level override. An explicit virtual call still dispatches normally.
 
 Perception is latched once acquired. Healing item use clears the latch; hidden/FPS and dying states
 reject new acquisition. Range is tested first. Otherwise the direction must have `dot(direction,
@@ -139,14 +147,30 @@ length.
 
 Waypoints ping-pong by default; loop mode wraps instead. Arrival uses the native squared-distance
 threshold of `fixedOne`. Wait values and the alert/idle randomized delays use the manager RNG.
-Outside an attached StayBox, the enemy returns to the configured return position; ordinary player
-pursuit is suppressed until it is back inside.
+`Enemy_UpdateWaitTimer` (`0x00074204`) and `UpdateAlertDelay` (`0x00074090`) load their delays with
+**LDRH**, store the signed-division remainder in 16-bit `stateTime`, and truncate delay+remainder
+into `waitTimer`. Portable uses the same unsigned-16-bit promotion and wrapping; a directed
+`0x8001`-delay test obtains remainder 13289 and wrapped sum `0xb3ea` from seed `0x12345678`. Both
+native bodies call the signed division helper without a zero check (`0x00074264`/`0x00074118`).
+The zero-divisor outcome remains UNVERIFIED; the portable zero/null guards are a host safety
+boundary, not a recovered native result.
+
+`Enemy_BeginChase` suppresses a new looping sound only when a same-type enemy has
+`soundVoice != -1` and is already in chase state 2 (`0x00073fa8`–`0x00073fc8`), matching the helper
+at `0x000720b0`. `Enemy_MoveTo` rejects navigation-enabled or dying/removed enemies, not enemies
+that already have a movement mode (`0x00072aa4`–`0x00072ac0`). An ordinary call can therefore replace an active target.
+A distant request leaves move-to-target active and returns false; a request within `chaseSpeed` of
+the horizontal destination stops, snaps to that destination, and returns true. Outside an attached
+StayBox, the enemy returns to the configured return position; ordinary player pursuit is suppressed
+until it is back inside.
 
 The common attack selector distinguishes cooldown (`-1`) from other rejection (`0`). `RequestAttack`
 treats both `-1` and `1` as a request to enter the attack, matching command 196's nonzero test.
 Damage selects knockback when `Random() % 250 <= knockbackChance`, sets an eight-frame hit cooldown,
-and creates a nine-update blood effect. Death increments kill count and adds the type's
-gun-experience reward once, clears the linked spawn record's active value, and starts countdown 12.
+and creates a nine-update blood effect. Death increments kill count, selects death animation/sound,
+starts countdown 12, and enters dying before adding the type's gun-experience reward at
+`0x000756e0`; it then clears the linked spawn record's active value. Lord and BullyDay3 have no
+native reward-helper call, even with a zero reward.
 
 ## Pools, day preparation, and map spawning
 
@@ -181,15 +205,18 @@ chance/speed, perception, reward, and positional audio. Maid3 (type 9), Worm (10
 Victor (12), BullyDay5 (13), and Sam (15) assign nonzero gun-experience rewards: 2, 1, 1, 8, 30, and
 10 respectively; every other ordinary pool type retains base zero. Native evidence includes Maid3 at
 `0x000520dc`, Worm at `0x0000fbe4`, and Prisoner at `0x00014770` plus the `0x0001499c`/`0x000149f8`
-constructor pair. Bully/BullyDay3/Victor/BullyDay5 use recovery/idle delays 64/32, Victor has
-knockback chance 800, and Sam uses interval 255, attack window 0/0, recovery/idle 9999/1. These
-corrections are covered field-by-field by the `constructor defaults` test group rather than only by
-spot-checking health.
+constructor pair. Ghidra still ends the stored Prisoner body at `0x000149f7`; instructions at
+`0x000149f8` through `0x00014bc3` are native fallthrough configuration, not a separate function.
+Two failed repair attempts are recorded as a tool limitation, not a repaired boundary.
+Bully/BullyDay3/Victor/BullyDay5 use recovery/idle delays 64/32, Victor has knockback chance 800,
+and Sam uses interval 255, attack window 0/0, recovery/idle 9999/1. These corrections are covered
+field-by-field by the `constructor defaults` test group rather than only by spot-checking health.
 
 `MyGameUnitMgr_AddEnemy` (`0x000454a4`) rejects zero spawn state, invalid types, duplicate script
-IDs already present in the map's spawn table, and exhausted pools. It searches X/Z offsets in 2.0
-increments over the native -4.0 to just below 4.0 range when the requested position collides.
-Removal resets and unlinks without deletion.
+IDs already present in the map's spawn table, and exhausted pools. After initial collision, its
+failed-placement path probes X=`requested.x-0x40000` with Z unchanged before the nested search
+(`0x000457bc`–`0x000458a8`). It then searches X/Z offsets in 2.0 increments over the native -4.0
+to just below 4.0 range. Removal resets and unlinks without deletion.
 
 `MyGameUnitMgr_PrepareDayEnemies` (`0x00042ba0`) loads resources by day:
 
@@ -211,12 +238,28 @@ into slots 1 and 2. The reviewed common animation/sound tables match native 0x80
 All Maid/Bully and remaining variant resources use their native assignments, including the
 Victor/Day3 sound-block order.
 
+Null names passed to `Enemy_SetAnimationResource` or `Enemy_SetSoundResource` leave the existing
+slot untouched (`0x00073788` and `0x00073834`); they do not clear it. Nonnull names replace the
+slot through cache level 3, and replacing the animation whose index equals the current state also
+reapplies it with forward looping playback. This no-op behavior matters when preparation is repeated.
+
 `MyGameUnitMgr_SetMapId` (`0x00043c34`) snapshots old-map enemies before changing the ID and resets
 all pool slots. `MyGameUnitMgr_FinishMapLoad` (`0x00043e80`) spawns items before enemies.
 `MyGameUnitMgr_SpawnMapEnemies` (`0x00047470`) uses stored IDs or descending IDs from 9999, restores
-active/health, appends waypoints, and links the originating record.
+active/health, appends waypoints, and links the originating record. It deliberately ignores
+`AddEnemy`'s return at `0x000476cc` and immediately looks up the requested ID at
+`0x000476d0`–`0x000476dc`. If that unit already exists after pool exhaustion, it still receives the
+record and waypoints; the pool-failure regression proves this path.
 `MyGameUnitMgr_UpdateEnemySpawnRecords` (`0x00047984`) writes health truncated to the active word,
 clamping negative values to zero, plus current position, direction, and unit ID.
+
+`Enemy_EnsureSpawnRecord` (`0x00075b5c`) appends only when its record link is null, then writes
+enemy type, unit ID, zero waypoint count and null waypoint pointer. The append helper
+(`0x00047aa0`) uses 0x484-byte map groups containing 32 records of 0x24 bytes. New groups start
+with count 1 and return their first record; existing groups append at the old 16-bit count. Native
+code has no capacity checks and does not initialize the appended record's `active`, position, or
+direction. Portable null/capacity checks and deterministic field defaults are safety boundaries.
+The native appended-active value remains UNVERIFIED pending an allocator/runtime record trace.
 
 ## Script commands
 
@@ -295,10 +338,17 @@ the record's active byte.
 ## Blood-splat lightmap update
 
 `Enemy::BloodSplat` loads `zv_jianxue_a` and `zv_jianxue_b` from `.\common\`. A hit initializes life
-9 and randomized horizontal spread. Updates damp X/Z by `0xe147` and subtract `0x428f` from Y
-velocity. At life 1, the effect selects texture B with probability 556/1000, chooses independent U/V
-flips with threshold 501/1000, and traces from `position + Y(8.0)` to `position + velocity -
-Y(6.0)`.
+9 and randomized horizontal spread. `EnemyBloodSplat_Update` (`0x0005436c`) damps X/Z by `0xe147`,
+subtracts `0x428f` from Y velocity, and decrements life without drawing RNG. `Enemy_Update` then
+decrements the three positive cooldown/wait counters before calling the separate
+`EnemyBloodSplat_BlendLightmap` body (`0x0005443c`).
+
+At life 1, blending draws U flip, V flip, then texture selection. The U/V thresholds are 501/1000;
+texture B is selected with probability 556/1000. The trace runs from `position + Y(8.0)` to
+`position + velocity - Y(6.0)`. Native commit is gated by manager `vibrationEnabled` at `+0x2d4`
+(`Enemy_Update` `0x00073da4`–`0x00073dcc`): disabling vibration suppresses the lightmap splat and its
+three draws. This cross-feature coupling is intentional original behavior. The native field defaults
+to 1 at `0x0003fd50`; portable code reads the synchronized engine configuration.
 
 `Bsp_SetLightmapSplatTexture` (`0x00054684`) stores texture/flip state; `Bsp_BlendLightmapSplat`
 (`0x00054640`) enters `Bsp_TraverseLightmapSplat` (`0x00105f5c`). Traversal visits the near child,

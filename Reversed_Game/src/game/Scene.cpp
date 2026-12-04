@@ -51,7 +51,9 @@ const soft3d::Vec3& SceneCameraSpot::GetForward() const
 void SceneCameraSpot::SetRight(const soft3d::Vec3& value)
 {
     right = value;
-    if (unit != nullptr) {
+    if (auto* spot = dynamic_cast<soft3d::CameraSpot*>(unit)) {
+        spot->SetRight(value);
+    } else if (unit != nullptr) {
         unit->SetAxisX(value);
     }
 }
@@ -59,7 +61,9 @@ void SceneCameraSpot::SetRight(const soft3d::Vec3& value)
 void SceneCameraSpot::SetUp(const soft3d::Vec3& value)
 {
     up = value;
-    if (unit != nullptr) {
+    if (auto* spot = dynamic_cast<soft3d::CameraSpot*>(unit)) {
+        spot->SetUp(value);
+    } else if (unit != nullptr) {
         unit->SetAxisY(value);
     }
 }
@@ -67,7 +71,9 @@ void SceneCameraSpot::SetUp(const soft3d::Vec3& value)
 void SceneCameraSpot::SetForward(const soft3d::Vec3& value)
 {
     forward = value;
-    if (unit != nullptr) {
+    if (auto* spot = dynamic_cast<soft3d::CameraSpot*>(unit)) {
+        spot->SetForward(value);
+    } else if (unit != nullptr) {
         unit->SetAxisZ(value);
     }
 }
@@ -463,7 +469,7 @@ void Scene::UpdateEnvironmentAudio()
             channel.elapsed = 0;
             continue;
         }
-        if (channel.voice != 0) {
+        if (channel.voice > 0) {
             if (!engine.GetAudioManager().IsVoiceFinished(channel.voice)) {
                 continue;
             }

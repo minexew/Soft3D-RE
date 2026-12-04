@@ -696,7 +696,7 @@ void BullyDay3::Die()
         return;
     }
     if (player != nullptr) {
-        player->NotifyEnemyKilled(0);
+        player->NotifyEnemyKilled();
     }
     StopSound();
     if (GetObject(0) != nullptr) {

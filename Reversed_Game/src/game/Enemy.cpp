@@ -25,8 +25,8 @@ const std::array<EnemyCommonConfig, 17> commonConfigs{{
     {17, 50, 15, 0x78000, 0x70000, 16, 3, 6, 16, 80, 0x3333, 0x9999, 100, 0xb333, 0xa0000, 0, true},
     {18, 240, 0, 0xb0000, 0xa0000, 8, 14, 16, 0, 0, 0x4ccc, 0x4ccc, 1000, 0, 0x27100000, 0, false},
     {19, 60, 20, 0x70000, 0x68000, 24, 7, 9, 32, 90, 0x1999, 0x1999, 500, 0x9999, 0x90000, 2, true},
-    {20, 1, 5, 0, 0x80000, 32, 255, 0, 8, 24, 0x3333, 0x3333, 0, 0, 0x80000, 1, false},
-    {21, 60, 0, 0, 0, 255, 0, 0, 16, 64, 0x3333, 0x3333, 0, 0xb333, 0, 1, true},
+    {20, 1, 5, 0, 0x80000, 32, 0, 255, 8, 24, 0x3333, 0x3333, 0, 0, 0x80000, 1, false},
+    {21, 60, 0, 0, 0, 255, 0, 0, 64, 16, 0x3333, 0x3333, 0, 0xb333, 0, 1, true},
     {22, 150, 30, 0x80000, 0x78000, 32, 7, 9, 64, 32, 0x8000, 0xb333, 800, 0x6666, 0x140000, 8, true},
     {23, 260, 25, 0x98000, 0x98000, 40, 6, 7, 64, 32, 0x5999, 0x5999, 1000, 0x6666, 0x27100000, 30, false},
     {24, 40, 35, 0, 0x1e0000, 40, 0, 0, 0, 0, 0x13333, 0x13333, 1000, 0, 0x3e80000, 0, false},
@@ -118,7 +118,7 @@ void Enemy::BloodSplat::Trigger(const soft3d::Vec3& value, const soft3d::Vec3& s
     life = 9;
 }
 
-void Enemy::BloodSplat::Update(MyGameUnitMgr* manager, soft3d::Bsp* bsp)
+void Enemy::BloodSplat::Update()
 {
     if (life <= 0) {
         return;
@@ -128,6 +128,10 @@ void Enemy::BloodSplat::Update(MyGameUnitMgr* manager, soft3d::Bsp* bsp)
     velocity.z = soft3d::FixedMultiply(velocity.z, 0xe147);
     velocity.y = soft3d::SubtractFixed(velocity.y, 0x428f);
     --life;
+}
+
+void Enemy::BloodSplat::BlendLightmap(MyGameUnitMgr* manager, soft3d::Bsp* bsp)
+{
     if (life != 1 || bsp == nullptr) {
         return;
     }
@@ -249,14 +253,13 @@ void Enemy::SetAnimationByIndex(int32_t index, int32_t direction, bool loop)
 
 void Enemy::SetAnimationResource(int32_t index, const char16_t* name)
 {
-    if (index < 0 || static_cast<std::size_t>(index) >= animations.size()) {
+    if (index < 0 || static_cast<std::size_t>(index) >= animations.size() || name == nullptr) {
         return;
     }
-    animations[static_cast<std::size_t>(index)] = nullptr;
-    if (name != nullptr && resourceManager != nullptr) {
-        animations[static_cast<std::size_t>(index)] = dynamic_cast<const soft3d::Animation*>(
-            resourceManager->GetResource(soft3d::ResourceAnimation, cacheLevel, name));
-    }
+    animations[static_cast<std::size_t>(index)] = resourceManager != nullptr
+        ? dynamic_cast<const soft3d::Animation*>(
+              resourceManager->GetResource(soft3d::ResourceAnimation, 3, name))
+        : nullptr;
     if (state == index) {
         SetAnimationByIndex(index, 1, true);
     }
@@ -264,14 +267,13 @@ void Enemy::SetAnimationResource(int32_t index, const char16_t* name)
 
 void Enemy::SetSoundResource(int32_t index, const char16_t* name)
 {
-    if (index < 0 || static_cast<std::size_t>(index) >= sounds.size()) {
+    if (index < 0 || static_cast<std::size_t>(index) >= sounds.size() || name == nullptr) {
         return;
     }
-    sounds[static_cast<std::size_t>(index)] = nullptr;
-    if (name != nullptr && resourceManager != nullptr) {
-        sounds[static_cast<std::size_t>(index)] = dynamic_cast<soft3d::AudioData*>(
-            resourceManager->GetResource(soft3d::ResourceAudio, cacheLevel, name, u".\\audio\\"));
-    }
+    sounds[static_cast<std::size_t>(index)] = resourceManager != nullptr
+        ? dynamic_cast<soft3d::AudioData*>(
+              resourceManager->GetResource(soft3d::ResourceAudio, 3, name, u".\\audio\\"))
+        : nullptr;
 }
 
 const soft3d::Animation* Enemy::GetAnimationResource(std::size_t index) const
@@ -314,7 +316,7 @@ void Enemy::Reset()
     health = maxHealth;
     Creature::SetNavigationEnabled(false);
     spawnRecord = nullptr;
-    StopSound();
+    VisUnit::StopSound();
     currentWaypoint = -1;
     waypoints.clear();
     animation = nullptr;
@@ -369,13 +371,12 @@ void Enemy::Spawn(const soft3d::Vec3& value)
     if (GetObject(0) != nullptr) {
         GetObject(0)->SetRenderMode(soft3d::ObjectRenderMode::Normal);
     }
-    StopSound();
+    VisUnit::StopSound();
     physicsFlags = 0xb;
     groundTrace->startSolid = false;
     alertSpeed = defaultAlertSpeed;
     perceptionRange = defaultPerceptionRange;
     spawnRecord = nullptr;
-    knockbackPending = 0;
     savedAnimation = nullptr;
     if (primaryObject != nullptr && bsp != nullptr) {
         primaryObject->SetObjectIntensity(
@@ -394,7 +395,7 @@ void Enemy::StopMotion()
     physicsFlags &= ~soft3d::PhysicStepOffset;
     velocity = {};
     SetAnimationByIndex(0, 1, true);
-    StopSound();
+    VisUnit::StopSound();
     state = EnemyIdle;
 }
 
@@ -404,7 +405,7 @@ void Enemy::SetNavigationEnabled(bool enabled)
         return;
     }
     if (!IsNavigationEnabled() && enabled) {
-        StopSound();
+        VisUnit::StopSound();
         savedAnimation = animation;
         savedAnimationTime = GetObject(0) != nullptr ? GetObject(0)->GetAnimationTime() : 0;
         if (state != EnemyIdle) {
@@ -476,7 +477,7 @@ void Enemy::EnsureSpawnRecord()
 
 bool Enemy::MoveTo(const soft3d::Vec3& target)
 {
-    if (moveMode != EnemyNoMovement || state >= EnemyDying) {
+    if (IsNavigationEnabled() || state >= EnemyDying) {
         return false;
     }
     if (stopped == 0) {
@@ -537,7 +538,7 @@ void Enemy::BeginChase()
 bool Enemy::UpdateWaitTimer()
 {
     if (waitTimer == -1) {
-        const int32_t delay = alertRecoveryDelay;
+        const int32_t delay = static_cast<uint16_t>(alertRecoveryDelay);
         const int32_t remainder = delay != 0 && unitManager != nullptr
             ? static_cast<int32_t>(static_cast<MyGameUnitMgr*>(unitManager)->NextRandom() % delay)
             : 0;
@@ -559,7 +560,7 @@ void Enemy::UpdateAlertDelay()
         return;
     }
     if (waitTimer == -1) {
-        const int32_t delay = idleAlertDelay;
+        const int32_t delay = static_cast<uint16_t>(idleAlertDelay);
         const int32_t remainder = delay != 0 && unitManager != nullptr
             ? static_cast<int32_t>(static_cast<MyGameUnitMgr*>(unitManager)->NextRandom() % delay)
             : 0;
@@ -686,7 +687,7 @@ bool Enemy::RequestAttack()
 
 void Enemy::BeginAttack()
 {
-    StopSound();
+    VisUnit::StopSound();
     waitTimer = -1;
     stateTime = 0;
     unused7ca = 0;
@@ -791,7 +792,7 @@ bool Enemy::ReceivePlayerAttack()
 
 void Enemy::Damage(int32_t amount)
 {
-    StopSound();
+    VisUnit::StopSound();
     health = soft3d::SubtractFixed(health, amount);
     knockbackPending = 0;
     physicsFlags |= soft3d::PhysicKeepDirection;
@@ -835,13 +836,16 @@ void Enemy::Die()
         return;
     }
     if (player != nullptr) {
-        player->NotifyEnemyKilled(gunExperienceReward);
+        player->NotifyEnemyKilled();
     }
-    StopSound();
+    VisUnit::StopSound();
     SetAnimationByIndex(5, 1, false);
     PlaySound(sounds[5], false);
     deathCountdown = 12;
     state = EnemyDying;
+    if (player != nullptr) {
+        player->AddGunExperience(gunExperienceReward);
+    }
     if (spawnRecord != nullptr) {
         spawnRecord->active = 0;
     }
@@ -857,7 +861,7 @@ void Enemy::UpdateIdle()
         return;
     }
     if (stopped != 0) {
-        StopSound();
+        VisUnit::StopSound();
     } else if (moveMode != EnemyNoMovement) {
         BeginChase();
     } else if (stayBoxOutside == 0) {
@@ -1005,7 +1009,7 @@ void Enemy::UpdateDeath()
 void Enemy::Update()
 {
     if (state > EnemyDying) {
-        StopSound();
+        VisUnit::StopSound();
         return;
     }
     if (IsNavigationEnabled()) {
@@ -1065,10 +1069,14 @@ void Enemy::Update()
     default: break;
     }
     PhysicUnit::Update();
-    blood.Update(static_cast<MyGameUnitMgr*>(unitManager), bsp);
+    auto* manager = static_cast<MyGameUnitMgr*>(unitManager);
+    blood.Update();
     attackCooldown = DecrementPositive(attackCooldown);
     waitTimer = DecrementPositive(waitTimer);
     hitCooldown = DecrementPositive(hitCooldown);
+    if (manager != nullptr && manager->IsVibrationEnabled()) {
+        blood.BlendLightmap(manager, bsp);
+    }
 }
 
 void Enemy::SaveState(soft3d::OutputStream& stream) const

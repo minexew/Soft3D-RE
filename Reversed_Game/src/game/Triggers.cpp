@@ -691,7 +691,7 @@ void HideTrigger::EnterHide()
     if (ui != nullptr) {
         ui->SetPrompt(-1);
     }
-    promptActive = 0;
+    dialogActive = 0;
 }
 
 void HideTrigger::Update()

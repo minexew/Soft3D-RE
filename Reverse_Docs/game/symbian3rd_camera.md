@@ -197,6 +197,28 @@ The first-person update at `0x0007e2f0` rotates `position-target` and writes the
 `previousDesiredTarget`. Trigger save/restore has no saved-path pointer: restoration uses the current
 collection and restores the saved current target and direction.
 
+Map 1004 supplies hide direction `(0,0,1)` through command 166. With that direction, the native
+`0x7c5c0` setup and `0x7e2f0` update, real map BSP, and no direction input produce view Z values
+`9350733, 9350732, 9350731, 9350730, 9350729, 9350729`; the fixed point has `position == target`.
+`ClipCamera` at `0x7fad4` still applies its follow-distance correction when the tiny vector's fixed
+length is zero. `FixedMat4_LookAt` at `0x12116c` then produces a zero orientation 3x3 rather than
+retaining an earlier direction. The first-person update also writes zero right/forward vectors through
+the bound Player CameraSpot thunks. `CHide_Exit` does not restore those axes, so the model remains
+collapsed until a later direction change. This native edge is intentional in the reconstruction; do
+not add a zero-camera reset, collision bypass, or redraw-only workaround. The real-map
+`map 1004 native idle-hide edge` test covers the exact sequence, zero world X/Z extent after exit,
+and movement-based recovery. The optional `SOFT3D_TRIG_USE_MATH` build intentionally does not preserve
+lookup-table rounding and reaches the fixed point sooner; it retains collapse/recovery coverage but
+does not assert the native-table intermediate positions.
+
+The instruction witnesses are explicit: `0x7e4b8`–`0x7e4c4` normalize the rotated view delta;
+`0x7e50c`–`0x7e534` store `target + delta`; `0x7e624`–`0x7e630` normalize the post-clip forward;
+`0x7e648`–`0x7e6bc` make the three virtual axis calls. At `0x800dc` ClipCamera calls
+`FixedVec3_Length`; `0x800f0`–`0x80108` compare that length with retained `+0xf4` follow distance and
+skip correction only when the comparison is false. There is no tiny-vector escape. LookAt normalizes
+`target-position` at `0x12118c`–`0x1211a8`, and its subsequent stores contain no nonzero-direction
+fallback. The Unicorn differential supplies the exact resulting positions for the actual map data.
+
 ## Map camera and light triggers
 
 `MyGameUnitMgr_EntityFactory` (`0x00043ed8`) handles camera type 10, light type 11, type-102
@@ -309,6 +331,12 @@ The RNG is `state = state * 0x343fd + 0x269ec3` with wrapping 32-bit arithmetic,
 >> 16) & 0x7fff` (`Random_Next` `0x0009a29c`). `MyGameUnitMgr_ResetRandomSeed` (`0x00043e38`) seeds
 from the platform clock. Tests inject the seed for deterministic scheduling. Environment scheduling
 runs before BSP/player/unit/camera update and only when transition processing reaches world update.
+
+The native voice test at `0x0002e298`–`0x0002e2d0` accepts every nonzero value, including a failed
+PlaySound result of -1, and reaches unchecked `IsAudioVoiceFinished` indexing. Portable code uses
+`voice > 0` solely as a host-memory-safety boundary and retains -1 rather than inventing a native
+completion result. This resolves the host assertion reported as D2-B005 without changing valid voice
+IDs 1–15 or the scheduler's native delay ordering.
 
 Listener selection uses player position by default and controller position when enabled. Music
 commands operate on voice 0; environment/effect voices use 1–15. Game over stops sounds, plays

@@ -232,8 +232,21 @@ QTE, inventory, note/event state, and camera bindings are all game work.
 
 The primary vtable's slots 28–34 implement the `CameraSpot` getters/setters: `Player_GetPosition`,
 `Player_GetRight`, `Player_GetUp`, `Player_GetForward`, `Player_SetRight`, `Player_SetUp`, and
-`Player_SetForward` (`0x000380bc`–`0x000381f8`). `Player_SaveState` and `Player_LoadState` are
-`0x0003d4f4` and `0x0003d278`.
+`Player_SetForward` (`0x000380bc`–`0x000381f8`). The three setters copy directly into object zero's
+axis vectors at `0x38198`–`0x381b0`, `0x381d4`–`0x381ec`, and `0x3820c`–`0x38228`; unlike
+`VisUnit_SetAxisX/Y/Z`, they do not recompute the corresponding stored axis lengths.
+`VisUnit_SetDirection` subsequently multiplies its normalized forward/right/up vectors by those
+retained lengths at `0xd9a68`–`0xd9c40`, then copies the results without recomputing the lengths.
+Portable `RestoreAxes` preserves this copy-only behavior, including the SceneCameraSpot dispatch path.
+
+For example, `Player_SetRight` loads object zero and copies directly into `axisX` at `0x38198`–
+`0x381b0` (`bl ObjectGroup_GetObject`, `add r0,#0x30`, `bl FixedVec3_Copy`), with no `FixedVec3_Length`
+call or length store. `VisUnit_SetDirection` reads the old X length at `0xd9a90`, calls
+`FixedVec3_Scale` at `0xd9aa0`, and copies the result at `0xd9ab0`; the Y and Z sequences likewise use
+their prior stored lengths. These direct stores, rather than the similar `VisUnit_SetAxis*` wrappers,
+are the behavior now covered by the portable tests.
+
+`Player_SaveState` and `Player_LoadState` are `0x0003d4f4` and `0x0003d278`.
 
 `PlayerStateSet` contains all 20 concrete states and 80 state-specific virtual implementations:
 

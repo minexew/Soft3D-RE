@@ -4,6 +4,7 @@
 #include "soft3d/s3dFilePak.hpp"
 
 #include <cstdint>
+#include <vector>
 
 namespace soft3d {
 
@@ -28,9 +29,12 @@ public:
     s3dFilePak* GetFilePak();
 
 private:
+    void RetireResource(Resource* resource);
+
     s3dFilePak filePak;
     struct Cache;
     Cache* caches;
+    std::vector<Resource*> retiredResources;
 };
 
 s3dFilePak* GetFilePakFromManager(s3dResManager* manager);

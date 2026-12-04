@@ -659,6 +659,17 @@ void TestStage3Commands()
     fixture.scene->Update();
     CHECK(fixture.scene->GetEnvironmentChannel(0).voice > 0);
     CHECK(fixture.scene->GetEnvironmentChannel(0).nextDelay == -1);
+    fixture.scene->GetAudio()->StopAllSounds();
+    fixture.scene->GetAudio()->SetGlobalVolume(0);
+    for (int frame = 0; frame < 6 && fixture.scene->GetEnvironmentChannel(0).voice != -1;
+         ++frame) {
+        fixture.scene->Update();
+    }
+    CHECK(fixture.scene->GetEnvironmentChannel(0).voice == -1);
+    fixture.scene->Update();
+    fixture.scene->Update();
+    CHECK(fixture.scene->GetEnvironmentChannel(0).voice == -1);
+    fixture.scene->GetAudio()->SetGlobalVolume(255);
     fixture.Execute(87, {Argument::Int(0)});
     CHECK(fixture.scene->GetEnvironmentChannel(0).resourceCount == 0);
     fixture.Execute(88, {Argument::String("e_wind01")});

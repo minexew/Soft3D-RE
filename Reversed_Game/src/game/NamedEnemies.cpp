@@ -323,12 +323,15 @@ void Sam::Damage(int32_t amount)
 void Sam::Die()
 {
     if (player != nullptr) {
-        player->NotifyEnemyKilled(gunExperienceReward);
+        player->NotifyEnemyKilled();
     }
     StopSound();
     PlaySound(sounds[5], false);
     deathCountdown = 16;
     state = EnemyDying;
+    if (player != nullptr) {
+        player->AddGunExperience(gunExperienceReward);
+    }
 }
 
 void Sam::UpdateDeath()

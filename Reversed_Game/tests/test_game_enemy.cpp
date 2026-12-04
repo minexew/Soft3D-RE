@@ -1,6 +1,7 @@
 #include "game/Enemy.hpp"
 #include "game/Boss.hpp"
 #include "game/GameSI.hpp"
+#include "game/GameUiController.hpp"
 #include "game/Lord.hpp"
 #include "game/MaidBully.hpp"
 #include "game/NamedEnemies.hpp"
@@ -8,6 +9,7 @@
 #include "game/SpecialEnemies.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/Animation.hpp"
+#include "soft3d/GameUIDlg.hpp"
 
 #include <algorithm>
 #include <array>
@@ -30,6 +32,18 @@ void Check(bool condition, int line)
 void CheckVec(const soft3d::Vec3& actual, const soft3d::Vec3& expected, int line)
 {
     Check(actual.x == expected.x && actual.y == expected.y && actual.z == expected.z, line);
+}
+
+uint32_t FrameHash(soft3d::GameEngine& engine)
+{
+    const auto* video = dynamic_cast<const soft3d::platform::DummyVideoBackend*>(
+        engine.GetVideo().GetBackend());
+    CHECK(video != nullptr);
+    uint32_t hash = 2166136261U;
+    for (uint32_t pixel : video->GetPresentedPixels()) {
+        hash = (hash ^ pixel) * 16777619U;
+    }
+    return hash;
 }
 
 #define CHECK_VEC(actual, ...) CheckVec((actual), soft3d::Vec3 __VA_ARGS__, __LINE__)
@@ -121,6 +135,7 @@ struct GameFixture {
         hooks.loadGame = [this](int slot) { return scene->LoadSaveSlot(slot); };
         hooks.returnToMenu = [this] { scene->ReturnToMainMenu(); };
         engine.SetGameplayHooks(std::move(hooks));
+        scene->GetUiController()->InstallHooks();
         engine.Start();
     }
 
@@ -171,17 +186,28 @@ class ProbeEnemy final : public game::Enemy {
 public:
     explicit ProbeEnemy(const soft3d::UnitManagerContext& context)
         : Enemy(context.resources, context.renderer, context.audio, context.bsp) {}
+    ~ProbeEnemy() { StopSound(); }
 
     using Enemy::AdvanceWaypoint;
     using Enemy::BeginChase;
     using Enemy::StopMotion;
     using Enemy::UpdateWaitTimer;
 
+    void StopSound() override
+    {
+        ++stopSoundCalls;
+        Enemy::StopSound();
+    }
+
+    int stopSoundCalls = 0;
+
     void ForceState(int32_t value) { state = value; }
     void ForceDistance(soft3d::Fixed value) { playerDistance = value; }
     void ForceFinished(bool value) { SetAnimationFinished(value); }
     void ForceStateTime(int16_t value) { stateTime = value; }
     void ForceWaitTimer(int16_t value) { waitTimer = value; }
+    void ForceAlertRecoveryDelay(int16_t value) { alertRecoveryDelay = value; }
+    void ForceIdleAlertDelay(int16_t value) { idleAlertDelay = value; }
     void ForceVisible(bool value) { playerVisible = value ? 1 : 0; }
     void ForceCurrentWaypoint(int32_t value) { currentWaypoint = value; }
     void ForceWaypointDirection(int16_t value) { waypointDirection = value; }
@@ -339,8 +365,8 @@ void TestConstructorDefaults()
         {17, 50, 15, 0x78000, 0x70000, 16, 3, 6, 16, 80, 0x3333, 0x9999, 100, 0xb333, 0xa0000, 0, true},
         {18, 240, 0, 0xb0000, 0xa0000, 8, 14, 16, 0, 0, 0x4ccc, 0x4ccc, 1000, 0, 0x27100000, 0, false},
         {19, 60, 20, 0x70000, 0x68000, 24, 7, 9, 32, 90, 0x1999, 0x1999, 500, 0x9999, 0x90000, 2, true},
-        {20, 1, 5, 0, 0x80000, 32, 255, 0, 8, 24, 0x3333, 0x3333, 0, 0, 0x80000, 1, false},
-        {21, 60, 0, 0, 0, 255, 0, 0, 16, 64, 0x3333, 0x3333, 0, 0xb333, 0, 1, true},
+        {20, 1, 5, 0, 0x80000, 32, 0, 255, 8, 24, 0x3333, 0x3333, 0, 0, 0x80000, 1, false},
+        {21, 60, 0, 0, 0, 255, 0, 0, 64, 16, 0x3333, 0x3333, 0, 0xb333, 0, 1, true},
         {22, 150, 30, 0x80000, 0x78000, 32, 7, 9, 64, 32, 0x8000, 0xb333, 800, 0x6666, 0x140000, 8, true},
         {23, 260, 25, 0x98000, 0x98000, 40, 6, 7, 64, 32, 0x5999, 0x5999, 1000, 0x6666, 0x27100000, 30, false},
         {24, 40, 35, 0, 0x1e0000, 40, 0, 0, 0, 0, 0x13333, 0x13333, 1000, 0, 0x3e80000, 0, false},
@@ -382,6 +408,10 @@ void TestCommonAiAndPersistence()
     PrepareProbe(fixture, enemy);
     enemy.SetUnitId(100);
     enemy.Spawn({});
+    CHECK(enemy.stopSoundCalls == 0);
+    enemy.StopSound();
+    CHECK(enemy.stopSoundCalls == 1);
+    enemy.stopSoundCalls = 0;
     enemy.SetPosition({});
     CHECK(enemy.GetState() == game::EnemyIdle && enemy.GetHealth() == 50);
     CHECK(enemy.GetObject(0)->GetAnimation() != nullptr);
@@ -410,6 +440,10 @@ void TestCommonAiAndPersistence()
     enemy.Damage(10);
     CHECK(enemy.GetHealth() == 40 && enemy.GetState() == game::EnemyKnockback);
     CHECK(enemy.GetHitCooldown() == 8 && enemy.GetBloodLife() == 9);
+    enemy.Reset();
+    enemy.Spawn({});
+    CHECK(enemy.IsKnockbackPending());
+    enemy.Damage(10);
     enemy.ForceFinished(true);
     enemy.UpdateKnockback();
     CHECK(enemy.GetState() == game::EnemyIdle);
@@ -455,6 +489,19 @@ void TestCommonAiAndPersistence()
     enemy.ForceWaitTimer(0);
     enemy.UpdateAlertDelay();
     CHECK(enemy.GetState() == game::EnemyAlert);
+
+    enemy.ForceAlertRecoveryDelay(static_cast<int16_t>(0x8001));
+    enemy.ForceWaitTimer(-1);
+    manager->ResetRandomSeed(0x12345678);
+    CHECK(!enemy.UpdateWaitTimer());
+    CHECK(enemy.GetStateTime() == 13289);
+    CHECK(enemy.GetWaitTimer() == static_cast<int16_t>(0x8001 + 13289));
+    enemy.ForceIdleAlertDelay(static_cast<int16_t>(0x8001));
+    enemy.ForceWaitTimer(-1);
+    manager->ResetRandomSeed(0x12345678);
+    enemy.UpdateAlertDelay();
+    CHECK(enemy.GetStateTime() == 13289);
+    CHECK(enemy.GetWaitTimer() == static_cast<int16_t>(0x8001 + 13289));
     enemy.SetNavigationEnabled(true);
     enemy.Update();
     CHECK(enemy.IsNavigationEnabled());
@@ -469,7 +516,12 @@ void TestCommonAiAndPersistence()
     enemy.SetStopped(false);
     CHECK(!enemy.MoveTo({0x100000, 0, 0}));
     CHECK(enemy.GetMoveMode() == game::EnemyMoveToTarget);
-    CHECK(enemy.MoveTo({0, 0x40000, 0}) == 0);
+    CHECK(enemy.MoveTo({0, 0x40000, 0}) == 1);
+    CHECK(enemy.GetMoveMode() == game::EnemyNoMovement && enemy.GetPosition().y == 0x40000);
+    CHECK(!enemy.MoveTo({0x100000, 0, 0}));
+    enemy.SetNavigationEnabled(true);
+    CHECK(!enemy.MoveTo({0, 0x40000, 0}));
+    enemy.SetNavigationEnabled(false);
     enemy.StopMotion();
     enemy.ForceState(game::EnemyIdle);
     enemy.ForceDistance(0x20000);
@@ -500,6 +552,40 @@ void TestCommonAiAndPersistence()
     restored.Damage(INT32_MIN);
     CHECK(restored.GetHealth() == INT32_MIN + 50);
     CHECK(restored.GetState() == game::EnemyDying);
+    CHECK(enemy.stopSoundCalls == 0 && restored.stopSoundCalls == 0);
+}
+
+void TestBloodVibrationGate()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    ProbeEnemy enemy(manager->GetContext());
+    PrepareProbe(fixture, enemy);
+    enemy.Spawn({});
+    manager->ResetRandomSeed(0x12345678);
+
+    fixture.engine.SetVibrationEnabled(false);
+    enemy.Damage(10);
+    const uint32_t disabledHitState = *manager->GetRandomState();
+    for (int index = 0; index < 8; ++index) {
+        enemy.ForceState(game::EnemyHurt);
+        enemy.Update();
+    }
+    CHECK(enemy.GetBloodLife() == 1);
+    CHECK(*manager->GetRandomState() == disabledHitState);
+
+    fixture.engine.SetVibrationEnabled(true);
+    enemy.Damage(10);
+    uint32_t expected = *manager->GetRandomState();
+    for (int index = 0; index < 8; ++index) {
+        enemy.ForceState(game::EnemyHurt);
+        enemy.Update();
+    }
+    for (int draw = 0; draw < 3; ++draw) {
+        expected = expected * 0x343fdU + 0x269ec3U;
+    }
+    CHECK(enemy.GetBloodLife() == 1);
+    CHECK(*manager->GetRandomState() == expected);
 }
 
 void TestPoolsAndCommands()
@@ -632,9 +718,15 @@ void TestPoolsAndCommands()
     CHECK(fixture.Execute(213, {Argument::Short(9999)}, true) == 0);
     fixture.Execute(214, {Argument::Short(101), Argument::Short(1),
                           Argument::String("r_nvyong_run_a")});
-    CHECK(enemy->GetAnimationResource(1) != nullptr);
+    const soft3d::Animation* retainedAnimation = enemy->GetAnimationResource(1);
+    CHECK(retainedAnimation != nullptr);
+    enemy->SetAnimationResource(1, nullptr);
+    CHECK(enemy->GetAnimationResource(1) == retainedAnimation);
     fixture.Execute(215, {Argument::Short(101), Argument::Short(1), Argument::String("c_biddy_run")});
-    CHECK(enemy->GetSoundResource(1) != nullptr);
+    soft3d::AudioData* retainedSound = enemy->GetSoundResource(1);
+    CHECK(retainedSound != nullptr);
+    enemy->SetSoundResource(1, nullptr);
+    CHECK(enemy->GetSoundResource(1) == retainedSound);
     fixture.Execute(216, {Argument::Short(101), Argument::Fixed(0x5555)});
     CHECK(enemy->GetAlertSpeed() == 0x5555);
 
@@ -717,6 +809,40 @@ void TestRealEnemyDataAndStayBox()
     CHECK(box->GetSpawnRecords().size() == 2);
 }
 
+void TestPoolFailureReuse()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    manager->PrepareDayEnemies(2);
+
+    game::EnemyInfoGroup group;
+    group.mapId = 100;
+    group.records.resize(2);
+    game::EnemySpawnRecord& reused = group.records[0];
+    reused.active = 1;
+    reused.enemyType = 0;
+    reused.unitId = 100;
+    reused.direction = {soft3d::fixedOne, 0, 0};
+    reused.waypoints.push_back({{1, 2, 3}, 4, {5, 6, 7}});
+    group.records[1].active = 1;
+    group.records[1].enemyType = 0;
+    group.records[1].unitId = -1;
+    manager->GetData().RestoreEnemyInfoGroups({group});
+    manager->SetMapId(group.mapId);
+    for (int32_t slot = 0; slot < 8; ++slot) {
+        soft3d::Vec3 position{(slot + 1) * 0x1000000, 0, 0};
+        CHECK(manager->AddEnemy(100 + slot, 0, 50, position, {}, true));
+    }
+    game::Enemy* existing = manager->FindEnemy(100);
+    CHECK(existing != nullptr && existing->GetSpawnRecord() == nullptr);
+
+    auto& storedGroup = manager->GetData().GetEnemyInfoGroups()[0];
+    manager->SpawnMapEnemies();
+    CHECK(existing->GetSpawnRecord() == &storedGroup.records[0]);
+    CHECK(existing->GetWaypointCount() == 1);
+    CHECK(manager->GetBucketCount(0) == 8);
+}
+
 void LoadRealMap(GameFixture& fixture, int mapId = 2008, int day = 1)
 {
     if (day == 1) {
@@ -769,6 +895,302 @@ void TestEngineFrameCombat()
     CHECK(video != nullptr && !video->GetPresentedPixels().empty());
     fixture.RunFrames(2);
     CHECK(fixture.scene->IsInitialized());
+}
+
+void ExecuteEnemySpawnCommands(GameFixture& fixture, int32_t enemyType);
+
+soft3d::ScriptCommand* FindScriptCommand(soft3d::ScriptCommand* command, uint16_t id)
+{
+    if (command->GetId() == id) return command;
+    for (soft3d::ScriptCommand* child : command->GetBody()) {
+        if (soft3d::ScriptCommand* found = FindScriptCommand(child, id)) return found;
+    }
+    for (soft3d::ScriptCommand* child : command->GetConditions()) {
+        if (soft3d::ScriptCommand* found = FindScriptCommand(child, id)) return found;
+    }
+    return nullptr;
+}
+
+void RunMap1004Encounter(bool completeHiddenRoute, bool idleHide = false)
+{
+#ifndef SOFT3D_SPK_ENGLISH_LAYOUT
+    GameFixture fixture;
+    fixture.engine.SetPreUpdateEnabled(true);
+    fixture.engine.SetInGame(true);
+    fixture.engine.ActivateMenuDialog(6);
+    fixture.scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+    CHECK(fixture.scene->LoadDay(2) == soft3d::S3D_OK);
+    fixture.RunFrames(57);
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    auto& script = fixture.engine.GetScriptEngine();
+    script.Unload();
+    CHECK(script.LoadFromPak(u".\\day2\\ep1004",
+                             fixture.engine.GetResourceManager().GetFilePak()) == soft3d::S3D_OK);
+    script.Start();
+    CHECK(fixture.scene->LoadMap(1004) == 0);
+    for (int frame = 0; frame < 500 &&
+         (fixture.scene->GetMapProgress() != -1 || fixture.scene->GetTransitionStage() != 0);
+         ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->GetMapProgress() == -1 && fixture.scene->GetTransitionStage() == 0);
+    const soft3d::ObjectBounds cameraBounds{{-0x10000, -0x10000, -0x10000},
+                                            {0x10000, 0x10000, 0x10000}};
+    const soft3d::Vec3 cameraTarget{-6441854, -1764504, 9350729};
+    const soft3d::Vec3 cameraPosition{-6441854, -1764504, 9350732};
+    const auto cameraForward = fixture.scene->GetBsp()->Trace(cameraTarget, cameraPosition, cameraBounds);
+    CHECK(!cameraForward.startSolid);
+    CheckVec(cameraForward.endPosition, cameraPosition, __LINE__);
+    CheckVec(cameraForward.planeNormal, {}, __LINE__);
+    CHECK(cameraForward.planeDistance == 0 && cameraForward.fraction == soft3d::fixedOne);
+    const auto cameraBackward = fixture.scene->GetBsp()->Trace(cameraPosition, cameraTarget, cameraBounds);
+    CHECK(!cameraBackward.startSolid);
+    CheckVec(cameraBackward.endPosition, cameraTarget, __LINE__);
+    CheckVec(cameraBackward.planeNormal, {}, __LINE__);
+    CHECK(cameraBackward.planeDistance == 0 && cameraBackward.fraction == soft3d::fixedOne);
+    const soft3d::Vec3 stablePosition{-6441854, -1772638, 9350985};
+    const auto stableForward = fixture.scene->GetBsp()->Trace(cameraTarget, stablePosition, cameraBounds);
+    CHECK(!stableForward.startSolid);
+    CheckVec(stableForward.endPosition, stablePosition, __LINE__);
+    CheckVec(stableForward.planeNormal, {}, __LINE__);
+    CHECK(stableForward.planeDistance == 0 && stableForward.fraction == soft3d::fixedOne);
+    const auto stableBackward = fixture.scene->GetBsp()->Trace(stablePosition, cameraTarget, cameraBounds);
+    CHECK(!stableBackward.startSolid);
+    CheckVec(stableBackward.endPosition, cameraTarget, __LINE__);
+    CheckVec(stableBackward.planeNormal, {}, __LINE__);
+    CHECK(stableBackward.planeDistance == 0 && stableBackward.fraction == soft3d::fixedOne);
+    CHECK(script.GetState() == soft3d::ScriptState::Running);
+    for (int frame = 0; frame < 500 &&
+         (!fixture.scene->GetEventFlag(2) || !fixture.engine.GetControlMap().IsEnabled());
+         ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->GetEventFlag(2) && fixture.engine.GetControlMap().IsEnabled());
+
+    auto* trigger = dynamic_cast<game::HideTrigger*>(manager->FindUnit(4, 2));
+    CHECK(trigger != nullptr);
+    manager->RemoveAllEnemies();
+    CHECK(!player->HasAttackingEnemy());
+    const soft3d::Vec3 approach = soft3d::Scale(soft3d::Add(
+        trigger->GetCollisionBounds().minimum, trigger->GetCollisionBounds().maximum), 0x8000);
+    player->SetPosition(approach);
+    player->SetCollisionBounds(soft3d::Translate(player->GetLocalBounds(), approach));
+    manager->Update();
+    CHECK(trigger->IsPromptActive());
+    auto& input = fixture.engine.GetInput();
+    input.ClearKey();
+    input.KeyDown(soft3d::Key::Accept);
+    input.KeyUp(soft3d::Key::Accept);
+    manager->Update();
+    CHECK(trigger->IsDialogActive());
+    CHECK(fixture.scene->GetGameUi()->IsDialogActive());
+    CHECK(manager->IsPaused() && player->IsNavigationEnabled());
+    fixture.RunFrames(1);
+    CHECK(fixture.scene->GetGameUi()->IsDialogActive());
+    input.ClearKey();
+    input.KeyDown(soft3d::Key::Accept);
+    input.KeyUp(soft3d::Key::Accept);
+    fixture.RunFrames(1);
+    CHECK(!fixture.scene->GetGameUi()->IsDialogActive());
+    CHECK(fixture.scene->GetGameUi()->GetDialogResult() == 0);
+    CHECK(!manager->IsPaused() && !player->IsNavigationEnabled());
+    CHECK(trigger->IsDialogActive());
+    manager->Update();
+    CHECK(player->IsHiddenOrFPS() && player->GetCurrentStateId() == game::PlayerHide);
+    CHECK(!trigger->IsDialogActive() && trigger->IsPromptActive());
+    CHECK(!player->IsNavigationEnabled() && fixture.engine.GetControlMap().IsEnabled());
+
+    auto* camera = fixture.scene->GetCameraController();
+    CHECK(camera->GetMode() == game::CameraController::FirstPerson);
+    if (idleHide) {
+        input.ClearKey();
+        for (int action = 1; action <= 4; ++action) {
+            CHECK(!fixture.engine.GetControlMap().ActionDown(input, action, false));
+        }
+#ifdef SOFT3D_TRIG_USE_MATH
+        fixture.RunFrames(6);
+#else
+        static constexpr soft3d::Fixed nativeIdleZ[] = {
+            9350733, 9350732, 9350731, 9350730, 9350729, 9350729
+        };
+        for (const soft3d::Fixed expected : nativeIdleZ) {
+            fixture.RunFrames(1);
+            CHECK(camera->GetPosition().x == -6441854);
+            CHECK(camera->GetPosition().y == -1764504);
+            CHECK(camera->GetPosition().z == expected);
+        }
+#endif
+        CHECK(camera->GetPosition().x == camera->GetTarget().x &&
+              camera->GetPosition().y == camera->GetTarget().y &&
+              camera->GetPosition().z == camera->GetTarget().z);
+        const uint32_t hiddenFrame = FrameHash(fixture.engine);
+        input.ClearKey();
+        input.KeyDown(soft3d::Key::SoftRight);
+        input.KeyUp(soft3d::Key::SoftRight);
+        fixture.RunFrames(1);
+        CHECK(!player->IsHiddenOrFPS() && player->GetCurrentStateId() == game::PlayerStand);
+        CHECK(player->IsPresentationVisible() && player->IsVisible());
+        CHECK(player->GetObject(0) != nullptr && !player->GetObject(0)->IsFrustumCulled());
+        CHECK(FrameHash(fixture.engine) != hiddenFrame);
+        fixture.RunFrames(2);
+        CHECK(!player->IsHiddenOrFPS() && player->GetCurrentStateId() == game::PlayerStand);
+        const soft3d::Object* object = player->GetObject(0);
+        CHECK(object->GetAxisX().x == 0 && object->GetAxisX().y == 0 && object->GetAxisX().z == 0);
+        CHECK(object->GetAxisZ().x == 0 && object->GetAxisZ().y == 0 && object->GetAxisZ().z == 0);
+        CHECK(object->GetWorldBounds().minimum.x == player->GetPosition().x &&
+              object->GetWorldBounds().maximum.x == player->GetPosition().x &&
+              object->GetWorldBounds().minimum.z == player->GetPosition().z &&
+              object->GetWorldBounds().maximum.z == player->GetPosition().z);
+        CHECK(object->GetAxisLengthX() == soft3d::fixedOne &&
+              object->GetAxisLengthZ() == soft3d::fixedOne);
+        input.ClearKey();
+        input.KeyDown(soft3d::Key::Up);
+        fixture.RunFrames(1);
+        input.KeyUp(soft3d::Key::Up);
+        CHECK(object->GetAxisX().x != 0 || object->GetAxisX().z != 0);
+        CHECK(object->GetAxisZ().x != 0 || object->GetAxisZ().z != 0);
+        CHECK(object->GetWorldBounds().minimum.x != object->GetWorldBounds().maximum.x ||
+              object->GetWorldBounds().minimum.z != object->GetWorldBounds().maximum.z);
+        return;
+    }
+    const soft3d::Vec3 originalView = camera->GetPosition();
+    const uint32_t originalFrame = FrameHash(fixture.engine);
+    input.ClearKey();
+    input.KeyDown(soft3d::Key::Up);
+    fixture.RunFrames(256);
+    CHECK(camera->GetPosition().x != originalView.x || camera->GetPosition().z != originalView.z);
+    CHECK(FrameHash(fixture.engine) != originalFrame);
+    input.KeyUp(soft3d::Key::Up);
+    fixture.RunFrames(1);
+
+    soft3d::ScriptCommand* spawnCommand = nullptr;
+    for (soft3d::ScriptCommand* command : script.GetFunction(5).GetCommands()) {
+        if ((spawnCommand = FindScriptCommand(command, 180)) != nullptr) break;
+    }
+    CHECK(spawnCommand != nullptr);
+    std::cerr << "map1004 spawn words=" << spawnCommand->GetArgument(3).GetFixed() << ','
+              << spawnCommand->GetArgument(4).GetFixed() << ','
+              << spawnCommand->GetArgument(5).GetFixed() << '\n';
+    ExecuteEnemySpawnCommands(fixture, 1);
+    game::Enemy* enemy = manager->FindEnemy(1);
+    CHECK(enemy != nullptr && enemy->GetEnemyType() == 1);
+    std::cerr << "map1004 spawned position=" << enemy->GetPosition().x << ','
+              << enemy->GetPosition().y << ',' << enemy->GetPosition().z << '\n';
+    soft3d::ScriptCommand* move = nullptr;
+    for (soft3d::ScriptCommand* command : script.GetFunction(7).GetCommands()) {
+        if ((move = FindScriptCommand(command, 192)) != nullptr) break;
+    }
+    CHECK(move != nullptr);
+    const soft3d::Vec3 expectedTarget{move->GetArgument(1).GetFixed(),
+        move->GetArgument(2).GetFixed(), move->GetArgument(3).GetFixed()};
+    std::cerr << "map1004 first target=" << expectedTarget.x << ',' << expectedTarget.y << ','
+              << expectedTarget.z << '\n';
+    script.EnableTask(7);
+    script.EnableTask(9);
+    fixture.RunFrames(2);
+    CHECK(player->IsHiddenOrFPS());
+    CHECK(script.GetTaskState(7) == soft3d::ScriptTaskState::Running);
+    CHECK(script.GetTaskState(9) == soft3d::ScriptTaskState::Enabled);
+    CHECK(enemy->GetMoveMode() == game::EnemyMoveToTarget);
+    CheckVec(enemy->GetMoveTarget(), expectedTarget, __LINE__);
+
+    if (completeHiddenRoute) {
+        const soft3d::Vec3 secondTarget{-6620315, -1899390, 10291878};
+        bool pathQueryChecked = false;
+        bool pathStepChecked = false;
+        bool secondTargetReached = false;
+        int frame = 0;
+        for (; frame < 500 && manager->FindEnemy(1) != nullptr; ++frame) {
+            if (!pathQueryChecked && enemy->GetMoveTarget().x == secondTarget.x &&
+                enemy->GetMoveTarget().z == secondTarget.z) {
+                auto nodeBounds = enemy->GetLocalBounds();
+                nodeBounds.minimum.y = soft3d::AddFixed(nodeBounds.minimum.y, 0xe666);
+                nodeBounds.maximum.y = soft3d::SubtractFixed(nodeBounds.maximum.y, 0xe666);
+                nodeBounds.minimum.x = -0x11999;
+                nodeBounds.maximum.x = 0x11999;
+                nodeBounds.minimum.z = -0x11999;
+                nodeBounds.maximum.z = 0x11999;
+                const auto* map = fixture.scene->GetBsp();
+                const auto* startNode = map->FindNearestPathNode(enemy->GetPosition(), nodeBounds);
+                const auto* targetNode = map->FindNearestPathNode(secondTarget, nodeBounds);
+                CHECK(startNode != nullptr && startNode->index == 1);
+                CHECK(targetNode != nullptr && targetNode->index == 0);
+                pathQueryChecked = true;
+            }
+            fixture.RunFrames(1);
+            if (!pathStepChecked && enemy->GetMoveTarget().x == secondTarget.x &&
+                enemy->GetMoveTarget().z == secondTarget.z &&
+                (enemy->GetVelocity().x != 0 || enemy->GetVelocity().z != 0)) {
+                CheckVec(enemy->GetPosition(), {-8162050, -1912342, 10456074}, __LINE__);
+                CheckVec(enemy->GetVelocity(), {32696, 0, 2017}, __LINE__);
+                pathStepChecked = true;
+            }
+            if (!secondTargetReached && enemy->GetPosition().x == -6628951 &&
+                enemy->GetPosition().z == 10307212) {
+                CheckVec(enemy->GetPosition(), {-6628951, -1912342, 10307212}, __LINE__);
+                secondTargetReached = true;
+            }
+        }
+        CHECK(frame < 500);
+        CHECK(manager->FindEnemy(1) == nullptr);
+        CHECK(pathQueryChecked && pathStepChecked && secondTargetReached);
+    }
+
+    const uint32_t hiddenFrame = FrameHash(fixture.engine);
+    input.ClearKey();
+    input.KeyDown(soft3d::Key::SoftRight);
+    input.KeyUp(soft3d::Key::SoftRight);
+    CHECK(fixture.engine.GetControlMap().ActionClick(input, 7, false));
+    fixture.RunFrames(1);
+    CHECK(!player->IsHiddenOrFPS() && player->GetCurrentStateId() == game::PlayerStand);
+    CHECK(player->IsPresentationVisible() && player->IsVisible());
+    CHECK(player->GetObject(0) != nullptr && !player->GetObject(0)->IsFrustumCulled());
+    CHECK(FrameHash(fixture.engine) != hiddenFrame);
+    fixture.RunFrames(2);
+    CHECK(!player->IsHiddenOrFPS() && player->GetCurrentStateId() == game::PlayerStand);
+    CHECK(script.GetTaskState(7) == (completeHiddenRoute
+        ? soft3d::ScriptTaskState::Disabled : soft3d::ScriptTaskState::Suspended));
+
+    for (int reentry = 0; reentry < 2; ++reentry) {
+        for (int frame = 0; frame < 128 && fixture.scene->GetGameUi()->IsDialogActive(); ++frame) {
+            fixture.RunFrames(1);
+        }
+        CHECK(!fixture.scene->GetGameUi()->IsDialogActive());
+        CHECK(trigger->IsPromptActive());
+        input.ClearKey();
+        input.KeyDown(soft3d::Key::Accept);
+        input.KeyUp(soft3d::Key::Accept);
+        fixture.RunFrames(1);
+        CHECK(trigger->IsDialogActive() && fixture.scene->GetGameUi()->IsDialogActive());
+        input.ClearKey();
+        input.KeyDown(soft3d::Key::Accept);
+        input.KeyUp(soft3d::Key::Accept);
+        fixture.RunFrames(2);
+        CHECK(player->IsHiddenOrFPS() && player->GetCurrentStateId() == game::PlayerHide);
+        input.ClearKey();
+        input.KeyDown(soft3d::Key::SoftRight);
+        input.KeyUp(soft3d::Key::SoftRight);
+        fixture.RunFrames(2);
+        CHECK(!player->IsHiddenOrFPS() && player->GetCurrentStateId() == game::PlayerStand);
+        CHECK(player->IsPresentationVisible() && player->IsVisible());
+    }
+#endif
+}
+
+void TestMap1004HiddenRoute()
+{
+    RunMap1004Encounter(true);
+}
+
+void TestMap1004InterruptedRoute()
+{
+    RunMap1004Encounter(false);
+}
+
+void TestMap1004IdleHide()
+{
+    RunMap1004Encounter(false, true);
 }
 
 void TestStage10TypesAndResources()
@@ -1926,9 +2348,14 @@ int main()
     try {
         Run("constructor defaults", TestConstructorDefaults);
         Run("common AI and persistence", TestCommonAiAndPersistence);
+        Run("blood vibration gate", TestBloodVibrationGate);
         Run("pools and commands", TestPoolsAndCommands);
         Run("real enemy data and StayBox", TestRealEnemyDataAndStayBox);
+        Run("pool failure reuse", TestPoolFailureReuse);
         Run("engine frame combat", TestEngineFrameCombat);
+        Run("map 1004 hidden route", TestMap1004HiddenRoute);
+        Run("map 1004 interrupted route", TestMap1004InterruptedRoute);
+        Run("map 1004 native idle-hide edge", TestMap1004IdleHide);
         Run("stage 10 types and resources", TestStage10TypesAndResources);
         Run("Maid3 and Bully attacks", TestMaid3AndBullyAttacks);
         Run("FatMaid projectile", TestFatMaidProjectile);

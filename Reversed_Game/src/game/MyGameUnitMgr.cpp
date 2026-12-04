@@ -157,6 +157,12 @@ void MyGameUnitMgr::FinishMapLoad(bool restoreSavedState)
     paused = false;
 }
 
+bool MyGameUnitMgr::IsVibrationEnabled() const
+{
+    const auto* engine = static_cast<const soft3d::GameEngine*>(GetContext().gameContext);
+    return engine == nullptr || engine->GetConfiguration().vibrationEnabled != 0;
+}
+
 void MyGameUnitMgr::SetPaused(bool value)
 {
     for (soft3d::GameUnit* unit = GetFirstUnit(0); unit != nullptr; unit = unit->GetNextUnit()) {
@@ -238,6 +244,21 @@ bool MyGameUnitMgr::AddEnemy(int32_t unitId, int32_t enemyType, int32_t spawnSta
     enemy->QueryUnitCollision();
     bool valid = !enemy->HasUnitCollision();
     if (!valid) {
+        soft3d::Vec3 candidate = requestedPosition;
+        candidate.x = soft3d::SubtractFixed(candidate.x, 0x40000);
+        enemy->SetPosition(candidate);
+        enemy->CheckGroundForSpawn();
+        bounds = enemy->GetLocalBounds();
+        bounds.minimum = soft3d::Add(bounds.minimum, candidate);
+        bounds.maximum = soft3d::Add(bounds.maximum, candidate);
+        enemy->SetCollisionBounds(bounds);
+        enemy->QueryUnitCollision();
+        const bool solid = GetContext().bsp != nullptr &&
+            GetContext().bsp->Trace(candidate, candidate, enemy->GetLocalBounds()).startSolid;
+        if (!enemy->HasUnitCollision() && !solid) {
+            requestedPosition = candidate;
+            valid = true;
+        }
         for (soft3d::Fixed x = -0x40000; x < 0x40000 && !valid; x += 0x20000) {
             for (soft3d::Fixed z = -0x40000; z < 0x40000; z += 0x20000) {
                 if (x == 0 && z == 0) {
@@ -798,19 +819,18 @@ void MyGameUnitMgr::SpawnMapEnemies()
             nextUnitId = record.unitId;
         }
         soft3d::Vec3 position = record.position;
-        if (AddEnemy(nextUnitId, record.enemyType, record.active, position,
-                     record.direction, true)) {
-            Enemy* enemy = FindEnemy(nextUnitId);
-            if (enemy != nullptr) {
-                for (const EnemyWaypoint& waypoint : record.waypoints) {
-                    enemy->AddWaypoint(waypoint.position, waypoint.waitTime, waypoint.direction);
-                }
-                enemy->SetSpawnRecord(&record);
-                if (record.direction.x != 0 || record.direction.y != 0 || record.direction.z != 0) {
-                    enemy->SetDirection(record.direction);
-                }
-                --nextUnitId;
+        (void)AddEnemy(nextUnitId, record.enemyType, record.active, position,
+                       record.direction, true);
+        Enemy* enemy = FindEnemy(nextUnitId);
+        if (enemy != nullptr) {
+            for (const EnemyWaypoint& waypoint : record.waypoints) {
+                enemy->AddWaypoint(waypoint.position, waypoint.waitTime, waypoint.direction);
             }
+            enemy->SetSpawnRecord(&record);
+            if (record.direction.x != 0 || record.direction.y != 0 || record.direction.z != 0) {
+                enemy->SetDirection(record.direction);
+            }
+            --nextUnitId;
         }
     }
 }

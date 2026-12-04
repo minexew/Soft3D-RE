@@ -223,9 +223,12 @@ replaced by generic hitscan behavior.
 `Player_AddGunExperience` (`0x0003dd1c`) skips progression when the extra-weapon unlock disables it.
 At 50 and 100 it plays sound 142 and presents tutorial IDs 41 and 42 for 64 frames. Two upgrades can
 be observed through the same entry point; the second check follows the first immediately. Common
-`Enemy_Die` increments `killCount` and adds the enemy's gun-experience reward through the portable
-`NotifyEnemyKilled` helper. `Player::DamageFrom` respects the healing state of the used item, so
-healing use suppresses the incoming damage path tested by enemy perception/combat.
+`Enemy_Die` increments `killCount` through `NotifyEnemyKilled`, then selects death animation/sound,
+countdown and state before calling `AddGunExperience` at native `0x000756e0`; Sam uses the same reward
+ordering at `0x0001446c`. Lord and BullyDay3 have no native gun-experience call. The portable helper
+therefore increments only the kill counter rather than combining a reward at entry.
+`Player::DamageFrom` respects the healing state of the used item, so healing use suppresses the
+incoming damage path tested by enemy perception/combat.
 
 ## Sword and gunfire
 
@@ -302,7 +305,13 @@ actions 12–15 from names 21–24 and calls the sword's type-2 QTE loader for n
 - `CHide`: freezes the camera, enters limited first-person mode, activates the optional mask, hides
   the model, and clears slide while setting restore-X/Y/Z. Action 5 or 7 click clears input and
   returns to stand or FPS. Exit restores position and visibility, unfreezes the camera, and disables
-  the mask.
+  the mask. `HideTrigger_EnterHide`, not this callback, clears the trigger's dialog-active latch;
+  see `symbian3rd_triggers.md`. Exit does not restore the right/forward object axes written by the
+  first-person camera. In map 1004's native idle-camera edge, those axes become zero and the model
+  retains zero X/Z extent after exit until movement changes direction. This is native behavior;
+  `symbian3rd_camera.md` has the exact differential sequence. Player CameraSpot setters copy their
+  vectors without recomputing stored lengths, while `VisUnit_SetDirection` scales new normalized axes
+  by the retained X/Y/Z lengths; the portable implementation preserves both details.
 - `CFPS`: enters locked first-person mode with limits `0x9999`/`0xcccc`, hides the player, and
   changes local Y bounds to `[-0x10000, +0x10000]`. Movement speed is multiplied by `0x4ccc`. Exit
   restores the model's original primary bounds and presentation visibility. Its native store at

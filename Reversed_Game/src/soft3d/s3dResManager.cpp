@@ -218,6 +218,10 @@ s3dResManager::~s3dResManager()
     for (int i = 0; i < 4; ++i) {
         ClearCache(i);
     }
+    for (Resource* resource : retiredResources) {
+        delete resource;
+    }
+    retiredResources.clear();
     filePak.Close();
     delete[] caches;
 }
@@ -284,6 +288,14 @@ Resource* s3dResManager::GetResource(uint32_t type, int cacheLevel, const char16
     return nullptr;
 }
 
+void s3dResManager::RetireResource(Resource* resource)
+{
+    if (resource != nullptr && std::find(retiredResources.begin(), retiredResources.end(), resource) ==
+        retiredResources.end()) {
+        retiredResources.push_back(resource);
+    }
+}
+
 void s3dResManager::ReleaseResource(Resource* resource)
 {
     if (resource == nullptr) {
@@ -295,7 +307,7 @@ void s3dResManager::ReleaseResource(Resource* resource)
             break;
         }
     }
-    delete resource;
+    RetireResource(resource);
 }
 
 void s3dResManager::ClearCache(int cacheLevel)
@@ -303,7 +315,7 @@ void s3dResManager::ClearCache(int cacheLevel)
     std::vector<Resource*> resources;
     caches[cacheLevel].AppendResources(resources);
     for (Resource* resource : resources) {
-        delete resource;
+        RetireResource(resource);
     }
     caches[cacheLevel].ClearNodes();
 }

@@ -93,12 +93,19 @@ was not an exhaustive content run: nonrequired rooms and pickups were not all vi
 matrix rows therefore remain unchecked until their evidence is attached, and this is not a
 new-game-to-ending or all-extras claim.
 
-The nearest blocker is now **D2-B001**, a day-2 Bully appearance cutscene that hangs indefinitely.
-The next diagnostic/fix session should start there, not recreate the resolved first-room failure.
+**D2-B001, D2-B002, and D2-B003 are resolved with maintainer confirmation.** The map-1004 exit
+correction is confirmed live. D2-B004 is now classified as a native camera/axis edge, with an exact
+native differential and real-map regression rather than a repaint patch. The later re-entry crash
+has a native-established invalid-voice path and a host safety correction awaiting retest.
+Continuous completion and unchecked content rows still require validation.
 
 | Issue | Provisional severity | Maintainer-observed result | Status / missing evidence |
 |---|---|---|---|
-| **D2-B001** | **P0** | On day 2, a Bully appearance cutscene never finishes; an incorrect state transition is suspected and further normal progress is impossible. | **Open nearest blocker.** Capture exact episode/task/command, Bully unit/state, last successful and first repeated operation, save/replay, and implicated ARM addresses. |
+| **D2-B001** | **P0** | The day-2 Bully appearance sequence stopped because the portable `moveMode` guard rejected a script movement retarget. Native `0x00072aa4`–`0x00072ac0` instead gates on navigation-enabled state. | **Maintainer confirms the blocker is fixed after P12-A01.** The native-derived `game_enemy` retarget regression passes; no continuous full-game completion is implied. |
+| **D2-B002** | **P0** | Entering a map-1004 cupboard hid Ken, but soft-right could not leave the hiding state. Live tracing reached `CHide` with action 7 accepted. | **Resolved; maintainer confirms exit now works.** Native `HideTrigger_EnterHide` clears dialog-active `+0x74` at `0x00054e84`–`0x00054e8c`; portable left it set, causing result-0 re-entry after exit. Both real-route tests keep the player unhidden from an actually overlapping position. |
+| **D2-B003** | **P0** | Bully walked directly toward hidden Ken and remained against the solid bed instead of following the scripted exit route. | **Resolved with maintainer confirmation.** Native nearest-node X/Z bounds are absolute `±0x11999`, not expansions of the actor bounds. The corrected real-map route reaches its targets and despawns; the maintainer observes the subsequent exit prompt. |
+| **D2-B004** | **P1** | After the exit correction, the changed viewpoint does not redraw correctly and Ken remains invisible until moving. | **Native-equivalent edge retained.** Native execution with the map's +Z direction reproduces view Z `9350733, 9350732, 9350731, 9350730, 9350729, 9350729`, zero orientation, and zero model X/Z extent after exit. The real-map idle-hide test covers movement recovery. Player axis-length retention was separately corrected; no camera reset or repaint patch is justified. No original audiovisual capture is claimed. |
+| **D2-B005** | **P0** | A later wardrobe re-entry aborted in `std::array<unsigned int, 16>::operator[]`; the ASan stack reached `Scene::UpdateEnvironmentAudio` → `AudioManager::IsVoiceFinished`. | **Code corrected; retest pending.** PlaySound failure stored -1 and the next scheduler query indexed the 16-entry finished array. Native also queries unchecked nonzero voices; portable now uses `voice > 0` and preserves -1. Production failure-cycle tests pass under default and ASan/UBSan. |
 | **H-GRAPHICS-001** | P2 | Minor graphics problems and differences from the original remain. | Open; split into per-effect packets with native comparison screenshots/frames. Do not treat this as one root cause. |
 | **H-PERSIST-001** | P1/P2 pending impact | Persistence format mismatches remain despite automated round trips. | Open; record native-vs-portable byte ranges, reader/writer asymmetry, compatibility impact, and whether continuation is affected. |
 | **H-LICENSE-2009** | P2 provisionally | The licensing nag screen did not appear at the map-2009/ep2009 door. Native `0x00076204`–`0x00076208` proves the hooked ID is **10056**, while portable code used 10000. | **Maintainer confirms the license correction.** Negative-control and real-episode creation tests pass. Retail/demo/uncracked variants remain unverified. |
@@ -110,20 +117,15 @@ Green automated tests do not close these maintainer-observed discrepancies. In p
 deterministic save round trip can preserve the same wrong format, and fixed script frame budgets do
 not detect an indefinite later cutscene.
 
-## D2-B001: active day-2 Bully cutscene blocker packet
+## D2-B001: resolved day-2 Bully movement blocker
 
-| Packet field | Current record |
+| Field | Verified record |
 |---|---|
-| Severity / status | **P0; open; nearest progression blocker.** |
-| Build/resource | Recorded revision and Chinese archive above; default cracked-license policy. |
-| Starting state | Continue normally from the completed day-1 main path into day 2; no debug jump or cheat is part of the completion path. |
-| Reproduction | Follow day-2 main progression until the Bully appearance/cutscene. Attach the pre-encounter save and replay when available. |
-| Last success | Day 1 is human-completable and day 2 is entered; the preceding day-2 interactions complete up to the Bully sequence. |
-| First divergence | Bully appearance cutscene starts but never returns control or advances to the next required state. Incorrect state transition is a **hypothesis**, not yet a confirmed root cause. |
-| Exact location | Day 2; exact `epNNNN`, map, task, command, unit ID and player/Bully states must be captured. Do not guess between the multiple Bully encounters. |
-| Timing/replay/captures | Not yet attached. The replay-diagnostics work should make this failure replayable and identify the last successful and first divergent operations. |
-| Native comparison | Generic `Creature::NavigateTo` branch/bounds/arrival corrections did not resolve the maintainer's reproduction. Audit the concrete Bully override actually used by the encounter, common Enemy transitions, player/cutscene control masks, SST task waits, and timer update order; use `../game/symbian3rd_maidbully.md`, `../game/symbian3rd_enemy.md`, and `../game/gamesi_matrix.md` for addresses after identifying the script. |
-| Exit for the fix | Human passes the encounter and continues to the next required interaction/map; a real shipped-script regression reaches and leaves the same state; every implicated native/portable function receives a parity entry. |
+| Severity / status | **P0; resolved.** The maintainer confirms that the Bully movement blocker is fixed after P12-A01. |
+| Root cause | Portable `Enemy::MoveTo` rejected calls while `moveMode != 0`, discarding the script's retarget. Native `Enemy_MoveTo` reads navigation-enabled at `0x00072aa4` and permits replacement of an active move mode. |
+| Native evidence | `0x00072aa4`–`0x00072ac0`: load `+0x6c4`, reject nonzero, then signed-reject states above 14. The movement-mode field is `+0x6d0`, written only after those gates. |
+| Regression | `game_enemy` retargets an already moving enemy successfully and rejects a navigation-enabled call; focused test 1/1 passes. |
+| Remaining coverage | No continuous full-game run or archived original failing replay is claimed. The concrete Bully overrides still receive their separate P13 audit, but that audit must not recreate this resolved common-gate defect. |
 
 ## First-room acceptance steps
 

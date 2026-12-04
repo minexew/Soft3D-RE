@@ -542,15 +542,32 @@ void TestHideTrigger()
     CHECK(fixture.scene->GetPlayer()->GetCurrentStateId() == game::PlayerHide);
     CHECK(fixture.scene->GetPlayer()->GetPosition().x == 0x20000);
     CHECK(fixture.scene->GetHideMask() == 2 && fixture.scene->IsHideMaskActive());
-    CHECK(!trigger->IsPromptActive() && fixture.Ui().GetInteractionPrompt() == -1);
-    fixture.scene->GetPlayer()->ExitHide();
+    CHECK(!trigger->IsDialogActive() && trigger->IsPromptActive());
+    CHECK(fixture.Ui().GetInteractionPrompt() == -1);
+    manager->Update();
+    CHECK(!trigger->IsPromptActive());
+    auto* camera = fixture.scene->GetCameraController();
+    CHECK(camera->GetMode() == game::CameraController::FirstPerson);
+    const soft3d::Vec3 originalView = camera->GetPosition();
+    fixture.engine.GetInput().ClearKey();
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Right);
+    camera->Update();
+    CHECK(camera->GetPosition().x != originalView.x || camera->GetPosition().z != originalView.z);
+    fixture.engine.GetInput().ClearKey();
+    fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
+    fixture.scene->GetPlayer()->Update();
     CHECK(!fixture.scene->GetPlayer()->IsHiddenOrFPS() && !fixture.scene->IsHideMaskActive());
+    CHECK(fixture.scene->GetPlayer()->GetCurrentStateId() == game::PlayerStand);
 
     game::HideTrigger restored;
     CheckSecondSave(*trigger, restored);
     CHECK(restored.GetMaskIndex() == 2 && restored.GetHidePosition().z == 0x40000);
     CHECK(restored.GetHorizontalLimit() == 0x9999 && restored.GetVerticalLimit() == 0xcccc);
-    CHECK(!restored.IsPromptActive() && restored.IsDialogActive());
+    CHECK(!restored.IsPromptActive() && !restored.IsDialogActive());
+    manager->Update();
+    CHECK(fixture.scene->GetPlayer()->GetCurrentStateId() == game::PlayerStand);
+    CHECK(!fixture.scene->GetPlayer()->IsHiddenOrFPS());
     fixture.Execute(168, {Argument::Short(50), Argument::Bool(false)});
     CHECK(!trigger->IsEnabled());
 

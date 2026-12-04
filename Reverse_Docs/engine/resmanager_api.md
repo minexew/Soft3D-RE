@@ -126,8 +126,15 @@ then frees the cache nodes.
 
 The implementation is in `Reversed_Game/src/soft3d/s3dResManager.*`, with `Resource`, `AudioData`,
 `ObjectRes`, `Animation`, `TextureRes`, and `Texture` in neighboring files. The C++ version uses
-portable ownership containers while preserving lookup order, path construction, promotion, deletion,
+portable ownership containers while preserving lookup order, path construction, promotion,
 loader status handling, and known parser quirks.
+
+Native `ResManager_ClearCache` and `ReleaseResource` delete the selected resources even when pooled
+units still hold their pointers. The portable manager deliberately retires evicted/released objects
+into `retiredResources` until manager destruction instead of freeing them immediately. This is an
+intentional host-memory-safety difference, not a claim about native ownership. It prevents pooled
+enemies from dereferencing freed level-3 animations during subsequent map loads; lookup, cache
+removal, promotion, and native call ordering are otherwise unchanged.
 
 `Reversed_Game/tests/test_s3dresmanager.cpp` exercises synthetic instances of all four formats,
 hash-bucket operation, cache hits and promotion, directory normalization, release and clearing, and

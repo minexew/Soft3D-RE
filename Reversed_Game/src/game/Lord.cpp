@@ -857,7 +857,7 @@ bool Lord::ReceivePlayerAttack()
 
 void Lord::Die()
 {
-    if (player != nullptr) player->NotifyEnemyKilled(0);
+    if (player != nullptr) player->NotifyEnemyKilled();
     StopSound();
     if (GetObject(0) != nullptr) GetObject(0)->SetRenderMode(soft3d::ObjectRenderMode::SecondaryStreams);
     stateTime = 0;

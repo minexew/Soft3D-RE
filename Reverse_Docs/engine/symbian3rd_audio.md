@@ -160,6 +160,15 @@ finished, while clearing a channel does not stop its current voice. Scene listen
 player position by default or game-controller position when enabled. Exact update ordering and field
 offsets are in `../game/symbian3rd_camera.md`.
 
+Native `AudioManager_PlaySoundData` (`0x00113b84`) returns -1 for zero effects volume, null data, or
+an exhausted voice pool. The scene stores that result and tests only `voice != 0` before calling
+`AudioManager_IsVoiceFinished` (`0x00114108`). `IsAudioVoiceFinished` (`0x000a5e78`) then reads
+`this + 0x154 + (voice << 2)` without checking the index. Thus -1 causes a native out-of-bounds read,
+not a defined completion result. Portable scene code deliberately queries only `voice > 0`, retains
+the failure sentinel, and leaves valid-voice scheduling unchanged. The production regression forces
+zero-volume allocation failure and advances through the next scheduling cycle under default and
+ASan/UBSan builds.
+
 ### Music fades and end heuristic
 
 Fade durations are counts of **engine audio updates**, not milliseconds. `fadeCurrent` is a 16.16

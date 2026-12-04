@@ -203,11 +203,13 @@ default network backend remains unsupported. Tests inject deterministic identity
 backends for success, malformed response, failure, pending, cancellation, and missing-capability
 cases.
 
-Native `GameEngine_SetVibrationEnabled` and `GameEngine_IsVibrationEnabled` only persist/read the
+Native `GameEngine_SetVibrationEnabled` and `GameEngine_IsVibrationEnabled` write/read the
 configuration word at manager `0x2d4`; no native vibration call or HWRM import was found in this
-binary. The reconstruction therefore does not invent original vibration events. It provides an
-explicit `Vibrate(duration)` host API, disabled by the same configuration flag, with an unsupported
-result when no device exists.
+binary. The same word also gates common-enemy blood-lightmap commit at `0x00073da4`–`0x00073dcc`.
+The manager constructor initializes it to 1 at `0x0003fd50`, and loaded-state binding restores it
+from Scene `+0x2c` at `0x0002bfc8`. The reconstruction does not invent original vibration events. It
+provides an explicit `Vibrate(duration)` host API, disabled by the same configuration flag, with an
+unsupported result when no device exists.
 
 SDL3 3.2.10 haptics are available in the build environment. `SdlVibrationBackend` initializes
 `SDL_INIT_HAPTIC`, opens the first device supporting `SDL_InitHapticRumble`, and uses

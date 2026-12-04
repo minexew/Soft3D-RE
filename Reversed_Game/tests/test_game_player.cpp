@@ -655,6 +655,27 @@ void TestRecoveredPlayerApis()
     CHECK(player->GetScene()->GetCameraController()->GetPosition().y == expectedPosition.y);
     CHECK(player->GetScene()->GetCameraController()->GetPosition().z == expectedPosition.z);
     player->SetOrbitRotationEnabled(false);
+
+    auto* mutableObject = player->GetObject(0);
+    mutableObject->SetAxisX({0x20000, 0, 0});
+    mutableObject->SetAxisY({0, soft3d::fixedOne, 0});
+    mutableObject->SetAxisZ({0, 0, 0x30000});
+    player->SetRight({});
+    player->SetUp({});
+    player->SetForward({});
+    CHECK(mutableObject->GetAxisLengthX() == 0x20000);
+    CHECK(mutableObject->GetAxisLengthY() == soft3d::fixedOne);
+    CHECK(mutableObject->GetAxisLengthZ() == 0x30000);
+    player->SetDirection({0, 0, soft3d::fixedOne});
+    CHECK(mutableObject->GetAxisX().x == 0x20000 &&
+          mutableObject->GetAxisX().y == 0 && mutableObject->GetAxisX().z == 0);
+    CHECK(mutableObject->GetAxisY().x == 0 &&
+          mutableObject->GetAxisY().y == soft3d::fixedOne && mutableObject->GetAxisY().z == 0);
+    CHECK(mutableObject->GetAxisZ().x == 0 &&
+          mutableObject->GetAxisZ().y == 0 && mutableObject->GetAxisZ().z == 0x30000);
+    CHECK(mutableObject->GetAxisLengthX() == 0x20000);
+    CHECK(mutableObject->GetAxisLengthY() == soft3d::fixedOne);
+    CHECK(mutableObject->GetAxisLengthZ() == 0x30000);
     fixture.RunFrames(1);
 }
 
@@ -1050,7 +1071,7 @@ void TestNativeWrappingArithmetic()
     CHECK(player->GetGunExperience() == INT32_MIN && player->GetGunLevel() == 2);
 
     player->RestoreHeaderStatistics(0, INT32_MAX, INT32_MAX, INT32_MAX);
-    player->NotifyEnemyKilled(0);
+    player->NotifyEnemyKilled();
     CHECK(player->GetKillCount() == INT32_MIN);
     loadHealth(1);
     player->Damage(1000);

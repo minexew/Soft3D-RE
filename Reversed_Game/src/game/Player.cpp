@@ -372,6 +372,27 @@ void Player::SetNavigationEnabled(bool enabled)
     }
 }
 
+void Player::SetRight(const soft3d::Vec3& value)
+{
+    if (soft3d::Object* object = GetObject(0)) {
+        object->RestoreAxes(object->GetAxisZ(), value, object->GetAxisY());
+    }
+}
+
+void Player::SetUp(const soft3d::Vec3& value)
+{
+    if (soft3d::Object* object = GetObject(0)) {
+        object->RestoreAxes(object->GetAxisZ(), object->GetAxisX(), value);
+    }
+}
+
+void Player::SetForward(const soft3d::Vec3& value)
+{
+    if (soft3d::Object* object = GetObject(0)) {
+        object->RestoreAxes(value, object->GetAxisX(), object->GetAxisY());
+    }
+}
+
 const soft3d::Vec3& Player::GetRight() const
 {
     static const soft3d::Vec3 fallback{soft3d::fixedOne, 0, 0};
@@ -829,10 +850,9 @@ void Player::SetWeapon(int type)
 
 void Player::StartAttack(bool heavy) { EnterState(heavy ? PlayerAttackC1 : PlayerAttackA1); }
 
-void Player::NotifyEnemyKilled(int32_t gunExperience)
+void Player::NotifyEnemyKilled()
 {
     killCount = soft3d::AddFixed(killCount, 1);
-    AddGunExperience(gunExperience);
 }
 
 void Player::DamageFrom(soft3d::GameUnit* source)

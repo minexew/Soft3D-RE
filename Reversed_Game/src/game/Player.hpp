@@ -159,9 +159,9 @@ public:
     const soft3d::Vec3& GetRight() const override;
     const soft3d::Vec3& GetUp() const override;
     const soft3d::Vec3& GetForward() const override;
-    void SetRight(const soft3d::Vec3& value) override { SetAxisX(value); }
-    void SetUp(const soft3d::Vec3& value) override { SetAxisY(value); }
-    void SetForward(const soft3d::Vec3& value) override { SetAxisZ(value); }
+    void SetRight(const soft3d::Vec3& value) override;
+    void SetUp(const soft3d::Vec3& value) override;
+    void SetForward(const soft3d::Vec3& value) override;
 
     soft3d::State<Player>* GetState(int id) const { return states.GetRegisteredState(id); }
     int GetCurrentStateId() const;
@@ -264,7 +264,7 @@ public:
     soft3d::Fixed GetAttackBlend() const { return attackBlend; }
     bool IsUsedItemHealing() const { return usedItemHealing != 0; }
     void ToggleUsedItemHealing() { usedItemHealing = !usedItemHealing; }
-    void NotifyEnemyKilled(int32_t gunExperience);
+    void NotifyEnemyKilled();
     int32_t GetAttackDamage(soft3d::GameUnit* target);
     bool HasAttackingEnemy() const;
     bool HasAnyEnemy() const;

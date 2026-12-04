@@ -99,6 +99,9 @@ public:
     const Vec3& GetAxisX() const;
     const Vec3& GetAxisY() const;
     const Vec3& GetAxisZ() const;
+    Fixed GetAxisLengthX() const { return axisLengthX; }
+    Fixed GetAxisLengthY() const { return axisLengthY; }
+    Fixed GetAxisLengthZ() const { return axisLengthZ; }
     Fixed GetObjectIntensity() const;
     Fixed GetDepthBias() const;
     bool IsLightingEnabled() const;

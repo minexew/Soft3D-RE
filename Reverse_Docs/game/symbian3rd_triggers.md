@@ -219,9 +219,25 @@ them.
 no enemy is attacking. Other masks open choice title 24 with option text IDs 3 and 4; result 0
 enters and result 1 clears dialog state. An attacking enemy shows simple text 25 for a masked
 trigger, while the direct mask--1 path simply does nothing. `HideTrigger_EnterHide` (`0x00054de8`)
-calls `Player_BeginHide`, hides the prompt, and clears only prompt-active; it does not clear
-dialog-active. Disabling through `0x00054a7c` hides an active prompt immediately, and the next
-update clears the remaining proximity/attack state.
+calls `Player_BeginHide`, hides the prompt, and clears **dialog-active** `+0x74` at
+`0x00054e84`–`0x00054e8c`. It does not clear prompt-active `+0x70`; the hidden/FPS/dead/disabled
+branch of the next update clears that field. `GameUI_CloseDialog` preserves result 0, so clearing
+the trigger's dialog field is required to prevent immediate re-entry after `CHide` exits. The
+previous prompt/dialog assignment was a documentation and portable-code error, not native behavior.
+Disabling through `0x00054a7c` hides an active prompt immediately, and the next update clears the
+remaining proximity/attack state.
+
+`PlayerStateSet_CHide_Update` (`0x00036670`) accepts action 5 or action 7 with
+`primaryOnly=false` and the action gate respected, clears input, and returns to Stand or the previous
+FPS state. Native `CameraController_UpdateFirstPerson` accepts direction actions 1–4. The trigger
+suite exercises right-arrow view movement and an actual soft-right click rather than calling
+`ExitHide` directly. Both real map-1004 route variants place the player at an actual overlapping
+position, exit through full engine frames, and verify that the player remains unhidden on later
+frames. The maintainer confirms the D2-B002 exit correction. The tests also complete two re-entry
+cycles in both route variants and check restored visibility and changed pixel hashes. D2-B004 is
+classified as a native camera/axis edge: the exact idle sequence and delayed model recovery are
+covered by `map 1004 native idle-hide edge`; no anti-collapse patch is warranted. D2-B005's invalid
+voice now has a host safety guard, but repeated live re-entry remains the maintainer's retest.
 
 Hide persistence (`0x00054e98`/`0x00054f2c`) appends enabled, hide position, camera direction,
 prompt-active, dialog-active, and mask index. **The two angular limits are not serialized.** Typed

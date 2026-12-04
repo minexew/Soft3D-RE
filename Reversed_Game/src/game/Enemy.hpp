@@ -183,7 +183,8 @@ protected:
         void LoadResources(soft3d::s3dResManager* manager);
         void Trigger(const soft3d::Vec3& position, const soft3d::Vec3& spread,
                      MyGameUnitMgr* manager);
-        void Update(MyGameUnitMgr* manager, soft3d::Bsp* bsp);
+        void Update();
+        void BlendLightmap(MyGameUnitMgr* manager, soft3d::Bsp* bsp);
 
         soft3d::s3dResManager* resources = nullptr;
         soft3d::TextureRes* resourceA = nullptr;

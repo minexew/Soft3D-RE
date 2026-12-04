@@ -6,12 +6,18 @@ This roadmap covers the remaining correctness, human-validation, maintainability
 and optional enhancement work. Native SDK and game-object API recovery is complete; those results
 are recorded in the active engine and game inventories rather than repeated here.
 
-The nearest correctness scenario is the reproducible day-2 Bully appearance cutscene hang (D2-B001).
-The maintainer has completed day 1's main path under human control, but not all optional content or
-a continuous playthrough. Graphics and persistence-format discrepancies remain open. Session 08's
-map-2009 license and camera aiming corrections have maintainer confirmations, but those do not
-replace the broader native audits or human playthrough. Human playthroughs supplement, rather than
-replace, auditing portable code against ARM.
+The day-2 Bully appearance blocker D2-B001, hidden-route blocker D2-B003, and hide-exit blocker
+D2-B002 are resolved with maintainer confirmation. D2-B004 is classified as a native camera/axis
+edge: native execution reproduces the idle collapse and delayed model recovery, which are retained.
+Player axis-length retention and direction scaling were corrected separately. D2-B005 is
+code-corrected after its ASan stack identified environment voice -1 reaching the finished array;
+native unchecked indexing and the portable `voice > 0` guard are documented, with a maintainer
+re-entry retest pending. The
+maintainer has completed day 1's main path under human control, but not all optional content or a continuous
+playthrough. Graphics and persistence-format discrepancies remain open. Session 08's map-2009 license and camera aiming corrections also have
+maintainer confirmations, but none of these confirmations replace the broader native audits or
+human playthrough. Human playthroughs supplement, rather than replace, auditing portable code
+against ARM.
 
 The faithful configuration remains the compatibility baseline:
 
@@ -87,8 +93,8 @@ A phase is complete only when its gate is met:
 
 ## Phase A — Reproduce and unblock the critical path
 
-The evidence ledgers are established and the former first-room blocker is resolved. Start with
-D2-B001 and the diagnostics below; do not recreate the old first-room failure.
+The evidence ledgers are established. The former first-room blocker and D2-B001 are resolved; do not
+recreate either failure. Use the diagnostics below for the next reproducible blocker or regression.
 
 ### Add nonintrusive replay and coverage diagnostics
 
@@ -103,10 +109,9 @@ paths. Add replay determinism tests and prove that recording disabled produces t
 results as the uninstrumented baseline. Do not add an ARM emulator dependency merely for tracing;
 use static ARM comparison and portable traces first.
 
-**Exit:** the active blocker—currently D2-B001, the day-2 Bully appearance cutscene hang—can be
-replayed from a small artifact, and the trace identifies the last successful and first divergent
-script/scene/player/enemy operations. Retain the first-room acceptance steps as a resolved-path
-regression scenario rather than recreating the old failure.
+**Exit:** a future active blocker can be replayed from a small artifact, and the trace identifies
+its last successful and first divergent script/scene/player/enemy operations. D2-B001 is already
+resolved by P12-A01; retain resolved-path regressions rather than recreating old failures.
 
 
 ## Phase B — Automated ARM revalidation of reachable portable logic
@@ -245,10 +250,10 @@ tests through real unit updates.
 **Status:** P09-A/P09-B scoped audits are complete. Native corrections cover retained removal links,
 LOD/group transforms and reload state, visual command propagation, positional-sound reuse, stored-axis
 yaw, signed destruction thresholds, navigation branch/bounds/arrival behavior, and light-sampler
-arithmetic/returns. The day-2 Bully symptom still reproduces and remains open for its concrete owner.
-The heavy-attack adjacent-stack read and one uncalled state-link helper remain explicitly unresolved;
-a failed experimental real-map native loader harness is not counted as differential coverage. Fresh
-validation and exact native addresses are recorded in `portable_parity_ledger.md`.
+arithmetic/returns. The later absolute nearest-node-bound correction resolves D2-B003 with maintainer
+confirmation. The heavy-attack adjacent-stack read and one uncalled state-link helper remain explicitly
+unresolved. The diagnostic native map-1004 harness is not a complete game emulation or human
+playthrough. Fresh validation and exact native addresses are recorded in `portable_parity_ledger.md`.
 
 ### Map units and all interaction triggers
 
@@ -290,8 +295,9 @@ corrections cover combat/QTE selection, damage/reset/inventory ownership, materi
 animation paths, Sword submission/resource handling, navigation, and wrapping arithmetic. The
 weapon-4 heavy-attack callee still reads an indeterminate adjacent stack word at native call
 `0x0003bea8`; its runtime value remains UNVERIFIED and was not guessed. This is not a human
-playthrough or whole-game equivalence claim, and D2-B001 remains open for its concrete encounter
-owner. Exact findings, systemic sweeps, and fresh validation are in `portable_parity_ledger.md`.
+playthrough or whole-game equivalence claim. D2-B001 was subsequently resolved by P12-A01. D2-B004
+is retained as a native camera/axis edge; D2-B005 awaits live re-entry retest. Exact findings,
+systemic sweeps, and fresh validation are in `portable_parity_ledger.md`.
 
 ### Common enemy AI, pooling, perception, and combat
 
@@ -304,6 +310,14 @@ map combat.
 
 **Exit:** all common enemy/pool functions are native-classified before variant audits begin; common
 behavior is not used to explain away a variant override.
+
+**Status:** P12's common enemy/pool scope is classified. Corrections include movement retargeting,
+resource replacement, pooled state, sound dispatch, blood ordering, perception/route control,
+death/rewards, map-1004 navigation, hide-dialog lifetime, pool placement/reuse, and unsigned delay
+promotion. Imported zero-divisor results and appended-record initialization remain UNVERIFIED with
+bookmarks. D2-B004's native edge and D2-B005's host guard have directed regressions; live re-entry
+retest remains pending. Concrete variant overrides remain
+with P13–P15; detailed evidence and Ghidra readback are in `portable_parity_ledger.md`.
 
 ### Maid and Bully families
 
@@ -778,7 +792,7 @@ engine, while the default archive path and all fixture hashes remain unchanged.
 
 ## Execution order and review checkpoints
 
-1. Add replay/coverage diagnostics and fix D2-B001 before broad behavioral work.
+1. Retain the D2-B001 regression; add replay/coverage diagnostics for future blocking symptoms.
 2. Complete the ARM revalidation in Phase B, including uncalled and error branches.
 3. Prove continuous completability and walkthrough content through the human gates in Phase C.
 4. Perform behavior-preserving structural cleanup in Phase E only against the strengthened

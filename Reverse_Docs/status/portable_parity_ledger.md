@@ -9,9 +9,13 @@ reachable portable implementation still needs revalidation, including uncalled b
 otherwise tested functions.
 
 **State:** source-surface coverage is assigned; broad behavioral revalidation is not complete.
-**Nearest blocker:** human-observed day-2 Bully cutscene hang **D2-B001**, recorded in
-`human_validation.md`. The former first-room blocker is resolved, and the maintainer reports day 1's
-main path human-completable at the recorded revision.
+**Observed blockers:** **D2-B001, D2-B002, and D2-B003 are resolved** with maintainer confirmation.
+D2-B004 is a native-equivalent camera/axis edge; the idle collapse and delayed model recovery are
+preserved, while player axis-length retention was corrected in P12-K02. D2-B005 has a
+native-established unsafe voice edge and a corrected host guard, with maintainer retest pending.
+See `human_validation.md`.
+No continuous full-game completion is implied. Day 1's main path remains human-completable at its
+recorded revision.
 
 The recorded source, archive hash, build options, and reproduction baseline are maintained in
 `human_validation.md`.
@@ -323,7 +327,7 @@ is claimed closed by this sub-batch.
 | P05-C03 | `0x0000f0c0`, `0x0000f3d4`, `0x000e4db8`, `0x000e555c`, `0x00026750`, `0x00026778` | `Resource`, `src/soft3d/Resource.*` | Zeroes path[64], name[32], directory[32], unknown; initialization copies directory/name/path then strips four extension characters and invokes virtual Load(path,filePak). Engine order IO, log, base. | matches | All four synthetic resource paths and real resources; path/name/directory exact values. | Fixed native buffer capacities remain caller contracts; no overlong-name hardening invented. | Address arithmetic at `0x000e4e28`–`0x000e4e40` independently confirms extension truncation at name[length-4]. |
 | P05-C04 | `0x000e4e78`–`0x000e536b`; open wrapper `0x00071b5c` | `s3dResManager::GetResource`, `OpenGameResourceArchive` | Types 0–3 map sau/soj/sai/stx and allocation sizes; null/empty names fail. Directory normalization, ascending cache search, type-agnostic hit, lower-level promotion, load/delete-on-error match. | matches | Null/empty/invalid type/missing, all resource types, default/custom/dot/backslash directories, cache hit/promotion and reload after clear. | Invalid native type may search using an uninitialized local before its allocation default; portable returns null immediately. Portable open wrapper exposes native discarded status as a checked result. | Jump tables, signed cache-level BGE and call order checked. No valid-path divergence. |
 | P05-C05 | `0x000f385c`, `0x000e5584`, `0x000e570c`, `0x000e5640`, `0x000e5b18`, `0x000e5bd0`, `0x000e5c5c` | Internal `s3dResManager::Cache` | Four caches of 256 native 0x108-byte bucket records; hash=(hash*33+UTF16)%count. Find/remove chain behavior and distinct-key tail insertion match. Native Insert compares bucket-record garbage and skips the last actual node's key, accepting duplicate keys. | intentional portable safety difference | Distinct keys/cache collisions exercised through resources; native execution inserted the same key twice, returned 1 both times and linked two nodes. | Portable rejects duplicates deterministically, avoiding ambiguous nodes and double resource deletion during cache clear. GetResource lookup-before-insert makes this helper edge unreachable through the valid public manager path. | Created/read back ResourceCache (8), ResourceCacheNode (0x108), PointerVector (0x10); corrected all helper prototypes. |
-| P05-C06 | `0x000e5390`, `0x000e549c`, `0x000f3450`, `0x000f3bf4`; collector `0x000e5980` | ClearCache/ReleaseResource/manager lifecycle | Destructor clears levels 0–3, closes FilePak, destroys caches/base. Clear gathers resource pointers, deletes resources then nodes; release removes first matching path then deletes even if no node was found. | matches | Every level cleared, null release, repeated reload/teardown and real resource manager destruction. | Ownership containers replace native node/vector allocation but preserve deletion order. | `0x000e5980` was falsely named `Bsp_CollectDynamicLights`; renamed `CollectCacheResourcePointers`, typed/tagged and read back. |
+| P05-C06 | `0x000e5390`, `0x000e549c`, `0x000f3450`, `0x000f3bf4`; collector `0x000e5980` | ClearCache/ReleaseResource/manager lifecycle | Destructor clears levels 0–3, closes FilePak, destroys caches/base. Clear gathers resource pointers, deletes resources then nodes; release removes first matching path then deletes even if no node was found. | intentional portable safety difference | Every level cleared, null release, repeated reload/teardown and real resource manager destruction. ASan map-1004 enemy execution no longer dereferences freed pooled-enemy animations. | Portable `retiredResources` retains evicted/released objects until manager destruction, rather than reproducing native dangling pointers. Lookup/removal order and native deletion semantics remain documented separately. | `0x000e5980` was falsely named `Bsp_CollectDynamicLights`; renamed `CollectCacheResourcePointers`, typed/tagged and read back. P12 native ClearCache plate records the deliberate retirement boundary and is saved/read back. |
 | P05-C07 | Native 68-byte body `0x0009fbd8`, `0x0009fe60`; portable English compile variant | Both SPK layouts | Examined native binary implements only 64-byte paths/68-byte records. Portable 32/36 layout is a separate packaging compatibility option, not runtime auto-detection. | intentional portable safety difference | English build synthetic FilePak/ResManager tests pass; 9/9 focused English P05 tests pass after excluding Chinese real-audio fixtures. | No English original archive/binary is available; native English behavior remains unclaimed. Chinese-archive audio tests were incorrectly running in English mode and are now guarded. | Shared constants drive allocation/traversal/offset reads; real Chinese tests still run only in default mode. |
 
 P05-C systemic sweep covered lookup, insertion, removal, collection, all four clear levels and manager
@@ -573,7 +577,7 @@ was implicitly audited.
 
 | Observed issue | Root cause established by P04 | Disposition after this pass |
 |---|---|---|
-| D2-B001 | None; the failing encounter was not reached and no Bully state-machine claim was made. | Still unexplained/open; next action remains replay plus P13/common-Enemy/VM tracing. |
+| D2-B001 | None; the failing encounter was not reached and no Bully state-machine claim was made. | Resolved by later P12-A01 with maintainer confirmation; this earlier scope did not establish the root cause. |
 | H-GRAPHICS-001 | Multiple math/view defects were proved, but the human report is not decomposed into comparable native frames. | Open; use the corrected view path when capturing concrete P08/P16/P19/P20 comparisons. |
 | H-PERSIST-001 | None; persistence was not audited. | Open for P18. |
 | H-LICENSE-2009 | None; license trigger/policy was not audited. | Open for P08/P10/P21-B. |
@@ -623,7 +627,7 @@ UNVERIFIED.
 
 | Observed issue | Root cause established by P05 | Disposition after this pass |
 |---|---|---|
-| D2-B001 | None; Bully encounter/VM behavior was outside this resource and IO scope. | Still unexplained/open; next action remains replay plus P13/common-Enemy/VM tracing. |
+| D2-B001 | None; Bully encounter/VM behavior was outside this resource and IO scope. | Resolved by later P12-A01 with maintainer confirmation; this earlier scope did not establish the root cause. |
 | H-GRAPHICS-001 | STX/TGA valid decoding matched native. Two malformed portable STX test fixtures were corrected, but no human graphics discrepancy was reproduced. | Open for concrete P08/P16/P19/P20 frame comparisons; fixture corrections are not claimed as the human fix. |
 | H-PERSIST-001 | Stream sentinel, growth, append and file-open primitives were revalidated, but concrete save sections were not audited. | Open for P18; no native save-byte parity is inferred from this session. |
 | H-LICENSE-2009 | None; license triggers/policy were not audited. | Open for P08/P10/P21-B. |
@@ -701,7 +705,7 @@ native evidence is ARM/data plus Unicorn execution and real portable frames.
 
 | Observed issue | Root cause established by P06 | Disposition after this pass |
 |---|---|---|
-| **D2-B001** | None; Bully, VM and encounter behavior were outside scope. | Still unexplained/open; replay plus P13/common-Enemy/VM tracing remains next. |
+| **D2-B001** | None; Bully, VM and encounter behavior were outside scope. | Resolved by later P12-A01 with maintainer confirmation; this lifecycle scope did not establish the root cause. |
 | **H-GRAPHICS-001** | Portable frame queues used the wrong queue set, key polarity and sort algorithm. This is a confirmed code defect, but no decomposed human frame proves it caused the reported issue. | Queue code corrected and native-derived tests pass; human graphics issue remains open for P08/P16/P19/P20 comparisons. |
 | **H-PERSIST-001** | Configuration-load call ownership/order was corrected; concrete save bytes and sections were not audited. | Lifecycle correction verified; native persistence-format issue remains open for P18. |
 | **H-LICENSE-2009** | None; authorization polling was only bounded as a host lifecycle call. | Open for P08/P10/P21-B. |
@@ -828,7 +832,7 @@ concrete save schema and concrete command behavior remain in their owning rows.
 
 | Observed issue | Root cause established by P07 | Disposition after this pass |
 |---|---|---|
-| **D2-B001** | VM/reference/continuation defects are real and could affect script progress, but the failing Bully encounter was not captured and no causal link was proved. | Still unexplained/open. Next action is replay plus concrete Bully/common-Enemy tracing; do not claim the VM fixes close it. |
+| **D2-B001** | VM/reference/continuation defects are real and could affect script progress, but the failing Bully encounter was not captured and no causal link was proved. | Resolved by later P12-A01 with maintainer confirmation; the VM fixes were not used to claim closure. |
 | **H-GRAPHICS-001** | Missing BSP fog state was corrected, but native fog rendering was not compared with a human frame. | Open for P20 pixel comparison and concrete human retest. |
 | **H-PERSIST-001** | Raw value sizes, ordinals and cleared-string sidecars were corrected. Full native scene/save writer/reader parity was not audited. | Open for P18; portable round trips still are not native proof. |
 | **H-LICENSE-2009** | None; license trigger/policy was outside scope. | Open for P08/P10/P21-B. |
@@ -943,7 +947,7 @@ write-back. Save schema is P18 except for the explicitly scoped load-lifecycle R
 | Same geometry leak in the large post-pickup item view | Direct selected-item mode 6 bypasses mode 0 and has its own `Engine_SetPrepareEnabled(false)` at `0x59e9c`; portable omitted it. | **Corrected, real-frame-tested and maintainer-confirmed.** The direct mode-6 path remains distinct from mode 0. |
 | Map-2009 authorization hook absent/wrong | Portable and docs used door 10000; native compares 10056 and shipped `ep2009` creates it. | **Corrected and maintainer-confirmed.** Negative control and real episode creation pass. Other binaries remain unverified. |
 | Camera/control discrepancy H-CAMERA-INPUT-001 | Initial corrections covered shared bind/lock state, FPS/free-look math, path projection/multiply, trigger restore and movement queries. Follow-up differential then proved the desiredForward current-position defect and direct-follow reciprocal/multiply-order defect (B17/B18). | **Corrected; maintainer can no longer reproduce the aiming discrepancy.** Three Reset cases matched 18 fields and 108 controlled updates matched native exactly. Arbitrary pre-menu history remains separately unresolved in B16. |
-| D2-B001 Bully hang | No scene/camera root cause was established and the encounter was not captured. | Still open; next action remains replay/trace plus the concrete Bully/common-Enemy audit. |
+| D2-B001 Bully hang | No scene/camera root cause was established and the encounter was not captured. | Resolved by later P12-A01 with maintainer confirmation; the scene/camera audit did not claim the root cause. |
 | H-PERSIST-001 | Only load-lifecycle RNG was scoped here. | Full native save format remains open for P18. |
 | H-GRAPHICS-001 | Fog/UI sequencing defects are now separately explained; other graphics differences were not decomposed here. | Remaining umbrella issue stays open for P19/P20 and other owner rows. |
 
@@ -1062,7 +1066,7 @@ navigation corrections, so no causal closure is claimed.
 | P09-A14 | `0x000db5e0`/`0x000db698`; queries `0x00032a7c`–`0x00032b73`; helpers `0x000db9e0`, `0x000dbac0`, `0x000dbb70`, `0x000dbf90` | `Things` construction/query/load/move helpers | Type 4/flags 0x1e0; destroying suppresses all three queries; alternate loaders return zero; current leaf is native pointer/null while portable uses checked index/sentinel; MoveTowards signed-overflow guard and snap threshold match. | intentional portable safety difference | `TestPhysics`, `TestCreature`, map-unit real resource loads and MoveTowards arrival/non-arrival. | Native uninitialized duration/timer storage is zero-initialized in portable; null object/manager accesses are guarded. Pointer leaf cache is represented by an index without changing valid visibility tests. | Constructor duplicates match; no false duplicate behavior added. |
 | P09-A15 | `0x000dbc18`, start `0x000dbf3c`; state `0x0003261c`/`0x0003276c` | `Things::Update/StartDestruction/SaveState/LoadState` | Timer increments as 16 bits, then timer and duration use signed LDRSH for thresholds/equality. Destruction copies object-zero position/X/Y/Z/model matrix to alternate, then selected primary world bounds to collision bounds. | corrected | `TestRealResources` verifies full alternate transform and the `0x7fff -> 0x8000` signed-threshold boundary with real models. | Test uses no manager so portable avoids native deletion at the earlier duration; production removal order is unchanged. | Signed comparisons and slot-0 restore corrected; native plate/EOL saved/read back. |
 | P09-A16 | `0x00076698`, `0x00076a98`, `0x00076aec`, `0x00077818`, query wrappers `0x000778f0`–`0x00077a83` | `Creature` construction, navigation gate, hearing, ground snap, query wrappers | Navigation enable clears destination state/velocity when true; hearing has position versus ID dedupe/clear behavior; snap traces down 0xa0000 into movement trace and updates previous position; query wrappers use virtual hits. | matches | `TestCreature`, real encounter/common-enemy frames; no RNG reordering introduced. | Null BSP is a portable fallback; native null trace would fault. | No source change; native conditions/offsets verified. |
-| P09-A17 | `0x00076c94`–`0x00077817` | `Creature::NavigateTo`, `src/soft3d/Units.cpp` | Most direct/retry/fallback paths always normalize/scale; only final unobstructed next-node branch applies >=0x28f guard. Nearest-node bounds expand X/Z by 0x11999; next trace uses unexpanded path bounds. Current-node arrival requires distance>=0 and <1.0. Cumulative unsigned path weight/sentinel behavior retained. | corrected | `TestCreature` direct one-unit target checks exact normalize/scale composition; real-map/path tests exercise existing path consumers. Maintainer retest still reproduces D2-B001. | Null BSP and checked path indices are safety boundaries. A dedicated native day-2 Bully path trace remains the next causal test, not a completed fix. | Corrected helper variants, node bounds and signed arrival guard; plates/EOL constants saved/read back. |
+| P09-A17 | `0x00076c94`–`0x00077817`; corrected nearest-node stores `0x00076fe8`–`0x00077088` | `Creature::NavigateTo`, `src/soft3d/Units.cpp` | Most direct/retry/fallback paths always normalize/scale; only final unobstructed next-node branch applies >=0x28f guard. P12-H01 establishes that nearest-node X/Z bounds are overwritten with absolute ±0x11999, not expanded from actor bounds. Next trace retains the Y-shrunk path bounds. Current-node arrival requires distance>=0 and <1.0. | corrected; initial P09 bounds interpretation superseded by P12-H01 | `TestCreature` plus real map-1004 nodes 1→0, exact route position/velocity, grounded arrival and despawn. D2-B003 is resolved with maintainer confirmation; D2-B001 was separately resolved by P12-A01. | Null BSP and checked path indices are safety boundaries. The native route harness is diagnostic rather than complete game emulation. | Corrected helper variants, absolute node bounds and signed arrival guard; replacement native plate/EOLs saved/read back at P12-H01. |
 | P09-A18 | `0x00077a18`; gun caller `0x0003d984` | `Creature::IsWithinRadius`, `Player::SelectGunTarget`, `src/game/Player.cpp` | Native computes distance but compares with `center+0x0c`; third register is ignored. Gun caller passes embedded position, making the following localBounds.minimum.x the effective threshold. | corrected with portable safety adaptation | Native execution returns 1/0 for adjacent 0x5000/0x100 independently of the ignored argument. `game_player` verifies the actual negative-bound fixture produces zero gun damage. | Portable passes the adjacent field explicitly instead of reading out of the Vec3. The still-computed native far vector has no consumer. | Corrected gun argument and test; native plate/EOL/prototype saved/read back. |
 | P09-A19 | Heavy-attack caller `0x0003bd80`, virtual call `0x0003bea8`; callee `0x00077a18` | `Player::GetAttackDamage` weapon-4 branch | This caller passes a stack-local start. The native callee's `center+0x0c` therefore reads an indeterminate adjacent stack word, not a stable object bound or the supplied end vector. | unresolved | No native stack history is available; current portable branch is not claimed native-equivalent. | UNVERIFIED: capture the native frame/stack word at the virtual call before choosing any portable adaptation. No guess-patch was made. | UNVERIFIED bookmark with exact next step saved/read back. |
 | P09-A20 | Destructors and constructor duplicates across GameUnit/VisUnit/PhysicUnit/Things/Creature/manager | Scoped destructors, `src/soft3d/Units.cpp` | Native destruction releases group/shadow/alternate/sound objects and manager subobjects; duplicate constructors inspected independently have matching stores. | intentional portable safety difference | Repeated unit/group reload and real map teardown under the focused/default suites; sanitizer closeout required below. | RAII/vector/unique_ptr ownership replaces native allocation leaks and invalid malformed lifetimes. | No falsely marked behavioral duplicate was found in this scope. |
@@ -1085,8 +1089,8 @@ navigation corrections, so no causal closure is claimed.
 
 | Observed bug | Native root cause established this pass | Status |
 |---|---|---|
-| D2-B001 Bully appearance/watch-to-walk hang or stand/walk cycling | Generic navigation defects were real, but the maintainer confirms the symptom still reproduces after correction. No Bully-specific root cause was established here. | **Still open.** Next action is the prioritized concrete Bully state/update trace, including animation-state transitions and its native NavigateTo call sequence. Do not mark this as fixed by P09. |
-| Generic incorrect/low movement and path selection | Portable used one threshold rule for different native navigation branches, omitted nearest-node X/Z expansion, and accepted negative wrapped current-node distance. | **Corrected at code level.** Focused and real-map tests pass; no particular human symptom other than the still-open Bully case is assigned to these fixes. |
+| D2-B001 Bully appearance/watch-to-walk hang or stand/walk cycling | P12-A01 later established the erroneous common movement-mode rejection; P09 did not establish that cause. | **Resolved by P12-A01 with maintainer confirmation.** P09's interim retest result is superseded. |
+| Generic incorrect/low movement and path selection | Portable used one threshold rule for different native navigation branches and accepted negative wrapped current-node distance. P12-H01 later corrected the initial nearest-node interpretation: native overwrites X/Z with absolute ±0x11999 rather than expanding actor bounds. | **Corrected at code level.** Focused and real-map tests pass. P12-H01 resolves D2-B003 with maintainer confirmation; no other human symptom is inferred. |
 | Stale links during nondeleting pooled-unit reuse | Portable cleared `next` after native removal; native retains it in both removal variants. | **Corrected.** Both direct regression forms pass. No compensating caller rewrite was needed. |
 | Incorrect LOD-dependent transform/collision state | Portable copied only a matrix and used selected-LOD state where native uses object zero; world bounds and cached reload state diverged. | **Corrected.** Real two-LOD direction/reload/bounds checks pass. |
 | Native gun-target radius anomaly | The native callee reads the word following center; the portable caller had supplied an unrelated computed vector component. | **Native gun outcome restored through an explicit safe field.** Heavy-attack stack-local variant remains separately unresolved. |
@@ -1121,9 +1125,8 @@ navigation corrections, so no causal closure is claimed.
 
 ### Residual risk and coverage
 
-1. **D2-B001 (P0, observed and still reproducible):** generic corrections did not fix it. Next action
-   is a concrete Bully encounter trace through its state machine and animation transitions; P13 remains
-   the owner.
+1. **D2-B001 resolution note:** later P12-A01 resolved the blocker with maintainer confirmation;
+   this P09 interim reproducibility note is superseded, not a current residual risk.
 2. **P09-A19 heavy-attack stack read (UNVERIFIED):** capture the native word adjacent to the stack-local
    start at `0x0003bea8`; no stable radius can be inferred statically.
 3. **P09-A07 uncalled state-link helper (UNVERIFIED, no current caller):** identify an indirect virtual
@@ -1283,7 +1286,7 @@ inputs have identical results.
 | Talk entry had an extra `phase==0` condition | Native entry checks prompt, active, running, click, and navigation, but not phase. | **Corrected.** Existing ordinary Talk scenarios still pass; normal completion already leaves phase zero, so no observed gameplay symptom is assigned to this correction. |
 | Command 225 narrowed its period before the material call | Portable used `GetShort`; native calls `ScriptValue_GetFixed` at `0x0006c544`. | **Corrected at the conversion boundary.** Ordinary material results are unchanged. The raw-nonzero/low16-zero branch remains separately unresolved below. |
 | Manager appeared to need another Talk pre-pass | The native helper at `0x00047cb0` merely returns bucket zero, and its caller discards the result. | **DOC-WRONG/native label corrected; code matches.** The genuine Talk pre-pass and intentional unpaused double update remain in place. |
-| D2-B001 Bully hang | No P10 map-unit, trigger, or manager finding establishes the encounter's root cause. | **Still open and unexplained.** No failing encounter or comparable human frame was exercised here. P13 remains the concrete-variant owner. |
+| D2-B001 Bully hang | No P10 map-unit, trigger, or manager finding establishes the encounter's root cause. | **Resolved by later P12-A01 with maintainer confirmation.** P10 did not exercise the failing encounter or claim its root cause. |
 | Human graphics, persistence, or camera symptoms | P10 proves only its listed instruction/state branches, not an umbrella symptom or a full playthrough. | **No new closure claimed.** Existing human-validation statuses remain unchanged; renderer/UI internals, full persistence, and arbitrary pre-menu camera history retain their owning audits. |
 
 ### Session-10 systemic sweeps
@@ -1318,9 +1321,8 @@ inputs have identical results.
 
 ### Residual risk, ranked
 
-1. **P0 D2-B001 (observed, still unexplained):** replay and capture the day-2 Bully encounter, then
-   compare its concrete state/animation/navigation sequence with native execution. Generic P09 and
-   scoped P10 corrections are not a demonstrated cure.
+1. **D2-B001 resolution note:** later P12-A01 established the common-gate root cause and has
+   maintainer confirmation. This P10-era unresolved entry is superseded, not a current residual risk.
 2. **P09-A19 heavy-attack adjacent-stack read (UNVERIFIED, potential combat outcome):** capture the
    stack word read through the callee at native call `0x0003bea8`. Static instructions cannot supply
    its runtime value, so no portable constant was chosen.
@@ -1562,7 +1564,7 @@ unrelated human symptom to that root cause.
 | Gunfire textures lived only in combined portable preparation | Native Player_LoadWeaponAnimations loads them for types 3/4, including its direct-call semantics (`0x3a8d8`/`0x3aa94`). | **Corrected**; DarkKen's direct type-1 dependent remains unchanged. |
 | Player navigation honored an invented nonzero radius | Native Player_NavigateTo has target only and always supplies navigation speed at `0x39050`; command 122 has only XYZ. | **Corrected**; close target with caller radius 1 now reaches exactly as native instructions require. |
 | Inventory fixtures omitted the stream sentinel | Output GetSize excludes the sentinel; final derived reads failed without it. | **Corrected test fixtures**, including the older persistence case. The crafted arithmetic fixture also had to use the stream's big-endian words. |
-| D2-B001 Bully appearance/cutscene hang | No P11 player/Sword correction establishes the concrete Bully encounter root cause; no failing native/portable encounter trace was captured here. | **Still open and unexplained.** Next action is the prioritized P13 concrete encounter replay/state/VM trace and human continuation test. |
+| D2-B001 Bully appearance/cutscene hang | No P11 player/Sword correction establishes the concrete Bully encounter root cause; no failing native/portable encounter trace was captured here. | **Resolved by later P12-A01 with maintainer confirmation.** P11 did not capture the encounter or claim its root cause. |
 | Weapon-4 heavy-attack radius | Native caller `0x3bd80` passes a stack-local start at `0x3bea8`; callee `0x77a18` reads the following indeterminate stack word. | **UNVERIFIED, not patched.** Capture the actual native stack word/history at that call before selecting a portable adaptation. |
 | Uncalled state-link helper P09-A07 | Native body exists at `0x32204`, but no direct or identified indirect game-state caller exists and portable SetNext is unused here. | **UNVERIFIED with no behavior change.** Find an indirect caller before assigning portable semantics. |
 | Human graphics, persistence and camera umbrella issues | P11 does not decompose or reproduce those frames/saves; full native save format and renderer/UI internals remain outside this scope. | **Still open under their existing owners.** No closure inferred from green player tests. |
@@ -1606,10 +1608,8 @@ unrelated human symptom to that root cause.
 
 ### Session-11 residual risk, ranked
 
-1. **P0 D2-B001, observed and unexplained:** replay the day-2 Bully appearance encounter under a
-   comparable trace, identify its task/unit/state sequence, and compare concrete Bully/common Enemy/VM
-   behavior with native. P11's corrections are not a demonstrated cure and no human continuation was
-   performed here.
+1. **D2-B001 resolution note:** later P12-A01 resolved the blocker with maintainer confirmation;
+   this P11-era unresolved entry is superseded, not a current residual risk.
 2. **P09-A19, potential special-heavy-attack outcome:** capture native stack history at call
    `0x0003bea8` and the exact word consumed through `Creature_IsWithinRadius` `0x77a18`. The existing
    UNVERIFIED bookmark is anchored at function `0x0003bd80` and was read back. Until then the current
@@ -1668,3 +1668,148 @@ with exactly those 18 entrypoints excluded. This is not successful English real-
 no matching English archive exists in the repository. Variant build directories created for this
 validation were removed after recording results. These suites are regression/scenario evidence, not a
 human completability or native full-parity claim.
+
+
+### P12-A movement-gate correction (session 12)
+
+Audited source baseline: `42f0da922b421c543244d2e87a1e9f635cac2cd1`, plus the correction below.
+Native semantics were derived from the ARM listing before changing the portable guard or its test.
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-A01 | `Enemy_MoveTo` `0x00072a8c`–`0x00072bd7`; gate `0x00072aa4`–`0x00072ac0` | `Enemy::MoveTo`, `src/game/Enemy.cpp` | Reject `navigationEnabled != 0` or signed `state > 14`. Otherwise replace an existing move target; stopped stops/returns 1. Close horizontal target stops, snaps and returns 1; negative wrapped distance or distance >= chaseSpeed returns 0 with move mode retained. | corrected; D2-B001 resolved | `game_enemy` retargets an already moving enemy to Y=`0x40000`, expects success/snap, and separately proves navigation-enabled rejection. Focused 1/1 passes. **Maintainer confirms the Bully movement blocker is fixed.** | No native emulator run; this confirmation does not audit every concrete Bully override or complete a full playthrough. | Replaced the erroneous `moveMode != 0` gate with `IsNavigationEnabled()`. ARM `ldr [this,#0x6c4]`/`cmp`/`bne`, then signed `bgt`, are decisive. Native prototype, replacement plate/EOL and `session12`/`bugfix-verified` tags saved/read back; token `1796326007573:ea8bef9d:12834`, no pending changes. |
+
+
+### P12-B resource replacement on repeated preparation
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-B01 | `Enemy_SetAnimationResource` `0x0007376c`–`0x00073817`; null branch `0x00073788`–`0x00073790` | `Enemy::SetAnimationResource`, `src/game/Enemy.cpp` | Null name returns before any slot/state access. Nonnull name replaces the slot through resource type 2, cache level 3; state==index reapplies forward looping animation. | corrected | Existing command 214 loads a real animation, then a direct null call must preserve its exact pointer; focused `game_enemy` 1/1 passes. | Portable retains null/index/manager guards. Fixed native level 3 versus portable serialized `cacheLevel` still needs a directed cache observation. | Removed null clearing. Native void prototype, plate/EOL and tags saved/read back. |
+| P12-B02 | `Enemy_SetSoundResource` `0x00073818`–`0x00073887`; null branch `0x00073834`–`0x0007383c` | `Enemy::SetSoundResource`, `src/game/Enemy.cpp` | Null name is a no-op; nonnull name replaces the slot with type 0, level 3, `.\audio\`, without restarting sound. | corrected | Existing command 215 loads a real sound, then null preserves its exact pointer; same focused pass. | Same safety guards and cache-level follow-up as B01. | Removed null clearing. Native void prototype, plate/EOL and tags saved/read back. |
+
+Systemic sweep: these are the only two portable indexed enemy resource replacement methods; all
+variant loaders and commands 214/215 route through them. A bulk-tag request using schema-shaped
+strings failed and was not counted; individual tag writes succeeded. Ghidra token after save/readback
+is `1796326300240:ea8bef9d:12891`, with no pending changes.
+
+
+### P12-C pooled knockback-state retention
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-C01 | `Enemy_Reset` `0x00072cf0`–`0x00072dc3`; `Enemy_Spawn` `0x00072dc4`–`0x0007324b`, blood RNG bind `0x00073190`–`0x0007319c` | `Enemy::Reset/Spawn`, `src/game/Enemy.cpp` | Complete Reset/Spawn field/call listing checked. Neither body writes `knockbackPending` (`+0x7f4`); Spawn binds blood RNG to manager `+0x198`, does not reset blood life, and restores the documented defaults/state. | corrected | Common AI test creates pending knockback, executes Reset→Spawn, and requires the flag to remain set before continuing combat; focused `game_enemy` 1/1 passes. | Portable vector ownership frees native-leaked Spawn waypoint nodes; null player/BSP/object/manager guards remain safety differences. | Removed Spawn's invented pending-clear. Reset/Spawn void prototypes, replacement plates/EOL and tags saved/read back; token `1796327011793:ea8bef9d:12925`, no pending changes. |
+
+Systemic sweep: all writes to native `+0x7f4` in Reset/Spawn were checked in the complete listings;
+no hidden clear exists. Portable pending writes remain at Damage, attack completion, and initial
+zero-initialization only. This finding is independent of D2-B001 and is not assigned a human symptom.
+
+
+### P12-D direct base sound-stop sweep
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-D01 | Direct `bl VisUnit_StopSound`: `0x00072d3c` Reset, `0x00073170` Spawn, `0x00074078` StopMotion, `0x00075890` SetNavigationEnabled, `0x00074ce8` BeginAttack, `0x0007530c` Damage, `0x00075670` Die, `0x000746f0` UpdateIdle, `0x000738b4` Update; virtual hook `0x00072304` | Nine calls in `src/game/Enemy.cpp`; `Enemy::StopSound` | Every internal common-Enemy call bypasses the Enemy virtual override and invokes VisUnit directly. The virtual hook remains available to actual virtual callers. | corrected | Probe override proves an explicit virtual call increments once; all common spawn/update/attack/damage/death/reset/navigation/stop paths then retain zero override calls. Focused `game_enemy` 1/1 passes. | Concrete overrides themselves remain P13–P15; this correction establishes common callers, not their extra-sound internals. | Qualified exactly nine sites; no production virtual hook removal. Nine EOLs, hook plate, seven void/bool prototypes and all tags saved/read back; token `1796327246326:ea8bef9d:13022`, no pending changes. |
+
+Systemic sweep found nine unqualified portable calls and nine corresponding native direct branches;
+the already qualified body of `Enemy::StopSound` was not rewritten. No common internal virtual
+StopSound call remains. No additional human symptom is inferred from this audio-lifetime correction.
+
+
+### P12-E blood update/commit ordering and configuration gate
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-E01 | `EnemyBloodSplat_Update` `0x0005436c`–`0x0005443b`; `EnemyBloodSplat_BlendLightmap` `0x0005443c`–`0x0005463b`; caller `Enemy_Update` `0x0007388c`–`0x00073dd7` | `Enemy::BloodSplat::Update/BlendLightmap`, `Enemy::Update`, `src/game/Enemy.cpp` | Update does movement/damping/life only. At life 1, Blend draws U,V,selection in that order; <=500 flips, <=555 selects B. Update runs before attack/wait/hit decrements; Blend runs after them and only when manager+0x2d4 is nonzero. | corrected | New `blood vibration gate`: disabled eight-update sequence reaches life 1 with zero post-hit draws; enabled sequence consumes exactly three final draws. Focused `game_enemy` 1/1 passes; real map combat remains in the suite. | Portable null manager/BSP guards remain. Native manager default is 1; equivalence of every initial/config-loading path to the host configuration default remains for P16, not guessed here. | Split the native Blend body out of Update, moved it after counters, and added the gate. Typed/prototyped both native bodies and Enemy_Update; plates/EOL saved/read back. |
+| P12-E02 | `MyGameUnitMgr_Ctor` store `0x0003fd50`; setter `0x000713c8`–`0x000713ff`; getter `0x00071400`–`0x0007143b`; restore `0x0002bfc8` | `MyGameUnitMgr::IsVibrationEnabled`, `src/game/MyGameUnitMgr.cpp`; `GameEngine::SetVibrationEnabled` | Manager+0x2d4 is vibrationEnabled, default 1, restored from Scene+0x2c. Native setter performs no vibration call; Enemy_Update shares the field. Portable reads the synchronized engine configuration at the native decision point. | corrected / scoped host mapping | Directed test toggles the real GameEngine setter and observes native-required RNG suppression/resumption. | Native Scene+0x2c/default-config derivation belongs to P16/P18; no new native vibration event is invented. | Added `nVibrationEnabled:int` at MyGameUnitMgr+0x2d4; completed 116-byte EnemyBloodSplatLayout with Texture/Resource/RandomGenerator/Vec3/Matrix4 fields. Setter/getter/restore comments and tags read back. |
+
+Final blood-batch token is `1796327757304:ea8bef9d:13217`, no pending changes. A retype initially
+left the two Resource fields unnamed; an explicit offset/name correction fixed and re-read both before
+the recorded save. The complete update jump table at `0x00073bd4` was also read: entries 0..5 and 15
+select their handlers; 6..14 and negative/out-of-range states take the default path.
+
+
+### P12-F hidden-player perception, route control, and real map 1004
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-F01 | `Enemy_UpdatePerception` `0x00074300`–`0x0007463f`; `Player_IsHiddenOrFPS` `0x00038010`; `GameSI_IsPlayerHidden` `0x000687d0` | `Enemy::UpdatePerception`, `Player::IsHiddenOrFPS`, command 137 | Healing clears latch; existing latch returns true before state/hidden test; new acquisition rejects hidden/FPS, then range/darkness/facing/BSP checks follow. Command 137 directly returns hidden OR FPS. | matches | Existing synthetic perception plus new real ep1004 hidden/nonhidden task polarity. No source change. | Original latch-before-hidden quirk must remain; it can still matter if the human scenario acquires before hiding. | Native prototypes, replacement plates/EOL, tags saved/read back. D2-B003 bookmark at `0x74300` read back with capture plan. |
+| P12-F02 | `Enemy_UpdateChase` `0x00074784`–`0x00074a63`; `Enemy_UpdateAlert` `0x00074a68`–`0x00074bc7`; `Enemy_SelectAttack` `0x00074bc8`–`0x00074ccb` | `Enemy::UpdateChase/UpdateAlert/SelectAttack`, `src/game/Enemy.cpp` | MoveToTarget/FollowPlayer/ordinary chase ordering, alert wait/waypoint order, attack -1/0/1 results and signed bounds match. | matches | New map-1004 test compares first move target to command-192 resource argument words and checks hidden task 7 running/task 9 enabled; unhiding suspends route. | Null player/BSP guards and SelectAttack's safe fallback remain host differences for invalid contexts. | No source change. Native prototypes/plates/tags read back. |
+| P12-F03 | `PlayerStateSet_CHide_Update` `0x00036670`–`0x00036733`; `ControlMap_IsActionClicked` `0x00053dc0`–`0x00053ecf`; HideTrigger `0x00054ad8` | `CHide::Update`, `ControlMap::ActionClick`, `test_game_triggers.cpp`, `test_game_enemy.cpp` | Action 5/7 click exits Hide; direction actions drive first-person view; disabled global/action gates reject. Native ControlMap layout is 0x68 bytes with disabled, input, action-disabled[8], configured[8], primary[8]. | input path matches; later defects corrected in P12-H01/H02 | Real map-1004 tests cover control re-enable, cupboard entry, view turn, soft-right exit and route polarity. | This row initially missed the later-confirmed EnterHide dialog latch and absolute navigation-bound divergences. D2-B004 is classified as a native edge in P12-K01; D2-B005 has the host guard in P12-J and awaits live re-entry retest. | Replaced test-only ExitHide shortcut. CHide plate and typed ControlMap read back; see P12-H for resolved human confirmation and corrected EnterHide stores. |
+
+Actual resource evidence is `Tools/outdir/day2/ep1004.sst`: unit 1/type 1 is spawned by command
+180; function 7 uses command 192 for four targets; function 9 cancels that scripted route for a
+nonhidden player. The temporary managed decompiler and text output live only in the ignored build
+tree. No preserved executable was run. Ghidra final token for this batch is
+`1796329524014:ea8bef9d:13329`, no pending changes.
+
+
+### P12-G combat bodies and death/reward ordering
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-G01 | TestAttackHit `0x74dc8`–`0x74f63`; UpdateAttack `0x74f64`–`0x7507b`; ReceivePlayerAttack `0x7507c`–`0x7510f`; Hurt/Knockback `0x75110`/`0x75200`; UpdateDeath `0x7570c`–`0x757ff` | Common methods in `src/game/Enemy.cpp` | Inclusive attack window, forward-point AABB, one hit latch, virtual damage calls, wrapping 16-bit state time, cooldown install, hurt>5/knockback>4 motion clears, death countdown only on animation completion and exact-zero terminal state match. | matches | Existing common attack/damage/death tests and real combat frames; no source change. | Native null/index accesses remain guarded in portable code; valid behavior is unchanged. | Raw listings classified; all six detailed combat plates saved/read back at token `1796368596202:8c9230fc:38`, no pending changes. |
+| P12-G02 | Common `Enemy_Die` `0x7561c`–`0x7570b`; `Sam_Die` `0x143f0`–`0x14477`; `Lord_Die` `0x1d974`–`0x1d9f7`; `BullyDay3_Die` `0x8ed8c`–`0x8ee0f` | `Player::NotifyEnemyKilled`, `Enemy::Die`, `Sam::Die`, `Lord::Die`, `BullyDay3::Die` | Common/Sam increment kills before death setup but call AddGunExperience after it. Lord/BullyDay3 have no reward call. Common clears spawn active last. | corrected | Focused `game_player` and `game_enemy` 2/2 pass, including common/Sam rewards, Lord/Bully lifecycle and kill-counter overflow. | Final state tests do not independently timestamp audio/tutorial calls; native call order is established directly from instructions. BullyDay3 still has separately recorded P13 guard/animation residuals. | Split kill notification from reward and placed only native reward calls. Four plates/two EOLs/tags saved/read back; token `1796332639540:ea8bef9d:13342`, no pending changes. |
+
+P13 residual established from the native BullyDay3 listing: native Die has no dying/removed guard and
+no `animation=null` store, while portable currently has both. This is not silently counted as common
+P12 coverage; the next concrete P13 test is repeated Die plus animation-pointer preservation.
+
+
+### P12-H map-1004 blocker corrections and unresolved follow-ups
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-H01 | `Creature_NavigateTo` `0x00076c94`–`0x00077817`; nearest-node bounds `0x00076fe8`–`0x00077088` | `Creature::NavigateTo`, `src/soft3d/Units.cpp` | Overwrite copied nearest-node X/Z minima/maxima with absolute `-0x11999/+0x11999`; do not expand existing actor bounds. | corrected; D2-B003 resolved | Real map 1004 selects nodes 1→0; directed path positions and velocity match the native harness, Bully reaches the grounded second target and despawns. Maintainer confirms the subsequent exit prompt. | The Unicorn route harness is diagnostic, not complete native game emulation. No whole-route original audiovisual capture is claimed. | Replaced relative expansion with native absolute stores. Corrected plate/EOLs saved/read back at token `1796368256037:8c9230fc:31`. |
+| P12-H02 | `HideTrigger_EnterHide` `0x00054de8`–`0x00054e93`; `IsPromptActive` `0x0005481c`; `CHide_Update` `0x00036670`–`0x00036733`; `GameUI_CloseDialog` `0x0005ded4` | `HideTrigger::EnterHide/Update`, `src/game/Triggers.cpp` | EnterHide clears dialogActive `+0x74`, not promptActive `+0x70`; hidden/disabled update clears the latter later. Close preserves result 0. CHide action-5/7 return and state-machine delivery match. | corrected; D2-B002 resolved | Live trace reaches CHide with the accepted click. Trigger/player/enemy focused tests pass; both real-route variants exit from an actually overlapping position, remain unhidden, and complete two further entry/exit cycles. Maintainer confirms exit now works. | The old Ghidra plate and docs reversed the two stores. The new visual and assertion reports are not attributed to this correction without evidence. | Replacement plates/EOLs and resolved bookmark saved/read back. Latest bookmark token `1796367809775:8c9230fc:9`, no pending changes. |
+| P12-K01 | `CameraController_SetFirstPersonMode` `0x0007c5c0`; `UpdateFirstPerson` `0x0007e2f0`–`0x0007e6c4`; `ClipCamera` `0x0007fad4`–`0x00080394`; `CHide_Exit` `0x0003659c`–`0x0003666c`; `FixedMat4_LookAt` `0x0012116c` | Native first-person camera and Player CameraSpot path in `CameraController.cpp`, `PlayerStates.cpp`, `Scene.cpp` | Map-1004 +Z/no-input native execution yields view Z `9350733,9350732,9350731,9350730,9350729,9350729`. Tiny-vector Length=0 and vertical correction are native; zero separation gives a zero orientation and writes zero right/forward axes. Exit does not restore axes. | matches; D2-B004 native edge intentionally retained | `map 1004 native idle-hide edge` asserts the exact sequence, persistent zero X/Z world extent after exit, and nonzero axes/bounds after movement. | The Unicorn differential loads actual map chunks but is not a complete original-game emulation; no original comparison screenshots are claimed. `SOFT3D_TRIG_USE_MATH` reaches the fixed point sooner and asserts only collapse/recovery, not native-table intermediate positions. No anti-collapse/repaint workaround. | Appended native plates saved/read back at token `1796396081165:8c9230fc:55`. No camera semantic patch. |
+| P12-K02 | `Player_SetRight/SetUp/SetForward` `0x00038180`/`0x000381bc`/`0x000381f8`; `VisUnit_SetDirection` `0x000d98c0`–`0x000d9c4c` | Player CameraSpot setters in `src/game/Player.cpp`; `SceneCameraSpot` forwarding; `VisUnit::SetDirection` in `src/soft3d/Units.cpp`; `Object::RestoreAxes` and length accessors | Player setters copy only object-zero axis vectors and retain stored lengths. SetDirection preserves axes for near-zero input; otherwise it scales normalized forward/right/up by prior stored Z/X/Y lengths, copies results without recomputing lengths, then updates primary and shadow transforms. | corrected | Player API test uses retained lengths 2/1/3 across zero vector writes, then expects scaled axes `(2,0,0)`, `(0,1,0)`, `(0,0,3)` after a +Z direction. Real-map idle-hide confirms retained unit lengths and movement recovery. `game_player`, `soft3d_unit`, `game_camera`, `game_scene`, and `game_enemy` pass. | Existing null guards remain portable safety behavior. `enemySpot` uses DummySpot fields, not object lengths; no sibling change. | Replaced wrapper recompute calls and lost direction scaling with copy-only RestoreAxes; routed SceneCameraSpot through CameraSpot setters with its non-camera fallback. Plates saved/read back in the P12-K batch. |
+
+Systemic sweep for H02 covered every portable `dialogActive` and `promptActive` store in the
+trigger implementations. HideTrigger's accepted-entry path was the only one that left its own
+accepted dialog latched; the existing pickup/door/act completion paths clear theirs. No second
+production hide-entry helper exists. D2-B005 was independently isolated to environment-audio voice
+failure and is recorded in P12-J.
+
+### P12-I pool placement, spawn reuse, and common helper completion
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-I01 | `MyGameUnitMgr_AddEnemy` `0x000454a4`–`0x00045c6b`; extra probe `0x000457bc`–`0x000458a8` | `MyGameUnitMgr::AddEnemy`, `src/game/MyGameUnitMgr.cpp` | Failed initial placement probes requested X-0x40000 with Z unchanged before the nested X/Z search; successful probe updates the requested-position output. | corrected | Pool, command, real-map spawn and route tests pass. | Null/BSP/type guards remain host safety boundaries. | Added the omitted native pre-probe. Plate/EOL saved/read back at token `1796368256037:8c9230fc:31`. |
+| P12-I02 | `MyGameUnitMgr_SpawnMapEnemies` `0x00047470`–`0x00047983`; call `0x000476cc`, lookup `0x000476d0`–`0x000476dc` | `MyGameUnitMgr::SpawnMapEnemies` | Drop AddEnemy's return; immediately look up the requested ID and configure any nonnull existing unit. Decrement next ID under the nonnull guard. | corrected | Exhausted type-0 pool test proves an existing unit receives the record link and waypoint without increasing bucket count. | Native invalid accesses remain guarded where portable inputs can be null. | Removed the invented early skip on false. Plate/EOL saved/read back in the same batch. |
+| P12-I03 | `Enemy_UpdateWaitTimer` `0x00074204`–`0x000742ff`; `UpdateAlertDelay` `0x00074090`–`0x00074203`; division `0x00074264`/`0x00074118` | Both timer methods, `src/game/Enemy.cpp` | Delay loads are unsigned 16-bit; remainder and delay+remainder are truncated to 16 bits. Exact-zero completion branches match. | corrected; zero-divisor outcome UNVERIFIED | With delay `0x8001` and seed `0x12345678`, both methods produce remainder 13289 and wait sum `0xb3ea`; focused enemy test passes. | Portable zero/null guards remain deliberate safety behavior. Native imported signed-division zero outcome requires a Symbian runtime capture, not an invented guard result. | Replaced signed promotion with `uint16_t` conversion. Systemic sweep found exactly these two delay reads. Plates/EOLs and zero-divisor bookmarks saved/read back. |
+| P12-I04 | `Enemy_HasLoopingSound` `0x000720b0`–`0x000720e3`; caller `0x00073fa8`–`0x00073fc8` | `Enemy::BeginChase` | Test `soundVoice != -1`; only a same-type unit already in chase state 2 suppresses the new looping sound. | matches | Existing common/variant sound tests and real-map route; no source change. | Invalid manager/unit guards remain host differences. | Native helper/caller plates saved/read back. |
+| P12-I05 | `Enemy_EnsureSpawnRecord` `0x00075b5c`–`0x00075be7`; append `0x00047aa0`–`0x00047caf`; record/group ctors `0x000497bc`/`0x00049754` | `Enemy::EnsureSpawnRecord`, `MyGameUnitMgr::CreateEnemySpawnRecord`, `GameData::AddEnemySpawnRecord` | Native writes type, unit ID, zero waypoint count and null pointer; append uses 32×0x24 records in a 0x484 group. It does not initialize appended active/position/direction and has no capacity checks. | intentional portable safety difference; appended active UNVERIFIED | Existing persist/map-spawn and pool-reuse tests cover valid paths. | Portable deterministic defaults and null/capacity guards avoid native uninitialized/out-of-bounds behavior. Native appended-active value needs allocator/runtime evidence; do not infer it from `active=-1` defaults. | Native plates and unresolved bookmark saved/read back. Prisoner boundary limitation separately bookmarked at `0x149f8`; body still ends at `0x149f7`. |
+
+The pool sweep covered script creation, map-info spawning, StayBox creation, and exhausted-pool reuse.
+All spawn paths converge on `AddEnemy`; no second portable placement loop needs the extra probe.
+The active-field uncertainty is deliberately excluded from claims that map persistence is fully
+native-equivalent.
+
+
+### P12 fresh validation and coverage limits
+
+- Default, STDIO, host-math, WAR, and full-application ASan/UBSan: **44/44 tests pass in each
+  variant**. SDL-independent core: **37/37**. The sanitizer run includes the real map-1004 routes,
+  native idle-hide edge, repeated entry/exit, pool exhaustion, resource retirement, and application
+  tests; its final output contains no sanitizer error reports.
+- The unrestricted English-layout run passed 26 tests and failed 18 on their bundled Chinese-archive
+  dependencies. Exactly those 18 were excluded after inspection; the remaining **26/26 applicable
+  tests pass**. No matching English archive exists, so this is not English real-resource validation.
+- Python validation passes **6/6 SOJ conversion** and **8/8 S3DTEX** tests.
+- D2-B004 is retained as a native camera/axis edge, with the exact lookup-table sequence separated
+  from the intentionally different host-math option. D2-B005 is code-corrected with maintainer
+  re-entry retest pending. Imported division and appended-active uncertainty remain open. This is
+  not whole-game or bug-for-bug parity. Temporary variant directories and diagnostic logs created for
+  this validation were removed after recording the results; the pre-existing default/sanitizer builds
+  and audit harness remain.
+
+
+### P12-J failed environment-voice allocation and host array safety
+
+| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
+|---|---|---|---|---|---|---|---|
+| P12-J01 | `AudioManager_PlaySoundData` `0x00113b84`–`0x00113c67`; scene query `0x0002e298`–`0x0002e2d0`; `IsAudioVoiceFinished` `0x000a5e78`–`0x000a5eb7` | `Scene::UpdateEnvironmentAudio`, `src/game/Scene.cpp`; `AudioManager`/`s3dAudioDevice` | PlaySound returns -1 for zero effects volume, null data, or exhausted voices 1–15. Native scene stores -1 and queries any nonzero voice. The device helper reads `this+0x154+(voice<<2)` without sign/range checks, so -1 reads outside the finished array. | intentional portable safety difference; D2-B005 code-corrected | ASan stack identifies Scene→AudioManager→AudioDevice and the 16-element array assertion. Production test starts environment audio, stops voices, forces zero-volume allocation failure, and advances through the following scheduling/query cycle. Default and ASan/UBSan focused tests pass. | Native does not define a meaningful result for its invalid read. Portable queries only `voice>0`, retains -1, and does not invent a native completion value. Maintainer re-entry retest is pending. | Minimal callsite guard; no lower-level audio change. Native plates/EOL and updated D2-B005 bookmark saved/read back at token `1796370969633:8c9230fc:45`. |
+
+Systemic sweep covered every `IsVoiceFinished` caller. The manager's instance-retirement path already
+excludes voice -1; music uses fixed voice 0; allocation scans only 1–15. The environment channel was
+the sole invalid-failure consumer, so no sibling guard was added.

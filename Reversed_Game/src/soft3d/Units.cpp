@@ -536,19 +536,18 @@ void VisUnit::SetDirection(const Vec3& direction)
         }
         return;
     }
+    const Fixed lengthX = object->GetAxisLengthX();
+    const Fixed lengthY = object->GetAxisLengthY();
+    const Fixed lengthZ = object->GetAxisLengthZ();
     Vec3 forward = direction;
     forward.y = 0;
     forward = Normalize(forward);
     const Vec3 up{0, fixedOne, 0};
     const Vec3 right = Normalize(Cross(up, forward));
-    object->SetAxisX(right);
-    object->SetAxisY(up);
-    object->SetAxisZ(forward);
+    object->RestoreAxes(Scale(forward, lengthZ), Scale(right, lengthX), Scale(up, lengthY));
     object->UpdateTransform();
     if (shadowEnabled && shadowObject != nullptr) {
-        shadowObject->SetAxisX(right);
-        shadowObject->SetAxisY(up);
-        shadowObject->SetAxisZ(forward);
+        shadowObject->RestoreAxes(Scale(forward, lengthZ), Scale(right, lengthX), Scale(up, lengthY));
         shadowObject->UpdateTransform();
     }
 }
@@ -1254,10 +1253,10 @@ bool Creature::NavigateTo(const Vec3& target, Fixed radius)
     }
 
     ObjectBounds nodeBounds = pathBounds;
-    nodeBounds.minimum.x = SubtractFixed(nodeBounds.minimum.x, 0x11999);
-    nodeBounds.minimum.z = SubtractFixed(nodeBounds.minimum.z, 0x11999);
-    nodeBounds.maximum.x = AddFixed(nodeBounds.maximum.x, 0x11999);
-    nodeBounds.maximum.z = AddFixed(nodeBounds.maximum.z, 0x11999);
+    nodeBounds.minimum.x = -0x11999;
+    nodeBounds.maximum.x = 0x11999;
+    nodeBounds.minimum.z = -0x11999;
+    nodeBounds.maximum.z = 0x11999;
     const BspPathNode* startNode = bsp != nullptr
         ? bsp->FindNearestPathNode(position, nodeBounds, previousPathNode) : nullptr;
     const BspPathNode* targetNode = bsp != nullptr

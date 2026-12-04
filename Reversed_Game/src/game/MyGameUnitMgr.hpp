@@ -32,6 +32,7 @@ public:
     void SetMapId(int32_t value);
     void SetPaused(bool value);
     bool IsPaused() const { return paused; }
+    bool IsVibrationEnabled() const;
     bool IsMapReady() const { return mapReady; }
     int32_t GetDay() const { return day; }
     int32_t GetMapId() const { return mapId; }
