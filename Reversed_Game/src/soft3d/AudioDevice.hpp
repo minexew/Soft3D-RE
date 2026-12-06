@@ -26,7 +26,7 @@ public:
     static constexpr int mixSampleCount = 400;
     static constexpr int sampleRate = 16000;
 
-    explicit s3dAudioDevice(std::unique_ptr<AudioBackend> backend);
+    explicit s3dAudioDevice(std::unique_ptr<AudioBackend> backend, bool frameDriven = false);
     ~s3dAudioDevice();
 
     s3dAudioDevice(const s3dAudioDevice&) = delete;
@@ -56,6 +56,8 @@ public:
     bool IsRunning() const;
 
 private:
+    static constexpr uint32_t frameDrivenFps = 17;
+
     static int VolumeToShift(int volume);
     void Run();
     void SubmitBlock();
@@ -74,6 +76,9 @@ private:
     std::array<int16_t, mixSampleCount> output{};
     int streamError = 0;
     int recoveryCountdown = 0;
+    bool frameDriven = false;
+    uint64_t frameDrivenFrames = 0;
+    uint64_t frameDrivenSamples = 0;
 
     std::unique_ptr<AudioBackend> backend;
     std::thread worker;

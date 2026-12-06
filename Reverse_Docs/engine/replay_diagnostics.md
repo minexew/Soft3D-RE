@@ -93,6 +93,24 @@ would be insufficient. The header restores the initial state, and every subseque
 portable seed source emits or consumes a seed record on the current movie frame. The default
 non-movie source remains `Engine::GetCurrentTime()`.
 
+### Frame-driven logical audio
+
+Native and ordinary portable audio mix 400 samples per 25 ms submission on a separate worker. Voice
+completion is visible to environment scheduling and can therefore change when the shared game RNG is
+advanced. Wall-clock audio is not a deterministic movie input, especially during fast-forward.
+
+Version 2 consequently requires frame-driven logical audio. `s3dAudioDevice` does not start its worker
+in this mode. Each active `AudioManager::Update` advances a frame counter and synchronously mixes
+400-sample blocks until reaching `frames * 16000 / 17` total target samples. Pause/resume retains
+voice state, and stream-error recovery retains its existing frame-counted policy. SDL can still emit
+the resulting PCM; `--no-audio` selects dummy output while preserving the same logical mixer and
+voice-completion state. Ordinary non-movie runs keep the worker-driven implementation.
+
+S3DM version 1 did not capture or control this dependency and is **incompatible** with version 2.
+There is no legacy fallback: the reader rejects version 1 before playback, and version 2 requires the
+frame-driven-audio synchronization bit. Record a new movie instead of editing an old header, because
+an old recording's host-timed audio history cannot be reconstructed from its input stream.
+
 The reader gathers all records for a frame before executing it. Thus a startup seed may precede the
 first input record, while a reset caused during a frame may follow that frame's input record. A
 missing seed, an unused recorded seed, duplicate input, missing input, out-of-order records, unknown
@@ -110,7 +128,7 @@ behavior. Save timestamps and other files created during replay affect only the 
 copy. No original-game determinism or original audiovisual equivalence is inferred from a portable
 replay passing.
 
-## S3DM version 1 binary format
+## S3DM version 2 binary format
 
 All integer fields are explicitly little-endian. Strings and embedded data are not aligned or
 padded. The reader consumes the header and records sequentially; it needs only one record of
@@ -120,7 +138,7 @@ lookahead and never needs a table of contents or a final file-size patch.
 
 ```text
 char    magic[4]                 = "S3DM" (53 33 44 4d)
-u16le   version                  = 1
+u16le   version                  = 2
 u16le   headerFlags              = 0
 u8      startMode                = 0 boot, 1 new game, 2 save
 u8      startSlot                = 0, or 1..3 for save mode
@@ -137,10 +155,11 @@ u32le   embeddedFileCount
 EmbeddedFile embeddedFiles[embeddedFileCount]
 ```
 
-Synchronization flag bits are bit 0 for English 32-byte SPK paths, bit 1 for host trigonometry, and
-bit 2 for reversed WAR audio nibble order. Other bits are rejected in version 1. The build
-identifier is UTF-8-compatible text, at most 4096 bytes; CMake uses `SOFT3D_BUILD_ID` when supplied,
-otherwise the configure-time `git describe --always --dirty` result or `unknown`.
+Synchronization flag bits are bit 0 for English 32-byte SPK paths, bit 1 for host trigonometry, bit
+2 for reversed WAR audio nibble order, and bit 3 for frame-driven logical audio. Bit 3 is mandatory
+in version 2; other bits are rejected. The build identifier is UTF-8-compatible text, at most 4096
+bytes; CMake uses `SOFT3D_BUILD_ID` when supplied, otherwise the configure-time
+`git describe --always --dirty` result or `unknown`.
 
 Each embedded file is:
 
@@ -151,7 +170,7 @@ u64le   byteCount
 u8      bytes[byteCount]
 ```
 
-Version 1 accepts only `config.sdt`, `slotN.sav`, and `spt/slotN.sav` for N=1..3. This allowlist
+Version 2 accepts only `config.sdt`, `slotN.sav`, and `spt/slotN.sav` for N=1..3. This allowlist
 prevents traversal and unrelated host-file replacement. `config.sdt` is required. There can be at
 most seven files, each at most 64 MiB and totaling at most 128 MiB. The recorder writes the current
 1,252-byte configuration serialization rather than trusting a concurrently changing source file.
@@ -229,13 +248,14 @@ compares an uninstrumented baseline with a traced recording to guard against sim
 
 The binary codec is SDL-independent in `Reversed_Game/src/app/Movie.*`. SDL orchestration and host
 controls live in `Application.*` and `main.cpp`; text output lives in `Trace.*`. The narrow engine
-additions are input snapshots, an optional seed source, an optional limiter bypass, and a
-null-by-default `TraceSink`. Script and manager instrumentation emits only when that sink is
-installed.
+additions are input snapshots, an optional seed source, an optional limiter bypass, a
+null-by-default `TraceSink`, and the opt-in frame-driven audio policy. Script and manager
+instrumentation emits only when that sink is installed.
 
 `seven_days_movie` checks the binary contract, malformed/truncated streams, SHA-256, input state,
 real new-game and save-anchored replay, and baseline/record/replay fingerprints over presented
-pixels, scene/player state, input, positions, and RNG state. `seven_days_movie_smoke` exercises the
-actual executable's record/replay/termination path and verifies persistence isolation. The existing
-input suite also checks that disabling the limiter suppresses clock sleeps and that re-enabling it
-restores the original timing calculation.
+pixels, scene/player state, input, positions, and RNG state. It also rejects version 1 and a version
+2 header without frame-driven audio. `seven_days_movie_smoke` exercises the executable's
+record/replay/termination path, persistence isolation, and an SDL-audio recording replayed with
+dummy output. The audio suite checks exact frame-paced sample totals, completion, and pause/resume;
+the input suite checks limiter bypass and re-enablement.

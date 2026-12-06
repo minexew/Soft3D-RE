@@ -3,6 +3,7 @@
 #include "game/GameSI.hpp"
 #include "game/GameUiController.hpp"
 #include "game/Scene.hpp"
+#include "platform/dummy/DummyAudioBackend.hpp"
 #include "platform/sdl/SdlAudioBackend.hpp"
 #include "platform/sdl/SdlClock.hpp"
 #include "platform/sdl/SdlInput.hpp"
@@ -240,7 +241,10 @@ int Application::Run()
     std::cout << "Renderer: " << engine->GetVideo().GetBackendName() << '\n'
               << "Framebuffer: " << frameWidth << 'x' << frameHeight << " (CPU), display: "
               << display << ", audio: "
-              << (engine->GetAudioManager().IsRunning() ? "16 kHz mono" : "disabled") << '\n';
+              << (engine->GetAudioManager().IsRunning()
+                      ? config.enableAudio ? "16 kHz mono" : "disabled (frame-driven logical audio)"
+                      : "disabled")
+              << '\n';
 
     bool running = true;
     bool suspended = false;
@@ -365,8 +369,12 @@ bool Application::InitializeVideo()
     auto* sdlVideo = videoBackend.get();
     engineConfig.videoBackend = std::move(videoBackend);
     engineConfig.vibrationBackend = std::make_unique<soft3d::platform::SdlVibrationBackend>();
+    const bool movieActive = !config.recordMovie.empty() || !config.playMovie.empty();
+    engineConfig.frameDrivenAudio = movieActive;
     if (config.enableAudio) {
         engineConfig.audioBackend = std::make_unique<soft3d::platform::SdlAudioBackend>();
+    } else if (movieActive) {
+        engineConfig.audioBackend = std::make_unique<soft3d::platform::DummyAudioBackend>();
     }
     engine = std::make_unique<soft3d::GameEngine>(std::move(engineConfig));
     engine->SetTraceSink(traceLog.get());

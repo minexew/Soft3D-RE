@@ -77,7 +77,7 @@ use static ARM comparison and portable traces first.
 identifies its last successful and first divergent script/scene/player/enemy operations. Resolved
 blockers must retain their regressions rather than being recreated.
 
-**Status: complete.** The SDL application implements reconstruction-only S3DM version 1 movies from
+**Status: complete.** The SDL application implements reconstruction-only S3DM version 2 movies from
 boot, new game, or a save. The stream embeds config/all save slots and sidecars, the resource size
 and SHA-256, build/sync identity, the initial RNG state, exact pre-frame 49-byte input snapshots, and
 seed records at both native clock-seeded reset sites. Recording is unbuffered and writes input before
@@ -95,6 +95,12 @@ script task/command/ordinal, unit add/remove, and dynamic coverage totals. See t
 - Native RNG evidence is `MyGameUnitMgr_ResetRandomSeed` `0x00043e38`, called by `Scene_LoadDay`
   `0x0002c3e0` and `GameEngine_LoadSaveSlot` `0x0007143c`; the LCG at `Random_Next` `0x0009a29c`
   already matched. Existing Ghidra names/comments were read and required no correction.
+- A supplied QTE replay exposed host-timed SDL audio as an additional RNG dependency. Native QTE
+  uses `Random_Next` without reseeding; the replay-only seed request came from a divergent restart.
+  Version 2 therefore requires frame-driven logical audio, including under dummy/no-output mode,
+  and rejects version 1 rather than guessing its unavailable audio timing history. Focused audio,
+  movie, and mixed SDL/dummy-output replay tests passed; the follow-up default and ASan/UBSan suites
+  each passed 46/46.
 - `seven_days_movie` proves binary validation, crash-tail handling, new-game baseline/record/replay
   equality, save-anchored replay, and trace events. `seven_days_movie_smoke` proves actual CLI
   record/replay, clean termination/manual takeover, and host-save isolation. The fresh phase-gate

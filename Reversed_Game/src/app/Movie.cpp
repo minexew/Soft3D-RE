@@ -20,7 +20,7 @@ namespace {
 constexpr uint8_t recordInput = 1;
 constexpr uint8_t recordSeed = 2;
 constexpr uint8_t recordEnd = 0xff;
-constexpr uint32_t knownSyncFlags = 7;
+constexpr uint32_t knownSyncFlags = 15;
 constexpr std::size_t maximumEmbeddedFiles = 7;
 constexpr uint64_t maximumEmbeddedFileSize = 64 * 1024 * 1024;
 constexpr uint64_t maximumEmbeddedTotalSize = 128 * 1024 * 1024;
@@ -95,6 +95,9 @@ void ValidateHeader(const MovieHeader& header, const std::filesystem::path& path
     }
     if ((header.syncFlags & ~knownSyncFlags) != 0) {
         Fail(path, "unknown synchronization flags");
+    }
+    if ((header.syncFlags & movieFrameDrivenAudioFlag) == 0) {
+        Fail(path, "version 2 requires frame-driven logical audio");
     }
     if (header.buildIdentifier.size() > 4096) {
         Fail(path, "build identifier is too long");
@@ -266,6 +269,7 @@ uint32_t GetMovieSyncFlags()
 #ifdef SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER
     flags |= 4;
 #endif
+    flags |= movieFrameDrivenAudioFlag;
     return flags;
 }
 
@@ -449,7 +453,8 @@ MovieReader::MovieReader(const std::filesystem::path& moviePath, const ResourceI
         }
         const uint16_t version = ReadLe16(file, path);
         if (version != movieFormatVersion) {
-            Fail(path, "unsupported movie version " + std::to_string(version));
+            Fail(path, "unsupported movie version " + std::to_string(version) +
+                       "; version 2 requires frame-driven logical audio");
         }
         if (ReadLe16(file, path) != 0) {
             Fail(path, "unsupported header flags");

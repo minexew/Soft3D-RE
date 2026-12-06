@@ -9,8 +9,9 @@
 
 namespace soft3d {
 
-AudioManager::AudioManager(s3dResManager* resources, std::unique_ptr<AudioBackend> backend)
-    : device(std::move(backend))
+AudioManager::AudioManager(s3dResManager* resources, std::unique_ptr<AudioBackend> backend,
+                           bool frameDriven)
+    : device(std::move(backend), frameDriven)
     , resourceManager(resources)
 {
     device.SetMasterVolume(255);

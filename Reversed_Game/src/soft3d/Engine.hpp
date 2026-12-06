@@ -28,6 +28,7 @@ struct EngineConfig {
     std::unique_ptr<VideoBackend> videoBackend;
     std::unique_ptr<AudioBackend> audioBackend;
     std::unique_ptr<platform::VibrationBackend> vibrationBackend;
+    bool frameDrivenAudio = false;
 };
 
 class Engine : public s3dBase {

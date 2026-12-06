@@ -16,7 +16,8 @@ class SoundInstance;
 
 class AudioManager {
 public:
-    AudioManager(s3dResManager* resources, std::unique_ptr<AudioBackend> backend);
+    AudioManager(s3dResManager* resources, std::unique_ptr<AudioBackend> backend,
+                 bool frameDriven = false);
     ~AudioManager();
 
     AudioManager(const AudioManager&) = delete;

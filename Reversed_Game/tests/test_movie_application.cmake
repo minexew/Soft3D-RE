@@ -9,7 +9,7 @@ set(TRACE "${WORK_DIR}/capture.trace")
 set(REPLAY_FILES "${WORK_DIR}/replay-files")
 
 execute_process(
-    COMMAND "${SEVEN_DAYS}" --new-game --frames 8 --renderer software --no-audio
+    COMMAND "${SEVEN_DAYS}" --new-game --frames 8 --renderer software
         --orientation landscape --resources "${RESOURCE_ARCHIVE}"
         --record "${MOVIE}" --trace "${TRACE}"
     WORKING_DIRECTORY "${WORK_DIR}/host"

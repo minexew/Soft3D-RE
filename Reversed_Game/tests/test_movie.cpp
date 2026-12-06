@@ -4,6 +4,7 @@
 #include "game/GameSI.hpp"
 #include "game/GameUiController.hpp"
 #include "game/Scene.hpp"
+#include "platform/dummy/DummyAudioBackend.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/GameUIDlg.hpp"
 
@@ -117,7 +118,19 @@ void TestFormatAndInput(const TemporaryDirectory& temporary, const ResourceIdent
     }
     const std::vector<uint8_t> bytes = ReadFile(moviePath);
     CHECK(std::equal(bytes.begin(), bytes.begin() + 4, std::array<uint8_t, 4>{'S', '3', 'D', 'M'}.begin()));
-    CHECK(bytes[4] == 1 && bytes[5] == 0);
+    CHECK(bytes[4] == 2 && bytes[5] == 0);
+    std::vector<uint8_t> legacy = bytes;
+    legacy[4] = 1;
+    const std::filesystem::path legacyPath = temporary.path / "legacy-v1.s3m";
+    WriteFile(legacyPath, legacy);
+    ExpectFailure([&] {
+        MovieReader incompatible(legacyPath, resource, app::GetMovieSyncFlags(), "format-test");
+    });
+    MovieHeader withoutFrameAudio = MakeHeader(resource);
+    withoutFrameAudio.syncFlags &= ~8U;
+    ExpectFailure([&] {
+        MovieWriter incompatible(temporary.path / "without-frame-audio.s3m", withoutFrameAudio);
+    });
 
     MovieReader reader(moviePath, resource, app::GetMovieSyncFlags(), "format-test");
     CHECK(reader.GetWarnings().empty());
@@ -309,6 +322,8 @@ struct GameFixture {
         auto backend = std::make_unique<soft3d::platform::DummyVideoBackend>();
         video = backend.get();
         config.videoBackend = std::move(backend);
+        config.audioBackend = std::make_unique<soft3d::platform::DummyAudioBackend>();
+        config.frameDrivenAudio = true;
         return config;
     }
 

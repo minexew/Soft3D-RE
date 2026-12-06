@@ -5,8 +5,9 @@
 
 namespace soft3d {
 
-s3dAudioDevice::s3dAudioDevice(std::unique_ptr<AudioBackend> audioBackend)
-    : backend(std::move(audioBackend))
+s3dAudioDevice::s3dAudioDevice(std::unique_ptr<AudioBackend> audioBackend, bool useFrameDriven)
+    : frameDriven(useFrameDriven)
+    , backend(std::move(audioBackend))
 {
     finished.fill(1);
     if (backend != nullptr) {
@@ -24,6 +25,9 @@ bool s3dAudioDevice::Start()
     if (worker.joinable()) {
         return streamOpen;
     }
+    if (streamOpen) {
+        return true;
+    }
     if (backend == nullptr) {
         return false;
     }
@@ -33,7 +37,9 @@ bool s3dAudioDevice::Start()
     command = 0;
     active = true;
     streamOpen = true;
-    worker = std::thread(&s3dAudioDevice::Run, this);
+    if (!frameDriven) {
+        worker = std::thread(&s3dAudioDevice::Run, this);
+    }
     return true;
 }
 
@@ -56,37 +62,61 @@ void s3dAudioDevice::Stop()
 
 void s3dAudioDevice::Pause()
 {
-    if (active.exchange(false)) {
-        {
-            std::lock_guard<std::mutex> lock(commandMutex);
-            command = 1;
-        }
-        commandChanged.notify_all();
+    if (!active.exchange(false)) {
+        return;
     }
+    if (frameDriven) {
+        if (streamOpen.exchange(false) && backend != nullptr) {
+            backend->Stop();
+        }
+        return;
+    }
+    {
+        std::lock_guard<std::mutex> lock(commandMutex);
+        command = 1;
+    }
+    commandChanged.notify_all();
 }
 
 void s3dAudioDevice::Resume()
 {
-    if (!active.exchange(true)) {
-        {
-            std::lock_guard<std::mutex> lock(commandMutex);
-            command = 0;
-        }
-        commandChanged.notify_all();
+    if (active.exchange(true)) {
+        return;
     }
+    if (frameDriven) {
+        streamOpen = backend != nullptr && backend->Start(sampleRate, 1);
+        return;
+    }
+    {
+        std::lock_guard<std::mutex> lock(commandMutex);
+        command = 0;
+    }
+    commandChanged.notify_all();
 }
 
 void s3dAudioDevice::Update()
 {
-    std::lock_guard<std::mutex> lock(stateMutex);
-    if (streamError != 0 && recoveryCountdown > 0) {
-        --recoveryCountdown;
-        if (recoveryCountdown == 0) {
-            Resume();
+    {
+        std::lock_guard<std::mutex> lock(stateMutex);
+        if (streamError != 0 && recoveryCountdown > 0) {
+            --recoveryCountdown;
+            if (recoveryCountdown == 0) {
+                Resume();
+            }
+            if (recoveryCountdown == 45) {
+                Pause();
+            }
         }
-        if (recoveryCountdown == 45) {
-            Pause();
-        }
+    }
+    if (!frameDriven || !active) {
+        return;
+    }
+
+    ++frameDrivenFrames;
+    const uint64_t targetSamples = frameDrivenFrames * sampleRate / frameDrivenFps;
+    while (frameDrivenSamples < targetSamples) {
+        SubmitBlock();
+        frameDrivenSamples += mixSampleCount;
     }
 }
 

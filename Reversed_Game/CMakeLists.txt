@@ -622,7 +622,7 @@ if(BUILD_TESTING)
                 -DRESOURCE_ARCHIVE=${SOFT3D_TEST_APPLICATION_ARCHIVE}
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_movie_application.cmake")
         set_tests_properties(seven_days_movie_smoke PROPERTIES
-            ENVIRONMENT "SDL_VIDEODRIVER=dummy")
+            ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy")
     endif()
 
     get_property(SOFT3D_TESTS DIRECTORY PROPERTY TESTS)

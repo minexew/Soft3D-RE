@@ -238,6 +238,33 @@ bool WaitFor(const std::function<bool()>& predicate)
     return predicate();
 }
 
+void TestFrameDrivenBackend()
+{
+    auto backend = std::make_unique<soft3d::platform::DummyAudioBackend>();
+    auto* dummy = backend.get();
+    soft3d::s3dAudioDevice device(std::move(backend), true);
+    std::array<int16_t, 1000> pcm{};
+    pcm.fill(123);
+    device.SetMasterVolume(255);
+    device.StartVoice(pcm.data(), pcm.size(), 0, 255, false);
+    CHECK(dummy->GetSubmittedSampleCount() == 0);
+    CHECK(!device.IsVoiceFinished(0));
+
+    device.Update();
+    CHECK(dummy->GetSubmittedSampleCount() == 1200);
+    CHECK(device.IsVoiceFinished(0));
+    device.Pause();
+    CHECK(dummy->GetStopCount() == 1);
+    device.Update();
+    CHECK(dummy->GetSubmittedSampleCount() == 1200);
+    device.Resume();
+    CHECK(dummy->GetStartCount() == 2);
+    device.Update();
+    CHECK(dummy->GetSubmittedSampleCount() == 2000);
+    device.Update();
+    CHECK(dummy->GetSubmittedSampleCount() == 3200);
+}
+
 void TestThreadedBackendLifecycle()
 {
     auto backend = std::make_unique<soft3d::platform::DummyAudioBackend>();
@@ -291,6 +318,7 @@ int main()
         TestFixedPointDistance();
         TestManagerWithRealAudio();
         TestPositionalSoundWithRealAudio();
+        TestFrameDrivenBackend();
         TestThreadedBackendLifecycle();
         TestBackendStartFailure();
     } catch (const std::exception& error) {

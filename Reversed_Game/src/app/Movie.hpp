@@ -14,7 +14,8 @@
 
 namespace app {
 
-constexpr uint16_t movieFormatVersion = 1;
+constexpr uint16_t movieFormatVersion = 2;
+constexpr uint32_t movieFrameDrivenAudioFlag = 8;
 
 enum class MovieStartMode : uint8_t {
     Boot = 0,

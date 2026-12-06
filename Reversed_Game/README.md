@@ -191,7 +191,10 @@ isolated persistence directory, which is retained after completion or F8 takeove
 not overwrite normal player files. `--replay-directory` selects an explicit empty location.
 The format and trace grammar are documented in `../Reverse_Docs/engine/replay_diagnostics.md`.
 This invented **S3DM** format is specific to the reconstruction; it is neither an original Soft3D
-resource format nor Scream Tracker audio.
+resource format nor Scream Tracker audio. Current movies use version 2 with frame-driven logical
+audio. Version 1 is rejected because its wall-clock audio timing can change RNG-dependent behavior;
+record a new movie instead. `--no-audio` silences output without disabling logical audio in movie
+mode.
 
 ### Controls
 

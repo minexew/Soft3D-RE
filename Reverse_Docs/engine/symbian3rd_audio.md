@@ -402,10 +402,17 @@ conversion only. Pause/resume closes and recreates the SDL stream, matching the 
 semantics rather than resetting voices. A null backend leaves the manager and manually driven
 `MixBlock` usable for tests and silent builds.
 
+S3DM version 2 movie recording/replay selects a separate frame-driven device policy. No worker is
+created; each active engine update synchronously mixes 400-sample blocks to the cumulative target
+`frames * 16000 / 17`. This prevents host audio timing from changing voice completion, environment
+RNG consumption, or QTE outcomes during fast-forward. SDL output remains available, while movie
+`--no-audio` uses dummy output with identical logical audio state. Ordinary runs retain the worker.
+See `replay_diagnostics.md`; version 1 movies are incompatible because they lack this policy.
+
 `tests/test_audio.cpp` checks exact direct and shift arithmetic, negative rounding, saturation,
 looping and completion, mode reset, voice allocation, real `7DaysPiano03.sau` and
 `ui_selectitem.sau` playback, the one-byte/final-word decoder boundary, fade quantization,
-global-volume gating, fixed-point distances, positional muting, threaded pause/resume, and backend
-start failure. The audio suite also passes under AddressSanitizer and UndefinedBehaviorSanitizer.
+global-volume gating, fixed-point distances, positional muting, threaded pause/resume, frame-driven
+sample counts/completion/pause/resume, and backend start failure. The audio suite also passes under AddressSanitizer and UndefinedBehaviorSanitizer.
 CTest runs the SDL app with dummy video and audio drivers so the actual SDL stream lifecycle is
 exercised headlessly.
