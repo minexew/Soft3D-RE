@@ -309,6 +309,14 @@ applicable.
 **Exit:** all seven classes have per-override evidence and encounter tests, with no inherited
 generic substitute.
 
+**Status:** P13 is complete at scoped class/override granularity. Nine native-backed corrections cover
+FatMaid chase/projectiles, Day3 idle/damage/QTE/death, and Day5 saw animation/pickup/query state. Every
+native vtable difference through `0xc4` is classified; the Day5 false `SetAnimation` duplicate was the
+missing indexed override. Real resource identities, directed encounters, all shipped episodes and daily
+save continuations pass in the default and ASan/UBSan suites (46/46 each); Python suites pass 6/6 SOJ
+and 8/8 S3DTEX. No original-emulator encounter differential or new human issue closure is claimed.
+Detailed addresses, safety boundaries, sweeps and saved Ghidra readback are in `portable_parity_ledger.md`.
+
 ### Worm, Ghost, Lamper, and Weed
 
 Audit `SpecialEnemies.*`: random Worm colour/scale/speed and jump/landing/death, Ghost

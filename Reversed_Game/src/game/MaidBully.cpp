@@ -200,7 +200,7 @@ void FatMaid::UpdateChase()
     if (ReceivePlayerAttack()) {
         return;
     }
-    if (stopped != 0 || stayBoxAttached != 0) {
+    if (stopped != 0) {
         StopMotion();
         return;
     }
@@ -340,7 +340,7 @@ void FatMaid::UpdateProjectile()
         for (int bucket : {0, 2}) {
             for (soft3d::GameUnit* unit = manager->GetFirstUnit(bucket); unit != nullptr;
                  unit = unit->GetNextUnit()) {
-                if (unit != this && unit->QueryBounds(bounds) != nullptr) {
+                if ((bucket != 0 || unit != this) && unit->QueryBounds(bounds) != nullptr) {
                     PlaySound(projectileSound, false);
                     FinishProjectile();
                     return;
@@ -532,6 +532,10 @@ void BullyDay3::UpdateIdle()
         --stateTime;
         return;
     }
+    if (encounterMode != 0 && SelectAttack() > 0) {
+        BeginAttack();
+        return;
+    }
     const int32_t rushThreshold = encounterMode == 0 ? 6500 : 3000;
     const int32_t attackThreshold = encounterMode == 0 ? 4500 : 0;
     const int32_t chaseThreshold = encounterMode == 0 ? 1000 : 0;
@@ -606,7 +610,7 @@ bool BullyDay3::TestAttackHit()
 
 void BullyDay3::BeginQte(bool unlocked)
 {
-    SetAnimation(extraAnimations[6], 1, false);
+    SetAnimation(extraAnimations[5], 1, false);
     velocity = {};
     if (player == nullptr) {
         return;
@@ -672,7 +676,7 @@ bool BullyDay3::ReceivePlayerAttack()
     physicsFlags &= ~soft3d::PhysicUseMoveSlide;
     auto* manager = static_cast<MyGameUnitMgr*>(unitManager);
     const int32_t random = manager != nullptr ? static_cast<int32_t>(manager->NextRandom()) : 0;
-    if (random % 1000 < knockbackChance) {
+    if (random % 1000 > knockbackChance) {
         state = EnemyHurt;
         SetAnimationByIndex(4, 1, false);
     } else {
@@ -692,9 +696,6 @@ bool BullyDay3::ReceivePlayerAttack()
 
 void BullyDay3::Die()
 {
-    if (state == EnemyDying || IsRemoved()) {
-        return;
-    }
     if (player != nullptr) {
         player->NotifyEnemyKilled();
     }
@@ -703,7 +704,7 @@ void BullyDay3::Die()
         GetObject(0)->SetRenderMode(soft3d::ObjectRenderMode::SecondaryStreams);
     }
     stateTime = 0;
-    animation = nullptr;
+    collisionEnabled = false;
     state = EnemyDead;
 }
 
@@ -1077,6 +1078,14 @@ void BullyDay5::SetAnimation(const soft3d::Animation* resource, int32_t directio
     Enemy::SetAnimation(resource, direction, loop);
 }
 
+void BullyDay5::SetAnimationByIndex(int32_t index, int32_t direction, bool loop)
+{
+    Enemy::SetAnimationByIndex(index, direction, loop);
+    if (sawState == 2) {
+        saw->SetAnimationByIndex(index, direction, loop);
+    }
+}
+
 void BullyDay5::FacePlayer()
 {
     if (player != nullptr) {
@@ -1376,6 +1385,9 @@ void BullyDay5::UpdateChargeAttack()
 
 void BullyDay5::UpdatePickup()
 {
+    if (ReceivePlayerAttack()) {
+        return;
+    }
     if (sawState == 0) {
         PlaySound(extraSounds[7], false);
         SetAnimation(extraAnimations[3], 1, false);
@@ -1444,6 +1456,7 @@ void BullyDay5::UpdateThrownSaw()
         }
         if (unitManager != nullptr) {
             const auto& hits = static_cast<MyGameUnitMgr*>(unitManager)->QueryBounds(next, -1, this);
+            unitQueryResult = hits;
             if (hits.count > 0) {
                 PlaySound(extraSounds[4], false);
                 EndThrow(true);

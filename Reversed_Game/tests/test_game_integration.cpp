@@ -1,6 +1,7 @@
 #include "TestTemporaryDirectory.hpp"
 #include "game/GameSI.hpp"
 #include "game/GameUiController.hpp"
+#include "game/MaidBully.hpp"
 #include "game/Scene.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/GameUIDlg.hpp"
@@ -510,11 +511,129 @@ void TestDailySaveContinuations()
     CHECK(!fixture.engine.IsInGame());
 }
 
+bool HasMaidBullyClass(game::MyGameUnitMgr& manager, int type)
+{
+    for (soft3d::GameUnit* unit = manager.GetFirstUnit(0); unit != nullptr;
+         unit = unit->GetNextUnit()) {
+        auto* enemy = dynamic_cast<game::Enemy*>(unit);
+        if (enemy == nullptr || enemy->GetEnemyType() != type) continue;
+        switch (type) {
+        case 0: if (dynamic_cast<game::Maid*>(enemy) != nullptr) return true; break;
+        case 1: if (dynamic_cast<game::Bully*>(enemy) != nullptr) return true; break;
+        case 2: if (dynamic_cast<game::BullyDay3*>(enemy) != nullptr) return true; break;
+        case 6: if (dynamic_cast<game::FatMaid*>(enemy) != nullptr) return true; break;
+        case 7: if (dynamic_cast<game::Maid2*>(enemy) != nullptr) return true; break;
+        case 9: if (dynamic_cast<game::Maid3*>(enemy) != nullptr) return true; break;
+        case 13: if (dynamic_cast<game::BullyDay5*>(enemy) != nullptr) return true; break;
+        default: break;
+        }
+    }
+    return false;
+}
+
+const soft3d::ScriptCommand* FindShippedSpawn(const soft3d::ScriptCommand& command, int type)
+{
+    if (command.GetId() == 180 && command.GetArgumentCount() > 1 &&
+        command.GetArgument(1).GetInt() == type) {
+        return &command;
+    }
+    for (const auto* child : command.GetBody()) {
+        if (const auto* found = FindShippedSpawn(*child, type)) return found;
+    }
+    for (const auto* child : command.GetConditions()) {
+        if (const auto* found = FindShippedSpawn(*child, type)) return found;
+    }
+    return nullptr;
+}
+
+bool ExecuteShippedSpawn(GameFixture& fixture, int type)
+{
+    auto& script = fixture.engine.GetScriptEngine();
+    for (std::size_t index = 0; index < script.GetFunctionCount(); ++index) {
+        const auto& function = script.GetFunction(index);
+        const soft3d::ScriptCommand* command = nullptr;
+        for (const auto* candidate : function.GetEntryCommands()) {
+            if (command == nullptr) command = FindShippedSpawn(*candidate, type);
+        }
+        for (const auto* candidate : function.GetCommands()) {
+            if (command == nullptr) command = FindShippedSpawn(*candidate, type);
+        }
+        if (command == nullptr) continue;
+        std::vector<Argument> arguments;
+        for (uint32_t argumentIndex = 0; argumentIndex < command->GetArgumentCount(); ++argumentIndex) {
+            const auto& value = command->GetArgument(argumentIndex);
+            switch (value.GetType()) {
+            case soft3d::ScriptValueType::Short: arguments.push_back(Argument::Short(value.GetShort())); break;
+            case soft3d::ScriptValueType::Int: arguments.push_back(Argument::Int(value.GetInt())); break;
+            case soft3d::ScriptValueType::Fixed: arguments.push_back(Argument::Fixed(value.GetFixed())); break;
+            default: return false;
+            }
+        }
+        fixture.Execute(180, arguments);
+        return true;
+    }
+    return false;
+}
+
+void TestMaidBullyShippedEncounters()
+{
+    struct Encounter {
+        int day;
+        int map;
+        int episode;
+        std::vector<int> types;
+    };
+    const std::array<Encounter, 6> encounters{{
+        {2, 1002, 1002, {1}},
+        {2, 1007, 1007, {0}},
+        {3, 3008, 3008, {2}},
+        {4, 1031, 1031, {6, 7}},
+        {5, 1053, 1053, {9}},
+        {5, 3051, 3051, {13}},
+    }};
+    for (std::size_t index = 0; index < encounters.size(); ++index) {
+        const Encounter& encounter = encounters[index];
+        TemporaryDirectory temporary("maidbully-" + std::to_string(index));
+        GameFixture fixture(temporary.path);
+        std::string phase = "load day";
+        try {
+            fixture.engine.SetInGame(true);
+            CHECK(fixture.scene->LoadDay(encounter.day) == soft3d::S3D_OK);
+            fixture.RunFrames(56);
+            phase = "load episode";
+            fixture.scene->LoadNextLevel(encounter.map, encounter.episode);
+            fixture.RunFrames(120);
+            phase = "spawn";
+            for (int type : encounter.types) {
+                if (!HasMaidBullyClass(*fixture.scene->GetUnitManager(), type)) {
+                    CHECK(ExecuteShippedSpawn(fixture, type));
+                    fixture.RunFrames(2);
+                }
+                CHECK(HasMaidBullyClass(*fixture.scene->GetUnitManager(), type));
+            }
+            phase = "save";
+            CHECK(fixture.scene->SaveSaveSlot(1));
+            phase = "load save";
+            CHECK(fixture.engine.LoadSaveSlot(1));
+            phase = "post-load frames";
+            fixture.RunFrames(40);
+            for (int type : encounter.types) {
+                CHECK(HasMaidBullyClass(*fixture.scene->GetUnitManager(), type));
+            }
+        } catch (const std::exception& error) {
+            throw std::runtime_error("Maid/Bully day " + std::to_string(encounter.day) +
+                " episode " + std::to_string(encounter.episode) + " during " + phase + ": " +
+                error.what());
+        }
+    }
+}
+
 } // namespace
 
 int main()
 {
     try {
+        TestMaidBullyShippedEncounters();
         GameFixture fixture;
         auto* archive = fixture.engine.GetResourceManager().GetFilePak();
         const std::vector<std::string> names = ShippedScripts(*archive);
@@ -534,7 +653,8 @@ int main()
         TestShippedEpisodeExecution(names);
         TestDailySaveContinuations();
         std::cout << "game integration tests passed: 217 scripts, 152 maps, 19251 host calls, "
-                     "218 callbacks, 7 daily save continuations, final new-game/exit cycle\n";
+                     "218 callbacks, 7 daily save continuations, 6 Maid/Bully encounter continuations, "
+                     "final new-game/exit cycle\n";
         return 0;
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

@@ -9,6 +9,7 @@
 #include "game/SpecialEnemies.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/Animation.hpp"
+#include "soft3d/AudioData.hpp"
 #include "soft3d/GameUIDlg.hpp"
 
 #include <algorithm>
@@ -232,6 +233,8 @@ public:
     void ForceVisible(bool value) { this->playerVisible = value ? 1 : 0; }
     void ForceHitCooldown(int16_t value) { this->hitCooldown = value; }
     void ForceGroundCollision(bool value) { this->groundTrace->startSolid = value; }
+    void ForceAttackCooldown(int16_t value) { this->attackCooldown = value; }
+    void ForceKnockbackChance(int32_t value) { this->knockbackChance = value; }
 };
 
 class FatMaidProbe final : public VariantProbe<game::FatMaid> {
@@ -241,6 +244,8 @@ public:
     using game::FatMaid::UpdateProjectile;
     using game::FatMaid::UpdateThrow;
     void ForceThrowCooldown(int32_t value) { throwCooldown = value; }
+    void ForceStayBoxAttached(int16_t value) { stayBoxAttached = value; }
+    void ForceProjectileState(int32_t value) { projectileState = value; }
 };
 
 class BullyDay3Probe final : public VariantProbe<game::BullyDay3> {
@@ -250,6 +255,7 @@ public:
     using game::BullyDay3::UpdateCharge;
     using game::BullyDay3::UpdateQte;
     void ForceAttackKind(int32_t value) { attackKind = value; }
+    void ForceEncounterMode(int32_t value) { encounterMode = value; }
 };
 
 class BullyDay5Probe final : public VariantProbe<game::BullyDay5> {
@@ -263,6 +269,7 @@ public:
     using game::BullyDay5::UpdateThrow;
     using game::BullyDay5::UpdateThrownSaw;
     void ForceThrowPhase(int32_t value) { throwPhase = value; }
+    void ForceSawState(int32_t value) { sawState = value; }
 };
 
 class WormProbe final : public VariantProbe<game::Worm> {
@@ -1197,12 +1204,31 @@ void TestStage10TypesAndResources()
 {
     GameFixture fixture;
     auto* manager = fixture.scene->GetUnitManager();
+    const auto& data = manager->GetData();
+    auto checkCommonResources = [&](const game::Enemy& enemy,
+                                    const std::array<int32_t, 6>& animationIds,
+                                    const std::array<int32_t, 6>& soundIds, int level) {
+        for (std::size_t index = 0; index < animationIds.size(); ++index) {
+            const auto* expected = dynamic_cast<const soft3d::Animation*>(
+                fixture.scene->GetResources()->GetResource(soft3d::ResourceAnimation, level,
+                    data.GetAnimationName(animationIds[index])));
+            CHECK(enemy.GetAnimationResource(index) == expected);
+            auto* expectedSound = dynamic_cast<soft3d::AudioData*>(
+                fixture.scene->GetResources()->GetResource(soft3d::ResourceAudio, level,
+                    data.GetSoundName(soundIds[index]), u".\\audio\\"));
+            CHECK(enemy.GetSoundResource(index) == expectedSound);
+        }
+    };
     manager->PrepareDayEnemies(2);
     for (std::size_t slot = 0; slot < 8; ++slot) {
         CHECK(dynamic_cast<game::Maid*>(manager->GetPooledEnemy(0, slot)) != nullptr);
     }
     CHECK(dynamic_cast<game::Bully*>(manager->GetPooledEnemy(1, 0)) != nullptr);
     CHECK(manager->GetPooledEnemy(1, 1) == nullptr);
+    checkCommonResources(*manager->GetPooledEnemy(0, 0), {87, 88, 89, 90, 91, 92},
+                         {0, 33, 34, 35, 36, 37}, 2);
+    checkCommonResources(*manager->GetPooledEnemy(1, 0), {93, 94, 95, 96, 97, 98},
+                         {0, 39, 40, 41, 42, 43}, 2);
 
     manager->PrepareDayEnemies(4);
     for (std::size_t slot = 0; slot < 8; ++slot) {
@@ -1216,6 +1242,19 @@ void TestStage10TypesAndResources()
         CHECK(maid2->GetObject(0) != nullptr && maid2->GetAnimationResource(5) != nullptr);
         CHECK(maid2->GetSoundResource(5) != nullptr);
     }
+    checkCommonResources(*manager->GetPooledEnemy(6, 0), {122, 123, 124, 125, 128, 129},
+                         {0, 64, 65, 66, 67, 68}, 2);
+    const auto* fat = dynamic_cast<const game::FatMaid*>(manager->GetPooledEnemy(6, 0));
+    CHECK(fat != nullptr);
+    CHECK(fat->GetThrowAnimation() == fixture.scene->GetResources()->GetResource(
+        soft3d::ResourceAnimation, 2, data.GetAnimationName(126)));
+    CHECK(fat->GetProjectileAnimation() == fixture.scene->GetResources()->GetResource(
+        soft3d::ResourceAnimation, 2, data.GetAnimationName(127)));
+    CHECK(fat->GetProjectileSound() == dynamic_cast<soft3d::AudioData*>(
+        fixture.scene->GetResources()->GetResource(
+            soft3d::ResourceAudio, 2, data.GetSoundName(69), u".\\audio\\")));
+    checkCommonResources(*manager->GetPooledEnemy(7, 0), {130, 131, 132, 133, 134, 135},
+                         {0, 71, 72, 73, 74, 75}, 2);
 
     manager->PrepareDayEnemies(5);
     for (std::size_t slot = 0; slot < 8; ++slot) {
@@ -1224,16 +1263,23 @@ void TestStage10TypesAndResources()
         CHECK(maid3->GetAnimationResource(5) != nullptr && maid3->GetSoundResource(5) != nullptr);
         CHECK(maid3->GetGunExperienceReward() == 2);
     }
+    checkCommonResources(*manager->GetPooledEnemy(9, 0), {184, 185, 186, 187, 188, 189},
+                         {0, 77, 78, 79, 80, 81}, 2);
 
     fixture.Add(800, 2, -1, 0x1000000);
     auto* day3 = dynamic_cast<game::BullyDay3*>(manager->FindEnemy(800));
     CHECK(day3 != nullptr && day3->GetQteObject() != nullptr);
+    checkCommonResources(*day3, {93, 94, 95, 96, 97, 98}, {0, 39, 40, 41, 42, 43}, 3);
     for (std::size_t index = 0; index < 11; ++index) {
-        CHECK(day3->GetExtraAnimation(index) != nullptr);
+        const auto* expected = dynamic_cast<const soft3d::Animation*>(
+            fixture.scene->GetResources()->GetResource(soft3d::ResourceAnimation, 3,
+                data.GetAnimationName(99 + index)));
+        CHECK(day3->GetExtraAnimation(index) == expected);
     }
-    CHECK(day3->GetExtraSound(0) == nullptr);
-    for (std::size_t index = 1; index < 9; ++index) {
-        CHECK(day3->GetExtraSound(index) != nullptr);
+    for (std::size_t index = 0; index < 9; ++index) {
+        auto* expected = dynamic_cast<soft3d::AudioData*>(fixture.scene->GetResources()->GetResource(
+            soft3d::ResourceAudio, 3, data.GetSoundName(119 + index), u".\\audio\\"));
+        CHECK(day3->GetExtraSound(index) == expected);
     }
 
     fixture.Add(801, 13, -1, 0x2000000);
@@ -1241,15 +1287,28 @@ void TestStage10TypesAndResources()
     CHECK(day5 != nullptr && day5->GetSaw() != nullptr);
     CHECK(day5->GetSaw()->GetObject(0) != nullptr &&
           day5->GetSaw()->GetShadowObject() != nullptr);
-    for (std::size_t index = 0; index < 4; ++index) {
-        CHECK(day5->GetExtraAnimation(index) != nullptr);
+    checkCommonResources(*day5, {213, 214, 214, 216, 217, 218},
+                         {128, 129, 130, 131, 132, 133}, 3);
+    const std::array<int32_t, 4> day5Animations{219, 220, 222, 221};
+    const std::array<int32_t, 9> day5Sounds{134, 135, 121, 122, 136, 137, 138, 139, 140};
+    for (std::size_t index = 0; index < day5Animations.size(); ++index) {
+        const auto* expected = dynamic_cast<const soft3d::Animation*>(
+            fixture.scene->GetResources()->GetResource(soft3d::ResourceAnimation, 3,
+                data.GetAnimationName(day5Animations[index])));
+        CHECK(day5->GetExtraAnimation(index) == expected);
     }
-    for (std::size_t index = 0; index < 9; ++index) {
-        CHECK(day5->GetExtraSound(index) != nullptr);
+    for (std::size_t index = 0; index < day5Sounds.size(); ++index) {
+        auto* expected = dynamic_cast<soft3d::AudioData*>(fixture.scene->GetResources()->GetResource(
+            soft3d::ResourceAudio, 3, data.GetSoundName(day5Sounds[index]), u".\\audio\\"));
+        CHECK(day5->GetExtraSound(index) == expected);
     }
-    CHECK(day5->GetSaw()->GetAnimationResource(3) == nullptr);
-    for (std::size_t index = 0; index < 11; ++index) {
-        if (index != 3) CHECK(day5->GetSaw()->GetAnimationResource(index) != nullptr);
+    const std::array<int32_t, 11> sawAnimations{223, 224, 224, 225, 226, 227,
+                                                228, 229, 230, 231, 232};
+    for (std::size_t index = 0; index < sawAnimations.size(); ++index) {
+        const auto* expected = dynamic_cast<const soft3d::Animation*>(
+            fixture.scene->GetResources()->GetResource(soft3d::ResourceAnimation, 3,
+                data.GetAnimationName(sawAnimations[index])));
+        CHECK(day5->GetSaw()->GetAnimationResource(index) == expected);
     }
     CHECK(day5->GetGunExperienceReward() == 30);
 }
@@ -1338,6 +1397,26 @@ void TestFatMaidProjectile()
     enemy.PostUpdate();
     enemy.UpdateProjectile();
     CHECK(enemy.GetProjectileState() == 0);
+
+    enemy.ForceState(game::EnemyChase);
+    enemy.ForceThrowCooldown(1);
+    enemy.ForceStayBoxAttached(1);
+    enemy.UpdateChase();
+    CHECK(enemy.GetState() == game::EnemyChase && enemy.GetThrowCooldown() == 0);
+    enemy.ForceStayBoxAttached(0);
+
+    player->SetPosition({0x4000000, 0, 0});
+    player->SetCollisionBounds(soft3d::Translate(player->GetLocalBounds(), player->GetPosition()));
+    enemy.SetCollisionBounds({{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}});
+    enemy.ForceProjectileState(1);
+    manager->AddUnit(&enemy, 0);
+    enemy.UpdateProjectile();
+    CHECK(enemy.GetProjectileState() == 1);
+    manager->RemoveUnit(&enemy, 0, false);
+    manager->AddUnit(&enemy, 2);
+    enemy.UpdateProjectile();
+    CHECK(enemy.GetProjectileState() == 2);
+    manager->RemoveUnit(&enemy, 2, false);
 }
 
 void CompleteVariantQte(GameFixture& fixture, bool success)
@@ -1413,6 +1492,7 @@ void TestBullyDay3Encounter()
         CHECK(enemy.ReceivePlayerAttack());
     }
     CHECK(enemy.GetHealth() == 100 && enemy.GetState() == 7 && enemy.GetQtePhase() == 0);
+    CHECK(enemy.GetAnimation() == enemy.GetExtraAnimation(5));
     CHECK(player->AreAttacksDisabled());
     enemy.ForceFinished(true);
     enemy.UpdateQte();
@@ -1454,12 +1534,16 @@ void TestBullyDay3Encounter()
     enemy.UpdateQte();
     for (int index = 0; index < 8; ++index) enemy.UpdateQte();
     CHECK(enemy.GetState() == game::EnemyDead && player->GetKillCount() == 1);
+    CHECK(!enemy.IsCollisionEnabled() && enemy.GetAnimation() == enemy.GetExtraAnimation(5));
+    enemy.Die();
+    CHECK(player->GetKillCount() == 2 && enemy.GetAnimation() == enemy.GetExtraAnimation(5));
 
     GameFixture failureFixture;
     auto* failureManager = failureFixture.scene->GetUnitManager();
     BullyDay3Probe failure(failureManager->GetContext(), failureManager->GetData());
     PrepareVariant(failureFixture, failure);
     failure.BeginQte(false);
+    CHECK(failure.GetAnimation() == failure.GetExtraAnimation(5));
     failure.ForceFinished(true);
     failure.UpdateQte();
     failure.SetCollisionBounds({{-0x10000, -0x10000, -0x10000}, {0x10000, 0x10000, 0x10000}});
@@ -1478,6 +1562,37 @@ void TestBullyDay3Encounter()
     for (int index = 0; index < 8; ++index) failure.UpdateQte();
     CHECK(failure.GetState() == game::EnemyIdle && failure.GetHealth() == 150);
     CHECK(failure.GetQteOutcome() == 0);
+
+    auto* failurePlayer = failureFixture.scene->GetPlayer();
+    failurePlayer->PrepareWeapon(failureManager->GetData(), 1);
+    failurePlayer->SetWeapon(1);
+    failurePlayer->ChangeState(game::PlayerAttackA2);
+    failurePlayer->Update();
+    failure.SetPosition(failurePlayer->GetPosition());
+    failure.SetCollisionBounds({{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}});
+    failure.ForceKnockbackChance(700);
+    const int seeds[] = {404, 1470, 370};
+    const int states[] = {game::EnemyKnockback, game::EnemyKnockback, game::EnemyHurt};
+    for (int index = 0; index < 3; ++index) {
+        failure.SetHealth(200);
+        failure.ForceHitCooldown(0);
+        failure.ForceState(game::EnemyIdle);
+        failureManager->SetRandomSeed(seeds[index]);
+        CHECK(failure.ReceivePlayerAttack());
+        CHECK(failure.GetState() == states[index]);
+    }
+
+    failure.ForceEncounterMode(1);
+    failure.ForceState(game::EnemyIdle);
+    failure.ForceStateTime(0);
+    failure.ForceVisible(true);
+    failure.ForceDistance(0x20000);
+    failure.ForceAttackCooldown(0);
+    failure.ForceHitCooldown(1);
+    failure.SetBsp(nullptr);
+    failureManager->SetRandomSeed(908);
+    failure.UpdateIdle();
+    CHECK(failure.GetState() == game::EnemyAttack);
 }
 
 void TestBullyDay5Encounter()
@@ -1489,6 +1604,15 @@ void TestBullyDay5Encounter()
     PrepareVariant(fixture, enemy);
     enemy.SetBsp(nullptr);
     CHECK(enemy.GetSawState() == 2 && enemy.GetSlamCooldown() == 220);
+    enemy.SetAnimationByIndex(4, 1, false);
+    CHECK(enemy.GetAnimation() == enemy.GetAnimationResource(4));
+    CHECK(enemy.GetSaw()->GetAnimation() == enemy.GetSaw()->GetAnimationResource(4));
+    const soft3d::Animation* retainedSawAnimation = enemy.GetSaw()->GetAnimation();
+    enemy.ForceSawState(0);
+    enemy.SetAnimationByIndex(0, 1, true);
+    CHECK(enemy.GetAnimation() == enemy.GetAnimationResource(0));
+    CHECK(enemy.GetSaw()->GetAnimation() == retainedSawAnimation);
+    enemy.ForceSawState(2);
     player->SetPosition({0, 0, 0x40000});
     enemy.BeginThrowAttack();
     enemy.UpdateThrow();
@@ -1528,15 +1652,17 @@ void TestBullyDay5Encounter()
     CHECK(enemy.GetState() == game::EnemyIdle && enemy.GetSlamPhase() == 0);
 
     enemy.Spawn({});
+    enemy.ForceState(8);
+    enemy.ForceSawState(0);
     player->PrepareWeapon(manager->GetData(), 1);
     player->SetWeapon(1);
     player->ChangeState(game::PlayerAttackA2);
     player->Update();
     enemy.SetPosition(player->GetPosition());
     enemy.SetCollisionBounds({{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}});
-    CHECK(enemy.ReceivePlayerAttack());
+    enemy.UpdatePickup();
     CHECK(enemy.GetHealth() == 240 && enemy.GetState() == game::EnemyHurt);
-    CHECK(enemy.IsKnockbackPending());
+    CHECK(enemy.GetSawState() == 0 && enemy.IsKnockbackPending());
     enemy.SetHealth(20);
     enemy.ForceHitCooldown(0);
     CHECK(enemy.ReceivePlayerAttack());
@@ -1560,6 +1686,16 @@ void TestBullyDay5Encounter()
     CHECK(segment.GetImpactSoundPending() == 1);
     segment.UpdateThrownSaw();
     CHECK(segment.GetImpactSoundPending() == 0 && segment.GetThrowPhase() == 3);
+
+    VariantProbe<game::Maid> other(segmentManager->GetContext(), segmentManager->GetData());
+    PrepareVariant(segmentFixture, other, u"r_nvyong_a");
+    other.SetCollisionBounds({{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}});
+    segmentManager->AddUnit(&other, 0);
+    segment.ForceThrowPhase(2);
+    segment.UpdateThrownSaw();
+    CHECK(segment.GetUnitQueryResult().count > 0);
+    CHECK(segment.GetUnitQueryResult().units[0] == &other);
+    segmentManager->RemoveUnit(&other, 0, false);
 }
 
 void TestStage10EngineFrames()

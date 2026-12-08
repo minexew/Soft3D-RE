@@ -180,6 +180,7 @@ public:
     void SetNavigationEnabled(bool enabled) override;
     void SetAnimation(const soft3d::Animation* resource, int32_t direction = 1,
                       bool loop = true) override;
+    void SetAnimationByIndex(int32_t index, int32_t direction = 1, bool loop = true) override;
     void Spawn(const soft3d::Vec3& value) override;
     void UpdateIdle() override;
     void UpdateChase() override;
