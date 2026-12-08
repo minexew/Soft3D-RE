@@ -126,12 +126,19 @@ The common state values are:
 | 16 | Dead |
 | 17 | Removed/free pool slot |
 
-Spawn restores default resources, faces the player, performs the ground trace, enters idle, enables
+Spawn restores default resources, faces the player, performs spawn placement, enters idle, enables
 collision, resets timers/movement/StayBox flags, restores snapshotted alert/perception
-configuration, and selects normal rendering. Reset makes the slot available without destroying the
-pooled object. Neither Reset nor Spawn clears `knockbackPending` (`+0x7f4`): a pending flag can
-intentionally survive nondeleting reuse. Spawn also leaves blood life alone and binds blood RNG to
-the manager generator at `0x0007319c`.
+configuration, and selects normal rendering. The placement trace is copied to **movementTrace** at
+`this+0xe4` (`0x00072f54`), and its `startSolid` at `0xf0` controls snapping from the trace endpoint.
+The final store at `0x00073188` clears that movement-trace flag only. Spawn does not write the
+separate ground trace at `0x11c`/`0x128`. Reset makes the slot available without destroying the pooled
+object. Neither Reset nor Spawn clears `knockbackPending` (`+0x7f4`): a pending flag can intentionally
+survive nondeleting reuse. Spawn also leaves blood life alone and binds blood RNG to the manager
+generator at `0x0007319c`.
+
+The common attack hit test sign-extends state time but zero-extends both 16-bit attack window limits
+with `ldrh` at `0x00074e1c` and `0x00074e44`. Its inclusive comparisons therefore use limits in
+0–65535 even though ordinary configured windows are small positive values.
 
 The `Enemy_StopSound` virtual hook forwards to `VisUnit_StopSound`, but all nine internal common
 Enemy call sites use a direct base-function call instead (`0x00072d3c`, `0x00073170`, `0x00074078`,

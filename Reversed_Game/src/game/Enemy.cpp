@@ -336,12 +336,12 @@ void Enemy::Spawn(const soft3d::Vec3& value)
     if (bsp != nullptr) {
         soft3d::Vec3 end = position;
         end.y = soft3d::SubtractFixed(end.y, 0xc0000);
-        *groundTrace = bsp->Trace(position, end, localBounds);
-        if (groundTrace->startSolid) {
-            position = groundTrace->endPosition;
+        *movementTrace = bsp->Trace(position, end, localBounds);
+        if (movementTrace->startSolid) {
+            position = movementTrace->endPosition;
         }
     } else {
-        *groundTrace = soft3d::BspTraceResult{};
+        *movementTrace = soft3d::BspTraceResult{};
     }
     state = EnemyIdle;
     velocity = {};
@@ -373,7 +373,7 @@ void Enemy::Spawn(const soft3d::Vec3& value)
     }
     VisUnit::StopSound();
     physicsFlags = 0xb;
-    groundTrace->startSolid = false;
+    movementTrace->startSolid = false;
     alertSpeed = defaultAlertSpeed;
     perceptionRange = defaultPerceptionRange;
     spawnRecord = nullptr;
@@ -703,7 +703,8 @@ void Enemy::BeginAttack()
 
 bool Enemy::TestAttackHit()
 {
-    if (attackHitDone != 0 || stateTime < attackStart || stateTime > attackEnd) {
+    if (attackHitDone != 0 || stateTime < static_cast<uint16_t>(attackStart) ||
+        stateTime > static_cast<uint16_t>(attackEnd)) {
         return false;
     }
     const soft3d::Vec3 start = position;

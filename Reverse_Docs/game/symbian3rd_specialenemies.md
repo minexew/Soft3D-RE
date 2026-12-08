@@ -38,9 +38,11 @@ native value.
 3. `Random() % 30000` selects a material-0 texture override on every object: `dk_bug_a` for 0–10999,
    `dk_bug_b` for 11000–18999, and `dk_bug_c` for 19000–29999.
 
-The colours are therefore per-spawn cosmetic variants of the same type-10 class, not separate enemy
-classes and not a common-class parameter. Attack behavior, health, and type are shared. The portable
-`Object::ResetTransform` implements the native reset at `0x000ea7a0`.
+The draws occur exactly in that order, with no draw in common spawn or texture replacement. Native
+`Random_Next` returns only `0..0x7fff`, so the scale remainder is actually limited to 32767 even though
+its modulus is 80000. The colours are therefore per-spawn cosmetic variants of the same type-10 class,
+not separate enemy classes and not a common-class parameter. Attack behavior, health, and type are
+shared. The portable `Object::ResetTransform` implements the native reset at `0x000ea7a0`.
 
 ### Attack path and movement
 
@@ -70,7 +72,7 @@ reads the byte.
 the latch; it does not damage directly. `Worm_UpdateAttack` (`0x00010864`) implements the jump:
 
 - Player damage during the attack clears velocity, snaps to ground, clears
-  KeepDirection/SeparateAxisCollision, and restores StepOffset/SimpleMovement.
+  KeepDirection/SeparateAxisCollision, and restores StepOffset/PhysicUseMoveSlide.
 - At state time 14, velocity becomes `forward * 0x20000` with Y `0xcccc`, SeparateAxisCollision is
   enabled, and the ground collision flag is cleared. No other attack work runs on that update.
 - Before the first landing, animation time is clamped to `0x12c0`.
@@ -78,7 +80,7 @@ the latch; it does not damage directly. `Worm_UpdateAttack` (`0x00010864`) imple
 - After time 14, nonpositive Y velocity plus ground collision clears velocity and
   SeparateAxisCollision. The first landing sets animation time `0x13ec`; every landing increments
   the counter at common `0x7ca`.
-- Finished animation clears KeepDirection, restores StepOffset/SimpleMovement, selects idle
+- Finished animation clears KeepDirection, restores StepOffset/PhysicUseMoveSlide, selects idle
   animation, enters idle, and starts the attack interval. State time is not reset here.
 
 `Worm_UpdateDeath` (`0x00010c9c`) follows common death, sinks by `0x1999` on each finished
@@ -86,33 +88,35 @@ animation, clears SlideMovement, and removes the enemy through its manager at co
 
 ## Ghost
 
-Ghost adds `AudioData* proximitySound` at `0x83c` and `int proximityVoice` at `0x840`, initialized
-to -1. `Ghost_InitializeSounds` (`0x0008f93c`) loads common sound indices 45–49 and the **separate
-index-50** proximity resource `c_ghost_walk01`.
+Ghost adds `AudioData* proximitySound` at `0x83c` and `int proximityVoice` at `0x840`. Both native
+constructors initialize only the voice to -1; the sound pointer is stored by `Ghost_InitializeSounds`
+(`0x0008f93c`), which loads common sound indices 45–49 and the **separate index-50** proximity resource
+`c_ghost_walk01`. Portable null initialization of the pointer before resource loading is a safety
+difference. The constructor at `0x0008f4dc` is a true duplicate of `0x0008f70c`.
 
 `Ghost_SubmitRenderables` (`0x0008f49c`) is an original empty method. `Ghost_ReceivePlayerAttack`
 (`0x0008f4bc`) always returns false, so the ordinary player attack path cannot damage Ghost.
 
-`Ghost_Update` (`0x0008fabc`) first copies the player's local bounds and forces X/Z extents to ±1.0,
-then runs common update. While unpaused and no fade is active, it selects presentation by horizontal
-player distance:
+For states above 15, `Ghost_Update` (`0x0008fabc`) stops only proximity audio and returns before common
+update. Otherwise it copies the player's local bounds, forces X/Z extents to ±1.0, and runs common
+update. While unpaused and no fade is active, it selects presentation by horizontal player distance:
 
 - `<= 0xa0000`: Twist shader with amplitude 2; the existing proximity voice is left alone.
 - `> 0xa0000` and `<= 0x140000`: Twist amplitude 1 and start the independent looping proximity sound
   if its voice is -1.
 - `> 0x140000`: select the default renderer shader and stop proximity audio.
 
-The disassembly uses native Scene offset `0x928`, which is the Twist owner, not MotionBlur. Portable
-`TwistShader::SetAmplitude` exposes the native amplitude field. Renderer deselection selects the
-basic/fog shader, so a null `Renderer::SelectShader` argument does not imply a null active-shader
-pointer.
+Fade or pause leaves the previous shader and voice state untouched. The disassembly uses native Scene
+offset `0x928`, which is the Twist owner, not MotionBlur. Portable `TwistShader::SetAmplitude` exposes
+the native amplitude field. Renderer deselection selects the basic/fog shader, so a null
+`Renderer::SelectShader` argument does not imply a null active-shader pointer.
 
 `Ghost_UpdateAttack` (`0x0008fd60`) advances state time and performs the common hit test without
 checking player attacks. At exactly 20 it resets state time, starts the interval, and enters idle
 without selecting the idle animation. `Ghost_StopSound` stops both the independent proximity voice
 and the common voice. `Ghost_SetNavigationEnabled` stops proximity audio on a pause rising edge
-before common pause handling; `Ghost_Spawn` resets the voice after common spawn. States above 15
-stop only proximity audio in the custom update.
+before common pause handling. `Ghost_Spawn` overwrites the voice handle with -1 after common spawn
+without stopping an existing independent voice, intentionally preserving the native handle-loss quirk.
 
 ## Lamper
 
@@ -121,9 +125,10 @@ Lamper has no fields beyond `Enemy`.
 `Lamper_Spawn` (`0x00090634`) is not common spawn. It copies position/previous position, selects
 stand twice, resets core health/timers/movement/waypoint state, computes horizontal player distance,
 disables collision, clears the two navigation path-node pointers, selects normal rendering, stops
-the base visual sound, sets physics flags `0xb`, and clears ground collision. It does not perform
-common facing, ground placement, default-resource restoration, spawn-record clearing, or all of the
-common path/configuration resets.
+the base visual sound, and sets physics flags `0xb`. Its final store at `0x000908cc` clears
+**movementTrace.startSolid** at native `this+0xf0`; the separate ground trace at `0x11c`, including
+its `startSolid` at `0x128`, remains unchanged. It does not perform common facing, spawn placement,
+default-resource restoration, spawn-record clearing, or all of the common path/configuration resets.
 
 `Lamper_UpdatePerception` (`0x00090ce0`) recomputes on every call: living state, player not
 hidden/FPS, and distance below range. Every rejection clears visibility; there is no latch, facing,
@@ -132,7 +137,11 @@ attack, and attacks when the common selector returns positive.
 
 `Lamper_BeginAttack` (`0x00090978`) resembles common entry but does not face the player.
 `Lamper_TestAttackHit` (`0x00090b5c`) tests the enemy position raised by half its local height with
-`Player::IsPointInside` inside the attack window, then latches and damages once.
+`Player::IsPointInside`, then latches and damages once. State time is sign-extended, but both attack
+window limits are **zero-extended** by `ldrh` at `0x00090bb0` and `0x00090bd8`; the inclusive upper
+limit therefore spans 0–65535 rather than a signed-short range. The temporary's fourth word receives
+`hitDistance` at `0x00090c68`, but the downstream point query consumes only XYZ, so that stack write
+has no observable effect.
 
 `Lamper_ReceivePlayerAttack` (`0x00090a40`) temporarily enables collision only around
 `Player_GetAttackDamage`, then disables it again. Any nonzero hit subtracts health and calls `Die`
@@ -148,11 +157,12 @@ Weed also has no fields beyond `Enemy`.
 set. New acquisition requires a living enemy, player not hidden/FPS, and distance below range. It
 omits common healing, facing, darkness, and BSP tests.
 
-`Weed_ReceivePlayerAttack` (`0x00091614`) is a separate inline damage path. It subtracts health,
-dies below one, otherwise selects hurt versus knockback using `Random() % 1000` against
-`knockbackChance`, sets direction/velocity and hit cooldown 8. This differs from common damage's
-modulus 250 and does not trigger blood. `Weed_Damage` (`0x00091910`) calls common damage and then
-clears blood life at `0x758`.
+`Weed_ReceivePlayerAttack` (`0x00091614`) is a separate inline damage path. Rejected or fatal hits
+perform no RNG draw. After a nonfatal hit, exactly one `Random() % 1000` draw selects hurt when the
+remainder is greater than `knockbackChance`, or knockback when it is less than or equal to that
+chance. The common tail sets direction/velocity and hit cooldown 8 after either hurt, knockback, or
+death. This differs from common damage's modulus 250 and does not trigger blood. `Weed_Damage`
+(`0x00091910`) calls common damage and then clears blood life at `0x758`.
 
 The Ghidra `EnemyBloodSplatLayout` records the confirmed resource-manager and life fields at
 relative offsets 0 and 4; the remaining 108 bytes stay opaque. Its placement makes life native
@@ -163,17 +173,18 @@ relative offsets 0 and 4; the remaining 108 bytes stay opaque. Its placement mak
 `test_game_enemy.cpp` covers these classes: concrete types/resources, Worm colour boundaries and
 jump/death, Ghost effects/immunity/attack, Lamper perception/point hit/one-hit death, Weed
 perception/custom damage, real content, and engine-frame encounters. Tests check every colour
-threshold, X/Z scaling, chase speed, landing and damage, proximity voice/shader transitions,
-collision toggling, blood-life clearing, and Worm's corrected reward.
+threshold, exact three-draw RNG states, minimum/maximum reachable speed and scale remainders, landing
+and damage, proximity voice/shader transitions, collision toggling, and blood-life clearing. Separate
+regressions preserve ground-trace state across common and Lamper spawn while clearing movement-trace
+collision, exercise zero-extended high-bit attack windows, and verify Weed's exact remainder 500/501
+boundary and absence of a fatal-hit RNG draw.
 
-Real-content checks execute every day-3 `einfo` group through scene updates, including Lamper and
-Weed. The shipped `day5/ep1053` type-10 `AddEnemy` command objects run through production `GameSI`
-on native map 1053, creating worms 2, 3, and 5. The shipped `day3/ep1020` Ghost command runs through
-the same dispatcher and updates on known-good map 2008. All four classes also run and attack through
-the real map-2008 engine frame loop. These directed tests execute the actual SST host commands
-rather than synthesized replacements. Integration coverage runs every shipped episode, including
-this encounter, for 120 real engine frames in its own clean scene.
-
-Native path-edge sentinel/weight handling and nonfatal camera-SPL behavior allow the production
-loader to accept every shipped day map, including 1002 and 1020. Worm's native map 1053 also loads
-and runs successfully.
+The archived `common/einfo3.sdt` bytes contain two type-4 records at map 1008 (group offset `0x04`,
+record offsets `0x0c` and `0x2c`) and one type-5 record at map 2001 (group offset `0x9c`, record offset
+`0xa4`). Real-content tests load those native maps, verify the enemy counts, and advance subsequent
+frames. They also execute every day-3 `einfo` group through scene updates. The shipped `day5/ep1053`
+type-10 `AddEnemy` command objects run through production `GameSI` on native map 1053, creating worms
+2, 3, and 5. The shipped `day3/ep1020` Ghost command runs through the same dispatcher on native map
+1020. All four classes additionally run and attack through the real map-2008 engine frame loop. These
+directed tests execute actual SST host commands or archived spawn records rather than synthesized
+replacements. Integration coverage also runs every shipped episode in its own clean scene.

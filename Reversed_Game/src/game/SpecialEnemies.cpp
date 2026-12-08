@@ -344,7 +344,7 @@ void Lamper::Spawn(const soft3d::Vec3& value)
     }
     VisUnit::StopSound();
     physicsFlags = 0xb;
-    groundTrace->startSolid = false;
+    movementTrace->startSolid = false;
 }
 
 bool Lamper::UpdatePerception()
@@ -381,8 +381,8 @@ void Lamper::BeginAttack()
 
 bool Lamper::TestAttackHit()
 {
-    if (attackHitDone != 0 || stateTime < static_cast<int16_t>(attackStart) ||
-        stateTime > static_cast<int16_t>(attackEnd)) {
+    if (attackHitDone != 0 || stateTime < static_cast<uint16_t>(attackStart) ||
+        stateTime > static_cast<uint16_t>(attackEnd)) {
         return false;
     }
     soft3d::Vec3 point = position;

@@ -329,6 +329,16 @@ encounters on their native maps.
 **Exit:** every special-enemy override and random boundary has native-derived tests and real
 encounter coverage.
 
+**Status:** P14 is complete at scoped class/override granularity. All 46 native special-enemy
+functions, four vtables through `0xc4`, constructor/destructor duplicates, and RNG ordering are
+classified. Corrections cover common/Lamper spawn movement-trace ownership and common/Lamper
+zero-extended attack-window limits; the Ghost constructor duplicate's Ghidra prototype was also
+corrected. Exact RNG-state, native-map 1008/2001/1020/1053, and subsequent-frame regressions pass.
+Default and ASan/UBSan suites pass 46/46 each; Python suites pass 6/6 SOJ and 8/8 S3DTEX. No
+original-emulator encounter differential or human-observed issue closure is claimed. Detailed
+addresses, safety boundaries, sweeps, coverage, and saved Ghidra readback are in
+`portable_parity_ledger.md`.
+
 ### Named enemies, Lord, and Boss
 
 Audit `NamedEnemies.*`, `Lord.*`, and `Boss.*`: Victor phases, Sam blending, Prisoner

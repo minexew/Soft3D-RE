@@ -212,6 +212,18 @@ public:
     void ForceVisible(bool value) { playerVisible = value ? 1 : 0; }
     void ForceCurrentWaypoint(int32_t value) { currentWaypoint = value; }
     void ForceWaypointDirection(int16_t value) { waypointDirection = value; }
+    void ForceAttackWindow(int16_t start, int16_t end)
+    {
+        attackStart = start;
+        attackEnd = end;
+    }
+    void ForceTraceState(bool movement, bool ground)
+    {
+        movementTrace->startSolid = movement;
+        groundTrace->startSolid = ground;
+    }
+    bool MovementTraceCollision() const { return movementTrace->startSolid; }
+    bool GroundTraceCollision() const { return groundTrace->startSolid; }
     void SnapshotResources()
     {
         std::copy_n(animations.begin(), defaultAnimations.size(), defaultAnimations.begin());
@@ -235,6 +247,18 @@ public:
     void ForceGroundCollision(bool value) { this->groundTrace->startSolid = value; }
     void ForceAttackCooldown(int16_t value) { this->attackCooldown = value; }
     void ForceKnockbackChance(int32_t value) { this->knockbackChance = value; }
+    void ForceAttackWindow(int16_t start, int16_t end)
+    {
+        this->attackStart = start;
+        this->attackEnd = end;
+    }
+    void ForceTraceState(bool movement, bool ground)
+    {
+        this->movementTrace->startSolid = movement;
+        this->groundTrace->startSolid = ground;
+    }
+    bool MovementTraceCollision() const { return this->movementTrace->startSolid; }
+    bool GroundTraceCollision() const { return this->groundTrace->startSolid; }
 };
 
 class FatMaidProbe final : public VariantProbe<game::FatMaid> {
@@ -414,7 +438,11 @@ void TestCommonAiAndPersistence()
     ProbeEnemy enemy(manager->GetContext());
     PrepareProbe(fixture, enemy);
     enemy.SetUnitId(100);
+    enemy.ForceTraceState(true, true);
     enemy.Spawn({});
+    CHECK(!enemy.MovementTraceCollision());
+    CHECK(enemy.GroundTraceCollision());
+    enemy.ForceTraceState(false, false);
     CHECK(enemy.stopSoundCalls == 0);
     enemy.StopSound();
     CHECK(enemy.stopSoundCalls == 1);
@@ -439,6 +467,10 @@ void TestCommonAiAndPersistence()
     CHECK(enemy.TestAttackHit());
     CHECK(player->GetHealth() == playerHealth - enemy.GetAttackPower());
     CHECK(!enemy.TestAttackHit());
+    enemy.BeginAttack();
+    enemy.ForceAttackWindow(0, INT16_MIN);
+    CHECK(enemy.TestAttackHit());
+    enemy.ForceAttackWindow(3, 6);
     enemy.ForceFinished(true);
     enemy.UpdateAttack();
     CHECK(enemy.GetState() == game::EnemyIdle);
@@ -1765,17 +1797,21 @@ void TestWormColorsAndAttack()
         uint32_t speedRandom;
         uint32_t scaleRandom;
         int32_t variant;
+        uint32_t finalState;
     };
     static constexpr ColorCase cases[] = {
-        {1646, 5413, 4876, 0}, {10409, 1262, 17929, 0},
-        {10088, 213, 8331, 1}, {31689, 5217, 23377, 1},
-        {31368, 4169, 13779, 2}, {5795, 18962, 2766, 2},
+        {1646, 5413, 4876, 0, 0x800095bb}, {10409, 1262, 17929, 0, 0x2af71d82},
+        {10088, 213, 8331, 1, 0xaaf8135d}, {31689, 5217, 23377, 1, 0xca37d922},
+        {31368, 4169, 13779, 2, 0x4a38cefd}, {5795, 18962, 2766, 2, 0x752ffc24},
+        {4002, 13107, 31225, 1, 0xb6348d3f}, {14036, 13106, 8479, 2, 0xd5fd02f9},
+        {34205, 13433, 0, 0, 0x9d873fc6}, {32638, 8316, 32767, 0, 0x7942910b},
     };
     WormProbe enemy(manager->GetContext(), manager->GetData());
     PrepareVariant(fixture, enemy, u"r_bug_a");
     for (const ColorCase& value : cases) {
         manager->SetRandomSeed(value.seed);
         enemy.Spawn({});
+        CHECK(*manager->GetRandomState() == value.finalState);
         CHECK(enemy.GetColorVariant() == value.variant);
         CHECK(enemy.GetChaseSpeed() == 0x3333 + static_cast<int32_t>(value.speedRandom % 0x3333));
         const soft3d::Fixed scale = 0x10000 + static_cast<int32_t>(value.scaleRandom % 80000);
@@ -1887,10 +1923,14 @@ void TestLamperEncounter()
     auto* player = fixture.scene->GetPlayer();
     VariantProbe<game::Lamper> enemy(manager->GetContext(), manager->GetData());
     PrepareVariant(fixture, enemy, u"r_lamper_a");
+    enemy.ForceTraceState(true, true);
+    enemy.Spawn({});
+    CHECK(!enemy.MovementTraceCollision() && enemy.GroundTraceCollision());
+    enemy.ForceTraceState(false, false);
     CHECK(!enemy.IsCollisionEnabled());
     enemy.ForceDistance(0x70000);
     CHECK(enemy.UpdatePerception() && enemy.IsPlayerVisible());
-    enemy.ForceDistance(0x90000);
+    enemy.ForceDistance(0x80000);
     CHECK(!enemy.UpdatePerception() && !enemy.IsPlayerVisible());
 
     enemy.SetPosition({});
@@ -1904,6 +1944,10 @@ void TestLamperEncounter()
     const int32_t health = player->GetHealth();
     CHECK(enemy.TestAttackHit() && player->GetHealth() == health - 15);
     CHECK(!enemy.TestAttackHit());
+    enemy.BeginAttack();
+    enemy.ForceAttackWindow(0, INT16_MIN);
+    CHECK(enemy.TestAttackHit());
+    enemy.ForceAttackWindow(8, 10);
 
     enemy.Spawn({});
     enemy.SetHealth(50);
@@ -1926,6 +1970,8 @@ void TestWeedEncounter()
     auto* player = fixture.scene->GetPlayer();
     VariantProbe<game::Weed> enemy(manager->GetContext(), manager->GetData());
     PrepareVariant(fixture, enemy, u"r_weed_a");
+    enemy.ForceDistance(0xa0000);
+    CHECK(!enemy.UpdatePerception());
     enemy.ForceDistance(0x90000);
     CHECK(enemy.UpdatePerception());
     enemy.ForceDistance(0x100000);
@@ -1937,24 +1983,27 @@ void TestWeedEncounter()
     player->Update();
     enemy.SetPosition(player->GetPosition());
     enemy.SetCollisionBounds({{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}});
-    manager->SetRandomSeed(0);
+    manager->SetRandomSeed(754);
     CHECK(enemy.ReceivePlayerAttack());
+    CHECK(*manager->GetRandomState() == 0x09c4dded);
     CHECK(enemy.GetHealth() == 60 && enemy.GetState() == game::EnemyKnockback);
     CHECK(enemy.GetHitCooldown() == 8 && enemy.GetBloodLife() == 0);
 
-    uint32_t hurtSeed = 0;
-    for (; hurtSeed < 1000; ++hurtSeed) {
-        manager->SetRandomSeed(hurtSeed);
-        if (manager->NextRandom() % 1000 > 500) break;
-    }
-    CHECK(hurtSeed < 1000);
     enemy.SetHealth(80);
     enemy.ForceHitCooldown(0);
-    manager->SetRandomSeed(hurtSeed);
+    manager->SetRandomSeed(448);
     CHECK(enemy.ReceivePlayerAttack());
+    CHECK(*manager->GetRandomState() == 0x05dd9983);
     CHECK(enemy.GetHealth() == 60 && enemy.GetState() == game::EnemyHurt);
     enemy.Damage(1);
     CHECK(enemy.GetBloodLife() == 0);
+
+    enemy.SetHealth(20);
+    enemy.ForceHitCooldown(0);
+    manager->SetRandomSeed(0x12345678);
+    CHECK(enemy.ReceivePlayerAttack());
+    CHECK(enemy.GetState() == game::EnemyDying);
+    CHECK(*manager->GetRandomState() == 0x12345678);
 }
 
 void ExecuteEnemySpawnCommandTree(GameFixture& fixture, soft3d::ScriptCommand* command,
@@ -2014,6 +2063,25 @@ void TestStage11RealContent()
         }
         CHECK(sawLamper && sawWeed);
     }
+    struct NativeMapEncounter { int map; int type; int count; };
+    static constexpr NativeMapEncounter nativeMapEncounters[] = {{1008, 4, 2}, {2001, 5, 1}};
+    for (const NativeMapEncounter& encounter : nativeMapEncounters) {
+        GameFixture fixture;
+        LoadRealMap(fixture, encounter.map, 3);
+        auto* manager = fixture.scene->GetUnitManager();
+        auto countType = [&]() {
+            int count = 0;
+            for (soft3d::GameUnit* unit = manager->GetFirstUnit(0); unit != nullptr;
+                 unit = unit->GetNextUnit()) {
+                auto* enemy = dynamic_cast<game::Enemy*>(unit);
+                if (enemy != nullptr && enemy->GetEnemyType() == encounter.type) ++count;
+            }
+            return count;
+        };
+        CHECK(countType() == encounter.count);
+        fixture.RunFrames(12);
+        CHECK(countType() == encounter.count);
+    }
     {
         GameFixture fixture;
         LoadRealMap(fixture, 1053, 5);
@@ -2032,7 +2100,7 @@ void TestStage11RealContent()
     }
     {
         GameFixture fixture;
-        LoadRealMap(fixture);
+        LoadRealMap(fixture, 1020, 3);
         auto* manager = fixture.scene->GetUnitManager();
         manager->PrepareDayEnemies(3);
         auto& script = fixture.engine.GetScriptEngine();
