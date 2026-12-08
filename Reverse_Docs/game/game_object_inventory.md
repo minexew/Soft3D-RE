@@ -17,7 +17,7 @@ No missing game API or unresolved gameplay field remains in this inventory.
 | **G1** | `test_input.cpp`: keys 1–23, all six ControlMap any-key wrappers, primary/secondary action queries, global/action gates, gate bypass, synthetic events, and exact ActionUp edges. |
 | **G2** | `test_game_camera.cpp` and `test_game_player.cpp`: mode/saved-state accessors, trigger storage/update lifecycle, unit-manager pointer, orbit arguments/rotation/repetition, facing and bounds calculations, and real engine frames. |
 | **G3** | Existing menu/configuration and generic dialog coverage; reserved fields are excluded without invented semantics. |
-| **G4** | `test_game_enemy.cpp`: alternate DarkKen descending/equality results and existing ascending region-neighbor checks. |
+| **G4** | `test_game_enemy.cpp`: alternate DarkKen comparator signs and all 240 native-executed farthest-first region-neighbor indices with tie ordering. |
 | **E** | Existing game-focused and real engine-frame coverage. |
 | **X** | Explicit exclusion; no consumer-style implementation is warranted. |
 
@@ -90,7 +90,7 @@ unchanged.
 | `0x0004e6b8` `PlayDlg_SetReservedPoint` | No portable PlayDlg field or setter. MainUIDlg owns the actual new-game weapon/outfit options. | **reserved / intentionally omitted** | **G3 / X**. |
 | `0x0006e120` `GameUI_GetDialogTemplate1Value3` | Generic `Dialog::GetElementTemplate(1)->value3`; no GameUI-specific state. | **intentionally omitted duplicate wrapper** | **G3 / E**. |
 | `0x0000ea8c` `MyClientSession_SendVerificationRequest` | `License::SendVerification` implements the protocol. Native transport/session object is platform-specific. | **matches / platform-specific transport** | **E** (`test_game_license.cpp`). |
-| `0x0001fcd0` `DarkKen_CompareRegionDistanceAscending` | Active direct-distance comparator behavior is represented by ascending region-neighbor construction. | **matches** | **G4/E**. |
+| `0x0001fcd0` `DarkKen_CompareRegionDistanceFarthestFirst` | Native pointer-record comparator used by the original Qsort to produce farthest-first region rows with exact tie ordering. | **matches** | **G4/E**. |
 | `0x0003fc04` `DarkKen_CompareRegionDistanceDescending` | `CompareDarkKenRegionDistanceDescending(const Enemy* const*, const Enemy* const*)` compares `GetPlayerDistance`; +1 greater, -1 smaller, 0 equal. | **matches as distinct helper** | **G4**. |
 | `0x00027138` `Sword_IsAnimationFinished` | Sword completion flag query. | **matches** | **E**. |
 | `0x0003cecc` `Player_HasAnyEnemy` | Enemy bucket count > 0. | **matches** | **E**. |

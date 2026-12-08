@@ -819,7 +819,7 @@ void Enemy::Damage(int32_t amount)
     if (player != nullptr) {
         SetDirection(soft3d::Subtract(player->GetPosition(), position));
         velocity = soft3d::Scale(GetForward(),
-            -soft3d::FixedMultiply(player->GetAttackBlend(), knockbackSpeed));
+            soft3d::NegateFixed(soft3d::FixedMultiply(player->GetAttackBlend(), knockbackSpeed)));
         if (knockbackPending != 0) {
             velocity = soft3d::Scale(velocity, 0x8000);
         }

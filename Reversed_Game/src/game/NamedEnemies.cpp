@@ -5,6 +5,7 @@
 #include "game/MyGameUnitMgr.hpp"
 #include "game/Scene.hpp"
 #include "soft3d/AudioData.hpp"
+#include "soft3d/s3dBaseMath.hpp"
 #include "soft3d/s3dResManager.hpp"
 
 #include <algorithm>
@@ -14,6 +15,20 @@
 
 namespace game {
 namespace {
+
+struct DarkKenRegionNeighbor {
+    soft3d::Fixed distance;
+    int32_t index;
+};
+
+int CompareDarkKenRegionNeighbors(const void* leftPointer, const void* rightPointer)
+{
+    const auto* left = static_cast<const DarkKenRegionNeighbor* const*>(leftPointer);
+    const auto* right = static_cast<const DarkKenRegionNeighbor* const*>(rightPointer);
+    if ((*left)->distance < (*right)->distance) return 1;
+    if ((*left)->distance > (*right)->distance) return -1;
+    return 0;
+}
 
 uint32_t Random(MyGameUnitMgr* manager)
 {
@@ -148,7 +163,7 @@ bool Victor::ReceivePlayerAttack()
     SetAnimationByIndex(4, 1, false);
     SetDirection(soft3d::Subtract(player->GetPosition(), position));
     velocity = soft3d::Scale(GetForward(),
-        -soft3d::FixedMultiply(player->GetAttackBlend(), knockbackSpeed));
+        soft3d::NegateFixed(soft3d::FixedMultiply(player->GetAttackBlend(), knockbackSpeed)));
     return true;
 }
 
@@ -240,7 +255,7 @@ void Victor::UpdateLeap()
         SetAnimation(leapAnimations[1], 1, false);
         physicsFlags &= ~soft3d::PhysicUseMoveSlide;
         physicsFlags &= ~soft3d::PhysicStepOffset;
-        groundTrace->startSolid = false;
+        movementTrace->startSolid = false;
     }
     if (leapPhase == 1) {
         velocity = soft3d::Add(velocity, soft3d::Scale(GetForward(), 0x6666));
@@ -272,7 +287,7 @@ void Victor::UpdateLeap()
                 return;
             }
         }
-        if (groundTrace->startSolid || unitCollision) {
+        if (movementTrace->startSolid || unitCollision) {
             StopSound();
             velocity = {};
             leapPhase = 2;
@@ -571,20 +586,21 @@ void DarkKen::InitializeRegions()
     }};
     regions = initial;
     for (std::size_t region = 0; region < regions.size(); ++region) {
-        struct Neighbor { soft3d::Fixed distance; int32_t index; };
-        std::array<Neighbor, 15> neighbors{};
+        std::array<DarkKenRegionNeighbor, 15> neighbors{};
+        std::array<DarkKenRegionNeighbor*, 15> sorted{};
         std::size_t count = 0;
         for (std::size_t other = 0; other < regions.size(); ++other) {
             if (other != region) {
-                neighbors[count++] = {soft3d::Length(soft3d::Subtract(
+                neighbors[count] = {soft3d::Length(soft3d::Subtract(
                     Center(regions[region]), Center(regions[other]))), static_cast<int32_t>(other)};
+                sorted[count] = &neighbors[count];
+                ++count;
             }
         }
-        std::sort(neighbors.begin(), neighbors.end(), [](const Neighbor& left, const Neighbor& right) {
-            return left.distance < right.distance;
-        });
-        for (std::size_t index = 0; index < neighbors.size(); ++index) {
-            regionNeighbors[region][index] = static_cast<uint8_t>(neighbors[index].index);
+        soft3d::QsortPointerArray(sorted.data(), static_cast<int32_t>(sorted.size()),
+                                  CompareDarkKenRegionNeighbors);
+        for (std::size_t index = 0; index < sorted.size(); ++index) {
+            regionNeighbors[region][index] = static_cast<uint8_t>(sorted[index]->index);
         }
     }
 }
@@ -593,8 +609,8 @@ void DarkKen::Spawn(const soft3d::Vec3& value)
 {
     if (player != nullptr) {
         player->LoadWeaponAnimations(data, 1);
-        player->LoadAlternateObject(u"r_ken_shadow_a");
     }
+    LoadAlternateObject(u"r_ken_shadow_a");
     LoadResources(u"r_ken_a", nullptr, nullptr);
     if (resourceManager != nullptr) {
         gun->Load(resourceManager, u"ow_qiang_a", 2);
@@ -639,9 +655,10 @@ void DarkKen::SetRegionTarget(int32_t index)
 
 void DarkKen::ChooseNextRegion()
 {
+    const soft3d::Fixed halfHeight =
+        soft3d::SubtractFixed(regions[0].maximum.y, regions[0].minimum.y) >> 1;
     soft3d::Vec3 point = position;
-    point.y = soft3d::AddFixed(point.y,
-        soft3d::SubtractFixed(localBounds.maximum.y, localBounds.minimum.y) >> 1);
+    point.y = soft3d::AddFixed(point.y, halfHeight);
     int32_t enemyRegion = 0;
     while (enemyRegion < 16 && !Contains(regions[static_cast<std::size_t>(enemyRegion)], point)) {
         ++enemyRegion;
@@ -650,8 +667,7 @@ void DarkKen::ChooseNextRegion()
         return;
     }
     point = player->GetPosition();
-    point.y = soft3d::AddFixed(point.y,
-        soft3d::SubtractFixed(localBounds.maximum.y, localBounds.minimum.y) >> 1);
+    point.y = soft3d::AddFixed(point.y, halfHeight);
     int32_t playerRegion = 0;
     while (playerRegion < 16 && !Contains(regions[static_cast<std::size_t>(playerRegion)], point)) {
         ++playerRegion;
@@ -730,9 +746,10 @@ void DarkKen::SubmitRenderables(soft3d::RenderQueues& queues)
 {
     Enemy::SubmitRenderables(queues);
     if (gun == nullptr || gunSecondary == nullptr || GetObject(0) == nullptr) return;
-    gun->sortKey = GetObject(0)->sortKey;
-    gunSecondary->sortKey = GetObject(0)->sortKey;
-    gunSecondary->SetSecondaryTransform(GetObject(0)->GetSecondaryTransform());
+    gun->SetObjectIntensity(GetObject(0)->GetObjectIntensity());
+    if (GetShadowObject() != nullptr) {
+        gunSecondary->SetSecondaryTransform(GetShadowObject()->GetSecondaryTransform());
+    }
     gun->UpdateFrustumVisibility();
     if (!gun->IsFrustumCulled()) {
         queues.Submit(gun.get(), 3);
@@ -764,7 +781,7 @@ void DarkKen::UpdateIdle()
         BeginChase();
     }
     if (--tauntCooldown < 1) {
-        PlaySound(sounds[0], false);
+        PlaySound(attackSounds[1], false);
         auto* manager = static_cast<MyGameUnitMgr*>(unitManager);
         tauntCooldown = static_cast<int32_t>((Random(manager) % 3072) >> 8) + 20;
     }

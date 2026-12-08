@@ -46,10 +46,11 @@ unavailable.
 `Victor_UpdateLeap` (`0x00012988`) has three phases:
 
 1. Track the player for up to 18 frames, adjusting the target by `0x28000` along a blocking BSP
-   normal. On animation completion select leap B and clear SimpleMovement/StepOffset.
+   normal. On animation completion select leap B, clear SimpleMovement/StepOffset, and clear the
+   movement trace at `this+0xf0`; the separate ground trace at `this+0x128` is not cleared here.
 2. Add forward velocity `0x6666` per update. Test expanded player bounds, invoke hurt2, and test a
-   second impact volume after a 150-unit forward trace. Ground/unit collision or a valid impact
-   enters recovery with leap C and the shrink sound.
+   second impact volume after a 150-unit forward trace. Movement-trace/unit collision or a valid
+   impact enters recovery with leap C and the shrink sound.
 3. On completion stop motion, apply attack cooldown, and set the ordinary delay to 24.
 
 Player collision is not appended during airborne phase 1. `Victor_ReceivePlayerAttack`
@@ -115,7 +116,8 @@ call common perception.
 DarkKen uses body animations 25, 26, 26, 30, 33, and 35, plus 31/32 for the additional attack
 sequence. Equipment animations are 68, 69, 69, 73, 76, 78, 74, and 75. All animation resources use
 cache level 2, although the model and sounds use level 3. Common sounds are 21, 21, 29, 30, and 31,
-with extra sounds 24 and 28.
+with extra sounds 24 and 28. The idle taunt at `0x00020f6c` plays the second extra sound (28), not
+common slot zero.
 
 The extra layout contains:
 
@@ -123,33 +125,37 @@ The extra layout contains:
 |---:|---|
 | `0x83c`–`0x844` | Two extra attack animations and two sounds |
 | `0x84c`–`0x9cb` | Sixteen 0x18-byte world-space region bounds |
-| `0x9cc`–`0xabb` | Sixteen rows of 15 nearest-neighbor indices |
+| `0x9cc`–`0xabb` | Sixteen rows of 15 farthest-first region indices |
 | `0xabc`, `0xac0`–`0xac8` | Current region and three-history entries |
 | `0xacc` | Current region target |
 | `0xad8`, `0xadc` | Primary and secondary gun `Object*` |
 | `0xae0`–`0xafc` | Eight equipment animations |
 | `0xb00` | Taunt cooldown |
 
-Spawn (`0x0001fd80`) loads only the player's type-1 weapon animation set, the `r_ken_shadow_a`
-alternate player object, DarkKen's model/texture, and two `ow_qiang_a` objects. It creates 16 fixed
-arena rectangles, computes all pairwise center distances, and sorts the other 15 indices for each
-region. Region history is reset to -1 and target to the spawn position.
+Spawn (`0x0001fd80`) loads the player's type-1 weapon animation set, DarkKen's own
+`r_ken_shadow_a` alternate object, DarkKen's model/texture, and two `ow_qiang_a` objects. It creates
+16 fixed arena rectangles and computes all pairwise center distances. For each region it sorts an
+array of pointers to `{distance, index}` records with the original `Qsort` at `0x0009a0dc` and
+comparator `0x0001fcd0`. The rows are farthest-first, including native tie ordering; they are not
+nearest-neighbor rows. Region history is reset to -1 and target to the spawn position.
 
-`DarkKen_ChooseNextRegion` (`0x00021c24`) locates the enemy and player at half enemy height. It
-walks the player region's nearest-neighbor row, skips the three recent regions, and updates
-target/history. Targets use region-center X/Z and current enemy Y (`0x00021f04`). Chase navigates
-this graph rather than directly pursuing the player.
+`DarkKen_ChooseNextRegion` (`0x00021c24`) adds half of region 0's Y extent (`0x8000`) to both
+actors' Y coordinates; it does not use the model bounds for this elevation. It walks the player
+region's farthest-first row, skips the current enemy region and three recent regions, and updates
+target/history. Exhausting all 15 candidates selects row zero. Targets use region-center X/Z and
+current enemy Y (`0x00021f04`). Chase navigates this graph rather than directly pursuing the player.
 
 Attack selection (`0x000210ec`) rejects distance below attack range or nonzero cooldown, then
 requires a clear same-height BSP line. Attack update (`0x00021220`) chains common attack → extra
 attack B → extra attack C, synchronizing gun animations 6 then 7. The hit test (`0x00021504`) runs
-only in the middle stage before its substep latch: it tests a near segment at `playerDistance/8`,
-then a far segment at `playerDistance+0x50000`, and finally requires a clear BSP trace before one
-damage event.
+only in the middle stage before its substep latch: it tests a near segment at
+`FixedMultiply(0x20000, playerDistance)` (twice the stored distance), then a far segment at
+`playerDistance+0x50000`, and finally requires a clear BSP trace before one damage event.
 
 Dual guns inherit body transforms and animation indices. Running index 2 selects speed 450 on body
-and guns. Submission copies depth/transform state and submits the primary gun in queue 3 and
-secondary gun in queue 2.
+and guns. Submission copies the primary object's intensity only to the primary gun, copies the
+shadow object's secondary transform to the secondary gun, and submits them in queues 3 and 2. It
+does not copy the body's render sort key to either gun.
 
 ## Lord
 
@@ -175,7 +181,7 @@ Equipment stages are:
 |---:|---|
 | 0 | Introduction; player attacks rejected |
 | 1 | Combat with sword and shield |
-| 2 | Shield removed; body stand/walk B, hurt B, adjusted leap/landing/equipment resources, hit distance 10, range 9, primary impulse `0x20000`, HP 160 |
+| 2 | Shield removed; body stand/walk B, hurt B, adjusted leap/landing/equipment resources, hit distance 10, range 9, alternate impulse `0x20000`, HP 160 |
 | 3 | Sword removed; body walk C and attack D, shared walk sound, hit distance 7.5, range 8.5, impulses `0x8000`/`0x10000`, HP 80 |
 | 4 | Encounter complete |
 
@@ -183,8 +189,11 @@ Equipment stages are:
 
 Ordinary attacks (`0x0001be70`) choose kind 0 below 5001/10000 and kind 1 otherwise. Attack power is
 25/20 for kind 0 before/after stage 2 and 20/15 for kind 1. Kind 0 uses the common window/full-width
-volume; kind 1 uses native window 11–13 and half width. Haste selects speed 600 and halves windows.
-Both use `Player_DamageHurt3` with stage-specific impulses.
+volume with zero-extended 16-bit limits; kind 1 uses native window 11–13 and half width. Haste selects
+speed 600 and halves windows arithmetically. `Lord_UpdateAttack` (`0x0001c14c`) clears haste at
+`this+0x93c` when the animation finishes; it does not modify the alternate window. Both attack kinds
+use `Player_DamageHurt3` with stage-specific impulses. Stage 2 changes only the alternate impulse at
+`this+0x94c`, leaving the primary impulse at its spawn value.
 
 Player-hit thresholds (`0x0001c8b0`) are stage 1 HP≤160 → encounter phase 12, stage 2 HP≤80 → phase
 24, and stage 3 HP<1 → phase 36. These paths enter state 7 and return false after applying the hit.
@@ -212,9 +221,16 @@ empty hook. Its phases cover:
 - final `r_nanjue_die_b` corpse Thing, camera shake 64/`0x8000`, `e_landquake`, map/menu action
   gates, and `m_oddity_01` music.
 
+Phase 3's timer-expiry path is an intentional loop: `0x0001802c` stores timer 4 and `0x00018044`
+decrements the phase back to 2. It does not advance directly to the first crystal break. The
+transformation at `0x00018998` and post-crystal blocks at `0x000197b0`, `0x0001a7c8`, and
+`0x0001b6ec` set `renderActive` after fixed-camera setup. Only the final post-crystal block stops
+sound (`0x0001b6f4`); the first two leave the current voice playing.
+
 The native control map uses 0 for enabled and 1 for disabled; portable Boolean conversions are
 inverted at this boundary. Post-crystal camera waits are 22 frames, while the initial transformation
-uses 38. Lord's body remains hidden after the final corpse spawn.
+uses 38. Lord's body remains hidden after the final corpse spawn. Sword and shield submission copies
+the body's object intensity at `Object+0x5c`, not its render sort key.
 
 ## Boss
 
@@ -235,9 +251,11 @@ ranges.
 | 7 | Stop, reset action index, and clear current sequence |
 
 Delay -1 means immediate advancement. Nonnegative delays count down before the next action; a
-positive random range adds `(Random()%(range<<8))>>8`. Attack entry does not perform common sound
-playback. Idle uses the same movement-mode word: no movement faces the player, while a movement mode
-enters common chase.
+positive random range adds `(Random()%(range<<8))>>8`. Both the shift and delay addition wrap to 32
+bits. A positive range whose shifted value is zero reaches the imported unsigned-division runtime at
+`0x00083558`; its zero-divisor result is **UNVERIFIED** and no portable sentinel is claimed. Attack
+entry does not perform common sound playback. Idle uses the same movement-mode word: no movement
+faces the player, while a movement mode enters common chase.
 
 Portable `Boss::ConfigureSequences` owns equivalent arrays and validates equal lengths.
 `StartSequence` is an explicit host/test operation, not a newly invented game command. Base
@@ -246,10 +264,14 @@ Portable `Boss::ConfigureSequences` owns equivalent arrays and validates equal l
 ## Verification
 
 `test_game_enemy.cpp` covers common behavior and every concrete family. Named-enemy tests cover
-every dynamic type/resource table, Victor leap boundaries/phases, Sam blend/death/reward behavior,
-all Prisoner idle ranges and corrected reward, Kate's linked-Bully relay, DarkKen's region graph and
-three-stage attack, Lord equipment/combat/final corpse phases, Boss delays/actions/death/statistics,
-and all six pooled variants through the real engine frame loop.
+every dynamic type/resource table, independent Victor movement/ground-trace cases, Sam
+blend/death/reward behavior, all Prisoner idle ranges and corrected reward, Kate's linked-Bully
+relay, and DarkKen's three-stage attack. The region test checks all 240 farthest-first neighbor
+indices produced by executing the original ARM distance and Qsort routines, plus region-0 elevation,
+shadow ownership, gun intensity/transforms, and taunt voices. Lord tests cover equipment impulses,
+zero-extended attack limits, haste completion, the real phase-3 dialog loop, crystal sound lifetime,
+and the final corpse. Boss tests cover delays/actions/death/statistics and wrapped random-delay
+arithmetic. All six pooled variants run through the real engine frame loop.
 
 Shipped SST `AddEnemy` commands run through production `GameSI` for all six pooled variants:
 

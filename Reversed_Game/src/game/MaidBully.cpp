@@ -687,7 +687,7 @@ bool BullyDay3::ReceivePlayerAttack()
     }
     FacePlayer();
     velocity = soft3d::Scale(GetForward(),
-        -soft3d::FixedMultiply(player->GetAttackBlend(), knockbackSpeed));
+        soft3d::NegateFixed(soft3d::FixedMultiply(player->GetAttackBlend(), knockbackSpeed)));
     if (knockbackPending != 0) {
         velocity = soft3d::Scale(velocity, 0x8000);
     }
@@ -1243,7 +1243,7 @@ bool BullyDay5::ReceivePlayerAttack()
     SetAnimationByIndex(4, 1, false);
     FacePlayer();
     velocity = soft3d::Scale(GetForward(),
-        -soft3d::FixedMultiply(player->GetAttackBlend(), knockbackSpeed));
+        soft3d::NegateFixed(soft3d::FixedMultiply(player->GetAttackBlend(), knockbackSpeed)));
     return true;
 }
 

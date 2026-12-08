@@ -327,6 +327,7 @@ public:
     using VariantProbe<game::DarkKen>::VariantProbe;
     using game::DarkKen::ChooseNextRegion;
     void ForceAttackCooldown(int16_t value) { attackCooldown = value; }
+    void ForceTauntCooldown(int32_t value) { tauntCooldown = value; }
 };
 
 class LordProbe final : public VariantProbe<game::Lord> {
@@ -347,6 +348,9 @@ public:
     void ForceVerticalVelocity(soft3d::Fixed value) { velocity.y = value; }
     void ForceGroundCollision(bool value) { groundTrace->startSolid = value; }
     void ForceHaste(int32_t value) { haste = value; }
+    int32_t GetAlternateAttackStart() const { return alternateAttackStart; }
+    soft3d::Fixed GetPrimaryImpulse() const { return primaryHitImpulse; }
+    soft3d::Fixed GetAlternateImpulse() const { return alternateHitImpulse; }
 };
 
 class BossProbe final : public game::Boss {
@@ -2191,11 +2195,16 @@ void TestVictorSamAndPrisoner()
     victor.ForceDistance(0x140000);
     CHECK(victor.BeginLeapAtPlayer(7000) == false);
     CHECK(victor.BeginLeapAtPlayer(7001) && victor.GetState() == 6 && victor.GetStateTime() == 18);
+    victor.ForceTraceState(true, true);
     victor.ForceFinished(true);
     victor.UpdateLeap();
     CHECK(victor.GetLeapPhase() == 1);
     CHECK((victor.GetPhysicsFlags() & soft3d::PhysicUseMoveSlide) == 0);
-    victor.ForceUnitCollision();
+    CHECK(!victor.MovementTraceCollision() && victor.GroundTraceCollision());
+    victor.ForceTraceState(false, true);
+    victor.UpdateLeap();
+    CHECK(victor.GetLeapPhase() == 1);
+    victor.ForceTraceState(true, false);
     victor.UpdateLeap();
     CHECK(victor.GetLeapPhase() == 2 && victor.GetVelocity().x == 0 && victor.GetVelocity().z == 0);
     victor.ForceFinished(true);
@@ -2262,6 +2271,7 @@ void TestKateAndDarkKen()
 {
     GameFixture fixture;
     auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
     VariantProbe<game::Kate> kate(manager->GetContext(), manager->GetData());
     VariantProbe<game::Bully> bully(manager->GetContext(), manager->GetData());
     PrepareVariant(fixture, kate, u"r_kate_a");
@@ -2279,10 +2289,13 @@ void TestKateAndDarkKen()
     kate.Update();
     CHECK(bully.IsPlayerVisible());
 
+    auto* playerShadow = player->GetShadowObject();
     DarkKenProbe dark(manager->GetContext(), manager->GetData());
     dark.SetManager(manager);
     dark.SetPlayer(fixture.scene->GetPlayer());
     dark.Spawn({});
+    CHECK(player->GetShadowObject() == playerShadow);
+    CHECK(dark.GetShadowObject() != nullptr && dark.GetShadowObject()->GetModel() != nullptr);
     DarkKenProbe lower(manager->GetContext(), manager->GetData());
     DarkKenProbe higher(manager->GetContext(), manager->GetData());
     DarkKenProbe equal(manager->GetContext(), manager->GetData());
@@ -2300,22 +2313,47 @@ void TestKateAndDarkKen()
     CHECK(dark.GetAnimationResource(0) != nullptr && dark.GetExtraAnimation(7) != nullptr &&
           dark.GetExtraSound(0) != nullptr);
     CHECK(dark.GetRegion(0).minimum.x == -0x4c0000 && dark.GetRegion(15).maximum.z == -0x130000);
+    static constexpr std::array<std::array<int32_t, 15>, 16> expectedNeighbors{{
+        {3, 13, 15, 14, 12, 2, 1, 7, 5, 6, 11, 9, 4, 8, 10},
+        {2, 14, 11, 10, 15, 3, 0, 6, 4, 7, 13, 8, 5, 12, 9},
+        {1, 9, 12, 13, 8, 3, 0, 5, 4, 7, 15, 10, 6, 14, 11},
+        {0, 10, 8, 11, 9, 2, 1, 4, 6, 5, 12, 14, 7, 15, 13},
+        {3, 2, 1, 13, 15, 12, 14, 0, 11, 9, 8, 10, 7, 5, 6},
+        {2, 3, 0, 11, 14, 10, 15, 1, 13, 8, 12, 9, 6, 4, 7},
+        {1, 3, 0, 12, 9, 13, 8, 2, 10, 15, 14, 11, 5, 4, 7},
+        {0, 2, 1, 10, 8, 9, 11, 3, 12, 14, 15, 13, 4, 5, 6},
+        {3, 2, 15, 14, 13, 11, 12, 7, 6, 1, 10, 5, 4, 0, 9},
+        {2, 3, 14, 15, 11, 13, 10, 6, 7, 0, 12, 4, 1, 5, 8},
+        {3, 1, 13, 12, 15, 9, 14, 7, 5, 2, 8, 6, 4, 0, 11},
+        {1, 3, 12, 13, 9, 15, 8, 5, 7, 0, 14, 4, 2, 6, 10},
+        {2, 0, 11, 10, 14, 8, 15, 6, 4, 3, 9, 7, 1, 5, 13},
+        {0, 2, 10, 11, 8, 9, 14, 4, 6, 1, 15, 5, 3, 7, 12},
+        {1, 0, 9, 8, 12, 13, 10, 5, 3, 4, 11, 7, 2, 6, 15},
+        {0, 1, 8, 9, 10, 11, 12, 4, 2, 5, 13, 6, 7, 3, 14},
+    }};
     for (std::size_t region = 0; region < 16; ++region) {
         std::array<bool, 16> seen{};
         seen[region] = true;
-        soft3d::Fixed previous = -1;
+        soft3d::Fixed previous = INT32_MAX;
         for (std::size_t index = 0; index < 15; ++index) {
             const int32_t other = dark.GetRegionNeighbor(region, index);
+            CHECK(other == expectedNeighbors[region][index]);
             CHECK(other >= 0 && other < 16 && !seen[static_cast<std::size_t>(other)]);
             seen[static_cast<std::size_t>(other)] = true;
             const soft3d::Fixed distance = soft3d::Length(soft3d::Subtract(
                 soft3d::ShiftRight(soft3d::Add(dark.GetRegion(region).minimum, dark.GetRegion(region).maximum), 1),
                 soft3d::ShiftRight(soft3d::Add(dark.GetRegion(static_cast<std::size_t>(other)).minimum,
                                                dark.GetRegion(static_cast<std::size_t>(other)).maximum), 1)));
-            CHECK(previous <= distance);
+            CHECK(previous >= distance);
             previous = distance;
         }
     }
+    dark.SetLocalBounds({{0, 0, 0}, {0, 0x100000, 0}});
+    dark.SetPosition({-0x3b0000, 0x10000, 0x80000});
+    player->SetPosition({-0x3b0000, 0x10000, 0x200000});
+    dark.ChooseNextRegion();
+    CHECK(dark.GetCurrentRegion() == 3);
+    CHECK_VEC(dark.GetRegionTarget(), {0x90000, 0x10000, -0x240000});
     dark.SetBsp(nullptr);
     dark.ForceDistance(0x1d0000);
     CHECK(dark.SelectAttack() == 0);
@@ -2337,6 +2375,36 @@ void TestKateAndDarkKen()
     dark.UpdateAttack();
     CHECK(dark.GetState() == game::EnemyIdle && dark.GetAttackCooldown() == 40 &&
           dark.GetAttackPhase() == 0);
+
+    dark.GetObject(0)->SetObjectIntensity(0x12345);
+    dark.GetGunObject(0)->SetObjectIntensity(0);
+    dark.GetGunObject(1)->SetObjectIntensity(0x777);
+    dark.GetGunObject(0)->sortKey = 0x111;
+    dark.GetGunObject(1)->sortKey = 0x222;
+    soft3d::Matrix4 shadowTransform;
+    shadowTransform.values.fill(0x123456);
+    dark.GetShadowObject()->SetSecondaryTransform(shadowTransform);
+    soft3d::Matrix4 primaryTransform;
+    primaryTransform.values.fill(0x654321);
+    dark.GetObject(0)->SetSecondaryTransform(primaryTransform);
+    soft3d::RenderQueues queues;
+    dark.SubmitRenderables(queues);
+    CHECK(dark.GetGunObject(0)->GetObjectIntensity() == 0x12345);
+    CHECK(dark.GetGunObject(1)->GetObjectIntensity() == 0x777);
+    CHECK(dark.GetGunObject(0)->sortKey == 0x111 && dark.GetGunObject(1)->sortKey == 0x222);
+    CHECK(dark.GetGunObject(1)->GetSecondaryTransform().values == shadowTransform.values);
+
+    dark.SetPosition({0x90000, 0x10000, -0x240000});
+    dark.ForceDistance(0);
+    dark.ForceTauntCooldown(1);
+    CHECK(dark.GetExtraSound(1) != nullptr);
+    fixture.scene->GetAudio()->StopAllSounds();
+    dark.UpdateIdle();
+    int activeVoices = 0;
+    for (int voice = 0; voice < soft3d::s3dAudioDevice::voiceCount; ++voice) {
+        if (!fixture.scene->GetAudio()->GetDevice().IsVoiceFinished(voice)) ++activeVoices;
+    }
+    CHECK(activeVoices == 1);
 }
 
 void TestLordEncounter()
@@ -2358,6 +2426,34 @@ void TestLordEncounter()
     CHECK(lord.GetShieldObject()->GetMaterialTextureState(0)[2] == -0x60000);
     CHECK(!lord.ReceivePlayerAttack());
 
+    auto* firstCrystalTrigger = dynamic_cast<game::ActTrigger*>(manager->FindUnit(4, 1));
+    CHECK(firstCrystalTrigger != nullptr);
+    firstCrystalTrigger->SetEnabled(true);
+    player->SetPosition({0x14a8000, -0x1f0000, 0xa60000});
+    manager->Update();
+    fixture.engine.GetInput().ClearKey();
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Accept);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Accept);
+    manager->Update();
+    fixture.scene->GetGameUi()->CloseDialog();
+    fixture.scene->GetGameUi()->SetDialogResult(-1);
+    manager->Update();
+    CHECK(firstCrystalTrigger->GetSelection() == 0);
+    lord.ForceEncounter(3, 1);
+    lord.UpdateEncounter();
+    CHECK(lord.GetEncounterPhase() == 2 && lord.GetEncounterTimer() == 4);
+
+    lord.GetObject(0)->SetObjectIntensity(0x12345);
+    lord.GetSwordObject()->SetObjectIntensity(0x111);
+    lord.GetShieldObject()->SetObjectIntensity(0x222);
+    lord.GetSwordObject()->sortKey = 0x333;
+    lord.GetShieldObject()->sortKey = 0x444;
+    soft3d::RenderQueues lordQueues;
+    lord.SubmitRenderables(lordQueues);
+    CHECK(lord.GetSwordObject()->GetObjectIntensity() == 0x12345);
+    CHECK(lord.GetShieldObject()->GetObjectIntensity() == 0x12345);
+    CHECK(lord.GetSwordObject()->sortKey == 0x333 && lord.GetShieldObject()->sortKey == 0x444);
+
     player->PrepareWeapon(manager->GetData(), 1);
     player->SetWeapon(1);
     player->ChangeState(game::PlayerAttackA2);
@@ -2371,11 +2467,21 @@ void TestLordEncounter()
     lord.SetEquipmentStage(2);
     CHECK(lord.GetHealth() == 160 && lord.GetHitDistance() == 0xa0000 &&
           lord.GetAttackRange() == 0x90000 && lord.GetAnimationResource(0) == lord.GetBodyAnimation(0));
+    CHECK(lord.GetPrimaryImpulse() == soft3d::fixedOne && lord.GetAlternateImpulse() == 0x20000);
     lord.SetEquipmentStage(3);
     CHECK(lord.GetHealth() == 80 && lord.GetHitDistance() == 0x78000 &&
           lord.GetAttackRange() == 0x88000 && lord.GetAnimationResource(3) == lord.GetBodyAnimation(5));
+    CHECK(lord.GetPrimaryImpulse() == 0x8000 && lord.GetAlternateImpulse() == 0x10000);
     lord.ForceEquipment(2);
     lord.ForceState(game::EnemyIdle);
+    lord.ForceAttackWindow(0, static_cast<int16_t>(0x8000));
+    lord.ForceStateTime(0);
+    player->SetCollisionBounds({{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}});
+    CHECK(lord.TestAttackHit());
+    lord.ForceHaste(1);
+    lord.ForceFinished(true);
+    lord.UpdateAttack();
+    CHECK(lord.GetHaste() == 0 && lord.GetAlternateAttackStart() == 11);
     lord.ForceDistance(0x100000);
     lord.ForceStateTime(1);
     CHECK(lord.TryBeginLeap() && lord.GetState() == 6 && lord.GetStateTime() == 8);
@@ -2389,6 +2495,19 @@ void TestLordEncounter()
     lord.ForceFinished(true);
     lord.UpdateLeap();
     CHECK(lord.GetState() == game::EnemyIdle && lord.GetHaste() == 0);
+
+    for (int32_t phase : {18, 30, 42}) {
+        fixture.scene->GetAudio()->StopAllSounds();
+        lord.PlaySound(lord.GetExtraSound(3), true);
+        lord.ForceEncounter(phase, 1);
+        lord.UpdateEncounter();
+        CHECK(lord.GetEncounterPhase() == phase + 1);
+        int activeVoices = 0;
+        for (int voice = 0; voice < soft3d::s3dAudioDevice::voiceCount; ++voice) {
+            if (!fixture.scene->GetAudio()->GetDevice().IsVoiceFinished(voice)) ++activeVoices;
+        }
+        CHECK(activeVoices == (phase == 42 ? 0 : 1));
+    }
 
     manager->RemoveUnitById(0, 2, true);
     lord.ForceState(7);
@@ -2471,6 +2590,26 @@ void TestBossLifecycle()
     CHECK(boss.GetDelayTimer() == -1 && boss.GetCurrentActionIndex() == 1);
     boss.Update();
     CHECK(boss.GetCurrentSequence() == -1 && boss.GetCurrentAction() == 7);
+
+    constexpr uint32_t seed = 0x12345678;
+    boss.ConfigureSequences({{{0, 7}, {INT32_MAX, -1}, {0x10000, 0}}});
+    CHECK(boss.StartSequence(0));
+    manager->SetRandomSeed(seed);
+    uint32_t random = manager->NextRandom();
+    const int32_t expectedWrappedDelay = soft3d::AddFixed(
+        INT32_MAX, static_cast<int32_t>((random % 0x1000000) >> 8));
+    manager->SetRandomSeed(seed);
+    boss.Update();
+    CHECK(boss.GetDelayTimer() == expectedWrappedDelay);
+
+    boss.ConfigureSequences({{{0, 7}, {0, -1}, {0x800000, 0}}});
+    CHECK(boss.StartSequence(0));
+    manager->SetRandomSeed(seed);
+    random = manager->NextRandom();
+    const int32_t expectedShiftedDelay = static_cast<int32_t>((random % 0x80000000U) >> 8);
+    manager->SetRandomSeed(seed);
+    boss.Update();
+    CHECK(boss.GetDelayTimer() == expectedShiftedDelay);
 
     const int32_t kills = player->GetKillCount();
     boss.SetHealth(0);

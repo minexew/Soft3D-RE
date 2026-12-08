@@ -279,7 +279,7 @@ void Lord::SetEquipmentStage(int32_t value)
         attackRange = 0x90000;
         alertSpeed = 0x6666;
         chaseSpeed = 0x6666;
-        primaryHitImpulse = 0x20000;
+        alternateHitImpulse = 0x20000;
         health = 160;
     } else if (value == 3) {
         animations[2] = bodyAnimations[2];
@@ -348,7 +348,7 @@ void Lord::UpdateEncounter()
                 if (encounterPhase == 2 && !ui->IsDialogActive()) ui->ShowTimedResultMessage(102, 64);
                 else if (encounterPhase == 3) ui->ShowTimedResultMessage(102, 64);
                 if (encounterPhase == 2) SetEncounter(3, 160);
-                else SetEncounter(7, 4);
+                else SetEncounter(2, 4);
             }
         } else {
             resetDialog();
@@ -383,7 +383,6 @@ void Lord::UpdateEncounter()
     case 7:
         if (encounterTimer == 0) {
             manager->RemoveUnitById(1, 2, true);
-            renderActive = 1;
             for (std::size_t index = 0; index < GetObjectCount(); ++index) {
                 GetObject(index)->LoadTextureOverride(0, u"dj_nanjue_a", 3);
                 GetObject(index)->SetMaterialTextureOffset(0, 0, 0);
@@ -400,6 +399,7 @@ void Lord::UpdateEncounter()
             direction.y = soft3d::SubtractFixed(direction.y, 0x8000);
             direction = soft3d::Normalize(direction);
             SetFixedCamera(soft3d::Subtract(position, soft3d::Scale(direction, 0x140000)), direction);
+            renderActive = 1;
             ui->ShowTimedResultMessage(106, 40);
             fade->StartFade(0, 0, 6, 1);
             SetEncounter(8, 38);
@@ -522,7 +522,6 @@ void Lord::UpdateEncounter()
         if (encounterTimer == 0) {
             const int32_t id = encounterPhase == 18 ? 2 : encounterPhase == 30 ? 3 : 4;
             manager->RemoveUnitById(id, 2, true);
-            renderActive = 1;
             player->SetPresentationVisible(false);
             soft3d::Vec3 direction;
             if (id == 2) {
@@ -539,7 +538,8 @@ void Lord::UpdateEncounter()
             soft3d::Vec3 cameraPosition = soft3d::Subtract(position, soft3d::Scale(direction, distance));
             if (id != 4) cameraPosition.y = soft3d::SubtractFixed(cameraPosition.y, 0x50000);
             SetFixedCamera(cameraPosition, direction);
-            StopSound();
+            renderActive = 1;
+            if (id == 4) StopSound();
             fade->StartFade(0, 0, 6, 1);
             SetEncounter(encounterPhase + 1, 22);
         }
@@ -705,7 +705,7 @@ void Lord::SubmitRenderables(soft3d::RenderQueues& queues)
     for (soft3d::Object* object : {sword.get(), shield.get()}) {
         if ((object == sword.get() && equipmentStage >= 3) ||
             (object == shield.get() && equipmentStage >= 2)) continue;
-        if (GetObject(0) != nullptr) object->sortKey = GetObject(0)->sortKey;
+        if (GetObject(0) != nullptr) object->SetObjectIntensity(GetObject(0)->GetObjectIntensity());
         object->UpdateFrustumVisibility();
         if (!object->IsFrustumCulled()) queues.Submit(object, 3);
     }
@@ -785,9 +785,12 @@ void Lord::BeginAttack()
 bool Lord::TestAttackHit()
 {
     if (attackHitDone != 0) return false;
-    int32_t start = attackKind == 0 ? attackStart : alternateAttackStart;
-    int32_t end = attackKind == 0 ? attackEnd : alternateAttackEnd;
-    if (haste != 0) { start >>= 1; end >>= 1; }
+    int32_t start = attackKind == 0 ? static_cast<uint16_t>(attackStart) : alternateAttackStart;
+    int32_t end = attackKind == 0 ? static_cast<uint16_t>(attackEnd) : alternateAttackEnd;
+    if (haste != 0) {
+        start = soft3d::ShiftRightFixed(start, 1);
+        end = soft3d::ShiftRightFixed(end, 1);
+    }
     if (stateTime < start || stateTime > end || player == nullptr) return false;
     const soft3d::Vec3 endPoint = soft3d::Add(position, soft3d::Scale(GetForward(), hitDistance));
     soft3d::Fixed halfWidth = soft3d::SubtractFixed(localBounds.maximum.x, localBounds.minimum.x);
@@ -814,7 +817,7 @@ bool Lord::TestAttackHit()
 
 void Lord::UpdateAttack()
 {
-    if (IsAnimationFinished()) alternateAttackStart = 0;
+    if (IsAnimationFinished()) haste = 0;
     Enemy::UpdateAttack();
 }
 

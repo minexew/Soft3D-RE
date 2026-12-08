@@ -100,8 +100,9 @@ void Boss::Update()
                 if (delayTimer != -1 && sequence.randomDelays[index] > 0) {
                     auto* manager = static_cast<MyGameUnitMgr*>(unitManager);
                     const uint32_t random = manager != nullptr ? manager->NextRandom() : 0;
-                    delayTimer += static_cast<int32_t>(
-                        (random % static_cast<uint32_t>(sequence.randomDelays[index] << 8)) >> 8);
+                    const uint32_t modulus = static_cast<uint32_t>(sequence.randomDelays[index]) << 8;
+                    delayTimer = soft3d::AddFixed(delayTimer,
+                        static_cast<int32_t>((random % modulus) >> 8));
                 }
                 currentAction = sequence.actions[index];
                 ++currentActionIndex;

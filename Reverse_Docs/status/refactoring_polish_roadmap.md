@@ -351,6 +351,16 @@ successful happy paths.
 **Exit:** all seven classes and every linked encounter phase are classified and tested through real
 engine frames.
 
+**Status:** P15-A/P15-B are complete at scoped class/override granularity. All 107 native functions
+and seven vtables are classified. Corrections cover Victor movement traces, DarkKen shadow ownership,
+farthest-first region ordering/elevation, equipment intensity and taunt audio, Lord's attack limits,
+haste/impulses, phase-3 loop, camera/render/sound ordering, and Boss wrapping arithmetic. Native
+execution validates all 240 DarkKen region records. Default and ASan/UBSan suites pass 46/46 each;
+Python suites pass 6/6 SOJ and 8/8 S3DTEX. Boss's shifted zero divisor and coincident perception
+tracing remain explicitly unresolved and bookmarked. No original-emulator encounter differential or
+human-observed issue closure is claimed. Exact addresses, sweeps, coverage, and saved Ghidra readback
+are in `portable_parity_ledger.md`.
+
 ### Generic UI, menus, fonts, configuration, and extras storage
 
 Audit `Font.*`, SDT dialogs/blitters, `MenuDialogs.*`, `GameUIDlg.*` generic behavior,
