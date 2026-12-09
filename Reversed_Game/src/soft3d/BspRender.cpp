@@ -719,13 +719,15 @@ std::vector<Bsp::ProjectedVertex> Bsp::ProjectFace(const BspFace& face, uint32_t
         renderState.screenCenterX), 0x8000);
     const Fixed maximumY = SubtractFixed(AddFixed(renderState.screenCenterY,
         renderState.screenCenterY), 0x8000);
+    const Fixed projectionCenterX = SubtractFixed(renderState.screenCenterX, 0x8000);
+    const Fixed projectionCenterY = SubtractFixed(renderState.screenCenterY, 0x8000);
     for (const ClipVertex& vertex : polygon) {
         const Fixed z = std::max(vertex.camera.z, fixedOne);
         const uint32_t reciprocal = PerspectiveReciprocal(z);
         Fixed x = AddFixed(FixedMultiply(
             FixedMultiply(vertex.camera.x, static_cast<Fixed>(reciprocal)) >> 8,
-            renderState.screenScaleX), renderState.screenCenterX);
-        Fixed y = SubtractFixed(renderState.screenCenterY, FixedMultiply(
+            renderState.screenScaleX), projectionCenterX);
+        Fixed y = SubtractFixed(projectionCenterY, FixedMultiply(
             FixedMultiply(vertex.camera.y, static_cast<Fixed>(reciprocal)) >> 8,
             renderState.screenScaleY));
         x = std::clamp(x, static_cast<Fixed>(-0x8000), maximumX);

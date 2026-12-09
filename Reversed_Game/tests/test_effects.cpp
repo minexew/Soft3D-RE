@@ -456,6 +456,26 @@ void TestRealObject()
     CHECK(std::any_of(pixels, pixels + 64 * 64,
                       [](uint32_t pixel) { return pixel != 0x1111; }));
     const std::vector<uint32_t> normalFrame(pixels, pixels + 64 * 64);
+    std::vector<std::vector<uint32_t>> fadeFrames;
+    for (const uint32_t blendMode : {3U, 2U, 1U}) {
+        for (std::size_t index = 0; index < object.GetModel()->GetObjects().size(); ++index) {
+            object.SetMaterialBlendMode(static_cast<uint32_t>(index), blendMode);
+        }
+        renderer.Clear(0x1111);
+        object.Render();
+        fadeFrames.emplace_back(pixels, pixels + 64 * 64);
+        CHECK(!std::equal(normalFrame.begin(), normalFrame.end(), pixels));
+    }
+    CHECK(fadeFrames[0] != fadeFrames[1] && fadeFrames[1] != fadeFrames[2] &&
+          fadeFrames[0] != fadeFrames[2]);
+    for (std::size_t index = 0; index < object.GetModel()->GetObjects().size(); ++index) {
+        object.SetMaterialBlendMode(static_cast<uint32_t>(index),
+                                    object.GetModel()->GetObjects()[index].blendMode);
+    }
+    object.SetTransformMode(1);
+    CHECK(object.GetRenderMode() == soft3d::ObjectRenderMode::SecondaryStreams);
+    object.SetTransformMode(2);
+    CHECK(object.GetRenderMode() == soft3d::ObjectRenderMode::Wireframe);
     object.SetTransformMode(1);
     renderer.Clear(0x1111);
     object.Render();

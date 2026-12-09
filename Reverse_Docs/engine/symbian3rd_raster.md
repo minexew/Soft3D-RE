@@ -133,7 +133,9 @@ The parsed material remains 0x34 bytes. The renderer-facing names are:
 Only blend level zero writes depth by default. `ObjectMaterial_Update` (`0x000ed6d4`) advances and
 bounces the runtime intensity between its limits, adds the U/V speeds once per rendered surface, and
 wraps at positive/negative texture-size limits with one subtraction/addition. The runtime material
-starts with intensity and minimum `0x1999`, maximum `0x10000`, and zero speed.
+starts with intensity and minimum `0x1999`, maximum `0x10000`, and zero speed. Normal object rendering
+passes the runtime blend field to the portable draw helper; reopening the serialized SOJ blend field
+would ignore the 3 → 2 → 1 destruction/death transitions and leave models opaque until removal.
 
 For lighting, `Renderer_PrepareDrawState` transforms the global direction through the model matrix's
 inverse 3×3, then **negates and normalizes** it (`Plane_SetFromPointNormal`, `0x000b5490`). The

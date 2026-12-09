@@ -311,7 +311,8 @@ The three render entries are now named by behavior:
 `Object_GetSurface`, `GetVertexCount`, and `GetTriangleCount` are at `0x000ec158`, `0x000ec1dc`, and
 `0x000ec290`. `Object_SetTransformMode` (`0x000220a8`) installs the native render callback as well
 as the matrix mode: mode 0 selects normal rendering, mode 1 secondary streams, and mode 2 the shadow
-transform path. Portable `SetTransformMode` mirrors the mode-0/1 render selection.
+transform plus `Object_RenderWireframe`. Portable `SetTransformMode` mirrors all three render
+selections, preventing weapon shadow objects from being drawn as a second textured weapon.
 `Object_GetCameraDepth` (`0x000ebfc8`) transforms world-bounds center by the view matrix.
 `Object_HasTransparency` checks runtime blend and detail texture state. Rotation and scaling APIs
 are at `0x000ea240`..`0x000ea700`, `Object_ResetTransform` is `0x000ea7a0`, and

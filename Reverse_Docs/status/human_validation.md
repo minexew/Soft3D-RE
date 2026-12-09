@@ -94,17 +94,17 @@ matrix rows therefore remain unchecked until their evidence is attached, and thi
 new-game-to-ending or all-extras claim.
 
 **D2-B001, D2-B002, and D2-B003 are resolved with maintainer confirmation.** The map-1004 exit
-correction is confirmed live. D2-B004 is now classified as a native camera/axis edge, with an exact
-native differential and real-map regression rather than a repaint patch. The later re-entry crash
-has a native-established invalid-voice path and a host safety correction awaiting retest.
-Continuous completion and unchecked content rows still require validation.
+correction is confirmed live. D2-B004 is code-corrected by the portable first-person stabilization;
+real routes and replay captures confirm immediate model recovery, with human retest still pending.
+The later re-entry crash has a native-established invalid-voice path and a host safety correction
+awaiting retest. Continuous completion and unchecked content rows still require validation.
 
 | Issue | Provisional severity | Maintainer-observed result | Status / missing evidence |
 |---|---|---|---|
 | **D2-B001** | **P0** | The day-2 Bully appearance sequence stopped because the portable `moveMode` guard rejected a script movement retarget. Native `0x00072aa4`–`0x00072ac0` instead gates on navigation-enabled state. | **Maintainer confirms the blocker is fixed after P12-A01.** The native-derived `game_enemy` retarget regression passes; no continuous full-game completion is implied. |
 | **D2-B002** | **P0** | Entering a map-1004 cupboard hid Ken, but soft-right could not leave the hiding state. Live tracing reached `CHide` with action 7 accepted. | **Resolved; maintainer confirms exit now works.** Native `HideTrigger_EnterHide` clears dialog-active `+0x74` at `0x00054e84`–`0x00054e8c`; portable left it set, causing result-0 re-entry after exit. Both real-route tests keep the player unhidden from an actually overlapping position. |
 | **D2-B003** | **P0** | Bully walked directly toward hidden Ken and remained against the solid bed instead of following the scripted exit route. | **Resolved with maintainer confirmation.** Native nearest-node X/Z bounds are absolute `±0x11999`, not expansions of the actor bounds. The corrected real-map route reaches its targets and despawns; the maintainer observes the subsequent exit prompt. |
-| **D2-B004** | **P1** | After the exit correction, the changed viewpoint does not redraw correctly and Ken remains invisible until moving. | **Native-equivalent edge retained.** Native execution with the map's +Z direction reproduces view Z `9350733, 9350732, 9350731, 9350730, 9350729, 9350729`, zero orientation, and zero model X/Z extent after exit. The real-map idle-hide test covers movement recovery. Player axis-length retention was separately corrected; no camera reset or repaint patch is justified. No original audiovisual capture is claimed. |
+| **D2-B004** | **P1** | After the exit correction, the changed viewpoint did not redraw correctly and Ken remained invisible until moving. | **Code corrected; human retest pending.** Replayed frames confirmed zero camera separation and collapsed model axes. Portable first-person stabilization preserves the previous-pose delta, and real map-1004 tests now require nonzero camera separation and nonzero Ken bounds immediately after exit. The examined ARM bodies still exhibit the isolated collapse; this is an explicit operability correction, not an ARM-match claim. |
 | **D2-B005** | **P0** | A later wardrobe re-entry aborted in `std::array<unsigned int, 16>::operator[]`; the ASan stack reached `Scene::UpdateEnvironmentAudio` → `AudioManager::IsVoiceFinished`. | **Code corrected; retest pending.** PlaySound failure stored -1 and the next scheduler query indexed the 16-entry finished array. Native also queries unchecked nonzero voices; portable now uses `voice > 0` and preserves -1. Production failure-cycle tests pass under default and ASan/UBSan. |
 | **H-GRAPHICS-001** | P2 | Minor graphics problems and differences from the original remain. | Open; split into per-effect packets with native comparison screenshots/frames. Do not treat this as one root cause. |
 | **H-PERSIST-001** | P1/P2 pending impact | Persistence format mismatches remain despite automated round trips. | Open; record native-vs-portable byte ranges, reader/writer asymmetry, compatibility impact, and whether continuation is affected. |

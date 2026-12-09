@@ -147,6 +147,10 @@ void TestFirstPersonAndFreeLook()
     auto& controller = fixture.controller;
     controller.SetMode(game::CameraController::FirstPerson, {}, {0, 0, soft3d::fixedOne},
                        0, nullptr, 0, false, 0);
+    for (int frame = 0; frame < 8; ++frame) {
+        controller.Update();
+        CHECK(controller.GetTargetDistance() > 0x10000);
+    }
     const soft3d::Vec3 originalPosition = controller.GetPosition();
     const soft3d::Vec3 originalTarget = controller.GetTarget();
     fixture.input.KeyDown(soft3d::Key::Right);
@@ -154,6 +158,13 @@ void TestFirstPersonAndFreeLook()
     CheckVec(controller.GetTarget(), originalTarget, __LINE__);
     CHECK(controller.GetPosition().x != originalPosition.x ||
           controller.GetPosition().z != originalPosition.z);
+    soft3d::Vec3 expectedForward = soft3d::Subtract(
+        controller.GetTarget(), controller.GetPosition());
+    expectedForward.y = 0;
+    expectedForward = soft3d::Normalize(expectedForward);
+    CheckVec(fixture.spot.GetForward(), expectedForward, __LINE__);
+    CheckVec(fixture.spot.GetRight(), soft3d::Cross(expectedForward, {0, soft3d::fixedOne, 0}),
+             __LINE__);
     CHECK(fixture.spot.GetForward().y == 0);
     fixture.input.ClearKey();
 

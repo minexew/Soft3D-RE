@@ -141,6 +141,8 @@ void Object::SetTransformMode(int mode)
         renderMode = ObjectRenderMode::Normal;
     } else if (mode == 1) {
         renderMode = ObjectRenderMode::SecondaryStreams;
+    } else if (mode == 2) {
+        renderMode = ObjectRenderMode::Wireframe;
     }
 }
 
@@ -616,7 +618,8 @@ void Object::RenderNormal()
         }
         renderer->DrawIndexedSurface(surface, material, texture, detail, matrixPalette,
             state != nullptr ? state->textureU : 0, state != nullptr ? state->textureV : 0,
-            state != nullptr ? state->intensity : 0, externalTransformEnabled);
+            state != nullptr ? state->intensity : 0, externalTransformEnabled,
+            state != nullptr ? state->blendMode : 0xffffffffU);
         if (material != nullptr && state != nullptr) {
             UpdateMaterial(*state, *material, texture);
         }

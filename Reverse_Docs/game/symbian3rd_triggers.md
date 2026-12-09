@@ -235,8 +235,8 @@ suite exercises right-arrow view movement and an actual soft-right click rather 
 position, exit through full engine frames, and verify that the player remains unhidden on later
 frames. The maintainer confirms the D2-B002 exit correction. The tests also complete two re-entry
 cycles in both route variants and check restored visibility and changed pixel hashes. D2-B004 is
-classified as a native camera/axis edge: the exact idle sequence and delayed model recovery are
-covered by `map 1004 native idle-hide edge`; no anti-collapse patch is warranted. D2-B005's invalid
+code-corrected by the portable first-person stabilization: idle hide now retains camera separation
+and Ken has nonzero bounds immediately after exit, with human retest pending. D2-B005's invalid
 voice now has a host safety guard, but repeated live re-entry remains the maintainer's retest.
 
 Hide persistence (`0x00054e98`/`0x00054f2c`) appends enabled, hide position, camera direction,

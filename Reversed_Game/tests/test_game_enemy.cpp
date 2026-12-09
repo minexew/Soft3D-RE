@@ -1051,22 +1051,11 @@ void RunMap1004Encounter(bool completeHiddenRoute, bool idleHide = false)
         for (int action = 1; action <= 4; ++action) {
             CHECK(!fixture.engine.GetControlMap().ActionDown(input, action, false));
         }
-#ifdef SOFT3D_TRIG_USE_MATH
         fixture.RunFrames(6);
-#else
-        static constexpr soft3d::Fixed nativeIdleZ[] = {
-            9350733, 9350732, 9350731, 9350730, 9350729, 9350729
-        };
-        for (const soft3d::Fixed expected : nativeIdleZ) {
-            fixture.RunFrames(1);
-            CHECK(camera->GetPosition().x == -6441854);
-            CHECK(camera->GetPosition().y == -1764504);
-            CHECK(camera->GetPosition().z == expected);
-        }
-#endif
-        CHECK(camera->GetPosition().x == camera->GetTarget().x &&
-              camera->GetPosition().y == camera->GetTarget().y &&
-              camera->GetPosition().z == camera->GetTarget().z);
+        CHECK(camera->GetTargetDistance() > 0x10000);
+        CHECK(camera->GetPosition().x != camera->GetTarget().x ||
+              camera->GetPosition().y != camera->GetTarget().y ||
+              camera->GetPosition().z != camera->GetTarget().z);
         const uint32_t hiddenFrame = FrameHash(fixture.engine);
         input.ClearKey();
         input.KeyDown(soft3d::Key::SoftRight);
@@ -1079,22 +1068,12 @@ void RunMap1004Encounter(bool completeHiddenRoute, bool idleHide = false)
         fixture.RunFrames(2);
         CHECK(!player->IsHiddenOrFPS() && player->GetCurrentStateId() == game::PlayerStand);
         const soft3d::Object* object = player->GetObject(0);
-        CHECK(object->GetAxisX().x == 0 && object->GetAxisX().y == 0 && object->GetAxisX().z == 0);
-        CHECK(object->GetAxisZ().x == 0 && object->GetAxisZ().y == 0 && object->GetAxisZ().z == 0);
-        CHECK(object->GetWorldBounds().minimum.x == player->GetPosition().x &&
-              object->GetWorldBounds().maximum.x == player->GetPosition().x &&
-              object->GetWorldBounds().minimum.z == player->GetPosition().z &&
-              object->GetWorldBounds().maximum.z == player->GetPosition().z);
-        CHECK(object->GetAxisLengthX() == soft3d::fixedOne &&
-              object->GetAxisLengthZ() == soft3d::fixedOne);
-        input.ClearKey();
-        input.KeyDown(soft3d::Key::Up);
-        fixture.RunFrames(1);
-        input.KeyUp(soft3d::Key::Up);
         CHECK(object->GetAxisX().x != 0 || object->GetAxisX().z != 0);
         CHECK(object->GetAxisZ().x != 0 || object->GetAxisZ().z != 0);
         CHECK(object->GetWorldBounds().minimum.x != object->GetWorldBounds().maximum.x ||
               object->GetWorldBounds().minimum.z != object->GetWorldBounds().maximum.z);
+        CHECK(object->GetAxisLengthX() == soft3d::fixedOne &&
+              object->GetAxisLengthZ() == soft3d::fixedOne);
         return;
     }
     const soft3d::Vec3 originalView = camera->GetPosition();

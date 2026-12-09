@@ -341,8 +341,9 @@ implement the recovered path. `tests/test_spl.cpp` verifies:
   exact visible BSP face counts, raw and presented pixel hashes, the reported 3–5 second cabinet
   interval, and two submitted models after wrapping into the second round.
 
-Exact raw/presented hashes are `0xe6fc5c9c`/`0x76a1da3d` for the first menu frame,
-`0xa72684af`/`0x503025e5` for the second, and `0x1154db35`/`0x4b50e735` for frame 120. Frames 52 and
+The first menu frame has full 76,800-pixel depth coverage with the native half-pixel BSP projection.
+Exact raw/presented hashes are `0x7b69898b`/`0xb30ab245` for that frame,
+`0x87f97eef`/`0xc5fefa35` for the second, and `0x31944c79`/`0xe424a795` for frame 120. Frames 52 and
 86 select 61 and 51 faces respectively and each submits three models; frame 484 selects 44 faces and
 submits two models. Native differential checks also parse the complete real `1000.spl`, rebuild every
 curve and timing array, and compare 60 curve objects plus 40 editable collections.

@@ -673,8 +673,8 @@ void TestRealMenuRender()
     CHECK(engine.GetVideo().Update());
     CHECK(dummy->GetPresentedPixels().size() == 320 * 240);
     const uint32_t presentedHash = HashPixels(dummy->GetPresentedPixels().data(), 320 * 240);
-    CHECK(frameHash == 0xc7b1bda5);
-    CHECK(presentedHash == 0xf2f9cf55);
+    CHECK(frameHash == 0x5451ffa7);
+    CHECK(presentedHash == 0x54984ac5);
 #endif
 }
 

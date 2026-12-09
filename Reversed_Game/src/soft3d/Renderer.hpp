@@ -75,7 +75,8 @@ public:
                             const Texture* texture, const Texture* detailTexture,
                             const std::vector<Matrix4>& matrixPalette = {},
                             Fixed textureOffsetU = 0, Fixed textureOffsetV = 0,
-                            Fixed materialIntensity = 0, bool cullingDisabled = false);
+                            Fixed materialIntensity = 0, bool cullingDisabled = false,
+                            uint32_t materialBlendMode = 0xffffffffU);
     void RenderSprite(const Vec3& position, const ScreenRect* sourceRect, uint16_t color);
     void Clear(uint16_t color);
     void SelectShader(BasicShader* shader);

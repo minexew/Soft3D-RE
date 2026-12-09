@@ -7,9 +7,10 @@ and optional enhancement work. Native SDK and game-object API recovery is comple
 are recorded in the active engine and game inventories rather than repeated here.
 
 The day-2 Bully appearance blocker D2-B001, hidden-route blocker D2-B003, and hide-exit blocker
-D2-B002 are resolved with maintainer confirmation. D2-B004 is classified as a native camera/axis
-edge: native execution reproduces the idle collapse and delayed model recovery, which are retained.
-Player axis-length retention and direction scaling were corrected separately. D2-B005 is
+D2-B002 are resolved with maintainer confirmation. D2-B004 is code-corrected by an explicit portable
+first-person stabilization: native execution establishes the isolated idle collapse, but the
+reconstruction now preserves camera separation and Ken's bounds immediately after exit, with human
+retest pending. Player axis-length retention and direction scaling were corrected separately. D2-B005 is
 code-corrected after its ASan stack identified environment voice -1 reaching the finished array;
 native unchecked indexing and the portable `voice > 0` guard are documented, with a maintainer
 re-entry retest pending. The
@@ -274,8 +275,8 @@ animation paths, Sword submission/resource handling, navigation, and wrapping ar
 weapon-4 heavy-attack callee still reads an indeterminate adjacent stack word at native call
 `0x0003bea8`; its runtime value remains UNVERIFIED and was not guessed. This is not a human
 playthrough or whole-game equivalence claim. D2-B001 was subsequently resolved by P12-A01. D2-B004
-is retained as a native camera/axis edge; D2-B005 awaits live re-entry retest. Exact findings,
-systemic sweeps, and fresh validation are in `portable_parity_ledger.md`.
+is code-corrected by the explicit first-person stabilization and awaits human retest alongside
+D2-B005. Exact findings, systemic sweeps, and fresh validation are in `portable_parity_ledger.md`.
 
 ### Common enemy AI, pooling, perception, and combat
 
@@ -293,8 +294,8 @@ behavior is not used to explain away a variant override.
 resource replacement, pooled state, sound dispatch, blood ordering, perception/route control,
 death/rewards, map-1004 navigation, hide-dialog lifetime, pool placement/reuse, and unsigned delay
 promotion. Imported zero-divisor results and appended-record initialization remain UNVERIFIED with
-bookmarks. D2-B004's native edge and D2-B005's host guard have directed regressions; live re-entry
-retest remains pending. Concrete variant overrides remain
+bookmarks. D2-B004's portable stabilization and D2-B005's host guard have directed regressions;
+human retests remain pending. Concrete variant overrides remain
 with P13–P15; detailed evidence and Ghidra readback are in `portable_parity_ledger.md`.
 
 ### Maid and Bully families

@@ -286,6 +286,8 @@ void CameraController::SetMode(int32_t newMode, const Vec3& newPosition, const V
         desiredTarget = target;
         previousDesiredPosition = desiredPosition;
         previousDesiredTarget = previousDesiredPosition;
+        previousPosition = position;
+        previousTarget = target;
         freeLookLocked = false;
         freeRight = soft3d::Normalize(soft3d::Cross(worldUp, direction));
         freeUp = soft3d::Normalize(soft3d::Cross(direction, freeRight));
@@ -691,7 +693,7 @@ void CameraController::UpdateSideFollow(bool)
 
 void CameraController::UpdateFirstPerson(bool)
 {
-    Vec3 look = soft3d::Subtract(position, target);
+    Vec3 look = soft3d::Subtract(previousPosition, previousTarget);
     const Vec3 negativeLook{soft3d::NegateFixed(look.x), soft3d::NegateFixed(look.y),
                             soft3d::NegateFixed(look.z)};
     const Vec3 lateral = soft3d::Normalize(soft3d::Cross(worldUp, negativeLook));
@@ -712,7 +714,7 @@ void CameraController::UpdateFirstPerson(bool)
         desiredTarget = soft3d::Add(previousBoundPosition, targetOffset);
         previousDesiredTarget = position;
         ClipCamera();
-        Vec3 forward = soft3d::Subtract(position, target);
+        Vec3 forward = soft3d::Subtract(target, position);
         forward.y = 0;
         forward = soft3d::Normalize(forward);
         const Vec3 newRight = soft3d::Cross(forward, worldUp);
@@ -1016,7 +1018,7 @@ void CameraController::Update(const Vec3* targetOverride, bool immediate)
         camera->UpdateRoll();
     }
     previousPosition = position;
-    previousDirection = desiredTarget;
+    previousDirection = previousDesiredTarget;
     previousTarget = target;
     previousDesiredPosition = previousBoundPosition;
 }

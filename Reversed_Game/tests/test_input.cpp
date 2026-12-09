@@ -1,3 +1,4 @@
+#include "platform/dummy/DummyAudioBackend.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/EngineClock.hpp"
 #include "soft3d/GameConfig.hpp"
@@ -219,6 +220,10 @@ void TestTimerLifecycleAndFps()
     auto backend = std::make_unique<soft3d::platform::DummyVideoBackend>();
     auto* dummy = backend.get();
     config.videoBackend = std::move(backend);
+    auto audioBackend = std::make_unique<soft3d::platform::DummyAudioBackend>();
+    auto* dummyAudio = audioBackend.get();
+    config.audioBackend = std::move(audioBackend);
+    config.frameDrivenAudio = true;
     soft3d::GameEngine engine(std::move(config));
     engine.StartGameEngineTimer(17);
     CHECK(engine.GetFrameIntervalMicroseconds() == 58823);
@@ -255,18 +260,27 @@ void TestTimerLifecycleAndFps()
     CHECK(engine.IsRunning());
     engine.Suspend();
     CHECK(!engine.IsRunning());
+    CHECK(!dummyAudio->IsRunning());
     engine.Resume();
     CHECK(dummy->GetStartCount() == startCount);
     CHECK(!engine.IsRunning());
+    CHECK(!dummyAudio->IsRunning());
 
     engine.Start();
+    CHECK(!dummyAudio->IsRunning());
+    engine.Resume();
+    CHECK(dummyAudio->IsRunning());
     engine.GetInput().KeyDown(soft3d::Key::Right);
     engine.Suspend();
     CHECK(!engine.IsRunning());
     CHECK(engine.GetInput().IsKeyDown(soft3d::Key::Right));
+    CHECK(!dummyAudio->IsRunning());
     engine.Start();
     CHECK(engine.IsRunning());
     CHECK(engine.GetInput().IsKeyUp(soft3d::Key::Right));
+    CHECK(!dummyAudio->IsRunning());
+    engine.Resume();
+    CHECK(dummyAudio->IsRunning());
     CHECK(engine.RunFrame());
 
     soft3d::EngineConfig wrapConfig;

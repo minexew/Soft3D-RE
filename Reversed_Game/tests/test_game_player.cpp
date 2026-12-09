@@ -437,6 +437,38 @@ void TestHurtDeathQteHideAndPush()
     CHECK(fixture.scene->GetGameOverStage() == 2);
 }
 
+void TestFirstPersonVentMovement()
+{
+    GameFixture fixture;
+    fixture.scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+    fixture.engine.SetInGame(true);
+    CHECK(fixture.scene->LoadDay(3) == soft3d::S3D_OK);
+    fixture.RunFrames(56);
+    fixture.scene->SetLoadMapParams(0, {0x3f8000, -0x1f0000, 0x438000},
+                                    {-soft3d::fixedOne, 0, 0}, 0);
+    fixture.scene->LoadNextLevel(5001, 5001);
+    fixture.RunFrames(180);
+
+    CHECK(fixture.scene->GetMapId() == 5001);
+    CHECK(fixture.scene->GetMapProgress() == -1);
+    game::Player* player = fixture.scene->GetPlayer();
+    CHECK(player->GetCurrentStateId() == game::PlayerFPS);
+    CHECK(player->IsFpsActive() && !player->IsNavigationEnabled());
+    CHECK(fixture.scene->GetCameraController()->GetTargetDistance() > 0x10000);
+    for (int action = 1; action <= 7; ++action) {
+        fixture.engine.GetControlMap().SetActionEnabled(action, true);
+    }
+    fixture.engine.GetControlMap().SetEnabled(true);
+    const soft3d::Vec3 initialPosition = player->GetPosition();
+    fixture.engine.GetControlMap().ActionKeyDown(fixture.engine.GetInput(), 1);
+    fixture.RunFrames(1);
+    CHECK(player->GetVelocity().x != 0 || player->GetVelocity().z != 0);
+    fixture.RunFrames(5);
+    fixture.engine.GetControlMap().ActionKeyUp(fixture.engine.GetInput(), 1);
+    CHECK(player->GetPosition().x != initialPosition.x ||
+          player->GetPosition().z != initialPosition.z);
+}
+
 void TestInventoryAndPersistence()
 {
     GameFixture fixture;
@@ -1197,6 +1229,7 @@ int main()
         TestEveryStateAndRegistration();
         TestAttackChainsAndDamage();
         TestHurtDeathQteHideAndPush();
+        TestFirstPersonVentMovement();
         TestInventoryAndPersistence();
         TestHealthPackSnapshotPersistence();
         TestNativeWrappingArithmetic();

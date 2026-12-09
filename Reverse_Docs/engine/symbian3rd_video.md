@@ -333,10 +333,12 @@ portrait mapping. SDL window/renderer/texture objects remain encapsulated in the
 
 Native window-server focus loss cancels the periodic timer and calls virtual Suspend; focus gain calls
 `Engine_Start` and restarts the timer. User event 1000 separately calls the unusual running-only Resume.
-The SDL application mirrors the focus path: it runs no engine frames while unfocused, continues to poll
-quit/focus events, and uses Start on focus gain. SDL Stop releases its renderer and texture but retains
-the window for that restart; the backend destructor destroys the window. The short wait while suspended
-is only host event-loop pacing, not another simulation limiter.
+The SDL application runs no engine frames while unfocused and continues to poll quit/focus events. On
+focus gain it calls Start to rebind video and clear held keys, then Resume while running is true so the
+audio stream paused by Suspend is reopened. Omitting that second call leaves audio permanently stopped
+after the first focus cycle. SDL Stop releases its renderer and texture but retains the window for that
+restart; the backend destructor destroys the window. The short wait while suspended is only host
+event-loop pacing, not another simulation limiter.
 
 `tests/test_engine.cpp`, `test_sdlvideo.cpp`, `test_spl.cpp`, `test_menu.cpp`, `test_raster.cpp`,
 and `test_shaders.cpp` cover the engine-to-video path, orientation restoration, moving menu

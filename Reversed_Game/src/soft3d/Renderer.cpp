@@ -661,7 +661,7 @@ void Renderer::DrawIndexedSurface(const SojSurface& surface, const SojObject* ma
                                   const Texture* newTexture, const Texture* detailTexture,
                                   const std::vector<Matrix4>& matrixPalette,
                                   Fixed offsetU, Fixed offsetV, Fixed materialIntensity,
-                                  bool cullingDisabled)
+                                  bool cullingDisabled, uint32_t materialBlendMode)
 {
     if (surface.vertices.vertexCount == 0 || surface.indices.data.empty()) {
         return;
@@ -671,8 +671,10 @@ void Renderer::DrawIndexedSurface(const SojSurface& surface, const SojObject* ma
         SetTexture(newTexture);
         SetDetailTexture(detailTexture);
         SetTextureCoordinateMode(material->textureCoordinateMode);
-        SetBlendMode(material->blendMode);
-        SetDepthWriteEnabled(material->blendMode == 0);
+        const uint32_t blendMode = materialBlendMode == 0xffffffffU
+            ? material->blendMode : materialBlendMode;
+        SetBlendMode(blendMode);
+        SetDepthWriteEnabled(blendMode == 0);
         SetTextureOffset(offsetU, offsetV);
         SetMaterialLighting(material->directionalScale, material->ambientIntensity,
                             objectIntensity, materialIntensity, minimumIntensity);

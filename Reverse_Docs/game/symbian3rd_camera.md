@@ -83,8 +83,9 @@ except for path target mode 2.
 `CameraController_Update` (`0x0007a1ac`) refreshes the bound position before invoking the active
 callback. Modes 2, 3, 4, and 7, plus fixed/path modes with a bound target, use bound position +
 `(0,2,0)` as the look target. `previousDesiredTarget` preserves the desired camera pose for
-fixed/orbit updates, while `previousDirection` receives the current desired look target; they are
-not interchangeable. `previousDesiredPosition` receives the bound position at the end of an update.
+fixed/orbit updates, while `previousDirection` receives `previousDesiredTarget` at the end of an
+update; they are not interchangeable. `previousDesiredPosition` receives the bound position at the
+end of an update.
 `CameraController_Reset` (`0x0007b608`) clears triggers and restores the default mode-3 camera from
 the bound spot, normalized `{0,-0x6666,-0x10000}` direction, and `0x1a8000` follow distance. Its
 horizontal offset uses the negated spot-right vector and its height delta is
@@ -190,34 +191,29 @@ closest-point projection. `0x00078b08` is a path-specific signed approximate mul
 `FixedMultiply`: both inputs first shift right arithmetically by two, and its split-product/overflow
 behavior is intentional.
 
-The first-person update at `0x0007e2f0` rotates `position-target` and writes the new position as
-`target+rotatedDelta`; target itself is unchanged. Free-look uses
-`Normalize(Cross(worldUp,target-position))` and its horizontal dot reads the saved right vector at
-`+0x1c8`. Offset follow performs no clipping call, and side follow stores its clipping candidate in
-`previousDesiredTarget`. Trigger save/restore has no saved-path pointer: restoration uses the current
-collection and restores the saved current target and direction.
+The native first-person update at `0x0007e2f0` rotates `position-target` and writes the new position as
+`target+rotatedDelta`; target itself is unchanged by the callback. Its post-clip forward is
+`target-position` (`0x7e594`–`0x7e5b0`), flattened in Y and normalized before the CameraSpot axis
+writes. The main update stores `previousDesiredTarget`, not `desiredTarget`, in `previousDirection`.
+Free-look uses `Normalize(Cross(worldUp,target-position))` and its horizontal dot reads the saved
+right vector at `+0x1c8`. Offset follow performs no clipping call, and side follow stores its clipping
+candidate in `previousDesiredTarget`. Trigger save/restore has no saved-path pointer: restoration uses
+the current collection and restores the saved current target and direction.
 
-Map 1004 supplies hide direction `(0,0,1)` through command 166. With that direction, the native
-`0x7c5c0` setup and `0x7e2f0` update, real map BSP, and no direction input produce view Z values
-`9350733, 9350732, 9350731, 9350730, 9350729, 9350729`; the fixed point has `position == target`.
-`ClipCamera` at `0x7fad4` still applies its follow-distance correction when the tiny vector's fixed
-length is zero. `FixedMat4_LookAt` at `0x12116c` then produces a zero orientation 3x3 rather than
-retaining an earlier direction. The first-person update also writes zero right/forward vectors through
-the bound Player CameraSpot thunks. `CHide_Exit` does not restore those axes, so the model remains
-collapsed until a later direction change. This native edge is intentional in the reconstruction; do
-not add a zero-camera reset, collision bypass, or redraw-only workaround. The real-map
-`map 1004 native idle-hide edge` test covers the exact sequence, zero world X/Z extent after exit,
-and movement-based recovery. The optional `SOFT3D_TRIG_USE_MATH` build intentionally does not preserve
-lookup-table rounding and reaches the fixed point sooner; it retains collapse/recovery coverage but
-does not assert the native-table intermediate positions.
+The native main update copies `desiredTarget` to `target` before the callback when snap is zero. With
+map 1004's +Z hide direction, isolated native execution therefore produces view Z values
+`9350733, 9350732, 9350731, 9350730, 9350729, 9350729`, ending at `position == target`. The native
+CameraSpot setters then write zero right/forward axes and `CHide_Exit` does not restore them. This is
+an established property of the examined ARM bodies, not a claim that the retail audiovisual route was
+captured or that this unusable state is desirable.
 
-The instruction witnesses are explicit: `0x7e4b8`–`0x7e4c4` normalize the rotated view delta;
-`0x7e50c`–`0x7e534` store `target + delta`; `0x7e624`–`0x7e630` normalize the post-clip forward;
-`0x7e648`–`0x7e6bc` make the three virtual axis calls. At `0x800dc` ClipCamera calls
-`FixedVec3_Length`; `0x800f0`–`0x80108` compare that length with retained `+0xf4` follow distance and
-skip correction only when the comparison is false. There is no tiny-vector escape. LookAt normalizes
-`target-position` at `0x12118c`–`0x1211a8`, and its subsequent stores contain no nonzero-direction
-fallback. The Unicorn differential supplies the exact resulting positions for the actual map data.
+The portable implementation makes an explicit **operability correction** here. First-person setup
+initializes `previousPosition`/`previousTarget`, and rotation uses their previous-pose delta rather
+than the newly overwritten current target. This preserves a nonzero view vector as the bound player
+moves. The correction restores hidden-view rotation, continuous world updates and vent movement, and
+leaves Ken with nonzero model bounds immediately after wardrobe exit. Real map-1004 and map-5001
+regressions cover those outcomes. It is not classified as an ARM match; the earlier collapse-retention
+guidance and movement-recovery-only test are superseded.
 
 ## Map camera and light triggers
 

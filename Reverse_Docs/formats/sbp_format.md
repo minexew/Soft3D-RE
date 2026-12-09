@@ -333,20 +333,27 @@ depth = depthBase + dx * depthX + dy * depthY
 
 BSP depth is reciprocal: larger values are nearer, and the untextured constant 1 is consequently far
 away. The portable polygon renderer rejects a new pixel when `depth16 <= oldDepth`, not with the
-forward-Z comparison used by the generic SOJ path. At the start of each `Bsp::Render`, it clears
-only the high depth half of the target while preserving color. This replaces the original span
-rasterizer's freedom from previous-frame depth tests; without it, stale depth can reject new pixels
-and leave trails even when geometry and camera state are correct. The original linked-span renderer
-writes covered pixels without such a previous-frame depth comparison.
+forward-Z comparison used by the generic SOJ path. At the start of each `Bsp::Render`, it clears the
+high depth half while preserving color, then emits current-frame spans. This replaces the original
+linked-span renderer's freedom from previous-frame depth tests; the original writes covered pixels
+without such a comparison. RGB is not cleared to black as a substitute for missing coverage.
+
+`FixedMat4_ProjectPointNormalized` (`0x000b42c0`) obtains its centers from Camera viewport fields
+`+0x1b4/+0x1b8`, which are the embedded viewport's `+0x20/+0x24`. `Viewport_SetBounds`
+(`0x000d75e0`) defines them as `origin + halfSize - 0x8000`: at 320×240 the native projection centers
+are `(159.5,119.5)`, not `(160,120)`. Portable `ProjectFace` applies that half-pixel adjustment only
+to projected vertex X/Y and leaves the depth/lightmap ray centers unchanged. Using the unadjusted
+centers made edge spans cross integer thresholds on some camera frames, intermittently leaving row or
+column zero with stale RGB.
 
 `Bsp_ProjectPolygon` (`0x00100f60`) clamps projected X/Y independently to `-0x8000` and `(width or
 height << 16) - 0x8000`. Edge Y bounds use fixed-point ceil, with the upper scanline excluded;
 initial edge X is the intersection at the first integer scanline plus `0xffff`, then advances by the
 native fixed-point slope. `Bsp_OpenSpan` (`0x0010254c`) obtains integer X from that fixed value, and
-emitted spans exclude the right edge. Portable coverage now follows these edge-walking rules over
-the complete convex polygon rather than sampling triangle-fan areas. This restores top/left
-repainting in the real startup frame: all 320 top pixels and 64 left-column pixels have depth
-coverage in the regression, whereas the left column previously received none.
+emitted spans exclude the right edge. Portable coverage follows these edge-walking rules over the
+complete convex polygon rather than sampling triangle-fan areas. Directed full-screen coverage and
+real replayed plant/camera frames retain current RGB at the outer row and column without a black
+fallback.
 
 The portable renderer uses vectors rather than the original linked-span allocations, but retains the
 recovered clipping, fixed-point depth, palette, and high-16-bit depth behavior. Before extracting
@@ -486,8 +493,8 @@ ASan+UBSan after restoring native `ClearBucket(..., true)` destruction before `R
   complete 20-frame wrap;
 - the real menu uses camera `(-66,-22,-43)` in cluster 18, decompresses PVS bytes `{1, 248, 47, 254,
   31}`, selects 68 visible faces, and submits three queue-3 map models in that view; with native
-  edge-walking coverage its exact raw framebuffer and dummy-presented hashes are `0xc7b1bda5` and
-  `0xf2f9cf55`;
+  half-pixel projection and edge-walking coverage its exact raw framebuffer and dummy-presented hashes
+  are `0x5451ffa7` and `0x54984ac5`;
 - blood-splat fixtures verify exact palette/blend pixels, transparency, U/V flips, edge clipping,
   and the native axis-plane Y behavior;
 - the exact hashes above are covered in both the normal and combined ASan+UBSan configurations.

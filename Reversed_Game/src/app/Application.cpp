@@ -280,6 +280,7 @@ int Application::Run()
                 fastForwardHeld = false;
             } else if (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED) {
                 engine->Start();
+                engine->Resume();
                 suspended = false;
             }
             if (movieReader == nullptr) {

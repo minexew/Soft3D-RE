@@ -355,21 +355,22 @@ void TestRealMenuBackdrop()
         engine.GetRenderer().GetCurrentTexture()->GetPixels());
     const uint32_t firstHash = HashPixels(frame, 320 * 240);
     const uint32_t firstPresentedHash = HashPixels(dummy->GetPresentedPixels().data(), 320 * 240);
+    const auto covered = std::count_if(frame, frame + 320 * 240,
+                                       [](uint32_t pixel) { return (pixel >> 16) != 0; });
     CHECK(engine.GetCamera().GetPosition().x == -4175281);
     CHECK(engine.GetCamera().GetPosition().y == -1919741);
     CHECK(engine.GetCamera().GetPosition().z == -3071833);
-    CHECK(std::count_if(frame, frame + 320 * 240,
-                        [](uint32_t pixel) { return (pixel >> 16) != 0; }) == 76675);
     CHECK(engine.GetMenuBackdrop()->GetBsp().GetVisibleFaces().size() == 43);
     CHECK(engine.GetRenderQueues().GetCount(3) == 2);
     CHECK(engine.GetMenuBackdrop()->GetCameraController().GetTime() == 136);
     CHECK(engine.RunFrame());
     const uint32_t secondHash = HashPixels(frame, 320 * 240);
     const uint32_t secondPresentedHash = HashPixels(dummy->GetPresentedPixels().data(), 320 * 240);
-    CHECK(firstHash == 0xe6fc5c9c);
-    CHECK(firstPresentedHash == 0x76a1da3d);
-    CHECK(secondHash == 0xa72684af);
-    CHECK(secondPresentedHash == 0x503025e5);
+    CHECK(covered == 76800);
+    CHECK(firstHash == 0x7b69898b);
+    CHECK(firstPresentedHash == 0xb30ab245);
+    CHECK(secondHash == 0x87f97eef);
+    CHECK(secondPresentedHash == 0xc5fefa35);
     CHECK(secondHash != firstHash);
     for (int index = 2; index < 120; ++index) {
         CHECK(engine.RunFrame());
@@ -387,8 +388,8 @@ void TestRealMenuBackdrop()
     CHECK(engine.GetMenuBackdrop()->GetBsp().GetFrameCounter() == 120);
     CHECK(engine.GetMenuBackdrop()->GetBsp().GetVisibleFaces().size() == 52);
     CHECK(engine.GetRenderQueues().GetCount(3) == 3);
-    CHECK(finalHash == 0x1154db35);
-    CHECK(finalPresentedHash == 0x4b50e735);
+    CHECK(finalHash == 0x31944c79);
+    CHECK(finalPresentedHash == 0xe424a795);
     CHECK(finalHash != firstHash && finalHash != secondHash);
     for (int index = 120; index < 484; ++index) {
         CHECK(engine.RunFrame());
