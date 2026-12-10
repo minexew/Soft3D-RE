@@ -16,3 +16,4 @@ Archived files are kept as historical snapshots. Their paths, counts, plans, and
 | `game_ghidra_stage_log.md` | Stage-by-stage Ghidra writeback record formerly embedded in the game architecture document. |
 | `docs_refactor_map.md` | Block classification, relocation destinations, and size plan for the docs refactor. |
 | `sessions/portable_parity_ledger_pre_refactor.md` | Complete pre-refactor parity ledger and session narratives; superseded as active guidance by `../status/parity/INDEX.md`. |
+| `sessions/soft3d_sdk_inventory_pre_refactor.md` | SDK inventory verification prose before crosswalk compaction; current ownership is in `../engine/soft3d_sdk_inventory.md`. |
