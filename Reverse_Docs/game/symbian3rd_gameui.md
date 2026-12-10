@@ -83,8 +83,14 @@ controller preserves this order:
 
 The prompt uses one quarter of its texture per frame and advances every four frames. State 7 element
 0 advances only while `0 < health <= initialHealthTenths` (10 at the default 100 HP), so the danger
-animation stays stopped at full health. The inventory-only health selector at `0x0005a3f4` chooses
-SDT elements 8/9/10 from current/max health.
+animation stays stopped at full health. `GameUIDlg_RenderInventoryHealth` (`0x0005a3f4`) is the
+portrait's health-status overlay, not a current/max-health selector. It reads signed player health at
+`+0x730` and the danger threshold at `+0x738`: health `<= threshold` selects state-0 element 8;
+otherwise health `<= threshold << 1` (wrapping 32-bit shift) selects element 9; otherwise element 10.
+Native calls at `0x00056b1c`, `0x000570a8`, `0x00058934`, `0x00058e48`, and `0x00059274` cover the
+main menu, inventory, examine, item-action, and combination paths. Portable `GameContent` carries
+current health/threshold from the player, and `GameUIDlg::RenderInventoryHealth` now runs in all five
+paths.
 
 QTE functions are `GameUI_ShowQte` (`0x0005ac74`) and `GameUI_FailQte` (`0x0005acdc`). Keys are
 stored zero-based. Single-hit mode follows the mapped phone key; mash mode alternates from the
@@ -139,14 +145,35 @@ Item IDs below 1001 update model unlock progression. Notes 1001–2000 update do
 upward update photos. The portable `GameConfiguration` remains the persistent unlock owner, while
 `GameContent` mirrors current player inventory/notes for the existing dialogs. The files screen
 lists documents and photos, supports scrolling and close/reopen, and honors player-selected
-note/document slots. A freshly picked-up document keeps `player.selectedNote` non-`-1` while open.
-Soft-right then clears that sentinel and returns directly to gameplay through the document-close
-hook, rather than entering Files and the main menu. Opening a GameUI menu also saves the current
-script state and switches it to 3 (initializer complete), so script tasks do not run behind the
-menu; closing restores the previous state. The HUD renders the active dialog before processing
-selected documents/items, in native order. The real map-2008 pickup test verifies the script-state
-transition and the complete follow-up sequence: dialog 48 appears after the letter closes, then
-dialog 72, then player control resumes.
+note/document slots.
+
+`GameUIDlg_RenderFiles` (`0x0005cf24`) places the list highlight from selected-note field `+0x43c`;
+`+0x440` is document-text scroll. Portable now uses `documentIndex` for the native
+`baseY + index*15 - 2` placement and the `baseY + linesPerPage*15 - 17` page-boundary override.
+Native calls the renderer at `0x00057754` before list input, so a changed selection appears on the
+following frame. It also gates list navigation and Accept solely on `noteIds[0] == 0` even though its
+render loop scans all 128 entries. Portable preserves that quirk without changing Back or the
+all-entry render scan. `TestFilesSelectionRendering` covers movement, the page boundary, and the
+first-slot-only navigation/Accept gate through real engine frames.
+
+A freshly picked-up document keeps `player.selectedNote` non-`-1` while open. Soft-right clears that
+sentinel and returns directly to gameplay through the document-close hook, rather than entering
+Files and the main menu. The real map-2008 pickup test verifies this document path, its script-state
+transition, and the follow-up dialogs 48 then 72.
+
+Direct item pickup similarly retains `player.selectedItem` (`+0xf38`) instead of clearing it on entry.
+Native entry at `0x00059e58` calls `GameUI_SetMenuOpen(true)`, selects mode 6, disables preparation,
+and copies the selected slot to `+0x43c`. On Back/Accept, the direct branch (`0x00058a60` onward)
+sets mode `-1`, clears `menuOpen`/selection/sentinel, restores shader/preparation/script/music, and
+unpauses without the ordinary cancel sound. Ordinary inventory examine (`selectedItem == -1`) instead
+selects mode 2 and plays UI sound 4 at `0x00058be0`. Portable retains the sentinel and implements the
+direct close through `closeGameplayItem`. Real idle-frame coverage verifies one-soft-right direct
+close and subsequent world advancement; the fresh exact-rendering path separately verifies ordinary
+examine fallback. Human retest of the originally reported file/photo variants remains pending.
+
+Opening a GameUI menu saves the current script state and switches it to 3 (initializer complete), so
+script tasks do not run behind the menu; closing restores the previous state. The HUD renders the
+active dialog before processing selected documents/items, in native order.
 
 `HelpDlg` consumes item uses, kills, elapsed seconds, deaths, files, and secrets. The former
 `nPlayerCounter710` is now `nKillCount` in Ghidra and `killCount` in portable code. Secret count is
@@ -158,11 +185,45 @@ the number of set scene events in this 22-entry table at `0x001414e8`:
 ```
 
 Game completion sets `extraWeapon0` from event 998, `extraWeapon1` from event 999, and
-`newGameOptions` to one before the normal configuration save. `CalcRank` (`0x000669fc`) remains
-empty.
+`newGameOptions` to one before the normal configuration save. After the transition reset, level
+unload and menu-backdrop load, `GameUI_ShowCompletionStatistics` (`0x00050544`) activates Help in
+completion mode rather than returning directly to the ordinary menu. It counts all 128 note slots
+and the 22 secret events at entry, resets dialog time, but deliberately preserves any existing
+credits scroll offset.
+
+Ordinary Help credits select the default shader. Completion credits start a black 16-frame fade-out
+only when dialog time equals **954** (`0x0004dcbc`–`0x0004dd14`), then explicitly complete the Scene
+fade when the credits finish and show statistics on the following path. Input during completion
+credits skips to statistics without that explicit completion call. Fade mode 0 sets `completed`
+without clearing `active` when its frame count elapses; do not conflate those flags. Leaving
+statistics selects New Game (main selection 6) and orders StopAllSounds, UI sound 4, input clear,
+then `e_wind01`; unlike ordinary Help exit, it does not stop music. `CalcRank` (`0x000669fc`) remains
+empty. Real-scene `TestCompletionFlow` covers event unlocks, saved config, live file/secret counts,
+post-game activation, the 953/954 boundary, fade flags, statistics and return to New Game.
 
 Gun upgrades are guarded by scene event **1002**, not by the persistent `extraWeapon1` field.
 Tutorials 41 and 42 are 64-frame kind-2 timed GameUI messages.
+
+## Inventory, options, and modal lifetime
+
+Inventory direction priority is Up, Down, Right, Left. Empty-slot Accept only plays sound 6.
+Combination always calls the player hook, including invalid slots: failure sets error timer 48 and
+plays sound 6; success plays sound 3 and enters examine mode 6. Item-use result 0 retains native
+error 10/mode 2/sound 6; nonzero results play sound 3 before selecting mode 2 or closing. The error
+timer decrements in `GameUIDlg_RenderInventory` at `0x0005ad48`, immediately before the health
+overlay on all five inventory-family paths, rather than at dispatcher end.
+
+GameUI `+0x238` owns its temporary photo texture. Release it after horizontal-navigation sound 7,
+after document-close sound 4, and when the mode-11 transition completes; reset merely clears the
+pointer. Option selection 1 intentionally opens bindings because the apparent skip guards are dead
+in this native body. GameUI binding sound 1 precedes mutation, unlike main Option. Its volume sound
+instead follows the global-volume write, also unlike main Option; the two variants are not unified.
+
+Save status 3 calls the save hook, ignores its result and selects status 4 without a separate header
+refresh. Save Back stores mode/menuOpen/selection, then enables preparation, clears direct-map state,
+restores script state, unpauses and restores music in that order. Hide-mask rendering occurs before
+transition advancement on every mode-0/11 opening and closing frame. Both confirmation dialogs accept
+action 7/soft-right; action 6/soft-left does not close them.
 
 ## Maps
 
@@ -181,6 +242,13 @@ cycles floors, wrapping to zero on day 5 and one otherwise. Returning to the cur
 re-centers on the player. Maps 1030 and 1052 select floor 2 above the native -10.0 Y threshold and
 project through maps 2030 and 2048 respectively.
 
+Map close at `0x00057518`–`0x0005772c` is separate from floor navigation: Accept does not close the
+map. Ordinary and direct close accept Number9/action 7, with direct close additionally accepting
+action 6. Both release the map texture. Ordinary close enables preparation, restores mode 1 and the
+saved selection, then plays sound 4. Direct close restores gameplay, the saved shader, preparation,
+script state and unpausing; it plays sound 4 before restoring music volume 255. The saved shader
+pointer itself is retained. `game_ui` checks these branches and actual map-resource release.
+
 ### Calibration
 
 The table at `0x0013f594` contains **700** `{width,height,offsetX,offsetY}` int16 records. For
@@ -192,18 +260,25 @@ slot = mapId % 100 - 1;
 record = table[group * 100 + slot];
 xRatio = (position[xAxis] - minimum[xAxis]) / (maximum[xAxis] - minimum[xAxis]);
 zRatio = (position[zAxis] - minimum[zAxis]) / (maximum[zAxis] - minimum[zAxis]);
-x = record.width - FixedToInt(zRatio * record.width) + record.offsetX;
-y = FixedToInt(xRatio * record.height) + record.offsetY;
+x = record.width - FixedToInt(xRatio * record.width) + record.offsetX;
+y = FixedToInt(zRatio * record.height) + record.offsetY;
 ```
 
 The manager's six type-102 values are maximum/minimum XYZ triples, not an opaque header. Seven
-records at `0x00140230` remap axes and optionally invert each ratio for map IDs `2023, 2003, 2024,
-2010, 2006, 2009, 2011` from `0x00140214`.
+records at `0x00140230` remap axes and optionally invert each ratio for searched map IDs
+`2023, 2024, 2006, 2022, 2025, 2020, 1020` from `0x00140214`. Native reads axis fields at
+record offsets 0/4 and negative inversion flags at 6/10. Map **1061**, handled separately, swaps
+X/Z ratios for position and builds its direction vector as `(forward.z,forward.x)` instead of
+`(forward.x,forward.z)` (`0x0005c778`–`0x0005c7a0`). The previous docs and portable code incorrectly
+swapped ordinary output ratios; diagonal-only tests could not detect that defect. All calibration,
+axis and marker fields match the original bytes exactly.
 
 The eight-direction marker uses the recovered fixed-point arc cosine (`FixedArcCosine`,
 `0x00125454`; arc sine at `0x00125050`). Its truncated polynomial is intentionally approximate:
 outputs for inputs 0, +1, and -1 are `0x800`, `0x0ea`, and `0x0f17`. Do not replace these with host
-`acos` in the faithful configuration.
+`acos` in the faithful configuration. Native accepts the first direction whose angle is at most
+`0x1ff`, equivalent to portable `<0x200`. Real map-1061 direction and off-diagonal/special-map
+projections are covered in `game_ui`; current map hashes are `52acd2f5` and `a8606f15`.
 
 ### Door markers
 
@@ -224,7 +299,15 @@ share item objects:
 
 - inventory uses cache level 2, an 18-unit distant look-at camera, and a nine-cell grid;
 - examine uses cache level 3, distance 8, and translation `(1.5,1,0)`;
-- About uses cache level 1 and its existing zoom/16-frame direction transition;
+- About uses cache level 1. Zoom starts at -8.0, changes by `0x6666`, and clamps at -4.0/-12.0.
+  Direction starts a 16-frame transition; when the decremented counter reaches 8, native repeatedly
+  adds direction, wraps `<=0` to 99 and `>99` to 1, and stops at an unlocked model or the original.
+  It retains the original if all unlocks vanish mid-transition. Initial entry instead scans 1–99
+  upward without wrapping and selects -1 only when none is unlocked. The active About renderer clears
+  target 0 even on non-model pages or with no model; portable uses a clear-only callback for this.
+  Negative direction shifts use `ShiftLeftFixed` so portable C++ retains native wrapping without
+  undefined signed-left-shift behavior. `TestAboutModelLeftTransition` checks both translation
+  directions through real resources and the native preparation/update frame order.
 - inventory rotates the selected item by `0xcc` exactly once in modes 2/10/14, but not in mode 1;
   examine rotates once independently. The portable preparation helper takes the rotation decision as
   an argument, avoiding the former second rotation in the grid.
@@ -239,6 +322,25 @@ re-enables preparation, restores the saved non-fade shader, and restores fog onl
 enabled. A directly selected pickup enters examine mode 6 through `0x00059e58`–`0x00059eb0`, which
 disables preparation at `0x00059e9c` without executing the mode-0 branch. Portable tests exercise
 manual open/close, fog and gray-shader restoration, and the direct pickup path through real frames.
+
+### Menu open/close guards
+
+`GameUI_SetMenuOpen` (`0x00056478`) applies the same entry guards to opening and closing. It returns
+when QTE time is positive, mode is 0 or 11, day-intro `+0x98c`, pending-save `+0x998`, or next-level
+`+0x994` is nonzero, map progress `+0x9f0` is nonnegative, or show-day-title `+0x990` is nonzero (in
+that instruction order). Opening sets `menuOpen=1`, mode 0, selection/item-action zero, mutes music,
+suspends scripts, saves the nonfade shader when changed, zeros map offsets, and pauses units. Closing
+selects mode 11 rather than immediately clearing `menuOpen`, enables preparation, restores
+script/music/shader/fog state, and unpauses units.
+
+Portable `canChangeGameMenu` maps exactly those common fields through `GameUiController`; the generic
+dialog owns the mode guards and no longer uses an invented `!menuOpen` early return. The outer native
+HUD path separately requires transition **timer** `Scene+0x9cc == 0`, zero QTE-failure `+0x280`, zero
+player death state `+0x7cc`, and inactive dialog/subtitle/hide mask. It is not a transition-stage or
+game-over-stage test. `GameUiController::CanOpenMenu` now preserves those outer conditions, and
+`RenderHud` returns before direct pickup entry for every nonzero death state. Real-frame coverage
+exercises QTE open/close rejection, modes 0/11, QTE failure, next-level/map load, day intro/title, and
+death. Pending-save has no current portable producer and remains an explicit test-coverage gap.
 
 ## Recovered commands
 
@@ -277,18 +379,26 @@ real map-2008 papers.
 Exact FNV-1a dummy-presented frame baselines are:
 
 ```text
-HUD            5e1ac8f5    event          96c8a6cd
-simple         888d2ad5    choice         7054de2d
-menu sliding   80d8ebad
-timed          7df20895    QTE            d6ca0d05
-QTE failure    9da898bd    subtitle       c957d6c5
-hide mask      e9f70ef5    menu           0c79fcfd
-inventory      6662fab5    item actions   2af2cddd
-item examine   c225b01d    map            ac605735
-map/other hand 96792195     About model    4bf02b9d
+HUD            0321b4f5    event          3c60644d
+simple         cb27600d    choice         c7b3d79d
+menu sliding   0a0b94e5
+timed          1702992d    QTE            ada6a4ed
+QTE failure    0b0b1cbd    subtitle       39eb31bd
+hide mask      422209c5    menu           e5b708e5
+inventory      bb3fc48d    item actions   a5093525
+item examine   6fd1ff55    map            ac605735
+map/other hand 96792195     About model    dbdfcee5
 ```
 
 The event baseline includes visible dialogue text after correcting localized day-font loading and
-the accept/number-6 action bindings. HUD checks also assert that the danger animation remains at
-time zero at full health and advances at 10 HP. Lit-model baselines include the native
-material-scale × global-directional-scale multiplication; the two map-only hashes are unchanged.
+the accept/number-6 action bindings. `TestGameplayMenuInput` drives health 100/20/10/21 to native
+overlay elements 10/9/8/10 through real frames. The updated choice hash includes the ARM-established
+`0x6fff0000` FillRect high word, and the five menu hashes include the restored health overlay. The
+old item-examine hash `a31af135` was actually captured in inventory mode 2 because the fixture used
+Right; native item actions increment with Down (`0x00058fec`–`0x00059050`), so the corrected fixture
+uses Down twice, asserts genuine mode 6, and records `6fd1ff55`. It also verifies ordinary Back to
+mode 2 before closing. The resulting corrected sequence's About model baseline is `dbdfcee5`; both
+map hashes remain unchanged. These are native-derived portable regressions, not an
+original-emulator frame comparison. HUD checks also assert that the danger animation remains at time
+zero at full health and advances at 10 HP. Lit-model baselines include the native material-scale ×
+global-directional-scale multiplication.

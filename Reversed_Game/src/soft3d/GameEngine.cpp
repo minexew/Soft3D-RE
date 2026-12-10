@@ -21,6 +21,7 @@ GameEngine::GameEngine(EngineConfig config)
     , controlMap(configuration)
 {
     scriptEngine.SetEngine(this);
+    controlMap.SetInput(&input);
 }
 
 GameEngine::~GameEngine() = default;
@@ -220,6 +221,9 @@ void GameEngine::ActivateMenuDialog(int index)
     for (size_t current = 0; current < uiManager->GetDialogCount(); ++current) {
         uiManager->GetDialogRuntime(current)->SetActive(static_cast<int>(current) == index);
     }
+    if (index == 1) {
+        static_cast<OptionDlg*>(uiManager->GetDialogRuntime(1))->ResetSelection();
+    }
     if (index == 3) {
         static_cast<HelpDlg*>(uiManager->GetDialogRuntime(3))->Reset();
     }
@@ -253,6 +257,21 @@ void GameEngine::StartNewGame(const NewGameOptions& options)
     menuActive = false;
     gameUi->Initialize();
     ActivateMenuDialog(6);
+}
+
+bool GameEngine::DoesSaveSlotExist(int slot)
+{
+    if (slot < 1 || slot > 3) {
+        return false;
+    }
+    char16_t name[32];
+    WideSprintf(name, u"slot%d.sav", slot);
+    const std::u16string path = PersistencePath(name);
+    if (!persistenceIo.Open(path.c_str(), u"rb")) {
+        return false;
+    }
+    persistenceIo.Close();
+    return true;
 }
 
 bool GameEngine::LoadSaveSlot(int slot)
@@ -292,6 +311,16 @@ void GameEngine::ReturnToMainMenu()
     gameUi->Initialize();
     ShowMainMenu(0);
     LoadMenuBackdrop();
+}
+
+void GameEngine::ShowCompletionStatistics()
+{
+    if (gameplayHooks.synchronizeContent) gameplayHooks.synchronizeContent();
+    mainMenu->SetActive(false);
+    HelpDlg* help = static_cast<HelpDlg*>(uiManager->GetDialogRuntime(3));
+    help->SetTime(0);
+    help->SetActive(true);
+    help->ShowStatistics();
 }
 
 void GameEngine::RequestExit()

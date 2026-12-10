@@ -73,6 +73,9 @@ void TestRealFonts(soft3d::s3dFilePak& archive)
 
 void TestTextAndDrawing(soft3d::StringManager& manager)
 {
+    soft3d::VisString blank(3);
+    CHECK(blank.GetLength() == 3);
+    CHECK(blank.GetBuffer()[0] == 3 && blank.GetBuffer()[1] == 3 && blank.GetBuffer()[2] == 3);
     soft3d::VisString text(u"aZ09 -?");
     const std::array<uint32_t, 7> expected = {4, 55, 56, 65, 3, 66, 67};
     CHECK(text.GetLength() == expected.size());

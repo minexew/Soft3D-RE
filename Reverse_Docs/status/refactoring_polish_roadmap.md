@@ -374,6 +374,20 @@ Retain exact native pixels for the faithful configuration and preserve original 
 **Exit:** generic UI/menu/configuration functions are fully classified; fresh and completed profiles
 round-trip without cross-contaminating slot state.
 
+**Status:** P16-A/P16-B remain in progress at whole-function granularity. Instruction-checked
+corrections now cover the seven dialog vtables, 50 scoped duplicate pairs, generic field/text/blit
+behavior, health overlays, Files selection/input, control defaults, Main/About/Help/Play/Load/Option
+paths, model/document/photo navigation and storage, map projection/close, inventory/action/
+combination behavior, save-menu ordering, and menu guards. Native DES and the registration-record
+layout are established. Fresh validation passes 46/46 default, 38/38 core, and 46/46 each for
+STDIO/host-math/WAR; ASan with non-halting UBSan diagnostics also passes 46/46. Python passes 6/6
+SOJ plus 8/8 S3DTEX. This is not a fully green matrix: English lacks a matching 32-byte-path archive,
+and strict UBSan stops on pre-existing unrelated camera/BSP/file-pack undefined behavior. Original-
+runtime differentials and human UI closure are not claimed. Day-2+ registration remains unresolved
+because the two external phone-identity buffers and real record are unavailable; Play's unproduced
+`+0x278` gate and unlisted large-dispatcher branches also remain open. Exact entries, saved Ghidra
+readback, and residual actions are in `portable_parity_ledger.md`.
+
 ### Concrete GameUI, items, maps, statistics, and unlock progression
 
 Audit `GameUiController.*` and game-facing item/resource tables: HUD/prompt/dialog/QTE rendering,

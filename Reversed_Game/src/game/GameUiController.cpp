@@ -30,6 +30,7 @@ struct MapAxisRecord {
     int16_t invertZ;
 };
 
+
 struct MapMarkerRecord {
     int16_t x;
     int16_t y;
@@ -84,7 +85,12 @@ void GameUiController::InstallHooks()
 {
     soft3d::GameplayHooks& hooks = engine.GetGameplayHooks();
     hooks.renderGameHud = [this] { RenderHud(); };
+    hooks.renderGameHideMask = [this] { RenderHideMask(); };
     hooks.renderMap = [this](int32_t mapId) { RenderMap(mapId); };
+    hooks.closeGameMap = [this] {
+        if (mapTexture != nullptr) engine.GetResourceManager().ReleaseResource(mapTexture);
+        mapTexture = nullptr;
+    };
     hooks.renderAboutModel = [this](int32_t model, int32_t direction, int32_t transition,
                                     int32_t zoom) {
         RenderAboutModel(model, direction, transition, zoom);
@@ -119,12 +125,30 @@ void GameUiController::InstallHooks()
         engine.GetAudioManager().SetMusicVolume(255);
         return true;
     };
+    hooks.closeGameplayItem = [this] {
+        Player* player = scene.GetPlayer();
+        if (player->GetSelectedItemSlot() < 0) return false;
+        ui->CloseMenu();
+        player->ClearSelectedItem();
+        ui->menuOpen = false;
+        ui->mode = -1;
+        ui->selection = 0;
+        engine.SetPrepareEnabled(true);
+        scene.GetUnitManager()->SetPaused(false);
+        engine.GetAudioManager().SetMusicVolume(255);
+        return true;
+    };
+    hooks.canChangeGameMenu = [this] { return CanChangeMenu(); };
     hooks.canOpenGameMenu = [this] { return CanOpenMenu(); };
     hooks.prepareGameModels = [this](int32_t mode, int32_t selection) {
         PrepareModels(mode, selection);
     };
     hooks.saveGame = [this](int32_t slot) { return SaveGame(slot); };
     hooks.finishGame = [this] { FinishGame(); };
+    hooks.startGameFade = [this](bool fadeOut, uint16_t color, int frameCount, int mode) {
+        scene.GetFadeShader()->StartFade(fadeOut ? 1 : 0, color, frameCount, mode);
+    };
+    hooks.completeGameFade = [this] { scene.GetFadeShader()->Complete(); };
 }
 
 void GameUiController::SynchronizeContent()
@@ -139,6 +163,8 @@ void GameUiController::SynchronizeContent()
     }
     content.mapId = scene.GetMapId();
     content.healthPackCount = scene.GetUnitManager()->GetHealthPackCount();
+    content.health = player->GetHealth();
+    content.dangerHealthThreshold = player->GetDangerHealthThreshold();
     content.statistics.first = static_cast<uint32_t>(player->GetItemUseCount());
     content.statistics.second = static_cast<uint32_t>(player->GetKillCount());
     content.statistics.elapsedSeconds = static_cast<uint32_t>(player->GetPlayTime());
@@ -176,11 +202,18 @@ bool GameUiController::SaveGame(int32_t slot)
     return scene.SaveSaveSlot(slot);
 }
 
+bool GameUiController::CanChangeMenu() const
+{
+    return scene.GetQteUiTime() <= 0 && !scene.IsDayIntroPending() &&
+           !scene.IsDayTitleVisible() && !scene.IsNextLevelPending() &&
+           scene.GetSaveSlotPending() == 0 && scene.GetMapProgress() < 0;
+}
+
 bool GameUiController::CanOpenMenu() const
 {
-    return !scene.IsDayIntroPending() && !scene.IsNextLevelPending() &&
-           scene.GetTransitionStage() == 0 && scene.GetMapProgress() < 0 &&
-           scene.GetGameOverStage() == 0 && !scene.IsHideMaskActive();
+    return CanChangeMenu() && scene.GetTransitionTimer() == 0 &&
+           scene.GetQteUiFailure() == 0 && !scene.GetPlayer()->IsDead() &&
+           !scene.IsHideMaskActive();
 }
 
 void GameUiController::SetPrompt(int32_t prompt)
@@ -237,6 +270,7 @@ void GameUiController::RenderHud()
         ui->RenderElementAtTime(7, 2, 0);
         return;
     }
+    if (player->IsDead()) return;
     RenderInteractionPrompt();
     RenderQte();
     RenderHideMask();
@@ -248,7 +282,6 @@ void GameUiController::RenderHud()
     } else if (player->GetSelectedItemSlot() >= 0 &&
                player->GetInventoryItem(static_cast<std::size_t>(player->GetSelectedItemSlot())) > 0) {
         ui->OpenItemDescription(player->GetSelectedItemSlot());
-        player->ClearSelectedItem();
     }
     RenderSubtitle();
 }
@@ -605,10 +638,11 @@ soft3d::Point GameUiController::ProjectMapPosition(const soft3d::Vec3& position,
         soft3d::SubtractFixed(bounds[zAxis], bounds[zAxis + 3]));
     if (invertX) xRatio = soft3d::SubtractFixed(soft3d::fixedOne, xRatio);
     if (invertZ) zRatio = soft3d::SubtractFixed(soft3d::fixedOne, zRatio);
+    if (mapId == 1061) std::swap(xRatio, zRatio);
     return {
-        calibration.width - (soft3d::FixedMultiply(zRatio,
+        calibration.width - (soft3d::FixedMultiply(xRatio,
             static_cast<soft3d::Fixed>(calibration.width) << 16) >> 16) + calibration.offsetX,
-        (soft3d::FixedMultiply(xRatio, static_cast<soft3d::Fixed>(calibration.height) << 16) >> 16) +
+        (soft3d::FixedMultiply(zRatio, static_cast<soft3d::Fixed>(calibration.height) << 16) >> 16) +
             calibration.offsetY
     };
 }
@@ -660,7 +694,8 @@ void GameUiController::RenderMap(int32_t mapId)
         int32_t effectiveMap = mapId == 1030 ? 2030 : mapId == 1052 ? 2048 : mapId;
         const soft3d::Point point = ProjectMapPosition(scene.GetPlayer()->GetPosition(), effectiveMap);
         const soft3d::Vec3 forward = scene.GetPlayer()->GetForward();
-        const soft3d::Vec2 flat{forward.x, forward.z};
+        const soft3d::Vec2 flat = scene.GetMapId() == 1061
+            ? soft3d::Vec2{forward.z, forward.x} : soft3d::Vec2{forward.x, forward.z};
         mapDirection = 0;
         for (int32_t index = 0; index < 8; ++index) {
             const soft3d::Vec2 direction{soft3d::FixedSin(static_cast<uint16_t>(index * 0x400)),
@@ -771,10 +806,11 @@ void GameUiController::RenderAboutModel(int32_t modelIndex, int32_t direction,
         soft3d::Fixed x = 0;
         if (transition < 9) {
             x = soft3d::FixedMultiply(soft3d::FixedMultiply(transition << 16,
-                soft3d::FixedDivide(zoom, -0xa0000)), direction << 16);
+                soft3d::FixedDivide(zoom, -0xa0000)), soft3d::ShiftLeftFixed(direction, 16));
         } else {
             x = soft3d::FixedMultiply(soft3d::FixedMultiply((16 - transition) << 16,
-                soft3d::FixedDivide(zoom, -0xa0000)), soft3d::NegateFixed(direction << 16));
+                soft3d::FixedDivide(zoom, -0xa0000)),
+                soft3d::NegateFixed(soft3d::ShiftLeftFixed(direction, 16)));
         }
         TranslateMatrix(matrix, x, 0, 0);
         object.SetModelMatrix(matrix);

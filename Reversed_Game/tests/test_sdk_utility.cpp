@@ -281,6 +281,13 @@ void TestDialogCurrentVisualAndStateKeys()
     rendered.GetData().states[0].elements[1].keys = {
         MakeKey(0, 2, 3), MakeKey(10, 12, 23)
     };
+    CHECK(rendered.GetStateEndTime(0) == 10);
+    rendered.GetData().states[0].elements[1].behavior = 1;
+    CHECK(rendered.GetStateEndTime(0) == 0);
+    rendered.GetData().states[0].elements[0].behavior = 1;
+    CHECK(rendered.GetStateEndTime(0) == -1);
+    rendered.GetData().states[0].elements[0].behavior = 0;
+    rendered.GetData().states[0].elements[1].behavior = 0;
 
     CHECK(rendered.GetElementX(0, 1, 5) == 7);
     CHECK(rendered.GetElementY(0, 1, 5) == 13);
@@ -315,6 +322,16 @@ void TestDialogCurrentVisualAndStateKeys()
     CHECK(targetKey->mode == 4);
     CHECK(rendered.GetElementX(0, 1, -1) == -9999);
     CHECK(rendered.GetElementY(0, 1, 11) == -9999);
+
+    soft3d::Dialog numeric(nullptr, 0);
+    numeric.GetData().states.resize(1);
+    numeric.GetData().states[0].elements.resize(1);
+    numeric.GetData().states[0].elements[0].keys.resize(11);
+    for (soft3d::SdtAnimationKey& key : numeric.GetData().states[0].elements[0].keys) {
+        key.sourceWidth = 2;
+    }
+    CHECK(numeric.RenderNumber(100001, 0, 0, 0, 0) == 0);
+    CHECK(numeric.RenderNumber(std::numeric_limits<int32_t>::min(), 0, 0, 0, 0) == 22);
 }
 
 void TestPointsAndRectangles()

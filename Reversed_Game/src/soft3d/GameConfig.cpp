@@ -86,19 +86,23 @@ ControlMap::ControlMap(GameConfiguration& value)
     : configuration(value)
 {
     actionEnabled.fill(true);
-    SetOrientation(1);
+    orientation = 0;
+    primaryBindings = {0, 15, 16, 13, 14, 19, 17, 18};
+    configuration.controlBindings = {0, 5, 11, 7, 9, 8, 1, 3};
 }
 
 void ControlMap::SetOrientation(int value)
 {
-    orientation = value;
     if (value == 1) {
+        orientation = value;
         primaryBindings = {0, 13, 14, 16, 15, 19, 17, 18};
         configuration.controlBindings = {0, 7, 9, 11, 5, 8, 1, 3};
     } else if (value == 2) {
+        orientation = value;
         primaryBindings = {0, 14, 13, 15, 16, 19, 17, 18};
         configuration.controlBindings = {0, 9, 7, 5, 11, 8, 1, 3};
-    } else {
+    } else if (value == 0) {
+        orientation = value;
         primaryBindings = {0, 15, 16, 13, 14, 19, 17, 18};
         configuration.controlBindings = {0, 5, 11, 7, 9, 8, 1, 3};
     }
@@ -128,10 +132,16 @@ void ControlMap::SetBinding(int action, uint32_t key)
 
 void ControlMap::SetEnabled(bool value, Input* input)
 {
-    if (enabled != value && input != nullptr) {
-        input->ClearKey();
+    Input* target = input != nullptr ? input : boundInput;
+    if (enabled != value && target != nullptr) {
+        target->ClearKey();
     }
     enabled = value;
+}
+
+void ControlMap::SetInput(Input* input)
+{
+    boundInput = input;
 }
 
 void ControlMap::SetActionEnabled(int action, bool value)

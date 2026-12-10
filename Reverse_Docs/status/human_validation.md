@@ -56,8 +56,9 @@ Run from `Reversed_Game` with the archive supplied explicitly, for example:
 
 Use a clean working directory for a clean-profile run because `config.sdt`, `slot%d.sav`, and
 `spt\slot%d.sav` are written relative to it. Controls are arrows/WASD, Space/Enter, Q/E soft keys, M
-or phone `*` for the map, phone 3 or E for the in-game menu, phone 0 for native back paths, and
-Escape to quit the application shell. Test both handedness selections and at least one
+or phone `*` for the map, phone 1 or E for the in-game menu, phone 9 for native direct-number back
+paths, and Escape to quit the application shell. About uses phone 9 for local page Back and
+E/soft-right for a full exit to Main. Test both handedness selections and at least one
 portrait/landscape change during the independent rerun.
 
 Use a unique run ID such as `YYYYMMDD-buildshort-purpose`. Every issue gets the following packet,
@@ -112,6 +113,13 @@ awaiting retest. Continuous completion and unchecked content rows still require 
 | **H-CAMERA-INPUT-001** | P2 provisionally | Camera and controls remained different after the initial Session-08 corrections. Follow-up native differentials corrected desired-heading input (`desiredTarget - desiredPosition`) and direct-follow reciprocal/multiply ordering at `0x0007a874`–`0x0007a9e0`. | **Maintainer can no longer reproduce the aiming discrepancy after these corrections.** Three Reset cases matched 18 fields and 108 controlled updates matched native state exactly. Record a fresh map/mode/input packet if a separate discrepancy appears. |
 | **H-FOG-LOAD-001** | P2 | Fog originally appeared several frames after map load. Native timer 31 skips the fade when fog is enabled; portable code incorrectly faded unconditionally. | Code corrected and both real-frame branches pass. Maintainer reports the symptom seems gone; broader retest is still pending. |
 | **H-INVENTORY-WORLD-001** | P2 | World/BSP geometry and fog leaked into inventory. Native mode-0 lifecycle covers manual entry; direct pickup/examine mode 6 has its own prepare-disable call at `0x00059e9c`. | **Maintainer confirms both manual inventory and pickup corrections.** Native-state and real-frame regressions pass; preserve the distinct entry paths. |
+| **H-UI-HEALTH-001** | P2 | The original in-game menu overlays Ken's health state on the portrait, while portable drew only the portrait. Native `GameUIDlg_RenderInventoryHealth` `0x0005a3f4` selects elements 8/9/10 by signed health versus danger threshold/threshold×2 and is called on five menu paths. | **Code corrected; human retest pending.** `game_ui` real-frame health cases and updated portable hashes cover the selection paths; no original-emulator screenshot comparison is claimed. |
+| **H-UI-FILES-001** | P2 | Moving through Files changes selection without correctly redrawing the selection highlight. Native `GameUIDlg_RenderFiles` `0x0005cf24` uses selected-note field `+0x43c`; portable incorrectly used document scroll `+0x440`. | **Code corrected; human retest pending.** Real-frame `TestFilesSelectionRendering` checks ordinary movement, following-frame redraw, page-boundary override, and the native first-slot-only input quirk. |
+| **H-UI-PICKUP-001** | P2 pending impact | Files or items opened directly by pickup did not consistently close to gameplay with one soft-right; ordinary inventory/menu-stack return was not equivalent. Portable cleared `selectedItem` on entry, losing the native direct-close branch. | **Code corrected; human retest pending.** ARM establishes final mode/menu/sentinel stores at `0x00058acc`–`0x00058b68`; real idle-frame item close passes. Map-2008 document close also passes. Retest the originally failing file/photo IDs to close the broader report. |
+| **H-UI-QUANTITY-001** | P1/P2 pending impact | After the pickup-close correction, quantity-bearing items reportedly displayed 0, including a four-pack save, and one use discarded the entry. Native digit input is manager live count `+0x15c3c`, loaded at `0x0005aee4` before `0x0005aef0`. | **Maintainer retest confirms the visible regression is resolved.** Current `game_ui` verifies digit-1/2 pixels and `game_save` preserves four packs through full-scene load, leaving three/item after one use. No quantity-specific patch isolated the original trigger; retain the native live-count invariant and regression coverage rather than inventing a persistence repair. |
+| **H-UI-MAP-001** | P2 | The player-map marker appeared rotated and inconsistent with room movement. ARM proves portable swapped ordinary X/Z output ratios and omitted map 1061's deliberate position/forward swaps. | **Code corrected; human retest pending.** All 2,800 calibration fields, 42 axis fields and 1,280 marker fields match native bytes. Real map-1061 direction, ordinary off-diagonal and special-map coordinates pass; map hashes are `52acd2f5`/`a8606f15`. |
+| **H-LICENSE-LOAD-001** | P1/P2 pending impact | Loading a Day-2+ save appears to open authorization, unlike the remembered original behavior. Native `Scene_Update` does contain the Day>1 gate at `0x0002d138`–`0x0002d174`; portable omits the native `7days.bin` registration-record load at `0x4f4bc`. | **UNVERIFIED; no policy suppression.** The 248-byte layout and digest-gated verification copy are established. Capture both external 256-byte phone-identity buffers and native verification[16] after startup/load, and obtain the real record. Do not force `OfflineAuthorized` or infer a fix from the recollection alone. |
+| **H-UI-COMPLETION-001** | P1 progression | Portable completion returned directly to the ordinary menu, omitting native post-game credits/statistics and their fade. | **Code corrected through real scene frames; human ending retest pending.** `TestCompletionFlow` covers unlock/save order, counters, Help activation, fade boundary, statistics and New Game selection. No original-emulator ending comparison is claimed. |
 
 Green automated tests do not close these maintainer-observed discrepancies. In particular, a
 deterministic save round trip can preserve the same wrong format, and fixed script frame budgets do
@@ -135,7 +143,7 @@ not detect an indefinite later cutscene.
   grounded without climbing walls, sticking, or slowing unexpectedly.
 - [ ] Pick up the real desk papers with Enter. Verify document 1005 appears, Back returns directly
   to gameplay, dialog 48 follows, then dialog 72, and control resumes.
-- [ ] Open and close the in-game menu with E/phone 3 and the map with M/phone `*`; verify the world
+- [ ] Open and close the in-game menu with E/phone 1 and the map with M/phone `*`; verify the world
   and script resume correctly.
 - [ ] Leave through door 10057 using normal controls and enter `ep2009`/map 2009. Continue far
   enough to trigger the map-2009 event and transition to `ep2019`/map 2019. Record frame/script IDs

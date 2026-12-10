@@ -111,6 +111,7 @@ public:
     bool IsDayIntroPending() const { return dayIntroPending; }
     bool IsDayTitleVisible() const { return showDayTitle; }
     bool IsNextLevelPending() const { return nextLevelPending; }
+    int GetSaveSlotPending() const { return saveSlotPending; }
     bool IsInitialized() const { return initialized; }
     bool IsUsingDay1Fallback() const { return useDay1Fallback; }
     const std::u16string& GetScriptName() const { return scriptName; }

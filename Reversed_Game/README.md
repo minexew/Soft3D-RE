@@ -202,8 +202,9 @@ mode.
 - Space or Enter: accept/activate and interact.
 - Q / E: phone left/right soft keys; E opens the in-game menu when allowed.
 - M, Shift+8 (`*`), or keypad `*`: phone asterisk; opens the in-game map when allowed.
-- Number keys retain their phone-key bindings (3 is the native secondary menu binding; 0 is used by
-  native back paths).
+- Number keys retain their phone-key bindings (1 is the native secondary menu binding; 9 is used by
+  native direct-number back paths). About uses 9 for local page Back and E/soft-right for a full exit
+  to Main; other dialogs retain their own native action-7/soft-right paths.
 - Hold Tab: temporarily fast-forward without changing simulation frames.
 - F6: toggle paused frame-advance mode; F7: run one frame while paused.
 - F8: stop recording or interrupt replay and take control without stopping the engine.

@@ -129,6 +129,15 @@ void TestControlMapRecovery()
     soft3d::Input input;
     soft3d::ControlMap controls(configuration);
 
+    CHECK(controls.GetOrientation() == 0);
+    CHECK(controls.GetPrimaryBinding(1) == 15 && controls.GetPrimaryBinding(2) == 16);
+    CHECK(controls.GetPrimaryBinding(3) == 13 && controls.GetPrimaryBinding(4) == 14);
+    CHECK(configuration.controlBindings[1] == 5 && configuration.controlBindings[2] == 11);
+    CHECK(configuration.controlBindings[3] == 7 && configuration.controlBindings[4] == 9);
+    controls.SetOrientation(-1);
+    CHECK(controls.GetOrientation() == 0 && controls.GetPrimaryBinding(1) == 15);
+    CHECK(configuration.controlBindings[1] == 5);
+
     CHECK(controls.AnyKeyUp(input));
     CHECK(!controls.AnyKeyFirstDown(input) && !controls.AnyKeyDown(input));
     CHECK(!controls.AnyKeyPress(input) && !controls.AnyKeyClick(input));
@@ -207,6 +216,11 @@ void TestControlMapRecovery()
     CHECK(controls.ActionDown(input, 1, false));
     controls.SetEnabled(false);
     CHECK(!controls.ActionDown(input, 1, false, false));
+    controls.SetInput(&input);
+    controls.SetEnabled(true, &input);
+    input.KeyDown(primary);
+    controls.SetEnabled(false);
+    CHECK(!input.IsAnyKeyDown());
 }
 
 void TestTimerLifecycleAndFps()

@@ -44,10 +44,10 @@ The byte-swapped length is intentional: the ARM parser combines the first two by
 reading a native little-endian `u16`. Text is ASCII and converted to UTF-16 by the original loader.
 The real resource names are at most 22 bytes.
 
-`DialogManager_InternTextureName` (`0x000f6838`) returns an existing index when possible. Otherwise
-it appends a name and obtains a type-3 `TextureRes` at cache level 1 through
-`ResManager_GetResource`. The directory is language-dependent (`ui` or `uien`). State-table visual
-records refer to these resources by their zero-based texture-name index.
+`DialogManager_InternTextureName` (`0x000f6838`) scans existing names backward and returns the last
+matching index when possible. Otherwise it appends a name and obtains a type-3 `TextureRes` at cache
+level 1 through `ResManager_GetResource`. The directory is language-dependent (`ui` or `uien`).
+State-table visual records refer to these resources by their zero-based texture-name index.
 
 ## `state.sdt`
 
@@ -197,17 +197,33 @@ traverses its circular dialog list and updates only active dialogs.
 Between keys, `blitMode`, `widthDivisor`, and `heightDivisor` come from the **previous** key, while
 `extra` is reset to `-1`. Interpolation does not use the next key's mode or divisors.
 
-`Dialog_RenderElementAtTime` (`0x000fa6a0`) combines element-time selection and rendering. The
-original also has per-element current-time storage and advance helpers, state end-time/advance
-helpers, key field accessors, and a digit-image number renderer; their names have been applied in
-Ghidra.
+This must not be confused with `Dialog_GetElementFieldAtTime` (`0x000f8e34`), whose fifth argument
+is a field **word offset**. Between keys, that generic accessor first reads the previous key's
+selected value as signed 16-bit. If that value is 5, it returns 5 and leaves the visual's hidden flag
+unchanged. Otherwise it interpolates the selected field, including blit mode, and clears hidden.
+Before the first key it returns zero and hides; after the last key or for an empty list it returns
+-1 and hides. Exact matches return the selected value. Thus `Dialog_GetElementBlitMode`
+(`0x000f8de8`, field 5) can interpolate 3 and 5 to 4; it does not implement SetElementTime's
+previous-mode rule. Public X/Y wrappers (`0x000f8af0`/`0x000f8bb0`) separately convert a hidden
+result to `-9999`.
 
-The portable runtime exposes these generic accessors. `Dialog_GetElementWidth`/`GetElementHeight`
-(`0x000f8c70`/`0x000f8d2c`) evaluate width/height at an arbitrary time with the same signed-16-bit
-interpolation. They return one when the selected visual is hidden, including before the first or
-after the last key. `Dialog_GetElementBlitMode` (`0x000f8de8`) retains the previous key's mode
-during interpolation. Mutable width/height and source-height accessors, `Dialog_SetIndex`, and
-element-current-time access are also covered.
+`Dialog_GetElementWidth`/`GetElementHeight` (`0x000f8c70`/`0x000f8d2c`) use the same generic field
+accessor and return one when the selected visual is hidden. `Dialog_GetStateEndTime`
+(`0x000fb0e0`) starts at signed 16-bit `-1` and takes the maximum last-key time only across
+behavior-zero elements through `Dialog_GetElementEndTime` (`0x000fb1ec`); behavior-one/manual
+elements do not extend the state. Portable empty-key and bounds guards are deliberate safety
+boundaries.
+
+`Dialog_RenderNumber` (`0x000fa6f0`) applies wrapping `AbsFixed(value)` and accepts a signed result
+`<= 100000`, so `INT32_MIN` passes. It formats the original signed value, draws digits backward, and
+returns `textLength * sourceWidth` from key 1, including a minus sign in the length even though the
+negative nondigit skips drawing. `GameUIDlg_DrawSmallNumber` (`0x0005faac`) and
+`LoadDlg_DrawSaveNumber` (`0x0004b2b8`) use the corresponding `<= 10000` test and nine-pixel width.
+Portable number buffers hold 12 UTF-16 elements to avoid host overflow at `INT32_MIN`; nondigit and
+invalid-source accesses are not emulated. Mutable width/height and source-height accessors,
+`Dialog_SetIndex`, and element-current-time access are also covered.
+
+`Dialog_RenderElementAtTime` (`0x000fa6a0`) combines element-time selection and rendering.
 
 `Dialog_BlitVisualInRect` (`0x000f8248`) and `Dialog_BlitVisualAtPoint` (`0x000f8344`) perform
 direct scaled and unscaled blits of a selected visual through the manager's existing
@@ -226,7 +242,9 @@ entry in a fixed 20-element, six-word table and silently ignores a full table. T
 have no consumers in this build, so the portable `DialogElementTemplate` retains neutral
 `value0`/`id`/`value2`… names rather than assigning invented semantics. `Dialog_SetBlendMode`
 (`0x000f8690`) stores the independent dialog blend word at `+0x10`; it is not the per-key SDT blit
-mode.
+mode. The former native `Dialog_GetBlendMode` label at `0x00051128` was also wrong: that body returns
+DialogManager `+0x0c`, which Dialog callers pass to ScreenBlitter methods, and is now named
+`DialogManager_GetScreenBlitter`. It is unrelated to portable `Dialog::GetBlendMode`.
 
 `Dialog_SetStateKeyFromElement` (`0x000f8834`, formerly `Dialog_AddStateKey`) reads a source
 element's interpolated X/Y at a supplied time and writes a target key with blit mode zero before
@@ -275,7 +293,12 @@ the existing high bits.
 | 5 | 25% destination + 75% source, using masked shifts. | `ScreenBlitter_Blend25Dst75Src` (`0x000c7f18`) |
 
 The weighted modes intentionally discard low channel bits before shifting; they are not
-floating-point or rounded blends.
+floating-point or rounded blends. Native helpers take destination/source pointers and mutate the
+destination; they do not return a blended scalar. A Unicorn differential executed 1,872 exact cases
+across add/subtract, all weighted modes, and secondary alpha with independent expected arithmetic;
+all matched portable. Native source-transparency state selects the opaque/key variant, rather than
+imposing a separate mode-0 transparency rule. Pointer prototypes and native plates are saved in
+Ghidra.
 
 Color-key variants skip pixels whose palette index equals the source transparent index. The key
 variants exist independently for every mode and for scaled/unscaled drawing.
@@ -299,6 +322,13 @@ same arithmetic.
 `ScreenBlitter_Clear` (`0x000d48f8`) writes RGB565 with zero high bits from the last pixel down
 through index 1. Its original loop leaves **pixel 0 unchanged**, and the portable implementation
 preserves that boundary behavior.
+
+`ScreenBlitter_FillRect` (`0x000d51bc`) receives its initial high word as the fifth, stack-passed
+argument. Representative calls at `0x0005e470`–`0x0005e48c` and `0x0003045c`–`0x00030474` supply
+`0x6fff0000`; fill mode 0 therefore writes `0x6fff0000 | color`, not `0x7fff0000 | color`. The
+function restores the blitter's high state to `0x7fff0000` at `0x000d53a8`–`0x000d53b4`. Portable
+exact-pixel coverage checks both the fill value and clipping. This distinct fill path does not
+change the `0x7fff0000` high word used by ordinary mode-0 blits.
 
 ### Secondary alpha textures
 
@@ -404,9 +434,16 @@ After handedness, `MainUIDlg` uses these modes:
 | 3 | Sound-enable prompt, described below. |
 | 4 | Authorization/registration flow. Its platform services remain outside the portable engine boundary. |
 | 5 | Seven-entry main menu in state 5. |
-| 6 | Exit confirmation; acceptance saves `config.sdt` and exits, cancel returns to mode 5. |
+| 6 | Exit confirmation; Accept/Number6 plays UI sound 3, saves `config.sdt`, and shuts down; cancel returns to mode 5. |
 | 7 | Extra notice in state 1 with manual element 3. |
 | 8 | New-game weapon/outfit selection, gated by the three final config flags. |
+
+Mode 8's vertical option changes play UI sound 1 both before and after incrementing/decrementing the
+selection (`0x0004ff0c`/`0x0004ff38` and `0x0004ff88`/`0x0004ffb4`). Exit acceptance plays UI sound
+3 at `0x0004fbec`, then calls `MainUIDlg_SaveConfigAndShutdown` (`0x000506b4`, formerly the false
+`MainUIDlg_ReturnToMenu`). Its virtual slot resolves through GameEngine vtable `0x00141888 + 0x18`
+to `GameEngine_SaveConfigSdt` (`0x0006f6a4`), immediately followed by `Engine_Shutdown`; it never
+returns to the menu.
 
 Mode 3 is the previously undocumented screen shown immediately before the main menu. It is not a
 separate dialog class: it is `MainUIDlg` state 3 with six elements. The base-rendered resources are
@@ -427,7 +464,10 @@ drawn before processing that frame's direction click.
 ## Concrete dialog mapping and behavior
 
 Construction order and SDT indices match exactly. `ParseStateSdtTable` populates objects already
-registered with `DialogManager`; it does not create replacements.
+registered with `DialogManager`; it does not create replacements. A missing derived dialog stops the
+native parse path. `DialogManager_AddDialog` (`0x000f54b0`) assigns sequential signed-halfword
+indices and maintains circular next/previous links; `DialogManager_GetDialogByIndex` (`0x000f6ab8`)
+searches those stored indices rather than assuming host vector positions.
 
 | Index | RTTI class | Important entries |
 |---:|---|---|
@@ -436,7 +476,7 @@ registered with `DialogManager`; it does not create replacements.
 | 2 | `AboutDlg` | Ctor `0x0004b5c0`, update `0x0004bbc8`, model preparation `0x0004b78c`. |
 | 3 | `HelpDlg` | Ctor `0x0004d460`, update `0x0004d650`, credits `0x0004dd84`, input `0x0004dfd0`. |
 | 4 | `PlayDlg` | Ctor `0x0004e34c`, update `0x0004e65c`, input `0x0004e5a8`. |
-| 5 | `LoadDlg` | Ctor `0x0004ad4c`, update `0x0004af0c`, play-time drawing `0x0004b2b8`. |
+| 5 | `LoadDlg` | Ctor `0x0004ad4c`, update `0x0004af0c`, save-number drawing `0x0004b2b8`. |
 | 6 | `GameUIDlg` | Ctor `0x00055130`, initialization `0x00055360`, update `0x000566cc`. |
 
 `Dialog_UpdateAndRender` (`0x000f8480`) invokes the derived vtable `+0x14` render/state handler
@@ -445,27 +485,65 @@ walks active dialogs in reverse list order and stops at the first handler return
 Non-game `GameEngine_PreUpdate` dispatches the first clicked key in this priority order: Up, Left,
 Down, Right, soft left, soft right, Accept, then Number1 through Number0.
 
-- `OptionDlg` has main, control-binding, handedness, and confirmation pages. Volume uses the highest
-  set bit of `masterVolume + 1`, clamped to levels 0–8, and writes `1 << level`. Vibration toggles
-  on either horizontal action. Binding changes skip keys already assigned to another action.
+- `OptionDlg` has main, control-binding, handedness, and confirmation pages. Its constructor selects
+  orientation choice 1; activation resets only the main-page selection. Volume uses the highest set
+  bit of `masterVolume + 1`, clamped to levels 0–8, and writes `1 << level`. Sound 1 plays before the
+  global-volume write, so increasing from mute is silent while decreasing to mute is audible.
+  Vibration toggles on either horizontal action; the native getter normalizes its word to 0/1 first.
+  Binding changes skip keys already assigned to another action, with Option's sound after mutation.
+  Handedness directions play sound 1 even when the choice does not change. Confirmation plays sound 3
+  before applying the orientation. Option Back directly activates Main/selects entry 1 rather than
+  forcing Main's mode or running the global dialog activation loop.
 - `AboutDlg` is the extras viewer. It browses unlocked models with 16-frame transitions and
   fixed-point zoom, and browses documents/photos in one circular sequence: documents ascend/descend
   first, then photos. Document text uses the recovered StringManager range APIs; photos use
-  `photo_200%d` for 1–9 and `photo_20%d` afterward.
+  `photo_200%d` for 1–9 and `photo_20%d` afterward from fixed `.\\ui\\`, even for language 2. All
+  four in-renderer Back branches test direct Number9 (11) only. A separate vtable input handler at
+  `0x0004d2d4` accepts SoftRight from any page and returns directly to Main without forcing its mode.
+  Initial document selection clears scroll and line count; an already-unlocked starting document
+  skips `CountTextLines`, so it cannot initially scroll. Moving away and back computes its line count.
+  Horizontal navigation has no fixed iteration cap: it stops at the original entry, falls back to the
+  same category when the other is empty, and still plays sound 7. Only document destinations reset
+  scroll; photo destinations preserve it. For valid positive counts, native signed guards are
+  equivalent to `min(scroll+1,max(0,textLines-linesPerPage))`; Up clamps to zero and drawing ends at
+  `scroll+linesPerPage`. Tests cover long documents, an empty-photo no-op cycle, model transitions,
+  and clear-only frames.
 - `HelpDlg` draws 140 credit strings at indices 450–589, scrolling two pixels per frame. Ordinary
-  credits loop after the animation; they do not automatically open statistics. Statistics use SDT
-  state 2 and the generic digit renderer for five counters and hours/minutes/seconds.
-- `PlayDlg` advances state 0 every frame and deactivates at completion. Accept or Number6 skips
-  directly to new-game startup. The uncalled setter at `0x0004e6b8` it writes the reserved
+  credits loop after the animation; they do not automatically open statistics. Ordinary credits
+  select the default shader. Completion credits start a black 16-frame fade-out at dialog time 954,
+  then explicitly complete the Scene fade on natural completion; input can skip to statistics
+  without that call. Statistics use SDT state 2, number element 1, and coordinate element 4.
+  Hours/minutes/seconds use signed 32-bit division with wrapping remainder arithmetic. Overtime is
+  `(elapsed-18000)/900` only above 18000. Wrapping score is
+  `deaths + secrets - itemUses/2 - kills/3 - overtime - files + 60`; rank image times are 0/1/2 at
+  scores >=90/80/70 and 3 otherwise. The separate `CalcRank` remains an original no-op. The
+  completion entry and audio order are documented in `../game/symbian3rd_gameui.md`. Both exits
+  directly activate Main and set its selection without forcing the Main mode. The input that moves
+  completion credits to statistics falls through to the base handler and returns 0; actual exits
+  return 1.
+- `PlayDlg` advances state 0 every frame and deactivates at completion unless reserved word `+0x278`
+  is nonzero. That word is constructed as zero, but no producer has been identified; the portable
+  omission remains explicitly unverified. Accept or Number6 skips directly to new-game startup.
+  Every type-1/8 input returns 1, including unrelated keys; only Accept/Number6 starts the game. The
+  uncalled setter at `0x0004e6b8` writes the reserved
   `S3dPoint` at `+0x248/+0x24c`, not new-game weapon/outfit options. No native caller or point
   consumer exists, so the portable class intentionally omits it. Actual weapon/outfit selections are
   MainUIDlg fields `+0x290/+0x294`.
-- `LoadDlg` shows three slots and renders empty records or day/play-time information. Acceptance
-  first checks `slot%d.sav`; failure plays UI sound 6, while success enters the game load path.
+- `LoadDlg` shows three slots and renders empty records or day/save-number information from header
+  word 5, not play time. Acceptance calls `GameEngine_DoesSaveSlotExist` (`0x00071934`): a missing
+  file plays UI sound 6; an existing file enters the load path and deactivates Load regardless of
+  the native load result. Portable now supplies save number through `LoadDlg::DrawSaveNumber`;
+  direct render/present tests prove that play-time-only changes leave pixels unchanged and a
+  save-number change alters them. Portable `GameEngine::DoesSaveSlotExist` now performs the actual
+  open/close existence query, and the existing-file branch intentionally ignores the load result.
+  Real-frame coverage checks missing-file retention, existing-file failed-load deactivation, and a
+  successful retry. Load Back directly activates Main and selects entry 0 before deactivating itself;
+  it does not force Main's mode or globally deactivate every dialog.
 - `GameUIDlg` owns the large in-game table. Its menu modes are 0/11 transitions, 1 pause, 2
   inventory, 3 map, 4 files, 5 options, 6 examine, 7 controls, 8 return-to-menu confirmation, 9 exit
-  confirmation, 10 item action, 12 completion/unlock/save/return, 13 in-game save, and 14
-  combination. Initialization acquires the prompt/QTE/story/door texture set. The concrete
+  confirmation, 10 item action, 12 completion/unlock/save followed by post-game Help
+  credits/statistics, 13 in-game save, and 14 combination. Initialization acquires the
+  prompt/QTE/story/door texture set. Its save menu also reads header word 5. The concrete
   map/HUD/model/item consumers live through `game::GameUiController`; see
   `../game/symbian3rd_gameui.md`.
 
@@ -489,8 +567,12 @@ The fixed little-endian layout is 1,252 bytes:
 
 The original loader reads the entire file without a layout-size guard. The portable parser requires
 at least 1,252 bytes and ignores trailing data. Saving refreshes the volume from the audio device
-before writing. The unlock arrays contain persistence flags only; model names, text indices, item
-definitions, and other episode content do not belong to this file.
+before writing. Native loads only the secondary-control table; the active primary/orientation table
+is not serialized, and loading config does not populate or modify slot-header caches. Tests cover a
+completed-profile process restart, custom secondary bindings with primary preservation, missing-file
+state preservation, and all three slot caches. The unlock arrays contain persistence flags only;
+model names, text indices, item definitions, and other episode content do not belong to this file.
+The separate encrypted-filename registration record remains outside this ordinary config layout.
 
 The three `str.sdt` sound names are not the menu sound table used by
 `AudioManager_PlaySoundByIndex`. Index 0 is reserved and empty; indices 1–8 resolve to `ui_select`,
@@ -540,11 +622,15 @@ lifecycle. `GameConfig.*` implements exact serialization and orientation-aware c
 recovered order, loads/saves configuration, and binds the actual UI audio names.
 
 `tests/test_ui.cpp` validates the complete real archive, all 923 exact keys, all 30 state
-selections, behavior counts, secondary resources, every blitter path, interpolation, clipping, the
-real logo's exact secondary-alpha result, and handedness click/following-frame behavior.
+selections, behavior counts, secondary resources, every blitter path, both generic-accessor and
+SetElementTime interpolation rules, FillRect high words, clipping, the real logo's exact
+secondary-alpha result, and handedness click/following-frame behavior. `test_sdk_utility.cpp` adds
+behavior-zero state-end and native number-boundary cases. `test_input.cpp` covers exact constructor
+tables, invalid orientations, and changed-state input clearing.
 `tests/test_menu.cpp` drives the real startup through the sound prompt and main menu, every concrete
-dialog family, model/document/photo navigation, GameUI inventory/options/map behavior, UI voices,
-and a 1,252-byte configuration round trip in a temporary directory. `tests/test_game_data.cpp` adds
+dialog family, model/document/photo navigation, native About Number9 exception, statistics score
+branches, GameUI inventory/options/map behavior, UI voices, and a 1,252-byte configuration round trip
+in a temporary directory. `tests/test_game_data.cpp` adds
 all shipped item/day tables and their engine integration. `test_game_ui.cpp` covers concrete
 HUD/dialog/QTE/map/inventory/extras behavior and exact frames. `test_game_enemy.cpp` adds common
 enemy/pool/command coverage, and `test_bsprender.cpp` adds exact blood-splat pixels.

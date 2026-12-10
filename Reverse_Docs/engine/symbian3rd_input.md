@@ -72,8 +72,13 @@ for one complete frame before they are cleared.
 ## Menu control map
 
 The scene control object has eight secondary bindings at `+0x28` and eight primary bindings at
-`+0x48`. `ControlMap_SetOrientation` (`0x000534a4`) installs both sets; changing handedness
-therefore resets customized secondary bindings as well as the primary directions.
+`+0x48`. `ControlMap_Ctor` (`0x0005339c`) installs the orientation-0 tables directly; it does not
+select orientation 1. `ControlMap_SetOrientation` (`0x000534a4`) installs both sets for values 0, 1,
+and 2, while every other value leaves the state unchanged. Changing handedness therefore resets
+customized secondary bindings as well as the primary directions.
+
+Names below follow the verified engine-key numbering above: for example, key 5 is Number3 and key 11
+is Number9, not Number4 and Number0.
 
 | Action | Up | Down | Left | Right |
 |---|---:|---:|---:|---:|
@@ -81,12 +86,12 @@ therefore resets customized secondary bindings as well as the primary directions
 | Orientation 0 primary | Up (15) | Down (16) | Left (13) | Right (14) |
 | Orientation 1 primary | Left (13) | Right (14) | Down (16) | Up (15) |
 | Orientation 2 primary | Right (14) | Left (13) | Up (15) | Down (16) |
-| Orientation 0 secondary | Number4 (5) | Number0 (11) | Number7 (7) | Number9 (9) |
-| Orientation 1 secondary | Number7 (7) | Number9 (9) | Number0 (11) | Number4 (5) |
-| Orientation 2 secondary | Number9 (9) | Number7 (7) | Number4 (5) | Number0 (11) |
+| Orientation 0 secondary | Number3 (5) | Number9 (11) | Number5 (7) | Number7 (9) |
+| Orientation 1 secondary | Number5 (7) | Number7 (9) | Number9 (11) | Number3 (5) |
+| Orientation 2 secondary | Number7 (9) | Number5 (7) | Number3 (5) | Number9 (11) |
 
 Action 5 defaults to Accept (19) with Number6 (8) as its secondary binding, action 6 to SoftLeft
-(17) with Number1 (1), and action 7 to SoftRight (18) with Number3 (3). These fixed primary bindings
+(17) with Asterisk (1), and action 7 to SoftRight (18) with Number1 (3). These fixed primary bindings
 are restored by the native constructor and are not changed by handedness; the secondary action-5
 binding is Number6, not an empty slot. The eight words serialized at the start of `config.sdt` are
 the secondary bindings, including the unused action-zero slot. `ControlMap_IsActionFirstDown`
@@ -96,17 +101,26 @@ corresponding input bits. Their mode argument selects primary-only or primary-pl
 matching, and the action-gate argument honors the corresponding action-disable word. Native
 global/action gate words use zero for enabled and nonzero for disabled; portable `ControlMap`
 exposes inverse Boolean values, and native callers are converted at their boundaries.
-`ControlMap_SetDisabled` (`0x00053704`) clears input when the global state changes. GameSI IDs 43–47
-expose the five action queries, IDs 48/49 expose any-key DOWN/CLICK, ID 102 writes the four
-suppression-mask groups, and ID 115 sets global disabled state. `Input_IsAnyKeyDown` (`0x000ef15c`)
-and `Input_IsAnyKeyClick` (`0x000ef2a0`) scan keys 1–23. QTE code uses the primary-binding lookup at
-`0x00054028`; gun `AttackC1` uses the action-5 both-bindings-up cancellation test.
+
+`ControlMap_SetDisabled` (`0x00053704`) compares the old global word with the zero-extended Boolean.
+On a change it calls `Input_ClearKey` on the stored input pointer at `+4`, then stores the new word;
+it does not null that pointer. Portable code binds the engine input once with `SetInput`, and its
+null guard is a host-safety boundary. GameSI IDs 43–47 expose the five action queries, IDs 48/49
+expose any-key DOWN/CLICK, ID 102 writes the four suppression-mask groups, and ID 115 sets global
+disabled state. `Input_IsAnyKeyDown` (`0x000ef15c`) and `Input_IsAnyKeyClick` (`0x000ef2a0`) scan
+keys 1–23. QTE code uses the primary-binding lookup at `0x00054028`; gun `AttackC1` uses the action-5
+both-bindings-up cancellation test.
 
 The portable API exposes the native fourth `respectActionGate` argument on all five portable action
 queries. `ControlMap_IsActionUp` requires primary UP, secondary UP, and `primaryOnly=false`;
 primaryOnly=true always returns false. Its concrete player caller is gun `AttackC1`, not QTE. QTE
 calls `ControlMap_GetPrimaryBinding` (`0x00054028`)
 and passes the resulting key to `Input_IsKeyClick`. Portable `GetPrimaryBinding` implements that behavior.
+Generic GameUI direction queries instead use `primaryOnly=true, respectActionGate=false`; secondary
+number-key directions and action suppression do not drive those menu movements. Ordinary Back paths
+use direct Number9 (11) and/or SoftRight (18) as specified by the concrete dialog, not Number0 (12).
+About's in-renderer page Back branches accept only direct Number9, while its separate vtable input
+handler accepts SoftRight and returns directly to Main from any page.
 
 Additional native any-key scans are FIRST_DOWN (`0x000ef0f0`), PRESS (`0x000ef1c8`), UP
 (`0x000ef234`), and DOWN_OR_CLICK (`0x000ef30c`). ControlMap wraps them at `0x00053108`,

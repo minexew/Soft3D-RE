@@ -388,7 +388,9 @@ void TestHurtDeathQteHideAndPush()
 
     player->BeginQTE(1, 2, 1);
     player->Update();
-    const soft3d::Key wrong = player->GetQteKey() == 1 ? soft3d::Key::Right : soft3d::Key::Left;
+    const soft3d::Key correct = static_cast<soft3d::Key>(
+        fixture.engine.GetControlMap().GetPrimaryBinding(player->GetQteKey()));
+    const soft3d::Key wrong = correct == soft3d::Key::Left ? soft3d::Key::Right : soft3d::Key::Left;
     fixture.engine.GetInput().KeyDown(wrong);
     fixture.engine.GetInput().KeyUp(wrong);
     player->Update();
@@ -958,12 +960,14 @@ void TestEngineInputAndFrames()
     CHECK(fixture.engine.IsPreUpdateEnabled());
     const soft3d::Vec3 initial = player->GetPosition();
     const uint32_t stand = fixture.FrameHash();
-    fixture.engine.GetInput().KeyDown(soft3d::Key::Left);
+    const soft3d::Key runKey = static_cast<soft3d::Key>(
+        fixture.engine.GetControlMap().GetPrimaryBinding(1));
+    fixture.engine.GetInput().KeyDown(runKey);
     CHECK(fixture.engine.GetControlMap().ActionDown(fixture.engine.GetInput(), 1, false));
     const uint32_t run = fixture.FrameHash();
     CHECK(player->GetCurrentStateId() == game::PlayerRun);
     CHECK(player->GetPosition().x != initial.x || player->GetPosition().z != initial.z);
-    fixture.engine.GetInput().KeyUp(soft3d::Key::Left);
+    fixture.engine.GetInput().KeyUp(runKey);
     fixture.RunFrames(2);
     CHECK(player->GetCurrentStateId() == game::PlayerStand);
 

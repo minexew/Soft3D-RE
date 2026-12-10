@@ -48,7 +48,7 @@ result ReadArchiveEntry(s3dFilePak* filePak, const char16_t* entryName,
 } // namespace
 
 VisString::VisString(uint32_t length)
-    : codes(length, 0)
+    : codes(length, 3)
 {
 }
 

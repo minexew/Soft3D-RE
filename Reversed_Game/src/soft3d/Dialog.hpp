@@ -150,6 +150,8 @@ public:
     UiManager* GetManager() const;
 
 private:
+    friend class UiManager;
+
     int32_t GetElementFieldAtTime(int32_t stateIndex, int32_t elementIndex, int32_t time,
                                   uint32_t field);
 

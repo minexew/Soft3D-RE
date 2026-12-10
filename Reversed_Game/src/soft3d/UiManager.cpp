@@ -153,13 +153,9 @@ result UiManager::ParseStateSdt(const void* data, size_t size)
     }
     dialogs.reserve(dialogCount);
     for (uint32_t dialogIndex = 0; dialogIndex < dialogCount; ++dialogIndex) {
-        Dialog* dialog;
-        if (dialogIndex < dialogs.size()) {
-            dialog = dialogs[dialogIndex].get();
-        } else {
-            auto newDialog = std::make_unique<Dialog>(this, static_cast<uint16_t>(dialogIndex));
-            dialog = newDialog.get();
-            dialogs.push_back(std::move(newDialog));
+        Dialog* dialog = GetDialogRuntime(dialogIndex);
+        if (dialog == nullptr) {
+            return S3D_OK;
         }
         SdtDialog& definition = dialog->GetData();
         uint32_t visualCount;
@@ -248,6 +244,17 @@ void UiManager::SelectState(uint32_t stateIndex, int32_t time)
 
 void UiManager::AddDialog(std::unique_ptr<Dialog> dialog)
 {
+    if (dialogs.empty()) {
+        dialog->SetIndex(0);
+    } else {
+        Dialog* first = dialogs.front().get();
+        Dialog* last = dialogs.back().get();
+        dialog->nextDialog = first;
+        dialog->previousDialog = last;
+        dialog->SetIndex(static_cast<uint16_t>(last->GetIndex() + 1));
+        last->nextDialog = dialog.get();
+        first->previousDialog = dialog.get();
+    }
     dialogs.push_back(std::move(dialog));
 }
 
@@ -294,12 +301,22 @@ const SdtDialog* UiManager::GetDialog(size_t index) const
 
 Dialog* UiManager::GetDialogRuntime(size_t index)
 {
-    return index < dialogs.size() ? dialogs[index].get() : nullptr;
+    for (const auto& dialog : dialogs) {
+        if (dialog->GetIndex() == index) {
+            return dialog.get();
+        }
+    }
+    return nullptr;
 }
 
 const Dialog* UiManager::GetDialogRuntime(size_t index) const
 {
-    return index < dialogs.size() ? dialogs[index].get() : nullptr;
+    for (const auto& dialog : dialogs) {
+        if (dialog->GetIndex() == index) {
+            return dialog.get();
+        }
+    }
+    return nullptr;
 }
 
 TextureRes* UiManager::GetResourceByIndex(size_t index) const
@@ -339,7 +356,7 @@ uint32_t UiManager::GetDeclaredVisualTotal() const
 
 uint32_t UiManager::InternTextureName(const std::u16string& name)
 {
-    for (size_t index = 0; index < resourceNames.size(); ++index) {
+    for (size_t index = resourceNames.size(); index-- > 0;) {
         if (resourceNames[index] == name) {
             return static_cast<uint32_t>(index);
         }

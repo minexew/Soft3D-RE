@@ -43,16 +43,22 @@ struct GameplayHooks {
     std::function<void()> exitGame;
     std::function<void(int, int, int, int)> renderAboutModel;
     std::function<void(int)> renderMap;
+    std::function<void()> closeGameMap;
     std::function<void()> renderGameHud;
+    std::function<void()> renderGameHideMask;
     std::function<int(int, int)> useItem;
     std::function<bool(int, int)> combineItems;
     std::function<void()> synchronizeContent;
     std::function<void(bool)> setGamePaused;
     std::function<bool()> closeGameplayDocument;
+    std::function<bool()> closeGameplayItem;
+    std::function<bool()> canChangeGameMenu;
     std::function<bool()> canOpenGameMenu;
     std::function<void(int, int)> prepareGameModels;
     std::function<bool(int)> saveGame;
     std::function<void()> finishGame;
+    std::function<void(bool, uint16_t, int, int)> startGameFade;
+    std::function<void()> completeGameFade;
 };
 
 class SceneHost {
@@ -94,6 +100,7 @@ public:
     void StartNewGame(const NewGameOptions& options = {});
     bool LoadSaveSlot(int slot);
     void ReturnToMainMenu();
+    void ShowCompletionStatistics();
     void RequestExit();
     void SetSoundEnabled(bool enabled);
     void SetVibrationEnabled(bool enabled);
@@ -103,6 +110,7 @@ public:
     AuthorizationHost* GetAuthorizationHost() const { return authorizationHost; }
     void SetControlOrientation(int orientation);
     bool HasSaveSlots();
+    bool DoesSaveSlotExist(int slot);
     result RefreshSaveSlots();
 
     StringManager* GetBaseFont();

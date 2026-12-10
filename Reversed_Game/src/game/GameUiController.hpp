@@ -39,9 +39,11 @@ public:
 
     soft3d::Point ProjectMapPosition(const soft3d::Vec3& position, int32_t mapId) const;
     int32_t GetMapDirection() const { return mapDirection; }
+    soft3d::TextureRes* GetMapTexture() const { return mapTexture; }
     soft3d::Object* GetItemObject(std::size_t index) const;
 
 private:
+    bool CanChangeMenu() const;
     void RenderInteractionPrompt();
     void RenderQte();
     void RenderHideMask();

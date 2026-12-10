@@ -277,6 +277,35 @@ void TestInventoryMapAndUnlocks()
     CHECK(ui->GetMode() == 1);
     fixture.Click();
     CHECK(ui->GetMode() == 2);
+    fixture.RunFrames(1);
+    CHECK(fixture.engine.GetContent().healthPackCount == 2);
+    const soft3d::Texture* digitTexture = ui->GetGameplayTexture(soft3d::UiDigits)->GetTexture();
+    CHECK(digitTexture != nullptr);
+    const int32_t numberX = ui->GetKeyX(0, 12, 0) + ui->GetKeyWidth(0, 12, 0) * 2 / 3;
+    const int32_t numberY = ui->GetKeyY(0, 12, 0) + ui->GetKeyHeight(0, 12, 0) * 2 / 3;
+    const auto* frame = reinterpret_cast<const uint32_t*>(
+        fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+    for (int32_t y = 0; y < 8; ++y) {
+        for (int32_t x = 0; x < 9; ++x) {
+            const uint8_t source = digitTexture->GetPixels()[y * digitTexture->GetWidth() + 18 + x];
+            if (digitTexture->HasTransparentColor() &&
+                source == digitTexture->GetTransparentColor()) {
+                continue;
+            }
+            const uint8_t* palette = digitTexture->GetPalette() + source * 2;
+            const uint32_t expected = 0x7fff0000U |
+                static_cast<uint16_t>(palette[0] | (palette[1] << 8));
+            CHECK(frame[(numberY + y) * fixture.engine.GetWidth() + numberX + x] == expected);
+        }
+    }
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Left);
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Right);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Left);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Right);
+    fixture.RunFrames(1);
+    CHECK(ui->GetSelection() == 1);
+    fixture.Click(soft3d::Key::Left);
+    CHECK(ui->GetSelection() == 0);
     fixture.Click();
     CHECK(ui->GetMode() == 10);
     fixture.Click();
@@ -293,15 +322,25 @@ void TestInventoryMapAndUnlocks()
     ui->OpenMenu();
     fixture.RunFrames(11);
     fixture.Click();
-    fixture.Click(soft3d::Key::Number3);
+    fixture.Click(soft3d::Key::Right);
     fixture.Click();
-    fixture.Click(soft3d::Key::Number7);
+    fixture.Click(soft3d::Key::Down);
     fixture.Click();
     CHECK(ui->GetMode() == 14);
-    fixture.Click(soft3d::Key::Number3);
+    auto& hooks = fixture.engine.GetGameplayHooks();
+    auto combine = hooks.combineItems;
+    int combineCalls = 0;
+    hooks.combineItems = [&](int32_t first, int32_t second) {
+        ++combineCalls;
+        return combine(first, second);
+    };
+    fixture.Click();
+    CHECK(combineCalls == 1);
+    CHECK(ui->GetMode() == 14 && ui->GetErrorTimer() == 48);
+    fixture.Click(soft3d::Key::Right);
     fixture.Click();
     CHECK(player->HasItem(19) && !player->HasItem(17) && !player->HasItem(18));
-    CHECK(ui->GetMode() == 6);
+    CHECK(ui->GetMode() == 6 && ui->GetErrorTimer() == 0);
 
     auto* manager = fixture.scene->GetUnitManager();
     auto* pickable = dynamic_cast<game::Pickable*>(manager->FindUnit(2, 9999));
@@ -333,9 +372,80 @@ void TestInventoryMapAndUnlocks()
         {bounds[0], 0, bounds[2]}, 2008).x == 134);
     CHECK(fixture.scene->GetUiController()->ProjectMapPosition(
         {bounds[0], 0, bounds[2]}, 2008).y == 168);
+    const soft3d::Point offDiagonal = fixture.scene->GetUiController()->ProjectMapPosition(
+        {bounds[3], 0, bounds[2]}, 2008);
+    CHECK(offDiagonal.x == 219 && offDiagonal.y == 168);
+    const soft3d::Point special = fixture.scene->GetUiController()->ProjectMapPosition(
+        {bounds[3], bounds[4], bounds[5]}, 2023);
+    CHECK(special.x == 360 && special.y == 265);
     CHECK(soft3d::FixedArcCosine(0) == 0x800);
     CHECK(soft3d::FixedArcCosine(soft3d::fixedOne) == 0xea);
     CHECK(soft3d::FixedArcCosine(-soft3d::fixedOne) == 0xf17);
+}
+
+void TestFilesSelectionRendering()
+{
+    GameFixture fixture;
+    fixture.Start();
+    auto* ui = fixture.scene->GetGameUi();
+    ui->OpenMenu();
+    fixture.RunFrames(11);
+    fixture.Click(soft3d::Key::Down);
+    fixture.Click(soft3d::Key::Down);
+    fixture.Click();
+    CHECK(ui->GetMode() == 4);
+
+    auto& content = fixture.engine.GetContent();
+    const int32_t linesPerPage = (fixture.engine.GetHeight() - 69) /
+        fixture.engine.GetSecondaryFont()->GetTextHeight();
+    CHECK(linesPerPage > 0 && linesPerPage < 100);
+    for (int32_t index = 0; index <= linesPerPage; ++index) {
+        content.noteIds[index] = 1001 + index;
+    }
+    fixture.RunFrames(1);
+    const int32_t baseY = ui->GetKeyY(3, 11, 0);
+    CHECK(ui->GetKey(3, 12, 0)->y == baseY - 2);
+    fixture.Click(soft3d::Key::Down);
+    fixture.RunFrames(1);
+    CHECK(ui->GetKey(3, 12, 0)->y == baseY + 13);
+    content.noteIds[0] = 0;
+    fixture.Click(soft3d::Key::Down);
+    fixture.RunFrames(1);
+    CHECK(ui->GetKey(3, 12, 0)->y == baseY + 13);
+    content.noteIds[0] = 1001;
+    for (int32_t index = 1; index < linesPerPage; ++index) {
+        fixture.Click(soft3d::Key::Down);
+    }
+    fixture.RunFrames(1);
+    CHECK(ui->GetKey(3, 12, 0)->y == baseY + linesPerPage * 15 - 17);
+    content.noteIds[0] = 0;
+    fixture.Click();
+    fixture.Click(soft3d::Key::SoftRight);
+    CHECK(ui->GetMode() == 1);
+}
+
+void TestHideMaskTransitions()
+{
+    GameFixture fixture;
+    fixture.Start();
+    auto* ui = fixture.scene->GetGameUi();
+    fixture.scene->SetHideMask(0, true);
+    auto& hooks = fixture.engine.GetGameplayHooks();
+    auto render = hooks.renderGameHideMask;
+    int renders = 0;
+    hooks.renderGameHideMask = [&] {
+        ++renders;
+        render();
+    };
+    ui->OpenMenu();
+    fixture.RunFrames(1);
+    CHECK(ui->GetMode() == 0 && renders == 1);
+    fixture.RunFrames(10);
+    CHECK(ui->GetMode() == 1);
+    ui->CloseMenu();
+    fixture.RunFrames(1);
+    CHECK(ui->GetMode() == 11);
+    CHECK(renders == 12);
 }
 
 void TestGameplayMenuInput()
@@ -364,6 +474,18 @@ void TestGameplayMenuInput()
     const uint32_t menuBspFrame = fixture.scene->GetBsp()->GetFrameCounter();
     fixture.RunFrames(2);
     CHECK(fixture.scene->GetBsp()->GetFrameCounter() == menuBspFrame);
+    const auto checkHealthOverlay = [&](int32_t health, int32_t element) {
+        fixture.scene->GetPlayer()->SetHealth(health);
+        fixture.RunFrames(1);
+        const soft3d::SdtElement& status = ui->GetData().states[0].elements[element];
+        CHECK(!ui->GetVisual(status.visualIndex)->hidden);
+        CHECK(fixture.engine.GetContent().health == health);
+    };
+    checkHealthOverlay(100, 10);
+    checkHealthOverlay(20, 9);
+    checkHealthOverlay(10, 8);
+    checkHealthOverlay(21, 10);
+    fixture.scene->GetPlayer()->SetHealth(100);
     fixture.Click(soft3d::Key::SoftRight);
     CHECK(fixture.engine.IsPrepareEnabled());
     CHECK(fixture.engine.GetRenderer().GetRaster().IsFogEnabled());
@@ -380,25 +502,345 @@ void TestGameplayMenuInput()
     fixture.RunFrames(11);
     fixture.Click(soft3d::Key::Asterisk);
     CHECK(ui->IsMenuOpen() && ui->IsDirectMap() && ui->GetMode() == 3);
+    fixture.Click(soft3d::Key::Accept);
+    CHECK(ui->IsMenuOpen() && ui->IsDirectMap() && ui->GetMode() == 3);
+    fixture.engine.GetRenderer().SelectShader(fixture.scene->GetFadeShader());
+    fixture.engine.SetPrepareEnabled(false);
     fixture.Click(soft3d::Key::Asterisk);
     CHECK(!ui->IsMenuOpen() && !fixture.scene->GetUnitManager()->IsPaused());
+    CHECK(!ui->IsDirectMap() && ui->GetSelection() == 0);
+    CHECK(fixture.engine.IsPrepareEnabled());
+    CHECK(fixture.engine.GetRenderer().GetActiveShader() == fixture.scene->GetGrayShader());
+    CHECK(fixture.scene->GetUiController()->GetMapTexture() == nullptr);
+
+    auto* scene = fixture.scene;
+    scene->ShowQte(1, 1, 0);
+    ui->OpenMenu();
+    CHECK(!ui->IsMenuOpen());
+    scene->AdvanceQteUi();
+    ui->OpenMenu();
+    CHECK(ui->IsMenuOpen() && ui->GetMode() == 0);
+    ui->CloseMenu();
+    CHECK(ui->IsMenuOpen() && ui->GetMode() == 0);
+    fixture.RunFrames(11);
+    CHECK(ui->GetMode() == 1);
+    scene->ShowQte(1, 1, 0);
+    ui->CloseMenu();
+    CHECK(ui->IsMenuOpen() && ui->GetMode() == 1);
+    scene->AdvanceQteUi();
+    ui->CloseMenu();
+    CHECK(ui->GetMode() == 11);
+    ui->OpenMenu();
+    CHECK(ui->GetMode() == 11);
+    fixture.RunFrames(11);
+    CHECK(!ui->IsMenuOpen());
+
+    scene->FailQte();
+    fixture.Click(soft3d::Key::SoftRight);
+    CHECK(!ui->IsMenuOpen());
+    scene->ClearQteFailure();
+
+    scene->LoadNextLevel(2009, 2009);
+    CHECK(scene->IsNextLevelPending());
+    ui->OpenMenu();
+    CHECK(!ui->IsMenuOpen());
+    fixture.RunFrames(1);
+    CHECK(!scene->IsNextLevelPending() && scene->GetMapProgress() >= 0);
+    ui->OpenMenu();
+    CHECK(!ui->IsMenuOpen());
+    for (int frame = 0; frame < 300 &&
+         (scene->GetMapProgress() != -1 || scene->GetTransitionStage() != 0); ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(scene->GetMapProgress() == -1 && scene->GetTransitionStage() == 0);
+
+    ui->OpenMenu();
+    fixture.RunFrames(11);
+    CHECK(ui->IsMenuOpen() && ui->GetMode() == 1);
+    CHECK(scene->LoadDay(1) == soft3d::S3D_OK);
+    CHECK(scene->IsDayIntroPending() && scene->IsDayTitleVisible());
+    ui->CloseMenu();
+    CHECK(ui->IsMenuOpen() && ui->GetMode() == 1);
+    ui->OpenMenu();
+    CHECK(ui->GetMode() == 1);
+    for (int frame = 0; frame < 300 &&
+         (scene->IsDayIntroPending() || scene->IsDayTitleVisible() ||
+          scene->GetMapProgress() != -1 || scene->GetTransitionStage() != 0); ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(!scene->IsDayIntroPending() && !scene->IsDayTitleVisible());
+    CHECK(scene->GetMapProgress() == -1 && scene->GetTransitionStage() == 0);
+    ui->CloseMenu();
+    fixture.RunFrames(11);
+    CHECK(!ui->IsMenuOpen());
+
+    scene->GetPlayer()->Damage(1000);
+    CHECK(scene->GetPlayer()->IsDead());
+    scene->GetPlayer()->AddItem(2, true);
+    fixture.RunFrames(1);
+    CHECK(!ui->IsMenuOpen());
+    fixture.Click(soft3d::Key::SoftRight);
+    CHECK(!ui->IsMenuOpen());
 }
 
 void TestPickupExamineSuppressesWorldPreparation()
 {
     GameFixture fixture;
     fixture.Start();
-    fixture.scene->GetPlayer()->AddItem(2, true);
+    for (int frame = 0; frame < 50 && fixture.scene->GetTransitionStage() != 0; ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->GetTransitionStage() == 0);
+    auto* player = fixture.scene->GetPlayer();
+    auto* ui = fixture.scene->GetGameUi();
+    player->AddItem(2, true);
     fixture.RunFrames(1);
-    CHECK(fixture.scene->GetGameUi()->IsMenuOpen());
-    CHECK(fixture.scene->GetGameUi()->GetMode() == 6);
+    CHECK(ui->IsMenuOpen());
+    CHECK(ui->GetMode() == 6);
     CHECK(!fixture.engine.IsPrepareEnabled());
+    CHECK(player->GetSelectedItemSlot() >= 0);
     const uint32_t preparedFrame = fixture.scene->GetBsp()->GetFrameCounter();
     fixture.RunFrames(2);
     CHECK(fixture.scene->GetBsp()->GetFrameCounter() == preparedFrame);
     CHECK(fixture.scene->GetUiController()->GetItemObject(2) != nullptr);
-    fixture.scene->GetGameUi()->CloseMenu();
+    fixture.Click(soft3d::Key::SoftRight);
+    CHECK(!ui->IsMenuOpen() && ui->GetMode() == -1);
+    CHECK(player->GetSelectedItemSlot() == -1);
     CHECK(fixture.engine.IsPrepareEnabled());
+    CHECK(!fixture.scene->GetUnitManager()->IsPaused());
+    fixture.RunFrames(1);
+    CHECK(fixture.scene->GetBsp()->GetFrameCounter() > preparedFrame);
+
+    player->AddItem(1, true);
+    fixture.RunFrames(1);
+    CHECK(ui->GetMode() == 6 && player->GetSelectedItemSlot() == 0);
+    fixture.Click(soft3d::Key::SoftRight);
+    CHECK(!ui->IsMenuOpen() && player->GetSelectedItemSlot() == -1);
+    ui->OpenMenu();
+    fixture.RunFrames(11);
+    fixture.Click();
+    fixture.RunFrames(1);
+    CHECK(ui->GetMode() == 2 && fixture.engine.GetContent().inventory[0] == 1);
+    CHECK(fixture.engine.GetContent().healthPackCount == 1);
+    const soft3d::Texture* digits = ui->GetGameplayTexture(soft3d::UiDigits)->GetTexture();
+    CHECK(digits != nullptr);
+    const int32_t numberX = ui->GetKeyX(0, 12, 0) + ui->GetKeyWidth(0, 12, 0) * 2 / 3;
+    const int32_t numberY = ui->GetKeyY(0, 12, 0) + ui->GetKeyHeight(0, 12, 0) * 2 / 3;
+    const auto* frame = reinterpret_cast<const uint32_t*>(
+        fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+    for (int32_t y = 0; y < 8; ++y) {
+        for (int32_t x = 0; x < 9; ++x) {
+            const uint8_t source = digits->GetPixels()[y * digits->GetWidth() + 9 + x];
+            if (digits->HasTransparentColor() && source == digits->GetTransparentColor()) continue;
+            const uint8_t* palette = digits->GetPalette() + source * 2;
+            const uint32_t expected = 0x7fff0000U |
+                static_cast<uint16_t>(palette[0] | (palette[1] << 8));
+            CHECK(frame[(numberY + y) * fixture.engine.GetWidth() + numberX + x] == expected);
+        }
+    }
+}
+
+void TestAboutModelLeftTransition()
+{
+    GameFixture fixture;
+    fixture.Start();
+    fixture.engine.GetConfiguration().unlocks.models[1] = 1;
+    fixture.engine.ShowMainMenu(2);
+    fixture.Click();
+    fixture.Click();
+    auto* about = fixture.engine.GetAboutDialog();
+    CHECK(about->GetPage() == 1 && about->GetModelIndex() == 1);
+    fixture.Click(soft3d::Key::Left);
+    fixture.RunFrames(7);
+    soft3d::Object* object = fixture.scene->GetUiController()->GetItemObject(1);
+    CHECK(object != nullptr);
+    CHECK(object->GetModelMatrix().values[12] > 0);
+    fixture.RunFrames(2);
+    CHECK(about->GetModelIndex() == 1);
+    CHECK(object->GetModelMatrix().values[12] < 0);
+}
+
+void TestAboutLongDocument()
+{
+    GameFixture fixture;
+    fixture.Start();
+    fixture.engine.GetConfiguration().unlocks.documents[1] = 1;
+    fixture.engine.GetConfiguration().unlocks.photos[1] = 1;
+    soft3d::VisString* body = fixture.engine.GetSecondaryFont()->GetString(
+        fixture.engine.GetContent().documents[1].bodyString);
+    CHECK(body != nullptr);
+    const std::u16string suffix(1024, u'A');
+    body->Append(suffix.c_str());
+    const int32_t linesPerPage = (fixture.engine.GetHeight() - 75) /
+        fixture.engine.GetSecondaryFont()->GetTextHeight() + 1;
+    const uint32_t lines = fixture.engine.GetSecondaryFont()->CountTextLines(
+        body, 0, fixture.engine.GetWidth() - 30);
+    CHECK(lines > static_cast<uint32_t>(linesPerPage));
+
+    fixture.engine.ShowMainMenu(2);
+    fixture.Click();
+    auto* about = fixture.engine.GetAboutDialog();
+    CHECK(about->IsActive() && about->GetPage() == 0);
+    fixture.Click();
+    CHECK(about->GetPage() == 1);
+    fixture.Click(soft3d::Key::Number9);
+    fixture.Click(soft3d::Key::Right);
+    CHECK(about->GetPage() == 2);
+    fixture.Click();
+    CHECK(about->GetPage() == 3 && !about->IsPhotoMode() && about->GetTextIndex() == 1);
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Down);
+    fixture.RunFrames(1);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Down);
+    CHECK(about->GetTextScroll() == 0);
+    fixture.Click(soft3d::Key::Right);
+    CHECK(about->IsPhotoMode());
+    fixture.Click(soft3d::Key::Left);
+    CHECK(!about->IsPhotoMode() && about->GetTextIndex() == 1);
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Down);
+    fixture.RunFrames(1);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Down);
+    CHECK(about->GetTextScroll() == 1);
+    fixture.Click(soft3d::Key::Right);
+    CHECK(about->IsPhotoMode());
+    CHECK(about->GetTextScroll() == 1);
+    fixture.Click(soft3d::Key::Left);
+    CHECK(!about->IsPhotoMode() && about->GetTextIndex() == 1);
+    CHECK(about->GetTextScroll() == 0);
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Down);
+    fixture.RunFrames(static_cast<int32_t>(lines) + 1);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Down);
+    CHECK(about->GetTextScroll() == static_cast<int32_t>(lines) - linesPerPage);
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Up);
+    fixture.RunFrames(1);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Up);
+    CHECK(about->GetTextScroll() == static_cast<int32_t>(lines) - linesPerPage - 1);
+}
+
+void TestPhotoLifecycle()
+{
+    GameFixture fixture;
+    fixture.Start();
+    auto* ui = fixture.scene->GetGameUi();
+    ui->OpenMenu();
+    fixture.RunFrames(11);
+    const auto next = static_cast<soft3d::Key>(fixture.engine.GetControlMap().GetPrimaryBinding(2));
+    fixture.Click(next);
+    fixture.Click(next);
+    fixture.Click();
+    CHECK(ui->GetMode() == 4);
+    fixture.engine.GetContent().noteIds[0] = 2001;
+    fixture.engine.GetContent().noteIds[1] = 2002;
+    fixture.RunFrames(1);
+    fixture.Click();
+    fixture.RunFrames(1);
+    CHECK(ui->GetPhotoTexture() != nullptr);
+    fixture.Click(soft3d::Key::Right);
+    CHECK(ui->GetPhotoTexture() == nullptr);
+    fixture.RunFrames(1);
+    CHECK(ui->GetPhotoTexture() != nullptr);
+    fixture.Click(soft3d::Key::SoftRight);
+    CHECK(ui->GetPhotoTexture() == nullptr);
+    fixture.Click();
+    fixture.RunFrames(1);
+    CHECK(ui->GetPhotoTexture() != nullptr);
+    ui->CloseMenu();
+    CHECK(ui->GetPhotoTexture() != nullptr);
+    fixture.RunFrames(11);
+    CHECK(!ui->IsMenuOpen());
+    CHECK(ui->GetPhotoTexture() == nullptr);
+}
+
+void TestMapDirection()
+{
+    GameFixture fixture;
+    fixture.Start();
+    game::Player* player = fixture.scene->GetPlayer();
+    auto* ui = fixture.scene->GetGameUi();
+    player->SetForward({0, 0, soft3d::fixedOne});
+    ui->OpenMap();
+    fixture.RunFrames(1);
+    CHECK(fixture.scene->GetUiController()->GetMapDirection() == 0);
+    ui->CloseMenu();
+    fixture.RunFrames(11);
+
+    fixture.scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+    CHECK(fixture.scene->LoadDay(5) == soft3d::S3D_OK);
+    fixture.RunFrames(57);
+    fixture.engine.GetScriptEngine().Unload();
+    fixture.engine.GetScriptEngine().SetState(soft3d::ScriptState::Initialized);
+    CHECK(fixture.scene->LoadMap(1061) == 0);
+    for (int count = 0; count < 60 && !fixture.scene->IsMapLoaded(); ++count) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->IsMapLoaded());
+    for (int count = 0; count < 5 && fixture.scene->GetMapProgress() != -1; ++count) {
+        fixture.RunFrames(1);
+    }
+    player->SetForward({0, 0, soft3d::fixedOne});
+    ui->OpenMap();
+    fixture.RunFrames(1);
+    CHECK(fixture.scene->GetUiController()->GetMapDirection() == 2);
+    CHECK(fixture.scene->GetUiController()->GetMapTexture() != nullptr);
+    CHECK(ui->IsMenuOpen() && ui->IsDirectMap() && ui->GetMode() == 3);
+    for (int count = 0; count < 60 && fixture.scene->GetTransitionStage() != 0; ++count) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->GetTransitionStage() == 0);
+    CHECK(fixture.scene->GetMapProgress() == -1);
+    fixture.Click(soft3d::Key::Number9);
+    CHECK(!ui->IsMenuOpen());
+    CHECK(fixture.scene->GetUiController()->GetMapTexture() == nullptr);
+}
+
+void TestCompletionFlow()
+{
+    GameFixture fixture;
+    fixture.Start();
+    game::Player* player = fixture.scene->GetPlayer();
+    player->AddItem(1001, false);
+    player->AddItem(1002, false);
+    fixture.scene->SetEventFlag(51);
+    fixture.scene->SetEventFlag(998);
+    fixture.scene->SetEventFlag(999);
+
+    fixture.Execute(60);
+    CHECK(fixture.scene->GetGameUi()->GetMode() == 12);
+    fixture.RunFrames(1);
+    CHECK(fixture.engine.GetConfiguration().unlocks.extraWeapon0 == 1);
+    CHECK(fixture.engine.GetConfiguration().unlocks.extraWeapon1 == 1);
+    CHECK(fixture.engine.GetConfiguration().unlocks.newGameOptions == 1);
+    CHECK(std::filesystem::is_regular_file(fixture.directory / "config.sdt"));
+    CHECK(fixture.engine.GetContent().statistics.filesFound == 2);
+    CHECK(fixture.engine.GetContent().statistics.secretsFound == 1);
+    CHECK(fixture.scene->GetGameUi()->GetMode() == -1);
+    CHECK(!fixture.scene->GetGameUi()->IsMenuOpen());
+    CHECK(!fixture.engine.GetMainMenu()->IsActive());
+    auto* help = dynamic_cast<soft3d::HelpDlg*>(
+        fixture.engine.GetUiManager()->GetDialogRuntime(3));
+    CHECK(help != nullptr && help->IsActive());
+
+    soft3d::FadeShader* fade = fixture.scene->GetFadeShader();
+    help->SetTime(953);
+    fixture.RunFrames(1);
+    CHECK(!fade->IsActive());
+    help->SetTime(954);
+    fixture.RunFrames(1);
+    CHECK(fade->IsActive());
+    CHECK(fixture.engine.GetRenderer().GetActiveShader() == fade);
+    help->SetTime(955);
+
+    for (int count = 0; count < 17 && !fade->IsCompleted(); ++count) fixture.RunFrames(1);
+    CHECK(fade->IsCompleted() && fade->IsActive());
+    CHECK(fixture.engine.GetMainMenu() != nullptr && !fixture.engine.GetMainMenu()->IsActive());
+    fixture.Click(soft3d::Key::SoftRight);
+    const soft3d::SdtElement& rank = help->GetData().states[2].elements[3];
+    const soft3d::SdtVisual* visual = help->GetVisual(rank.visualIndex);
+    CHECK(visual != nullptr && !visual->hidden);
+    CHECK(fixture.engine.GetRenderer().GetActiveShader() != fade);
+    fixture.Click(soft3d::Key::SoftRight);
+    CHECK(fixture.engine.GetMainMenu()->GetMode() == soft3d::MainUIDlg::MainMenu);
+    CHECK(fixture.engine.GetMainMenu()->GetSelection() == 6);
+    CHECK(fixture.engine.GetMainMenu()->IsActive() && !help->IsActive());
 }
 
 void TestExactRendering()
@@ -454,9 +896,16 @@ void TestExactRendering()
     CHECK(fixture.scene->GetUiController()->GetItemObject(2) != nullptr);
     fixture.Click();
     hashes[index++] = {"item_actions", fixture.FrameHash()};
-    fixture.Click(soft3d::Key::Right);
+    fixture.Click(soft3d::Key::Down);
+    fixture.Click(soft3d::Key::Down);
     fixture.Click();
     hashes[index++] = {"item_examine", fixture.FrameHash()};
+    CHECK(ui->GetMode() == 6 && ui->IsMenuOpen());
+    fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
+    ui->Render(0);
+    CHECK(ui->GetMode() == 2 && player->GetSelectedItemSlot() == -1);
+    fixture.engine.GetInput().ClearKey();
     ui->CloseMenu();
     fixture.RunFrames(11);
     fixture.scene->GetUnitManager()->SetDoorState(10001, 1);
@@ -473,9 +922,9 @@ void TestExactRendering()
     const uint32_t about = fixture.FrameHash();
     CHECK(index == hashes.size());
     constexpr std::array<uint32_t, 13> expected = {
-        0x321b4f5U, 0x3c60644dU, 0xcb27600dU, 0x39c5f0ddU,
+        0x321b4f5U, 0x3c60644dU, 0xcb27600dU, 0xc7b3d79dU,
         0x1702992dU, 0xada6a4edU, 0x0b0b1cbdU, 0x39eb31bdU,
-        0x422209c5U, 0x0c79fcfdU, 0x6662fab5U, 0x2af2cdddU, 0xc225b01dU,
+        0x422209c5U, 0xe5b708e5U, 0xbb3fc48dU, 0xa5093525U, 0x6fd1ff55U,
     };
     bool hashesMatch = true;
     for (std::size_t index = 0; index < hashes.size(); ++index) {
@@ -486,9 +935,9 @@ void TestExactRendering()
         }
     }
     CHECK(hashesMatch);
-    CHECK(map == 0xac605735U);
-    CHECK(mapOtherOrientation == 0x96792195U);
-    CHECK(about == 0x4bf02b9dU);
+    CHECK(map == 0x52acd2f5U);
+    CHECK(mapOtherOrientation == 0xa8606f15U);
+    CHECK(about == 0xdbdfcee5U);
 }
 
 } // namespace
@@ -498,8 +947,15 @@ int main()
     try {
         TestCommandsAndStatistics();
         TestInventoryMapAndUnlocks();
+        TestAboutModelLeftTransition();
+        TestAboutLongDocument();
+        TestMapDirection();
+        TestFilesSelectionRendering();
+        TestPhotoLifecycle();
+        TestHideMaskTransitions();
         TestGameplayMenuInput();
         TestPickupExamineSuppressesWorldPreparation();
+        TestCompletionFlow();
         TestExactRendering();
         std::cout << "game UI tests passed\n";
         return 0;

@@ -61,20 +61,23 @@ void TestCryptographyAndResources()
           std::vector<uint8_t>(digest.begin(), digest.end()));
     game::License license;
     const auto input = Hex("a364748285f5e2549f9af291507a67fb");
-    const auto expected = Hex("f393f72a4fd58d27c0cb826d687299f8");
+    const auto expected = Hex("3132312e31322e3132342e3132320000");
     const auto decrypted = game::License::EncryptBlocks(input.data(), input.size(),
                                                         license.GetInitialKeySchedule(), true);
     std::array<uint8_t, 128> zeroKey{};
     std::array<uint8_t, 8> zeroBlock{};
     const auto zeroResult = game::License::EncryptBlocks(zeroBlock.data(), 8, zeroKey, false);
-    CHECK(zeroResult == Hex("c1b123a78ca64de9"));
+    CHECK(zeroResult == Hex("cca35cbd80a422b6"));
     CHECK(decrypted == expected);
     CHECK(game::License::EncryptBlocks(decrypted.data(), decrypted.size(),
                                        license.GetInitialKeySchedule(), false) == input);
     std::array<uint8_t, 8> plainBlock{0, 1, 2, 3, 4, 5, 6, 7};
     CHECK(game::License::EncryptBlocks(plainBlock.data(), plainBlock.size(),
                                        license.GetInitialKeySchedule(), false) ==
-          Hex("c3bdb5578700247c"));
+          Hex("f2f5b611b058b8da"));
+    const auto filename = game::License::EncryptBlocks(
+        Hex("a6f228046dbd2f95c46bc0a87b6dfbd1").data(), 16, license.GetInitialKeySchedule(), true);
+    CHECK(filename == Hex("37646179732e62696e00000000000000"));
     CHECK(game::License::EncryptBlocks(input.data(), 7, license.GetInitialKeySchedule(), true).empty());
 
     soft3d::s3dFilePak pak;

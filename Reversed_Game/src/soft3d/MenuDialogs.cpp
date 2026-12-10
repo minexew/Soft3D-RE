@@ -1,5 +1,6 @@
 #include "soft3d/MenuDialogs.hpp"
 
+#include "soft3d/Color.hpp"
 #include "soft3d/GameEngine.hpp"
 #include "soft3d/MenuBackdrop.hpp"
 #include "soft3d/TextureRes.hpp"
@@ -16,7 +17,7 @@ bool Accept(const Input& input)
 
 bool Back(const Input& input)
 {
-    return input.IsKeyClick(Key::SoftRight) || input.IsKeyClick(Key::Number0);
+    return input.IsKeyClick(Key::SoftRight) || input.IsKeyClick(Key::Number9);
 }
 
 void Sound(GameEngine& engine, int index)
@@ -230,11 +231,13 @@ int MainUIDlg::Render(uint32_t context)
         }
         RenderElementAtTime(8, outfit * 2 + 10, 0);
         if (controls.ActionClick(input, 2)) {
+            Sound(engine, 1);
             ++selection;
             Sound(engine, 1);
             Wrap(selection, 4);
         }
         if (controls.ActionClick(input, 1)) {
+            Sound(engine, 1);
             --selection;
             Sound(engine, 1);
             Wrap(selection, 4);
@@ -267,6 +270,7 @@ int MainUIDlg::Render(uint32_t context)
         }
         if (Accept(input)) {
             if (selection == 2) {
+                mode = MainMenu;
                 SetActive(false);
                 engine.StartNewGame({weapon, outfit});
                 engine.GetAudioManager().StopAllSounds();
@@ -443,9 +447,9 @@ int OptionDlg::Render(uint32_t context)
             Sound(engine, 4);
         }
         if (Accept(input)) {
+            Sound(engine, 3);
             engine.SetControlOrientation(orientationChoice == 0 ? 2 : 1);
             page = 0;
-            Sound(engine, 3);
         }
         break;
     }
@@ -477,13 +481,13 @@ void OptionDlg::RenderMainPage()
     if (selection == 0) {
         if (controls.ActionClick(input, 3)) {
             volume = std::max(0, volume - 1);
-            engine.GetAudioManager().SetGlobalVolume(1 << volume);
             Sound(engine, 1);
+            engine.GetAudioManager().SetGlobalVolume(1 << volume);
         }
         if (controls.ActionClick(input, 4)) {
             volume = std::min(8, volume + 1);
-            engine.GetAudioManager().SetGlobalVolume(1 << volume);
             Sound(engine, 1);
+            engine.GetAudioManager().SetGlobalVolume(1 << volume);
         }
     } else if (selection == 2 &&
                (controls.ActionClick(input, 3) || controls.ActionClick(input, 4))) {
@@ -491,7 +495,10 @@ void OptionDlg::RenderMainPage()
         Sound(engine, 1);
     }
     if (Back(input)) {
-        engine.ShowMainMenu(1);
+        MainUIDlg* main = engine.GetMainMenu();
+        main->SetActive(true);
+        main->SetSelection(1);
+        SetActive(false);
         Sound(engine, 4);
         page = 0;
     }
@@ -513,13 +520,13 @@ void OptionDlg::RenderOrientationPage()
     Input& input = engine.GetInput();
     ControlMap& controls = engine.GetControlMap();
     SetStateTime(2, orientationChoice == 0 ? 1 : 0);
-    if (controls.ActionClick(input, 4) && orientationChoice != 0) {
-        orientationChoice = 0;
+    if (controls.ActionClick(input, 4)) {
         Sound(engine, 1);
+        if (orientationChoice != 0) orientationChoice = 0;
     }
-    if (controls.ActionClick(input, 3) && orientationChoice == 0) {
-        orientationChoice = 1;
+    if (controls.ActionClick(input, 3)) {
         Sound(engine, 1);
+        if (orientationChoice == 0) orientationChoice = 1;
     }
     if (Accept(input)) {
         page = 3;
@@ -551,7 +558,7 @@ int GetVolumeLevel(AudioManager& audio)
     return level;
 }
 
-bool UpdateControlBindings(Dialog& dialog, GameEngine& engine, int32_t& selection)
+bool UpdateControlBindings(Dialog& dialog, GameEngine& engine, int32_t& selection, bool soundFirst)
 {
     Input& input = engine.GetInput();
     ControlMap& controls = engine.GetControlMap();
@@ -565,6 +572,7 @@ bool UpdateControlBindings(Dialog& dialog, GameEngine& engine, int32_t& selectio
         dialog.RenderElementAtTime(1, action + 17, binding == 0 ? 12 : binding - 1);
     }
     if (controls.ActionClick(input, 3)) {
+        if (soundFirst) Sound(engine, 1);
         int candidate = static_cast<int>(controls.GetBinding(selection + 1));
         for (int count = 0; count < 13; ++count) {
             candidate = candidate == 0 ? 12 : candidate - 1;
@@ -577,9 +585,10 @@ bool UpdateControlBindings(Dialog& dialog, GameEngine& engine, int32_t& selectio
             if (!used) break;
         }
         controls.SetBinding(selection + 1, candidate);
-        Sound(engine, 1);
+        if (!soundFirst) Sound(engine, 1);
     }
     if (controls.ActionClick(input, 4)) {
+        if (soundFirst) Sound(engine, 1);
         int candidate = static_cast<int>(controls.GetBinding(selection + 1));
         for (int count = 0; count < 13; ++count) {
             candidate = (candidate + 1) % 13;
@@ -592,7 +601,7 @@ bool UpdateControlBindings(Dialog& dialog, GameEngine& engine, int32_t& selectio
             if (!used) break;
         }
         controls.SetBinding(selection + 1, candidate);
-        Sound(engine, 1);
+        if (!soundFirst) Sound(engine, 1);
     }
     if (controls.ActionClick(input, 1)) {
         --selection;
@@ -612,18 +621,35 @@ AboutDlg::AboutDlg(GameEngine& owner, UiManager* manager)
 {
 }
 
+void AboutDlg::CloseToMain()
+{
+    MainUIDlg* main = engine.GetMainMenu();
+    main->SetActive(true);
+    main->SetSelection(2);
+    page = 0;
+    SetActive(false);
+    Sound(engine, 4);
+}
+
+int AboutDlg::HandleInput(int32_t type, int32_t key, int32_t context)
+{
+    if ((type == 1 || type == 8) && key == 18) {
+        CloseToMain();
+        return 1;
+    }
+    return Dialog::HandleInput(type, key, context);
+}
+
 int32_t AboutDlg::FindModel(int32_t start, int32_t step) const
 {
-    int32_t candidate = start;
-    for (int count = 0; count < 99; ++count) {
-        if (candidate < 1) candidate = 99;
-        if (candidate > 99) candidate = 1;
-        if (engine.GetConfiguration().unlocks.models[candidate] != 0) {
-            return candidate;
-        }
-        candidate += step;
-    }
-    return -1;
+    const int32_t original = start;
+    do {
+        start += step;
+        if (start <= 0) start = 99;
+        if (start > 99) start = 1;
+        if (engine.GetConfiguration().unlocks.models[start] != 0) return start;
+    } while (start != original);
+    return original;
 }
 
 int32_t AboutDlg::FindText(bool photos, int32_t start, int32_t step) const
@@ -642,9 +668,13 @@ int32_t AboutDlg::FindText(bool photos, int32_t start, int32_t step) const
 
 void AboutDlg::SelectModel(int32_t start)
 {
-    modelIndex = FindModel(start, 1);
+    modelIndex = start;
     transition = 0;
     zoom = -8 * 0x10000;
+    while (modelIndex <= 99 && engine.GetConfiguration().unlocks.models[modelIndex] == 0) {
+        ++modelIndex;
+    }
+    if (modelIndex > 99) modelIndex = -1;
 }
 
 void AboutDlg::SelectText(int32_t start)
@@ -656,7 +686,8 @@ void AboutDlg::SelectText(int32_t start)
         textIndex = FindText(true, start, 1);
     }
     scroll = 0;
-    if (!photoMode && textIndex >= 0) {
+    textLines = 0;
+    if (!photoMode && textIndex >= 0 && textIndex != start) {
         const GameTextRecord& record = engine.GetContent().documents[textIndex];
         textLines = static_cast<int32_t>(engine.GetSecondaryFont()->CountTextLines(
             engine.GetSecondaryFont()->GetString(record.bodyString), 0, engine.GetWidth() - 30));
@@ -667,15 +698,23 @@ void AboutDlg::AdvanceText(int32_t step)
 {
     const int32_t originalIndex = textIndex;
     const bool originalMode = photoMode;
-    for (int count = 0; count < 198; ++count) {
+    for (;;) {
         textIndex += step;
         if (textIndex < 1 || textIndex > 99) {
-            photoMode = !photoMode;
-            textIndex = step > 0 ? 1 : 99;
+            const bool nextMode = !photoMode;
+            const int32_t start = step > 0 ? 1 : 99;
+            const int32_t unlocked = FindText(nextMode, start, step);
+            if (unlocked >= 0) {
+                photoMode = nextMode;
+                textIndex = unlocked;
+            } else {
+                textIndex = start;
+            }
         }
-        if (FindText(photoMode, textIndex, 0) == textIndex) {
-            scroll = 0;
+        if (FindText(photoMode, textIndex, 0) == textIndex ||
+            (photoMode == originalMode && textIndex == originalIndex)) {
             if (!photoMode) {
+                scroll = 0;
                 const GameTextRecord& record = engine.GetContent().documents[textIndex];
                 textLines = static_cast<int32_t>(engine.GetSecondaryFont()->CountTextLines(
                     engine.GetSecondaryFont()->GetString(record.bodyString), 0,
@@ -685,8 +724,6 @@ void AboutDlg::AdvanceText(int32_t step)
             return;
         }
     }
-    textIndex = originalIndex;
-    photoMode = originalMode;
 }
 
 int AboutDlg::Render(uint32_t context)
@@ -701,10 +738,8 @@ int AboutDlg::Render(uint32_t context)
             page = 1;
             SelectModel(1);
             Sound(engine, 3);
-        } else if (Back(input)) {
-            engine.ShowMainMenu(2);
-            page = 0;
-            Sound(engine, 4);
+        } else if (input.IsKeyClick(Key::Number9)) {
+            CloseToMain();
         }
         if (controls.ActionClick(input, 4)) {
             page = 2;
@@ -713,7 +748,7 @@ int AboutDlg::Render(uint32_t context)
         break;
     case 1:
         if (transition == 0) {
-            if (Back(input)) {
+            if (input.IsKeyClick(Key::Number9)) {
                 page = 0;
                 Sound(engine, 4);
             }
@@ -742,7 +777,7 @@ int AboutDlg::Render(uint32_t context)
         } else {
             --transition;
             if (transition == 8) {
-                modelIndex = FindModel(modelIndex + direction, direction);
+                modelIndex = FindModel(modelIndex, direction);
             }
         }
         break;
@@ -751,10 +786,8 @@ int AboutDlg::Render(uint32_t context)
             page = 3;
             SelectText(1);
             Sound(engine, 7);
-        } else if (Back(input)) {
-            engine.ShowMainMenu(2);
-            page = 0;
-            Sound(engine, 4);
+        } else if (input.IsKeyClick(Key::Number9)) {
+            CloseToMain();
         }
         if (controls.ActionClick(input, 3)) {
             page = 0;
@@ -762,7 +795,7 @@ int AboutDlg::Render(uint32_t context)
         }
         break;
     case 3:
-        if (Back(input)) {
+        if (input.IsKeyClick(Key::Number9)) {
             page = 2;
             Sound(engine, 4);
         }
@@ -813,7 +846,7 @@ void AboutDlg::RenderPhoto()
         WideSprintf(name, u"photo_20%d", textIndex);
     }
     auto* resource = static_cast<TextureRes*>(engine.GetResourceManager().GetResource(
-        ResourceTexture, 3, name, engine.GetLanguage() == 2 ? u".\\uien\\" : u".\\ui\\"));
+        ResourceTexture, 3, name, u".\\ui\\"));
     if (resource != nullptr && resource->GetTexture() != nullptr) {
         const Texture* texture = resource->GetTexture();
         engine.GetScreenBlitter().BlitUnscaled(
@@ -829,9 +862,9 @@ void AboutDlg::RenderPhoto()
 
 void AboutDlg::PrepareModel()
 {
-    if (IsActive() && page == 1 && modelIndex >= 0 &&
-        engine.GetGameplayHooks().renderAboutModel) {
-        engine.GetGameplayHooks().renderAboutModel(modelIndex, direction, transition, zoom);
+    if (IsActive() && engine.GetGameplayHooks().renderAboutModel) {
+        engine.GetGameplayHooks().renderAboutModel(page == 1 ? modelIndex : -1,
+                                                   direction, transition, zoom);
     }
 }
 
@@ -870,18 +903,25 @@ void HelpDlg::Reset()
 
 void HelpDlg::ShowStatistics()
 {
-    mode = 2;
-    scroll = 0;
+    SetTime(0);
+    mode = 1;
 }
 
 int HelpDlg::Render(uint32_t context)
 {
     (void)context;
     if (mode == 0) {
+        engine.GetRenderer().SelectShader(nullptr);
         DrawCredits();
     } else if (mode == 1) {
+        if (GetStateTime() == 954 && engine.GetGameplayHooks().startGameFade) {
+            engine.GetGameplayHooks().startGameFade(true, PackRgb565(0, 0, 0), 16, 0);
+        }
         if (DrawCredits()) {
             mode = 2;
+            if (engine.GetGameplayHooks().completeGameFade) {
+                engine.GetGameplayHooks().completeGameFade();
+            }
         }
     } else {
         DrawStatistics();
@@ -909,57 +949,78 @@ bool HelpDlg::DrawCredits()
 
 void HelpDlg::DrawStatistics()
 {
+    engine.GetRenderer().SelectShader(nullptr);
     SetStateTime(2, 0);
     AdvanceElementTime(2, 2);
     const HelpStatistics& stats = engine.GetContent().statistics;
     const int32_t x = GetKeyX(2, 4, 0);
-    RenderNumber(stats.first, x, GetKeyY(2, 4, 0), 2, 4);
-    RenderNumber(stats.second, x, GetKeyY(2, 4, 1), 2, 4);
-    RenderNumber(stats.fourth, x, GetKeyY(2, 4, 2), 2, 4);
-    RenderNumber(stats.filesFound, x, GetKeyY(2, 4, 3), 2, 4);
-    RenderNumber(stats.secretsFound, x, GetKeyY(2, 4, 4), 2, 4);
-    const int32_t hours = stats.elapsedSeconds / 3600;
-    const int32_t minutes = (stats.elapsedSeconds - hours * 3600) / 60;
-    const int32_t seconds = stats.elapsedSeconds - hours * 3600 - minutes * 60;
+    RenderNumber(stats.first, x, GetKeyY(2, 4, 0), 2, 1);
+    RenderNumber(stats.second, x, GetKeyY(2, 4, 1), 2, 1);
+    RenderNumber(stats.fourth, x, GetKeyY(2, 4, 2), 2, 1);
+    RenderNumber(stats.filesFound, x, GetKeyY(2, 4, 3), 2, 1);
+    RenderNumber(stats.secretsFound, x, GetKeyY(2, 4, 4), 2, 1);
+    const int32_t elapsed = static_cast<int32_t>(stats.elapsedSeconds);
+    const int32_t hours = elapsed / 3600;
+    const int32_t afterHours = SubtractFixed(elapsed,
+        static_cast<int32_t>(static_cast<uint32_t>(hours) * 3600U));
+    const int32_t minutes = afterHours / 60;
+    const int32_t seconds = SubtractFixed(afterHours,
+        static_cast<int32_t>(static_cast<uint32_t>(minutes) * 60U));
     if (hours < 1) {
         RenderElementAtTime(2, 5, 0);
         RenderElementAtTime(2, 6, 0);
     } else {
-        RenderNumber(hours, GetKeyX(2, 4, 7), GetKeyY(2, 4, 7), 2, 4);
+        RenderNumber(hours, GetKeyX(2, 4, 7), GetKeyY(2, 4, 7), 2, 1);
     }
     if (minutes < 1) {
         RenderElementAtTime(2, 5, 1);
         RenderElementAtTime(2, 6, 1);
     } else {
-        RenderNumber(minutes, GetKeyX(2, 4, 6), GetKeyY(2, 4, 6), 2, 4);
+        RenderNumber(minutes, GetKeyX(2, 4, 6), GetKeyY(2, 4, 6), 2, 1);
     }
-    RenderNumber(seconds, GetKeyX(2, 4, 5), GetKeyY(2, 4, 5), 2, 4);
+    RenderNumber(seconds, GetKeyX(2, 4, 5), GetKeyY(2, 4, 5), 2, 1);
     RenderElementAtTime(2, 5, 5);
     RenderElementAtTime(2, 5, 6);
-    const int32_t overtime = stats.elapsedSeconds > 18000
-        ? (stats.elapsedSeconds - 18000) / 3600 : 0;
-    const int32_t score = static_cast<int32_t>(stats.filesFound + stats.secretsFound) -
-        static_cast<int32_t>(stats.first / 2 + stats.second / 2 + stats.fourth) - overtime + 60;
+    const int32_t overtime = elapsed > 18000 ? (elapsed - 18000) / 900 : 0;
+    int32_t score = AddFixed(static_cast<int32_t>(stats.fourth),
+                             static_cast<int32_t>(stats.secretsFound));
+    score = SubtractFixed(score, static_cast<int32_t>(stats.first) / 2);
+    score = SubtractFixed(score, static_cast<int32_t>(stats.second) / 3);
+    score = SubtractFixed(score, overtime);
+    score = SubtractFixed(score, static_cast<int32_t>(stats.filesFound));
+    score = AddFixed(score, 60);
     RenderElementAtTime(2, 3, score >= 90 ? 0 : score >= 80 ? 1 : score >= 70 ? 2 : 3);
 }
 
 int HelpDlg::HandleInput(int32_t type, int32_t key, int32_t context)
 {
-    (void)context;
     if ((type != 1 && type != 8) ||
         (key != 18 && key != 11 && key != 19 && key != 8 &&
          key != 15 && key != 16 && key != 13 && key != 14)) {
         return Dialog::HandleInput(type, key, context);
     }
-    if (mode == 0 || mode == 2) {
+    MainUIDlg* main = engine.GetMainMenu();
+    if (mode == 0) {
         engine.GetAudioManager().StopMusic();
         engine.GetAudioManager().StopAllSounds();
         engine.GetAudioManager().PlaySound(u"e_wind01", true);
-        engine.ShowMainMenu(mode == 0 ? 3 : 6);
+        main->SetActive(true);
+        main->SetSelection(3);
+        SetActive(false);
         Sound(engine, 4);
         engine.GetInput().ClearKey();
+    } else if (mode == 2) {
+        main->SetActive(true);
+        main->SetSelection(6);
+        mode = 0;
+        SetActive(false);
+        engine.GetAudioManager().StopAllSounds();
+        Sound(engine, 4);
+        engine.GetInput().ClearKey();
+        engine.GetAudioManager().PlaySound(u"e_wind01", true);
     } else {
         mode = 2;
+        return Dialog::HandleInput(type, key, context);
     }
     return 1;
 }
@@ -980,9 +1041,11 @@ int PlayDlg::Render(uint32_t context)
 
 int PlayDlg::HandleInput(int32_t type, int32_t key, int32_t context)
 {
-    if ((type == 1 || type == 8) && (key == 8 || key == 19)) {
-        SetActive(false);
-        engine.StartNewGame();
+    if (type == 1 || type == 8) {
+        if (key == 8 || key == 19) {
+            SetActive(false);
+            engine.StartNewGame();
+        }
         return 1;
     }
     return Dialog::HandleInput(type, key, context);
@@ -1004,13 +1067,16 @@ int LoadDlg::Render(uint32_t context)
         } else {
             RenderElementAtTime(0, slots[slot].GetDay() + 42, slot);
             RenderElementAtTime(0, 50, slot);
-            DrawPlayTime(slots[slot].GetPlayTime(), GetKeyX(0, 12, slot), GetKeyY(0, 12, slot));
+            DrawSaveNumber(slots[slot].GetSaveNumber(), GetKeyX(0, 12, slot), GetKeyY(0, 12, slot));
         }
     }
     Input& input = engine.GetInput();
     ControlMap& controls = engine.GetControlMap();
     if (Back(input)) {
-        engine.ShowMainMenu(0);
+        MainUIDlg* main = engine.GetMainMenu();
+        main->SetActive(true);
+        main->SetSelection(0);
+        SetActive(false);
         Sound(engine, 4);
     } else {
         if (controls.ActionClick(input, 1)) {
@@ -1024,9 +1090,11 @@ int LoadDlg::Render(uint32_t context)
             Sound(engine, 1);
         }
         if (Accept(input)) {
-            if (!engine.LoadSaveSlot(selection + 1)) {
+            const int32_t slot = selection + 1;
+            if (!engine.DoesSaveSlotExist(slot)) {
                 Sound(engine, 6);
             } else {
+                engine.LoadSaveSlot(slot);
                 SetActive(false);
             }
         }
@@ -1034,13 +1102,14 @@ int LoadDlg::Render(uint32_t context)
     return 1;
 }
 
-int32_t LoadDlg::DrawPlayTime(uint32_t value, int32_t x, int32_t y)
+int32_t LoadDlg::DrawSaveNumber(uint32_t value, int32_t x, int32_t y)
 {
-    if (value > 10000) {
+    const int32_t signedValue = static_cast<int32_t>(value);
+    if (AbsFixed(signedValue) > 10000) {
         return 0;
     }
-    char16_t text[10];
-    WideSprintf(text, u"%d", static_cast<int32_t>(value));
+    char16_t text[12];
+    WideSprintf(text, u"%d", signedValue);
     auto* resource = static_cast<TextureRes*>(engine.GetResourceManager().GetResource(
         ResourceTexture, 1, u"shuzi_1", engine.GetLanguage() == 2 ? u".\\uien\\" : u".\\ui\\"));
     if (resource == nullptr || resource->GetTexture() == nullptr) {

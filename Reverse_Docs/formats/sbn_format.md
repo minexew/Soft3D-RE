@@ -78,6 +78,14 @@ glyph `code - 4`, then local glyph `code - 4 - baseGlyphCount`.
 | 2 | Restore color. |
 | 3 | Blank/space. |
 
+`VisString_CtorCapacity` (`0x000ddee8`) and its true duplicate at `0x000dde70` fill the requested
+length with blank code 3, not zero or newline. Native `VisString_Clear` (`0x000de39c`, duplicate
+`0x000de340`) frees storage but leaves stale length/capacity fields; `VisString_SetString`
+(`0x000e19b0`) directly stores the supplied buffer pointer and length without copying characters.
+Portable `std::vector` ownership deliberately copies SetString input and fully resets Clear rather
+than reproducing dangling pointers or stale-state reuse. Valid capacity construction retains the
+native code-3 contents.
+
 The punctuation tail observed by the older parser notes (and `Tools/sbn.py`) is `67 = …`, `69 = ?`,
 `70 = '`, `71 = !`; other unassigned codes render as blank. The ARM mapping above is simpler than
 that table: it sends every character from `.` upward to code 67.
@@ -104,6 +112,16 @@ center, bit 5 for bottom, and bit 6 for vertical center.
 
 ## Soft2D SDK correlation
 
+`Font_CountCodesOnWidth` (`0x000dd828`) uses unsigned start/length guards. Language 2 accumulates
+whole blank-delimited words and removes the last word after overflow. Other languages skip the
+code-1 payload and code 2, return `position-start+1` at line-break code 0, and otherwise return
+`position-start-1`; that trailing subtraction is original behavior. `Font_CountLines`
+(`0x000ddb04`) repeatedly consumes nonzero width-fitting results. Width-range summation clamps its
+end to the text length and skips code 1 plus its payload. These loops and
+`StringManager_DrawStringRangeInRectByIndex` (`0x000df828`) were re-read against ARM and match the
+portable guards, range limits, color controls, and bottom clipping; null/invalid host inputs remain
+checked safety boundaries.
+
 The S2D `Font` accessors use the same 12-byte glyph records (width at +0, height at +4, data at +8)
 and the same character-code mapping. Soft3D adds a `0x14`-byte `s3dBase`/`s3dIO` prefix to the
 `Font` and `StringManager` layouts. The constructor at `0x000de9ec` is `StringManager_Ctor`, not
@@ -115,8 +133,10 @@ state-table records.
 
 ## Portable implementation and verification
 
-`Reversed_Game/src/soft3d/Font.*` implements the recovered parsing and drawing. Archive and
+`Reversed_Game/src/soft3d/Font.*` implements the recovered parsing and drawing. The native base
+loader reports Boolean success; portable `StringManager::LoadBaseFont` is a checked `result`-status
+adapter with input-size validation, not a claim that the host enum is the native ABI. Archive and
 standalone-file loading share `StringManager::ParseSbnFont`, so the uncalled file path cannot drift
-into a simplified parser. `tests/test_font.cpp` validates both real SBN resources, exercises
-`LoadSbnFontFromFile` with the actual 581-string `system.sbn`, and checks glyph drawing, wrapping,
-anchoring, and ranged text.
+into a simplified parser. `tests/test_font.cpp` validates both real SBN resources, capacity-filled
+blank codes, and `LoadSbnFontFromFile` with the actual 581-string `system.sbn`, and checks glyph
+drawing, wrapping, anchoring, and ranged text.

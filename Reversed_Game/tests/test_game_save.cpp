@@ -1,5 +1,6 @@
 #include "TestTemporaryDirectory.hpp"
 #include "game/GameSI.hpp"
+#include "game/GameUiController.hpp"
 #include "game/Scene.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/GameUIDlg.hpp"
@@ -188,6 +189,8 @@ void TestFullSceneRoundTripAndResume()
     fixture.scene->GetUnitManager()->SetDoorState(10001, 1);
     fixture.scene->GetPlayer()->SetVisible(true);
     PopulateUnits(*fixture.scene->GetUnitManager());
+    for (int count = 0; count < 4; ++count) fixture.scene->GetPlayer()->AddItem(1, false);
+    CHECK(fixture.scene->GetPlayer()->GetHealthPackCount() == 4);
 
     CHECK(fixture.scene->SaveSaveSlot(1));
     const auto slot1 = temporary.path / "slot1.sav";
@@ -204,6 +207,7 @@ void TestFullSceneRoundTripAndResume()
 
     fixture.scene->SetEventFlag(124);
     CHECK(fixture.engine.LoadSaveSlot(1));
+    CHECK(fixture.scene->GetPlayer()->GetHealthPackCount() == 4);
     CHECK(fixture.engine.IsInGame());
     CHECK(fixture.scene->GetEventFlag(123));
     CHECK(!fixture.scene->GetEventFlag(124));
@@ -220,6 +224,14 @@ void TestFullSceneRoundTripAndResume()
     CHECK(std::equal(saved.begin() + 44, saved.end(), restored.begin() + 44));
     CHECK(ReadFile(temporary.path / "spt" / "slot2.sav") == script);
     CHECK(fixture.engine.GetSaveSlots()[1].GetSaveNumber() == 2);
+
+    auto* player = fixture.scene->GetPlayer();
+    player->SetHealth(50);
+    CHECK(player->UseItem(0) == 1);
+    CHECK(player->GetHealthPackCount() == 3 && player->HasItem(1));
+    fixture.scene->GetUiController()->SynchronizeContent();
+    CHECK(fixture.engine.GetContent().inventory[0] == 1);
+    CHECK(fixture.engine.GetContent().healthPackCount == 3);
 
     fixture.RunFrames(40);
     CHECK(fixture.scene->GetMapProgress() == -1);

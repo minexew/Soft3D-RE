@@ -193,7 +193,8 @@ void TestFirstPersonAndFreeLook()
     const soft3d::Vec3 verticalOriginal = verticalLimit.controller.GetTarget();
     verticalLimit.input.KeyDown(soft3d::Key::Left);
     verticalLimit.controller.Update();
-    CheckVec(verticalLimit.controller.GetTarget(), verticalOriginal, __LINE__);
+    CHECK(verticalLimit.controller.GetTarget().x != verticalOriginal.x ||
+          verticalLimit.controller.GetTarget().z != verticalOriginal.z);
 
     ControllerFixture horizontalLimit;
     horizontalLimit.controller.SetFirstPerson({soft3d::fixedOne, 0, -soft3d::fixedOne}, false, false,

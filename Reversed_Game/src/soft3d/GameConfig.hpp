@@ -43,6 +43,7 @@ public:
     uint32_t GetPrimaryBinding(int action) const;
     void SetBinding(int action, uint32_t key);
     void SetEnabled(bool enabled, Input* input = nullptr);
+    void SetInput(Input* input);
     void SetActionEnabled(int action, bool enabled);
     bool IsEnabled() const;
     bool AnyKeyFirstDown(const Input& input) const;
@@ -71,8 +72,9 @@ private:
     GameConfiguration& configuration;
     std::array<uint32_t, 8> primaryBindings{};
     std::array<bool, 8> actionEnabled{};
-    int orientation = 1;
+    int orientation = 0;
     bool enabled = true;
+    Input* boundInput = nullptr;
 };
 
 } // namespace soft3d

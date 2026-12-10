@@ -63,6 +63,7 @@ public:
     int Render(uint32_t context) override;
     int GetPage() const;
     int GetSelection() const;
+    void ResetSelection() { selection = 0; }
 
 private:
     void RenderMainPage();
@@ -70,23 +71,27 @@ private:
 
     int32_t selection = 0;
     int32_t page = 0;
-    int32_t orientationChoice = 0;
+    int32_t orientationChoice = 1;
 };
 
 int GetVolumeLevel(AudioManager& audio);
-bool UpdateControlBindings(Dialog& dialog, GameEngine& engine, int32_t& selection);
+bool UpdateControlBindings(Dialog& dialog, GameEngine& engine, int32_t& selection,
+                           bool soundFirst = false);
 
 class AboutDlg : public MenuDialog {
 public:
     AboutDlg(GameEngine& engine, UiManager* manager);
     int Render(uint32_t context) override;
+    int HandleInput(int32_t type, int32_t key, int32_t context) override;
     void PrepareModel();
     int32_t GetPage() const;
     int32_t GetModelIndex() const;
     int32_t GetTextIndex() const;
+    int32_t GetTextScroll() const { return scroll; }
     bool IsPhotoMode() const;
 
 private:
+    void CloseToMain();
     int32_t FindModel(int32_t start, int32_t direction) const;
     int32_t FindText(bool photos, int32_t start, int32_t direction) const;
     void SelectModel(int32_t start);
@@ -135,7 +140,7 @@ public:
     int Render(uint32_t context) override;
 
 private:
-    int32_t DrawPlayTime(uint32_t value, int32_t x, int32_t y);
+    int32_t DrawSaveNumber(uint32_t value, int32_t x, int32_t y);
 
     int32_t selection = 0;
 };

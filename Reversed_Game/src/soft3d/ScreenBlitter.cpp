@@ -388,7 +388,7 @@ void ScreenBlitter::FillRect(uint16_t color, ScreenRect rectangle)
     uint32_t* pixels = reinterpret_cast<uint32_t*>(target->GetPixels());
     for (int32_t y = top; y < bottom; ++y) {
         for (int32_t x = left; x < right; ++x) {
-            pixels[y * target->GetWidth() + x] = PixelHigh | color;
+            pixels[y * target->GetWidth() + x] = 0x6fff0000U | color;
         }
     }
 }

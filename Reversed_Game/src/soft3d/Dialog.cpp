@@ -235,9 +235,9 @@ int32_t Dialog::GetStateEndTime(int32_t stateIndex) const
     if (stateIndex < 0 || static_cast<size_t>(stateIndex) >= data.states.size()) {
         return 0;
     }
-    int32_t result = 0;
+    int32_t result = -1;
     for (const SdtElement& element : data.states[stateIndex].elements) {
-        if (!element.keys.empty()) {
+        if (KeyValue(element.behavior) == 0 && !element.keys.empty()) {
             result = std::max(result, static_cast<int32_t>(KeyValue(element.keys.back().time)));
         }
     }
@@ -335,12 +335,12 @@ int32_t Dialog::GetElementFieldAtTime(int32_t stateIndex, int32_t elementIndex, 
             return 0;
         }
         const SdtAnimationKey& previous = element.keys[keyIndex - 1];
-        if (field == 5) {
-            visual->hidden = false;
-            return KeyValue(previous.mode);
+        const int16_t previousValue = KeyValue(read(previous));
+        if (previousValue == 5) {
+            return previousValue;
         }
         visual->hidden = false;
-        return Interpolate(read(previous), read(next), static_cast<int16_t>(time) -
+        return Interpolate(previousValue, read(next), static_cast<int16_t>(time) -
             KeyValue(previous.time), KeyValue(next.time) - KeyValue(previous.time));
     }
     visual->hidden = true;
@@ -541,16 +541,14 @@ int Dialog::RenderNumber(uint32_t value, int32_t x, int32_t y,
                          int32_t stateIndex, int32_t elementIndex)
 {
     const int32_t signedValue = static_cast<int32_t>(value);
-    const uint32_t magnitude = signedValue < 0
-        ? 0U - static_cast<uint32_t>(signedValue) : static_cast<uint32_t>(signedValue);
-    if (magnitude > 100000) {
+    if (AbsFixed(signedValue) > 100000) {
         return 0;
     }
     const SdtAnimationKey* widthKey = GetKey(stateIndex, elementIndex, 1);
     if (widthKey == nullptr) {
         return 0;
     }
-    char16_t text[10];
+    char16_t text[12];
     WideSprintf(text, u"%d", signedValue);
     const int32_t digitWidth = KeyValue(widthKey->sourceWidth);
     int32_t length = 0;

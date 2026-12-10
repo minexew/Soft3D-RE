@@ -87,6 +87,8 @@ public:
     int Render(uint32_t context) override;
     int GetMode() const;
     int GetSelection() const;
+    int32_t GetErrorTimer() const { return errorTimer; }
+    TextureRes* GetPhotoTexture() const { return photoTexture; }
     bool IsMenuOpen() const;
 
     void SetInteractionPrompt(int32_t value) { interactionPrompt = value; }
@@ -145,12 +147,14 @@ private:
     void RenderOptions();
     void RenderItemActions();
     void RenderItemDescription();
+    void RenderInventoryHealth();
     void RenderSaveMenu();
     void DrawItemText(int slot, bool description);
     int32_t DrawSmallNumber(int32_t value, int32_t x, int32_t y);
     void BeginDialog(int32_t kind, int32_t textId, int32_t width, bool pause = true);
     void SynchronizeContent();
     void SetPaused(bool paused);
+    void ReleasePhoto();
 
     GameEngine& engine;
     std::vector<TextureRes*> textures;
@@ -195,6 +199,7 @@ private:
     int32_t directMap = 0;
     int32_t savedFogEnabled = 0;
     BasicShader* savedShader = nullptr;
+    TextureRes* photoTexture = nullptr;
     bool mapNeedsCentering = false;
     bool menuOpen = false;
     bool viewingDocument = false;

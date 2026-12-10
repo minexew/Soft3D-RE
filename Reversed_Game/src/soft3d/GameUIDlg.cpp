@@ -17,7 +17,7 @@ bool Accept(const Input& input)
 
 bool Back(const Input& input)
 {
-    return input.IsKeyClick(Key::SoftRight) || input.IsKeyClick(Key::Number0);
+    return input.IsKeyClick(Key::SoftRight) || input.IsKeyClick(Key::Number9);
 }
 
 void Sound(GameEngine& engine, int index)
@@ -92,6 +92,7 @@ void GameUIDlg::ResetLevelState()
     mapBlinkDirection = 0;
     mapBlinkFrame = 0;
     directMap = 0;
+    photoTexture = nullptr;
     mapNeedsCentering = false;
 }
 
@@ -161,13 +162,25 @@ void GameUIDlg::SetPaused(bool paused)
     }
 }
 
+void GameUIDlg::ReleasePhoto()
+{
+    if (photoTexture != nullptr) engine.GetResourceManager().ReleaseResource(photoTexture);
+    photoTexture = nullptr;
+}
+
 void GameUIDlg::OpenMenu()
 {
+    if (mode == 0 || mode == 11 ||
+        (engine.GetGameplayHooks().canChangeGameMenu &&
+         !engine.GetGameplayHooks().canChangeGameMenu())) {
+        return;
+    }
     SynchronizeContent();
     engine.GetScriptEngine().SuspendForMenu();
     menuOpen = true;
     mode = 0;
     selection = 0;
+    itemAction = 0;
     directMap = 0;
     mapOffsetX = 0;
     mapOffsetY = 0;
@@ -234,9 +247,14 @@ void GameUIDlg::OpenItemDescription(int32_t itemSlot)
 
 void GameUIDlg::CloseMenu()
 {
-    if (!menuOpen) return;
+    if (mode == 0 || mode == 11 ||
+        (engine.GetGameplayHooks().canChangeGameMenu &&
+         !engine.GetGameplayHooks().canChangeGameMenu())) {
+        return;
+    }
     mode = 11;
     engine.SetPrepareEnabled(true);
+    itemAction = 0;
     engine.GetScriptEngine().ResumeAfterMenu();
     engine.GetAudioManager().SetMusicVolume(255);
     engine.GetRenderer().SelectShader(savedShader);
@@ -277,6 +295,7 @@ int GameUIDlg::Render(uint32_t context)
     }
     switch (mode) {
     case 0:
+        if (engine.GetGameplayHooks().renderGameHideMask) engine.GetGameplayHooks().renderGameHideMask();
         if (AdvanceStateTimeToward(0, 0, 10)) {
             savedFogEnabled = engine.GetRenderer().GetRaster().IsFogEnabled();
             if (savedFogEnabled != 0) {
@@ -297,21 +316,26 @@ int GameUIDlg::Render(uint32_t context)
         if (engine.GetGameplayHooks().renderMap) {
             engine.GetGameplayHooks().renderMap(engine.GetContent().mapId);
         }
-        if (Back(engine.GetInput()) || (directMap &&
-            (Accept(engine.GetInput()) || engine.GetControlMap().ActionClick(
-                engine.GetInput(), 6, false)))) {
+        if (Back(engine.GetInput()) || engine.GetControlMap().ActionClick(engine.GetInput(), 7, false) ||
+            (directMap && engine.GetControlMap().ActionClick(engine.GetInput(), 6, false))) {
+            if (engine.GetGameplayHooks().closeGameMap) engine.GetGameplayHooks().closeGameMap();
             if (directMap) {
-                engine.GetScriptEngine().ResumeAfterMenu();
                 menuOpen = false;
                 mode = -1;
+                engine.GetRenderer().SelectShader(savedShader);
+                engine.SetPrepareEnabled(true);
+                selection = 0;
                 directMap = 0;
+                engine.GetScriptEngine().ResumeAfterMenu();
                 SetPaused(false);
+                Sound(engine, 4);
                 engine.GetAudioManager().SetMusicVolume(255);
             } else {
+                engine.SetPrepareEnabled(true);
                 mode = 1;
                 selection = returnSelection;
+                Sound(engine, 4);
             }
-            Sound(engine, 4);
         }
         break;
     case 4:
@@ -324,7 +348,7 @@ int GameUIDlg::Render(uint32_t context)
         RenderItemDescription();
         break;
     case 7:
-        if (UpdateControlBindings(*this, engine, selection)) {
+        if (UpdateControlBindings(*this, engine, selection, true)) {
             mode = 5;
             selection = optionSelection;
             Sound(engine, 4);
@@ -333,7 +357,7 @@ int GameUIDlg::Render(uint32_t context)
     case 8:
         SetStateTime(4, 0);
         RenderElementAtTime(4, 5, 0);
-        if (Back(engine.GetInput())) {
+        if (Back(engine.GetInput()) || engine.GetControlMap().ActionClick(engine.GetInput(), 7, false)) {
             mode = 5;
             selection = optionSelection;
             Sound(engine, 4);
@@ -346,7 +370,7 @@ int GameUIDlg::Render(uint32_t context)
     case 9:
         SetStateTime(4, 0);
         RenderElementAtTime(4, 6, 0);
-        if (Back(engine.GetInput())) {
+        if (Back(engine.GetInput()) || engine.GetControlMap().ActionClick(engine.GetInput(), 7, false)) {
             mode = 5;
             selection = optionSelection;
             Sound(engine, 4);
@@ -358,15 +382,18 @@ int GameUIDlg::Render(uint32_t context)
         RenderItemActions();
         break;
     case 11:
+        if (engine.GetGameplayHooks().renderGameHideMask) engine.GetGameplayHooks().renderGameHideMask();
         if (AdvanceStateTimeToward(0, 10, 0)) {
             menuOpen = false;
             mode = -1;
+            ReleasePhoto();
         }
         break;
     case 12:
         if (engine.GetGameplayHooks().finishGame) engine.GetGameplayHooks().finishGame();
         engine.SaveGameState();
         engine.ReturnToMainMenu();
+        engine.ShowCompletionStatistics();
         menuOpen = false;
         mode = -1;
         break;
@@ -377,7 +404,6 @@ int GameUIDlg::Render(uint32_t context)
         RenderInventory(true);
         break;
     }
-    if (errorTimer > 0) --errorTimer;
     return 1;
 }
 
@@ -385,13 +411,15 @@ void GameUIDlg::RenderMainMenu()
 {
     Input& input = engine.GetInput();
     ControlMap& controls = engine.GetControlMap();
+    SynchronizeContent();
     SetStateTime(0, 11);
     RenderElementAtTime(0, 11, selection);
-    if (controls.ActionClick(input, 1, false)) {
+    RenderInventoryHealth();
+    if (controls.ActionClick(input, 1, true, false)) {
         --selection;
         Wrap(selection, 4);
         Sound(engine, 1);
-    } else if (controls.ActionClick(input, 2, false)) {
+    } else if (controls.ActionClick(input, 2, true, false)) {
         ++selection;
         Wrap(selection, 4);
         Sound(engine, 1);
@@ -437,6 +465,7 @@ void GameUIDlg::RenderInventory(bool combining)
     SetStateTime(0, combining ? 12 : 11);
     RenderElementAtTime(0, combining ? 11 : 13, combining ? itemAction : 12);
     RenderElementAtTime(0, 14, selection);
+    RenderInventoryHealth();
     DrawItemText(selection, false);
     if (engine.GetContent().inventory[selection] == 1 && mode != 6) {
         const int32_t width = GetKeyWidth(0, 12, 0);
@@ -449,21 +478,21 @@ void GameUIDlg::RenderInventory(bool combining)
         engine.GetSecondaryFont()->DrawString(14, Color565(255, 0, 0),
             {GetKeyX(0, 16, 0), GetKeyY(0, 16, 0), engine.GetWidth() - 4, engine.GetHeight()});
     }
-    if (controls.ActionClick(input, 1, false)) {
+    if (controls.ActionClick(input, 1, true, false)) {
         selection -= 3;
         if (selection < 0) selection += 9;
         Sound(engine, 2);
-    } else if (controls.ActionClick(input, 2, false)) {
+    } else if (controls.ActionClick(input, 2, true, false)) {
         selection += 3;
         if (selection > 8) selection -= 9;
         Sound(engine, 2);
-    } else if (controls.ActionClick(input, 3, false)) {
-        if (selection % 3 == 0) selection += 2;
-        else --selection;
-        Sound(engine, 2);
-    } else if (controls.ActionClick(input, 4, false)) {
+    } else if (controls.ActionClick(input, 4, true, false)) {
         if (selection % 3 == 2) selection -= 2;
         else ++selection;
+        Sound(engine, 2);
+    } else if (controls.ActionClick(input, 3, true, false)) {
+        if (selection % 3 == 0) selection += 2;
+        else --selection;
         Sound(engine, 2);
     } else if (Back(input) || controls.ActionClick(input, 7, false)) {
         mode = 1;
@@ -471,12 +500,11 @@ void GameUIDlg::RenderInventory(bool combining)
         Sound(engine, 4);
     } else if (Accept(input)) {
         const int item = engine.GetContent().inventory[selection];
-        if (item <= 0) {
-            errorTimer = combining ? 48 : 10;
-            Sound(engine, 6);
-            return;
-        }
         if (!combining) {
+            if (item == 0) {
+                Sound(engine, 6);
+                return;
+            }
             mode = 10;
             itemAction = 0;
             Sound(engine, 3);
@@ -487,8 +515,9 @@ void GameUIDlg::RenderInventory(bool combining)
             combined = engine.GetGameplayHooks().combineItems(selection, combineSource);
         }
         if (combined) {
-            mode = 6;
             Sound(engine, 3);
+            mode = 6;
+            errorTimer = 0;
         } else {
             errorTimer = 48;
             Sound(engine, 6);
@@ -504,12 +533,13 @@ void GameUIDlg::RenderItemActions()
     SetStateTime(0, 12);
     RenderElementAtTime(0, 11, itemAction);
     RenderElementAtTime(0, 13, 12);
+    RenderInventoryHealth();
     DrawItemText(selection, false);
-    if (controls.ActionClick(input, 1, false)) {
+    if (controls.ActionClick(input, 1, true, false)) {
         --itemAction;
         Wrap(itemAction, 3);
         Sound(engine, 1);
-    } else if (controls.ActionClick(input, 2, false)) {
+    } else if (controls.ActionClick(input, 2, true, false)) {
         ++itemAction;
         Wrap(itemAction, 3);
         Sound(engine, 1);
@@ -526,12 +556,14 @@ void GameUIDlg::RenderItemActions()
                 errorTimer = 10;
                 mode = 2;
                 Sound(engine, 6);
-            } else if (result == 1) {
-                mode = 2;
-                Sound(engine, 3);
             } else {
-                CloseMenu();
                 Sound(engine, 3);
+                if (result == 1) {
+                    mode = 2;
+                } else {
+                    CloseMenu();
+                    selection = 0;
+                }
             }
         } else if (itemAction == 1) {
             combineSource = selection;
@@ -539,8 +571,9 @@ void GameUIDlg::RenderItemActions()
             mode = 14;
             Sound(engine, 3);
         } else {
-            mode = 6;
             Sound(engine, 3);
+            mode = 6;
+            errorTimer = 0;
         }
     }
 }
@@ -550,11 +583,15 @@ void GameUIDlg::RenderItemDescription()
     SynchronizeContent();
     SetStateTime(0, 12);
     RenderElementAtTime(0, 13, 12);
+    RenderInventoryHealth();
     DrawItemText(selection, true);
     if (Back(engine.GetInput()) || Accept(engine.GetInput()) ||
         engine.GetControlMap().ActionClick(engine.GetInput(), 7, false)) {
-        mode = 2;
-        Sound(engine, 4);
+        if (!engine.GetGameplayHooks().closeGameplayItem ||
+            !engine.GetGameplayHooks().closeGameplayItem()) {
+            mode = 2;
+            Sound(engine, 4);
+        }
     }
 }
 
@@ -571,10 +608,24 @@ void GameUIDlg::DrawItemText(int slot, bool description)
         0xffff, {GetKeyX(0, 16, 0), GetKeyY(0, 16, 0), engine.GetWidth() - 4, engine.GetHeight()});
 }
 
+void GameUIDlg::RenderInventoryHealth()
+{
+    if (errorTimer > 0) --errorTimer;
+    const GameContent& content = engine.GetContent();
+    int32_t element = 10;
+    if (content.health <= content.dangerHealthThreshold) {
+        element = 8;
+    } else if (content.health <= AddFixed(content.dangerHealthThreshold,
+                                          content.dangerHealthThreshold)) {
+        element = 9;
+    }
+    RenderElementAtTime(0, element, 0);
+}
+
 int32_t GameUIDlg::DrawSmallNumber(int32_t value, int32_t x, int32_t y)
 {
-    if (value < -10000 || value > 10000) return 0;
-    char16_t text[10];
+    if (AbsFixed(value) > 10000) return 0;
+    char16_t text[12];
     WideSprintf(text, u"%d", value);
     TextureRes* resource = textures[UiDigits];
     if (resource == nullptr || resource->GetTexture() == nullptr) return 0;
@@ -617,9 +668,10 @@ void GameUIDlg::RenderFiles()
             if (index >= 0 && index < static_cast<int32_t>(engine.GetContent().photos.size())) {
                 char16_t name[64];
                 WideSprintf(name, index < 10 ? u"photo_200%d" : u"photo_20%d", index);
-                auto* resource = static_cast<TextureRes*>(engine.GetResourceManager().GetResource(
+                photoTexture = static_cast<TextureRes*>(engine.GetResourceManager().GetResource(
                     ResourceTexture, 3, name,
                     engine.GetLanguage() == 2 ? u".\\uien\\" : u".\\ui\\"));
+                TextureRes* resource = photoTexture;
                 if (resource != nullptr && resource->GetTexture() != nullptr) {
                     const Texture* texture = resource->GetTexture();
                     engine.GetScreenBlitter().BlitUnscaled(texture,
@@ -634,15 +686,15 @@ void GameUIDlg::RenderFiles()
             }
         }
         if (noteId < 2001) {
-            if (controls.ActionDown(input, 1, false) && scroll > 0) --scroll;
-            if (controls.ActionDown(input, 2, false)) {
+            if (controls.ActionDown(input, 1, true, false) && scroll > 0) --scroll;
+            if (controls.ActionDown(input, 2, true, false)) {
                 const int32_t lines = (engine.GetHeight() - 92) /
                     engine.GetSecondaryFont()->GetTextHeight();
                 if (scroll + lines < documentLineCount) ++scroll;
             }
         }
-        if (controls.ActionClick(input, 3, false) || controls.ActionClick(input, 4, false)) {
-            const int32_t step = controls.ActionClick(input, 3, false) ? -1 : 1;
+        if (controls.ActionClick(input, 3, true, false) || controls.ActionClick(input, 4, true, false)) {
+            const int32_t step = controls.ActionClick(input, 3, true, false) ? -1 : 1;
             const int32_t original = documentIndex;
             do {
                 documentIndex = (documentIndex + step + 128) % 128;
@@ -655,6 +707,7 @@ void GameUIDlg::RenderFiles()
             }
             scroll = 0;
             Sound(engine, 7);
+            ReleasePhoto();
         }
         if (Back(input) || controls.ActionClick(input, 7, false) ||
             controls.ActionClick(input, 5, false)) {
@@ -663,6 +716,7 @@ void GameUIDlg::RenderFiles()
                 viewingDocument = false;
             }
             Sound(engine, 4);
+            ReleasePhoto();
         }
         return;
     }
@@ -683,10 +737,10 @@ void GameUIDlg::RenderFiles()
         engine.GetSecondaryFont()->GetTextHeight();
     const int32_t x = GetKeyX(3, 11, 0);
     int32_t y = GetKeyY(3, 11, 0);
-    SetKeyY(3, 12, 0, GetKeyY(3, 11, 0) + scroll * 15 - 2);
-    if (scroll >= linesPerPage) {
+    SetKeyY(3, 12, 0, GetKeyY(3, 11, 0) + documentIndex * 15 - 2);
+    if (documentIndex >= linesPerPage) {
         SetKeyY(3, 12, 0, GetKeyY(3, 11, 0) + linesPerPage * 15 - 17);
-        y += (scroll - linesPerPage) * -15 - 15;
+        y += (documentIndex - linesPerPage) * -15 - 15;
     }
     RenderElementAtTime(3, 12, 0);
     for (int32_t note : notes) {
@@ -705,15 +759,16 @@ void GameUIDlg::RenderFiles()
         }
         y += 15;
     }
-    if (controls.ActionClick(input, 1, false) || controls.ActionClick(input, 2, false)) {
-        const int32_t step = controls.ActionClick(input, 1, false) ? -1 : 1;
+    if (notes[0] != 0 &&
+        (controls.ActionClick(input, 1, true, false) || controls.ActionClick(input, 2, true, false))) {
+        const int32_t step = controls.ActionClick(input, 1, true, false) ? -1 : 1;
         const int32_t original = documentIndex;
         do {
             documentIndex = (documentIndex + step + 128) % 128;
         } while (notes[documentIndex] == 0 && documentIndex != original);
         scroll = 0;
         Sound(engine, 1);
-    } else if ((Accept(input)) && notes[documentIndex] > 0) {
+    } else if (notes[0] != 0 && Accept(input) && notes[documentIndex] > 0) {
         viewingDocument = true;
         scroll = 0;
         const int32_t id = notes[documentIndex];
@@ -742,7 +797,7 @@ void GameUIDlg::RenderSaveMenu()
         } else {
             RenderElementAtTime(5, slots[slot].GetDay() + 42, slot);
             RenderElementAtTime(5, 50, slot);
-            DrawSmallNumber(slots[slot].GetPlayTime(), GetKeyX(5, 12, slot),
+            DrawSmallNumber(slots[slot].GetSaveNumber(), GetKeyX(5, 12, slot),
                             GetKeyY(5, 12, slot));
         }
     }
@@ -755,7 +810,6 @@ void GameUIDlg::RenderSaveMenu()
         saveStatus = 3;
     } else if (saveStatus == 3) {
         if (engine.GetGameplayHooks().saveGame) engine.GetGameplayHooks().saveGame(selection + 1);
-        engine.RefreshSaveSlots();
         saveStatus = 4;
     } else if (saveStatus == 4) {
         RenderElementAtTime(5, 13, 0);
@@ -770,16 +824,18 @@ void GameUIDlg::RenderSaveMenu()
             saveStatus = 0;
         }
     } else if (Back(input) || controls.ActionClick(input, 7, false)) {
-        engine.GetScriptEngine().ResumeAfterMenu();
         menuOpen = false;
         mode = -1;
         selection = 0;
+        engine.SetPrepareEnabled(true);
+        directMap = 0;
+        engine.GetScriptEngine().ResumeAfterMenu();
         SetPaused(false);
         engine.GetAudioManager().SetMusicVolume(255);
-    } else if (saveStatus == 0 && controls.ActionClick(input, 1, false)) {
+    } else if (saveStatus == 0 && controls.ActionClick(input, 1, true, false)) {
         if (selection > 0) --selection;
         Sound(engine, 1);
-    } else if (saveStatus == 0 && controls.ActionClick(input, 2, false)) {
+    } else if (saveStatus == 0 && controls.ActionClick(input, 2, true, false)) {
         ++selection;
         if (selection > 2) selection = 0;
         Sound(engine, 1);
@@ -797,26 +853,24 @@ void GameUIDlg::RenderOptions()
     RenderElementAtTime(6, 8, selection);
     RenderElementAtTime(6, engine.GetConfiguration().vibrationEnabled != 0 ? 9 : 10,
                         engine.GetConfiguration().vibrationEnabled != 0 ? 0 : 1);
-    if (controls.ActionClick(input, 1, false)) {
+    if (controls.ActionClick(input, 1, true, false)) {
         --selection;
-        if (selection == 1) selection = 0;
         Wrap(selection, 5);
         Sound(engine, 1);
-    } else if (controls.ActionClick(input, 2, false)) {
+    } else if (controls.ActionClick(input, 2, true, false)) {
         ++selection;
-        if (selection == 1) selection = 2;
         Wrap(selection, 5);
         Sound(engine, 1);
-    } else if (selection == 0 && controls.ActionClick(input, 3, false)) {
+    } else if (selection == 0 && controls.ActionClick(input, 3, true, false)) {
         volume = volume > 0 ? volume - 1 : 0;
         engine.GetAudioManager().SetGlobalVolume(1 << volume);
         Sound(engine, 1);
-    } else if (selection == 0 && controls.ActionClick(input, 4, false)) {
+    } else if (selection == 0 && controls.ActionClick(input, 4, true, false)) {
         volume = volume < 8 ? volume + 1 : 8;
         engine.GetAudioManager().SetGlobalVolume(1 << volume);
         Sound(engine, 1);
     } else if (selection == 4 &&
-               (controls.ActionClick(input, 3, false) || controls.ActionClick(input, 4, false))) {
+               (controls.ActionClick(input, 3, true, false) || controls.ActionClick(input, 4, true, false))) {
         engine.SetVibrationEnabled(engine.GetConfiguration().vibrationEnabled == 0);
         Sound(engine, 3);
     } else if (Back(input) || controls.ActionClick(input, 7, false)) {

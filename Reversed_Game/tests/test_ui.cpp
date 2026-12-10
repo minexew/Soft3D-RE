@@ -222,6 +222,9 @@ void TestBlitterClippingAndSecondary()
     pixels = reinterpret_cast<uint32_t*>(target->GetPixels());
     CHECK(pixels[0] == 0xaaaaaaaa);
     CHECK(pixels[1] == 0xffff && pixels[2] == 0xffff && pixels[3] == 0xffff);
+    blitter.FillRect(0x1234, {-1, -1, 1, 2});
+    CHECK(pixels[0] == 0x6fff1234U && pixels[2] == 0x6fff1234U);
+    CHECK(pixels[1] == 0xffff && pixels[3] == 0xffff);
 
     auto alpha = MakeAlpha({0, 16}, 2, 1);
     target = MakeTarget(2, 1, 0x12340000U | 0x4200);
@@ -301,7 +304,11 @@ void TestInterpolation()
     Append32(data, 0);
     Append32(data, 0);
 
+    soft3d::UiManager missingDialog;
+    CHECK(missingDialog.ParseStateSdt(data.data(), data.size()) == soft3d::S3D_OK);
+    CHECK(missingDialog.GetDialogCount() == 0);
     soft3d::UiManager manager;
+    manager.AddDialog(std::make_unique<soft3d::Dialog>(&manager, 0));
     CHECK(manager.ParseStateSdt(data.data(), data.size()) == soft3d::S3D_OK);
     CHECK(manager.GetDeclaredVisualTotal() == 1);
     soft3d::Dialog* dialog = manager.GetDialogRuntime(0);
@@ -327,9 +334,21 @@ void TestInterpolation()
     CHECK(visual->hidden);
     CHECK(dialog->GetElementWidth(0, 0, 5) == 20);
     CHECK(dialog->GetElementHeight(0, 0, 5) == 30);
-    CHECK(dialog->GetElementBlitMode(0, 0, 5) == 3);
+    CHECK(dialog->GetElementBlitMode(0, 0, 5) == 4);
     CHECK(dialog->GetElementWidth(0, 0, -1) == 1);
     CHECK(dialog->GetElementHeight(0, 0, 11) == 1);
+    dialog->SetKeyX(0, 0, 0, 5);
+    dialog->SetKeyX(0, 0, 1, 15);
+    dialog->SetElementTime(0, 0, -1);
+    CHECK(dialog->GetElementX(0, 0, 5) == -9999 && visual->hidden);
+    dialog->SetElementTime(0, 0, 0);
+    CHECK(dialog->GetElementX(0, 0, 5) == 5 && !visual->hidden);
+    dialog->SetKeyX(0, 0, 0, 4);
+    dialog->SetKeyX(0, 0, 1, 14);
+    CHECK(dialog->GetElementX(0, 0, 5) == 9 && !visual->hidden);
+    dialog->SetKeyBlitMode(0, 0, 0, 5);
+    dialog->SetElementTime(0, 0, -1);
+    CHECK(dialog->GetElementBlitMode(0, 0, 5) == 5 && visual->hidden);
     dialog->SetKeyWidth(0, 0, 1, 45);
     dialog->SetKeyHeight(0, 0, 1, 55);
     CHECK(dialog->GetKeyWidth(0, 0, 1) == 45);
@@ -475,6 +494,18 @@ void TestInitialScreen(soft3d::GameEngine& engine,
 
 void TestDialogBlitting()
 {
+    soft3d::UiManager duplicates;
+    std::vector<uint8_t> names;
+    Append32(names, 2);
+    Append32(names, 0);
+    for (int index = 0; index < 2; ++index) {
+        names.insert(names.end(), {0, 1, static_cast<uint8_t>('a')});
+        names.insert(names.end(), 21, 0);
+    }
+    Append32(names, 0);
+    CHECK(duplicates.ParseStrSdt(names.data(), names.size()) == soft3d::S3D_OK);
+    CHECK(duplicates.InternTextureName(u"a") == 1);
+
     soft3d::TextureRes resource;
     std::vector<uint8_t> bytes;
     Append32(bytes, 4 | (0x90U << 8) | (0xffffU << 16));
@@ -492,6 +523,13 @@ void TestDialogBlitting()
     manager.SetScreenBlitter(&blitter);
     manager.AddDialog(std::make_unique<soft3d::Dialog>(&manager, 0));
     soft3d::Dialog* dialog = manager.GetDialogRuntime(0);
+    auto second = std::make_unique<soft3d::Dialog>(&manager, 99);
+    soft3d::Dialog* secondDialog = second.get();
+    manager.AddDialog(std::move(second));
+    CHECK(secondDialog->GetIndex() == 1 && manager.GetDialogRuntime(1) == secondDialog);
+    CHECK(manager.GetDialogRuntime(99) == nullptr);
+    CHECK(dialog->GetNextDialog() == secondDialog && secondDialog->GetNextDialog() == dialog);
+    CHECK(dialog->GetPreviousDialog() == secondDialog && secondDialog->GetPreviousDialog() == dialog);
     soft3d::SdtVisual visual;
     visual.resource = &resource;
     dialog->GetData().visuals.push_back(visual);

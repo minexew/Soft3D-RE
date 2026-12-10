@@ -36,46 +36,73 @@ std::array<uint8_t, 8> CryptDesBlock(const uint8_t* input,
     const auto rotateRight = [](uint32_t value, unsigned bits) {
         return (value >> bits) | (value << (32 - bits));
     };
-    const auto permute = [](uint32_t& a, uint32_t& b, unsigned shift, uint32_t mask) {
-        const uint32_t mixed = ((a >> shift) ^ b) & mask;
-        b ^= mixed;
-        a ^= mixed << shift;
+    uint32_t a = Read32LE(input + 4);
+    uint32_t b = Read32LE(input);
+    a = rotateRight(a, 4);
+    uint32_t mixed = (a ^ b) & 0x0f0f0f0f;
+    b ^= mixed;
+    a = rotateRight(a ^ mixed, 12);
+    mixed = (b ^ a) & 0xffff0000;
+    b ^= mixed;
+    a = rotateRight(a ^ mixed, 18);
+    mixed = (a ^ b) & 0x33333333;
+    b ^= mixed;
+    a = rotateRight(a ^ mixed, 22);
+    mixed = (b ^ a) & 0xff00ff00;
+    b ^= mixed;
+    a = rotateRight(a ^ mixed, 9);
+    mixed = (a ^ b) & 0x55555555;
+    a = rotateRight(a ^ mixed, 30);
+    b = rotateRight(b ^ mixed, 31);
+
+    const auto roundValue = [&](uint32_t value, int round) {
+        const uint32_t even = (value ^ Read32LE(schedule.data() + round * 8)) & 0x3f3f3f3f;
+        const uint32_t odd = (rotateRight(value, 4) ^
+                              Read32LE(schedule.data() + round * 8 + 4)) & 0x3f3f3f3f;
+        return sp[even & 0x3f] | sp[64 + (odd & 0x3f)] |
+            sp[128 + ((even >> 8) & 0x3f)] | sp[192 + ((odd >> 8) & 0x3f)] |
+            sp[256 + ((even >> 16) & 0x3f)] | sp[320 + ((odd >> 16) & 0x3f)] |
+            sp[384 + ((even >> 24) & 0x3f)] | sp[448 + ((odd >> 24) & 0x3f)];
     };
-    uint32_t right = Read32LE(input);
-    uint32_t left = Read32LE(input + 4);
-    permute(right, left, 4, 0x0f0f0f0f);
-    permute(left, right, 16, 0x0000ffff);
-    permute(right, left, 2, 0x33333333);
-    permute(left, right, 8, 0x00ff00ff);
-    permute(right, left, 1, 0x55555555);
-    const uint32_t initialRight = RotateLeft(right, 1);
-    right = RotateLeft(left, 1);
-    left = initialRight;
-    for (int round = 0; round < 16; ++round) {
-        const int selected = decrypt ? 15 - round : round;
-        const uint32_t first = Read32LE(schedule.data() + selected * 8);
-        const uint32_t second = Read32LE(schedule.data() + selected * 8 + 4);
-        const uint32_t even = right ^ first;
-        const uint32_t odd = rotateRight(right ^ second, 4);
-        const uint32_t roundValue = sp[even & 0x3f] ^ sp[64 + (odd & 0x3f)] ^
-            sp[128 + ((even >> 8) & 0x3f)] ^ sp[192 + ((odd >> 8) & 0x3f)] ^
-            sp[256 + ((even >> 16) & 0x3f)] ^ sp[320 + ((odd >> 16) & 0x3f)] ^
-            sp[384 + ((even >> 24) & 0x3f)] ^ sp[448 + ((odd >> 24) & 0x3f)];
-        const uint32_t next = left ^ roundValue;
-        left = right;
-        right = next;
+    if (decrypt) {
+        for (int round = 14; round >= 0; --round) {
+            if ((round & 1) == 0) {
+                b ^= roundValue(a, round);
+            } else {
+                a ^= roundValue(b, round);
+            }
+        }
+    } else {
+        for (int round = 0; round <= 14; ++round) {
+            if ((round & 1) == 0) {
+                a ^= roundValue(b, round);
+            } else {
+                b ^= roundValue(a, round);
+            }
+        }
     }
-    left = rotateRight(left, 1);
-    right = rotateRight(right, 1);
-    permute(right, left, 1, 0x55555555);
-    permute(left, right, 8, 0x00ff00ff);
-    permute(right, left, 2, 0x33333333);
-    permute(left, right, 16, 0x0000ffff);
-    permute(right, left, 4, 0x0f0f0f0f);
+
+    a = rotateRight(a, 1);
+    b = rotateRight(b, 2);
+    mixed = (b ^ a) & 0x55555555;
+    a ^= mixed;
+    b = rotateRight(b ^ mixed, 23);
+    mixed = (a ^ b) & 0xff00ff00;
+    a ^= mixed;
+    b = rotateRight(b ^ mixed, 10);
+    mixed = (b ^ a) & 0x33333333;
+    a ^= mixed;
+    b = rotateRight(b ^ mixed, 14);
+    mixed = (a ^ b) & 0xffff0000;
+    a ^= mixed;
+    b = rotateRight(b ^ mixed, 20);
+    mixed = (b ^ a) & 0x0f0f0f0f;
+    a ^= mixed;
+    b = rotateRight(b ^ mixed, 28);
     std::array<uint8_t, 8> output{};
     for (int index = 0; index < 4; ++index) {
-        output[index] = static_cast<uint8_t>(right >> (index * 8));
-        output[index + 4] = static_cast<uint8_t>(left >> (index * 8));
+        output[index] = static_cast<uint8_t>(a >> (index * 8));
+        output[index + 4] = static_cast<uint8_t>(b >> (index * 8));
     }
     return output;
 }

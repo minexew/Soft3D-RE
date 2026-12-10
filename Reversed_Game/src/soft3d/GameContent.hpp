@@ -56,6 +56,8 @@ struct GameContent {
     std::array<int32_t, 128> noteIds;
     HelpStatistics statistics;
     int32_t healthPackCount = 0;
+    int32_t health = 100;
+    int32_t dangerHealthThreshold = 10;
     int32_t mapId = 0;
 };
 
