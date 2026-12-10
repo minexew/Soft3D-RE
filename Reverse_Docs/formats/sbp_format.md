@@ -1,5 +1,10 @@
 # SBP maps and the `Bsp` engine object
 
+**Covers:** SBP maps and the `Bsp` engine object.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and reference data
 
 SBP is the Soft3D map format. It derives from Quake 2 BSP ideas but has its own chunk directory,
@@ -77,10 +82,8 @@ source allocation instead of permitting out-of-bounds reads.
 | 25 | `Bsp_LoadPVS` `0x0011192c` | bytes | Copies the potentially visible-set data. The 378-byte block in `menu.sbp` belongs here. |
 | 26 | `Bsp_LoadLightmapData` `0x0010ed7c` | bytes | Copies raw lightmap data used by face loading. |
 
-The earlier documentation incorrectly placed entity links at 14, entities at 15, dictionary indices
-at 17, and PVS at 24, and treated 25 as unknown. The corrected assignments are established by the
-descriptor addresses at the ARM call sites, confirmed by BspViewer's existing `LumpTypes` and by
-successfully loading the real map.
+Descriptor addresses at ARM call sites, BspViewer's `LumpTypes`, and real-map loading establish
+these assignments.
 
 ## Important serialized records
 
@@ -98,10 +101,9 @@ successfully loading the real map.
 | `+0x10` | `int32_t` | Byte offset into lightmap chunk 26; `-1` means no lightmap. |
 | `+0x14` | `uint8_t[4]` | Lightstyle indices. |
 
-The old BspViewer reader incorrectly consumed the style bytes as the lightmap offset. Its geometry
-path also used the second endpoint for positive face edges; ARM and `Tools/sbp.py` use the first.
+ARM and `Tools/sbp.py` use the first endpoint for positive face edges.
 
-`Bsp_BuildFaceLightmapInfo` (`0x00111a4c`, previously unnamed) runs for faces with texinfo. For
+`Bsp_BuildFaceLightmapInfo` (`0x00111a4c`) runs for faces with texinfo. For
 every selected face vertex it evaluates:
 
 ```text
@@ -165,8 +167,7 @@ s32 entityBrushIndex           // -1 means none
 If a target array is absent, the ARM reader clears the corresponding runtime link instead of
 resolving it. Otherwise it forms native pointers into link, pair, brush, and model arrays. It then
 invokes the callback at `Bsp + 0x2aae0` with the runtime record, callback context at `+0x2aae4`, and
-the record-array base. `Bsp_SetEntityFactory` (`0x00031708`, formerly misnamed
-`ControlMap_SetEngineContext`) stores that callback; `Scene_BindEngineServices` installs
+the record-array base. `Bsp_SetEntityFactory` (`0x00031708`) stores that callback; `Scene_BindEngineServices` installs
 `Bsp_CreateGameEntity`. Portable `Bsp::SetEntityFactory` stores both callback and context.
 
 The native runtime `SbpEntityRecord` is 0x1c bytes: type at 0, link count at 6, resolved links at 8,
@@ -190,7 +191,7 @@ name and are not assigned a fog plane or AABB by this consumer. See `../game/sym
 
 The lamp pair records duplicate model/animation names, axes, position, and a second position-like
 vector. That second vector is the animated model's world-bounds center, not another render position.
-For model 0 it is `(-59.7589,-18.0604,14.5371)`, matching the corrected transform's bounds. It must
+For model 0 it is `(-59.7589,-18.0604,14.5371)`, matching the native transform's bounds. It must
 not be used to shift the lamp geometry.
 
 ### Path nodes and edges
@@ -209,8 +210,7 @@ A serialized leaf is 32 bytes: three signed 16-bit minima, three maxima, a signe
 `+0x0c`, signed solid contents at `+0x0e`, then four 16-bit first/count pairs for visible faces,
 visible entities, brushes, and visible brushes. The runtime form resolves those arrays and writes
 the owning leaf into every referenced visible brush. Rendering and PVS lookup consume `+0x0c`;
-point/swept collision tests bit zero of `+0x0e`. These fields were previously swapped in portable
-collision code, making solidity depend on the PVS cluster.
+point/swept collision tests bit zero of `+0x0e`.
 
 A serialized node is 24 bytes: a 32-bit plane index, two signed 16-bit child indices, three minima,
 three maxima, and a 16-bit first-face/count pair. A negative child `-n` encodes leaf `n`, not `-n -
@@ -386,8 +386,7 @@ scrolling.
 The palette **byte** offset is `texel * 64 + ((intensity & 0xff00) >> 7)`, used directly as `palette
 + offset` without another factor of two. Final intensities are in `[0x20, 0x1fe0]`, so the
 intensity-derived byte offset is at most 62 and fits the 32 two-byte variants in each 64-byte real
-STX palette group. The earlier claim that valid dark values select 64 variants was incorrect. The
-portable implementation still clamps to `paletteBytes - 2` as a defensive malformed-resource guard
+STX palette group. portable implementation still clamps to `paletteBytes - 2` as a defensive malformed-resource guard
 rather than reproducing an out-of-range read.
 
 `Bsp_GetLightIntensity` (`0x000fe2cc`) promotes the selected lightmap byte with `sample << 16`
@@ -454,50 +453,14 @@ selects ambient-only lighting. Visible map entities submit their non-owning mode
 the normal Object/Renderer path and advance animation once per submission. The five real lamps
 retain their serialized non-uniform scales and different yaws; the fifth is two world units lower.
 
-## Portable verification
+## Current BSP regression baselines
 
-`Reversed_Game/tests/test_bsp.cpp` covers:
+The real menu view uses camera `(-66,-22,-43)`, cluster 18, PVS bytes `{1, 248, 47, 254, 31}`, 68
+visible faces, and three queue-3 map models. Exact raw/dummy-presented hashes are `0x5451ffa7` and
+`0x54984ac5`. The loader reaches 100 in exactly 26 calls and accepts arbitrary magic with valid version.
+## Verification
 
-- the real `menu.sbp` directly from `res.spk`, reaching 100 in exactly 26 calls;
-- all real chunk counts, 421 vertices, 718 edges, 316 faces, 281 textures, five animated models, six
-  factory-created entities, 178 leaves, 176 nodes, and the 378-byte PVS;
-- exact fixed-point, vertex-light, model-transform, and first-face lightmap calculations;
-- entity-factory lifetime, cleanup, malformed record sizes, out-of-file chunks, bad versions,
-  invalid indices, and missing factories;
-- the original acceptance of arbitrary magic with a valid version.
-
-Running `Tools/sbp.py` on the real map exports the same 421 vertices and 316 polygons used by the
-portable checks.
-
-`Reversed_Game/tests/test_game_scene.cpp` adds the concrete scene/factory path: real `day1/2008.sbp`
-through the concrete scene and factory, nine camera triggers and two light triggers, the six
-type-102 words, null non-renderable records, real `day2`→`day1` fallback for map 1001, finalization,
-repeated unload/reload, and dummy/SDL frame-loop integration. The scene test also passes under
-ASan+UBSan after restoring native `ClearBucket(..., true)` destruction before `ResetBuckets`.
-
-`Reversed_Game/tests/test_bsprender.cpp` adds BSP rendering coverage:
-
-- a one-face fixture verifies PVS selection, all 256 generated lightmap pixels, RGB565 value 31 from
-  the correct palette byte address, nonzero packed depth, and the triangular coverage caused by
-  face-edge index zero selecting the second vertex;
-- an overlapping two-face fixture verifies that reciprocal depth keeps the nearer black face in
-  front regardless of submission order;
-- directed fixtures reject a node-owned face that has no current leaf mark and reject a PVS-visible
-  node whose bounds are entirely outside the perspective frustum;
-- an exact no-texinfo rectangle at the native half-pixel clamp limits covers every pixel in the
-  320×240 target, including all four edges; the real startup test additionally requires complete
-  top-row and nonzero left-column depth coverage;
-- exact map-model checks cover every axis-matrix element and translation for all five lamps,
-  including the non-axis-aligned orientations and serialized position/Z/X/Y order;
-- the real S3DSTY resource verifies allocation sizes, exact sequences, disabled styles, and a
-  complete 20-frame wrap;
-- the real menu uses camera `(-66,-22,-43)` in cluster 18, decompresses PVS bytes `{1, 248, 47, 254,
-  31}`, selects 68 visible faces, and submits three queue-3 map models in that view; with native
-  half-pixel projection and edge-walking coverage its exact raw framebuffer and dummy-presented hashes
-  are `0x5451ffa7` and `0x54984ac5`;
-- blood-splat fixtures verify exact palette/blend pixels, transparency, U/V flips, edge clipping,
-  and the native axis-plane Y behavior;
-- the exact hashes above are covered in both the normal and combined ASan+UBSan configurations.
+Verification: [`test_bsp.cpp`](../../Reversed_Game/tests/test_bsp.cpp), [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P20](../../status/parity/P20.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

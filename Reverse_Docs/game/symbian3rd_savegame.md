@@ -1,10 +1,13 @@
 # Symbian 3rd full scene save/load and deterministic persistence
 
+**Covers:** Symbian 3rd full scene save/load and deterministic persistence.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and implementation
 
-Addresses in this document use native offsets. The current `out.bin` database reports image base
-`0x8000`, but its corrected memory block and existing symbols resolve at those native offsets; for
-example, `Scene_LoadSave` is at `0x0002f864`. Do not rebase the program or add another `0x8000`.
+Native addressing follows `../conventions.md`.
 
 The game layer implements the complete `slot%d.sav` scene stream and `spt\\slot%d.sav` script
 sidecar in `Reversed_Game/src/game/SaveGame.cpp`. `Scene::SaveSaveSlot` and `Scene::LoadSaveSlot`
@@ -37,8 +40,7 @@ before `Scene_SaveSave` (`0x0002ff34`) writes the body.
 
 Loading a slot resets the player and restores the last four header statistics before the body is
 read. Saving snapshots the day-start item-use/kill counters, updates the header, and then writes the
-body. Portable `SaveSlotInfo::GetSaveNumber()` reads word 5 and `GetPlayTime()` reads word 9; the
-old `GetPlayTime()` mapping to word 5 was incorrect.
+body. Portable `SaveSlotInfo::GetSaveNumber()` reads word 5 and `GetPlayTime()` reads word 9
 
 ## Scene body order
 
@@ -93,8 +95,7 @@ content before unit reconstruction. Health-pack count belongs to the player reco
 must not clear it after the player has restored it.
 
 Portable bounds checks limit enemy-info groups to the 64 embedded native groups and 32 records per
-group. The former portable capacity of 100 groups was incorrect: the native constructor initializes
-64 0x484-byte groups. Dynamic gameitem groups and nested counts are checked against remaining input
+group. The native constructor initializes 64 0x484-byte groups. Dynamic gameitem groups and nested counts are checked against remaining input
 before allocation.
 
 ## Typed unit reconstruction
@@ -166,14 +167,4 @@ This does not change its native cursor/sentinel layout or public result codes. D
 
 ## Verification
 
-`Reversed_Game/tests/test_game_save.cpp` covers:
-
-- exact manager bytes and save → load → second-save equality;
-- every native reconstruction type, linked pickup resolution, an embedded StayBox, and a concrete
-  live enemy record;
-- invalid types and linked-thing IDs, excessive/truncated manager sections, missing sidecars, and
-  truncation across scene sections;
-- header save-number/play-time mapping, both progression blocks, gun HUD, environment configuration,
-  door state, and runtime item state;
-- full scene and script-sidecar byte determinism from offset `0x2c` onward;
-- resumed real script/map loading and subsequent engine frames with real player/BSP rendering.
+Verification: [`test_game_save.cpp`](../../Reversed_Game/tests/test_game_save.cpp); native evidence and dispositions: [P18](../../status/parity/P18.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).

@@ -1,5 +1,10 @@
 # Symbian 3rd binary RTTI
 
+**Covers:** Symbian 3rd binary RTTI.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and conclusions
 
 This document covers `SymbianBin/out.bin`, also opened in Ghidra as `/7days.bin` (`out.bin`). All
@@ -113,8 +118,7 @@ RTTI does **not** reveal ordinary member variables, their names, or the total cl
 Ghidra structure sizes are therefore only minimum known extents. `RTTI_XLeaveException`,
 `RTTI_MEikStatusPaneObserver`, and `RTTI_MAknTouchPaneObserver` contain a one-byte `layout_unknown`
 placeholder because no field layout is currently proven; the placeholder does not assert a real size
-of one byte. `RTTI_State_Player` formerly used this placeholder, but the 20 derived state vtables
-prove that it starts with a vptr.
+of one byte. `RTTI_State_Player` starts with a vptr, as proven by the 20 derived state vtables.
 
 Subsequent constructor analysis has fully recovered the layouts of `s3dBase`, `s3dIO`, `s3dLog`,
 `s3dFilePak`, `Resource`, and `ResManager`; these are exceptions to the partial-layout rule.

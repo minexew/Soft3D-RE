@@ -1,5 +1,10 @@
 # GameSI callback and episode integration matrix
 
+**Covers:** GameSI callback and episode integration matrix.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Coverage contract
 
 The native table at `0x00140cc0` contains 218 `{handler, thisAdjustment}` records for IDs 43–260.
@@ -246,7 +251,7 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 259 | `0x00064ff8` | `void`; writes shared word 255 = 1 | Script control | `GameSI::SetSharedWord255` | scene, integration |
 | 260 | `0x00065034` | `void`; original no-op | Script control | `GameSI::NullCallback` | scene, integration |
 
-## Integration corrections recovered by the sweep
+## Integration behavior
 
 - The manager's 32 saved two-word records are script frame timers, not opaque data. Start writes
   `{0,0}`, stop writes `{-1,-1}`, elapsed is `current-start`, and only unpaused manager updates
@@ -259,10 +264,9 @@ result. ID 69's callback is empty despite its position in the camera family.
 - ID 114 changes only `Player+0x9dc` presentation visibility. ID 116 calls the full player
   visibility virtual at primary-vtable offset `0x5c`.
 - BSP path edges are `{uint16 nextNode,uint16 weight}`. `0xffff` is a valid null next-node sentinel.
-  Eager validation of `weight` as an index incorrectly rejected map 3004; rejection of the sentinel
-  incorrectly rejected map 1002.
-- `CameraTrigger_LoadEntity` ignores SPL load failure. Treating it as fatal incorrectly rejected map
-  1003.
+  `weight` is consumed as a weight rather than eagerly validated as an index; map 3004 and the
+  map-1002 sentinel remain accepted.
+- `CameraTrigger_LoadEntity` ignores SPL load failure; map 1003 remains loadable.
 - Sub-1000 episode paths use `ep0%d`, without an underscore. This is required by resources such as
   `day4/ep0101.sst`.
 - Native `ScriptValue_AsChar` and `ScriptValue_SetByte` sign-extend the low byte. IDs 43–47, 51–52,
@@ -276,10 +280,8 @@ result. ID 69's callback is empty despite its position in the camera family.
   `0x50`, audio `0x54`, resources `0x58`, BSP `0x5c`, and ControlMap `0x60`. Camera paths use `0x64`
   and the script back-pointer `0x3c`. Portable wrappers sometimes reach the same effective objects
   through `Scene`; these are ownership adaptations, not different command arguments.
-- All 218 native bodies were decoded for the P07 accessor census. Every argument/result conversion
-  now matches the instruction stream; all 218 callback signatures in Ghidra have the common
-  `void(GameSI*, ScriptValue**, int, ScriptValue*)` shape. The 37 previously incomplete prototypes
-  were corrected and read back.
+- All 218 callback signatures in Ghidra have the common
+  `void(GameSI*, ScriptValue**, int, ScriptValue*)` shape.
 - Native dispatch has no ID range check. Portable throws `std::out_of_range` for IDs outside 43–260,
   rejects missing arguments, and checks null outputs/contexts rather than reproducing invalid native
   accesses. Command-specific missing-resource/object behavior remains audited by its owner.

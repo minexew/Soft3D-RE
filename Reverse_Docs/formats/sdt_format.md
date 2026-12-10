@@ -1,5 +1,10 @@
 # SDT data tables, generic dialogs, and ScreenBlitter
 
+**Covers:** SDT data tables, generic dialogs, and ScreenBlitter.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
 The Symbian 3rd build uses SDT as an extension for several unrelated data tables, not as proof of
@@ -246,7 +251,7 @@ mode. The former native `Dialog_GetBlendMode` label at `0x00051128` was also wro
 DialogManager `+0x0c`, which Dialog callers pass to ScreenBlitter methods, and is now named
 `DialogManager_GetScreenBlitter`. It is unrelated to portable `Dialog::GetBlendMode`.
 
-`Dialog_SetStateKeyFromElement` (`0x000f8834`, formerly `Dialog_AddStateKey`) reads a source
+`Dialog_SetStateKeyFromElement` (`0x000f8834`) reads a source
 element's interpolated X/Y at a supplied time and writes a target key with blit mode zero before
 rendering it. Hidden sources produce `-9999`. The shared `Dialog_SetKeyAndRender` (`0x000fa910`)
 passes the target key index both to the key setters and as `Dialog_RenderElementAtTime`'s time
@@ -263,14 +268,14 @@ SDT adapters, all five offset sign variants, extent-preserving moves, equality, 
 inclusive point containment, dimensions, union (`Include`), and intersection (`Clamp`). Point
 containment includes right and bottom even though blit rectangles exclude them. Empty means wrapping
 signed width or height is nonpositive; inverted and disjoint results are not normalized.
-`ScreenRect_AssignSdtPosition` (`0x000dac38`, formerly `ScreenRect_FromSdtRect`) reads source words
+`ScreenRect_AssignSdtPosition` (`0x000dac38`) reads source words
 `+8/+12`, which under the existing `SdtAnimationKey` adapter are **`y` and `width`**, not `x/y`; no
 native caller establishes another source type. `tests/test_sdk_utility.cpp` covers these operations,
 exact interpolated pixels, table capacity, repeated calls, and source independence.
 
 ## ScreenBlitter
 
-`ScreenBlitter_BlitUnscaled` (`0x000d49c8`, formerly `BlitTexture`) and `ScreenBlitter_BlitScaled`
+`ScreenBlitter_BlitUnscaled` (`0x000d49c8`) and `ScreenBlitter_BlitScaled`
 (`0x000d4cb0`) share a 26-entry mode table. `ScreenBlitter_SelectMode` (`0x000d53c0`) chooses:
 
 - entries 0–11: six unscaled modes, opaque then color-key variants;
@@ -342,8 +347,7 @@ The ARM helper packs the three channels into one 32-bit value and performs the i
 wrapping 32-bit subtraction/multiplication (`rsb`, `mul`, and `add`). The intermediate subtraction
 can wrap, but the final `destination * 32 + (source - destination) * alpha` is an in-range weighted
 sum, so that wrap cancels. Extraction uses red `>> 15` at `0x000c8274`, green `>> 10` at
-`0x000c8280`, and blue `>> 5` at `0x000c8290`. The portable implementation formerly used red `>>
-23`, incorrectly combining the decompiler's separate high-byte store with the full-color expression.
+`0x000c8280`, and blue `>> 5` at `0x000c8290`.
 With the shipped logo/alpha resources and destination `0x18c4`, black source, and alpha 2, the
 correct ARM and portable result is `0x10a3`, darkening the backdrop; the former `0x00b3` blue fringe
 was a portable extraction bug, not original behavior. `tests/test_ui.cpp` covers this real resource
@@ -440,12 +444,11 @@ After handedness, `MainUIDlg` uses these modes:
 
 Mode 8's vertical option changes play UI sound 1 both before and after incrementing/decrementing the
 selection (`0x0004ff0c`/`0x0004ff38` and `0x0004ff88`/`0x0004ffb4`). Exit acceptance plays UI sound
-3 at `0x0004fbec`, then calls `MainUIDlg_SaveConfigAndShutdown` (`0x000506b4`, formerly the false
-`MainUIDlg_ReturnToMenu`). Its virtual slot resolves through GameEngine vtable `0x00141888 + 0x18`
+3 at `0x0004fbec`, then calls `MainUIDlg_SaveConfigAndShutdown` (`0x000506b4`). Its virtual slot resolves through GameEngine vtable `0x00141888 + 0x18`
 to `GameEngine_SaveConfigSdt` (`0x0006f6a4`), immediately followed by `Engine_Shutdown`; it never
 returns to the menu.
 
-Mode 3 is the previously undocumented screen shown immediately before the main menu. It is not a
+Mode 3 is the screen shown immediately before the main menu. It is not a
 separate dialog class: it is `MainUIDlg` state 3 with six elements. The base-rendered resources are
 `beijing_01`, `activate`, `yes`, `no`, and `tishi_a`; `tishi_b` is behavior one.
 
@@ -590,9 +593,9 @@ display remains distinct from full scene loading.
 
 The extension is also used by unrelated game-data tables. `LoadItemDataSdt` (`0x00045d98`) reads 67
 52-byte item records and 65 12-byte text records from `.\common\itemdata.sdt`, exactly matching its
-4,272-byte size. `LoadGameItemSdt` (`0x00046288`, formerly `LoadNumberedSdtResourceA`) reads
+4,272-byte size. `LoadGameItemSdt` (`0x00046288`) reads
 numbered `gameitem` groups with eight-byte headers and 0x60-byte records. `LoadEnemyInfoSdt`
-(`0x00046750`, formerly `LoadNumberedSdtResourceB`) reads numbered `einfo` groups with nested
+(`0x00046750`) reads numbered `einfo` groups with nested
 0x1c-byte records. These are not variants of the UI hierarchy and must not be parsed with
 `ParseStateSdtTable`; their complete layouts and portable implementation are in
 `../game/game_data_tables.md`.
@@ -606,37 +609,16 @@ Full game-data layouts, GameUI/progression gaps, and license consumers are inven
 `../game/symbian3rd_game.md`. Generic menu configuration and concrete dialog flow are implemented by
 the portable UI/menu runtime; game-specific consumers remain in `src/game`.
 
-## Portable implementation and verification
+## Portable ownership
 
-`Reversed_Game/src/soft3d/UiManager.*` implements both parsers and manager ownership under a
-portable functional name. RTTI identifies the original manager as `DialogManager`, with `Renderable`
-as the primary base and `s3dBase` as a secondary base. Its virtual order is `Render`,
-`Update(context)`, then `SetEngine`; `Render` calls `Update(0)`, and the secondary `s3dBase` vtable
-uses an adjustment thunk for `SetEngine`.
+`UiManager.*` owns the portable DialogManager parsers and storage; RTTI identifies Renderable as primary
+base and s3dBase as secondary. Virtual order is `Render`, `Update(context)`, `SetEngine`; `Render` calls
+`Update(0)`, and the secondary vtable uses an adjustment thunk. `Dialog.*`, `MenuDialogs.*`,
+`GameUIDlg.*`, and `GameConfig.*` own their corresponding dialog, menu, configuration, and serialization
+behavior. `GameEngine` constructs all seven classes before parsing `state.sdt` and binds UI audio names.
+## Verification
 
-`Dialog.*` supplies active flags, virtual derived handlers, state selection, exact/interpolated key
-application, visibility, advancement, key accessors, and digit rendering. `MenuDialogs.*` implements
-the six menu-family classes; `GameUIDlg.*` implements the in-game dialog and its resource/menu
-lifecycle. `GameConfig.*` implements exact serialization and orientation-aware controls.
-`GameEngine` constructs all seven classes before parsing `state.sdt`, dispatches input in the
-recovered order, loads/saves configuration, and binds the actual UI audio names.
-
-`tests/test_ui.cpp` validates the complete real archive, all 923 exact keys, all 30 state
-selections, behavior counts, secondary resources, every blitter path, both generic-accessor and
-SetElementTime interpolation rules, FillRect high words, clipping, the real logo's exact
-secondary-alpha result, and handedness click/following-frame behavior. `test_sdk_utility.cpp` adds
-behavior-zero state-end and native number-boundary cases. `test_input.cpp` covers exact constructor
-tables, invalid orientations, and changed-state input clearing.
-`tests/test_menu.cpp` drives the real startup through the sound prompt and main menu, every concrete
-dialog family, model/document/photo navigation, native About Number9 exception, statistics score
-branches, GameUI inventory/options/map behavior, UI voices, and a 1,252-byte configuration round trip
-in a temporary directory. `tests/test_game_data.cpp` adds
-all shipped item/day tables and their engine integration. `test_game_ui.cpp` covers concrete
-HUD/dialog/QTE/map/inventory/extras behavior and exact frames. `test_game_enemy.cpp` adds common
-enemy/pool/command coverage, and `test_bsprender.cpp` adds exact blood-splat pixels.
-`test_game_scene.cpp` and `test_game_camera.cpp` cover camera/environment/presentation integration
-and ending-title checks described in
-`../game/symbian3rd_camera.md`.
+Verification: [`test_ui.cpp`](../../Reversed_Game/tests/test_ui.cpp), [`test_sdk_utility.cpp`](../../Reversed_Game/tests/test_sdk_utility.cpp), [`test_input.cpp`](../../Reversed_Game/tests/test_input.cpp), [`test_menu.cpp`](../../Reversed_Game/tests/test_menu.cpp), [`test_game_data.cpp`](../../Reversed_Game/tests/test_game_data.cpp), [`test_game_ui.cpp`](../../Reversed_Game/tests/test_game_ui.cpp), [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp), [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp), [`test_game_camera.cpp`](../../Reversed_Game/tests/test_game_camera.cpp); native evidence and dispositions: [P16](../../status/parity/P16.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

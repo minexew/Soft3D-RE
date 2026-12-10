@@ -1,5 +1,10 @@
 # SBN font and string format
 
+**Covers:** SBN font and string format.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
 SBN stores bitmap glyphs plus coded text strings. This document covers the Symbian 3rd (S60v3)
@@ -131,15 +136,14 @@ and accessor addresses.
 The initial handedness labels are STX palette images, not SBN text. See `sdt_format.md` for their
 state-table records.
 
-## Portable implementation and verification
+## Portable implementation and safety
 
-`Reversed_Game/src/soft3d/Font.*` implements the recovered parsing and drawing. The native base
-loader reports Boolean success; portable `StringManager::LoadBaseFont` is a checked `result`-status
-adapter with input-size validation, not a claim that the host enum is the native ABI. Archive and
-standalone-file loading share `StringManager::ParseSbnFont`, so the uncalled file path cannot drift
-into a simplified parser. `tests/test_font.cpp` validates both real SBN resources, capacity-filled
-blank codes, and `LoadSbnFontFromFile` with the actual 581-string `system.sbn`, and checks glyph
-drawing, wrapping, anchoring, and ranged text.
+`Font.*` owns parsing and drawing. Native base loading returns Boolean success; portable
+`StringManager::LoadBaseFont` is a checked `result` adapter with input-size validation, not a native ABI
+claim. Archive and standalone-file loading share `StringManager::ParseSbnFont`.
+## Verification
+
+Verification: [`test_font.cpp`](../../Reversed_Game/tests/test_font.cpp); native evidence and dispositions: [P16](../../status/parity/P16.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

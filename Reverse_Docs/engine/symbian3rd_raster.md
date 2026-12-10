@@ -1,12 +1,16 @@
 # Symbian 3rd renderer and rasterizer
 
+**Covers:** Symbian 3rd renderer and rasterizer.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
-This document records the portable object-rendering path recovered from `SymbianBin/out.bin`. The
-current database reports image base `0x8000`, but its corrected memory block resolves the
-native-offset addresses below directly; do not add another bias. It covers `Renderer`, `Raster`, SOJ
-material state, projection/clipping, edge walking, and the 100-entry scanline table. BSP lightmapped
-span rendering is related but uses its own perspective-correct path; see `../formats/sbp_format.md`.
+This document records the portable object-rendering path recovered from `SymbianBin/out.bin`. It
+covers `Renderer`, `Raster`, SOJ material state, projection/clipping, edge walking, and the 100-entry
+scanline table. Native addressing follows `../conventions.md`. BSP lightmapped span rendering uses its
+own perspective-correct path; see `../formats/sbp_format.md`.
 
 The corresponding portable code is `Reversed_Game/src/soft3d/Renderer.*`, `Raster.*`, `Object.*`,
 and `ObjectRes.*`. Exact directed tests are in `Reversed_Game/tests/test_raster.cpp`.
@@ -23,22 +27,17 @@ and `ObjectRes.*`. Exact directed tests are in `Reversed_Game/tests/test_raster.
   requires a normal, no vertex color, and the object lighting flag. Texturing requires UVs and a
   nonnull texture.
 - Matrix-indexed vertices select a 0x40-byte palette matrix. The normal `Renderer_TransformVertex`
-  path uses the raw serialized index directly. Only the indexed-textured stream reader applies `>>
-  16`; sharing that conversion with the normal path incorrectly collapsed every `oszp_diaodeng_a`
-  lamp vertex onto track zero.
+  path uses the raw serialized index directly. Only the indexed-textured stream reader applies `>> 16`.
 
 The renderer keeps view at `0x94`, projection at `0xd4`, combined view-projection at `0x114`, and
-model-view-projection at `0x154`. `Renderer_UpdateViewProjection` (`0x00050e4c`, formerly
-`FUN_00050e4c`) copies the camera view and recomputes the combined matrix.
+model-view-projection at `0x154`. `Renderer_UpdateViewProjection` (`0x00050e4c`) copies the camera view and recomputes the combined matrix.
 `Object_UpdateMatrixPalette` and `Renderer_PrepareDrawState` consume the combined matrix;
 `Object_GetCameraDepth` deliberately uses view only. For palette vertices, X/Y use matrix rows 0/1
 and camera Z uses the **entire row 3** `(m3,m7,m11,m15)`, which is homogeneous depth after
-projection. Non-palette vertices use row 2 `(m2,m6,m10,m14)`. Replacing only the translation or
-using row 2 for palette geometry is incorrect.
+projection. Non-palette vertices use row 2 `(m2,m6,m10,m14)`.
 
 ARM matrix multiplication and vector transformation accumulate each dot product in signed 64-bit
-form and shift once by 16. The portable `Multiply` and `Transform` now do the same rather than
-truncating each product separately.
+form and shift once by 16. Portable `Multiply` and `Transform` use the same accumulation.
 
 The transformed clip record is 0x34 bytes:
 
@@ -81,15 +80,13 @@ is covered indirectly by the rendering fixtures and must not be sanitized away. 
 multiplies by integer half-width/half-height at viewport `+0x10/+0x14` and adds the fixed half-size
 fields at `+0x18/+0x1c` directly. It does **not** subtract `0x8000`. The viewport separately stores
 adjusted centers `(halfSize << 16) - 0x8000` at `+0x20/+0x24` for other consumers; the near-edge
-clipper has its own scale/center layout and does use adjusted centers. Applying that adjustment to
-normal projection was a portable error. Projected X/Y add `0xffff` before an arithmetic `>> 16`.
+clipper has its own scale/center layout and does use adjusted centers. Projected X/Y add `0xffff` before an arithmetic `>> 16`.
 
 Near clipping (`Renderer_ClipNearEdge`, `0x000d5f2c`) interpolates camera positions, UVs, and
 intensity at Z=1.0. Its reciprocal-depth output is the original constant `0x1000000`, not a
 recomputed ideal value. Screen clipping (`Renderer_ClipPolygonEdge`, `0x000d5504`) runs in left,
 right, top, bottom order and uses reciprocal-table interpolation. Clip bit 1 is left, bit 2 right,
-bit 4 top (`screenY < top`), and bit 8 bottom (`screenY > bottom`); the portable implementation
-previously swapped the two Y planes. Screen X/Y interpolation rounds with `0x8000`; reciprocal
+bit 4 top (`screenY < top`), and bit 8 bottom (`screenY > bottom`); Screen X/Y interpolation rounds with `0x8000`; reciprocal
 depth, UVs, and intensity use fixed-point multiplication without that rounding.
 
 `Renderer_CheckTriangleWinding` (`0x000b4a6c`) computes a signed 32-bit area, rejects zero area,
@@ -98,12 +95,8 @@ Arithmetic wraps as on ARM.
 
 Culling is decided once per source triangle. Without near clipping, ARM tests the original projected
 triangle before screen clipping. Near clipping defers the test to the first three vertices of the
-near-clipped polygon. Later screen-clipped fan triangles are not culled independently. The former
-portable implementation re-culled every generated fan triangle; wrapped areas at large offscreen
-coordinates could then flip between fan triangles, producing camera-dependent clipped-face
-artifacts. The lamp's separate animated insect cards are intentional and must not be removed as
-stray geometry. `Viewport_SetBounds` (`0x000d75e0`, formerly `FUN_000d75e0`) establishes the
-viewport bounds, half sizes, and adjusted centers.
+near-clipped polygon. Later screen-clipped fan triangles are not culled independently. The lamp's separate animated insect cards are intentional and must not be removed as stray geometry.
+`Viewport_SetBounds` (`0x000d75e0`) establishes viewport bounds, half sizes, and adjusted centers.
 
 `Camera_SetViewport` (`0x000fd41c`) updates the camera and propagates the viewport to the renderer.
 Right/bottom are `left + width` and `top + height`; integer halves use `>> 1`, fixed halves are
@@ -140,7 +133,7 @@ would ignore the 3 → 2 → 1 destruction/death transitions and leave models op
 For lighting, `Renderer_PrepareDrawState` transforms the global direction through the model matrix's
 inverse 3×3, then **negates and normalizes** it (`Plane_SetFromPointNormal`, `0x000b5490`). The
 effective directional multiplier is `material[0] * globalDirectionalScale`; the helper at
-`0x00031ac4`, formerly mislabeled `Renderer_SetFogDensity`, writes that global scale at
+`0x00031ac4` writes that global scale at
 light-parameters `+0x1c`. The helper at `0x00031a94` writes the source direction at `+0x10`.
 Portable exposes these as `SetGlobalLightDirection` and `SetDirectionalLightScale`. The portable
 path uses the shared `Inverse3x3` and preserves the direction sign; omitting the negation reverses
@@ -156,9 +149,7 @@ else:              intensity = 0
 This inverted value is interpolated as a palette selector. The raster edge setup converts intensity
 with `>> 16`, and the textured loop applies another `>> 8` only when the interpolated intensity is
 positive; zero and negative values select palette level 0. This double scaling and signed guard are
-original behavior. Unshaded textured paths instead use palette level 15. The portable path
-previously converted a negative shifted intensity to unsigned, causing an out-of-bounds palette
-read.
+original behavior. Unshaded textured paths instead use palette level 15.
 
 Mode-3 coordinates use the model-transformed normal:
 
@@ -190,8 +181,7 @@ edge is excluded.
 ARM selects edge tables using both the original signed area and the Y-order swaps, including
 dedicated flat-top/flat-bottom cases. The portable sorter must therefore determine left/right span
 direction from the **post-sort** signed area. Using the pre-sort area reverses spans when sorting
-swaps an odd number of vertices. The real lamp cable exposes this as a positive-area, flat-bottom
-triangle whose sorted winding is negative; the old code rejected every cable scanline. Attribute
+swaps an odd number of vertices. The real lamp cable is a positive-area, flat-bottom triangle whose sorted winding is negative. Attribute
 interpolation still uses the original vertex order and original area.
 
 Each scan record is 0x18 bytes:
@@ -254,10 +244,9 @@ lookup. Detail paths sample the secondary texture at the same computed offset an
 RGB. Detail alpha takes precedence over the ordinary blend field. Depth writes still occur when
 detail alpha preserves RGB.
 
-## Corrected indexed-texture addressing
+## Indexed-texture addressing
 
-The ARM listing at `Raster_InnerLoop05_TextureCopy` (`0x000b60c8`, formerly
-`Raster_InnerLoopIndexedTexture`) proves that the final right shift applies to the **whole sum**:
+The ARM listing at `Raster_InnerLoop05_TextureCopy` (`0x000b60c8`) proves that the final right shift applies to the **whole sum**:
 
 ```text
 maxU = (textureWidth - 1) << 16
@@ -265,9 +254,7 @@ maxV = (textureHeight - 1) << 16
 sourceOffset = (((v & maxV) << textureWidthShift) + (u & maxU)) >> 16
 ```
 
-The older notes incorrectly shifted only U before adding the shifted V. That error caused invalid
-host-side offsets when reconstructed literally. V still selects serialized rows directly; there is
-no vertical inversion.
+V selects serialized rows directly; there is no vertical inversion.
 
 `Texture_GetPaletteEntry` (`0x000c8024`) reads the extended palette at:
 
@@ -306,25 +293,12 @@ or invalid target rows. Directed tests verify high-half preservation, complete-w
 both horizontal clip edges, zero counts, and invalid rows. The uncalled `Texture_PrepareClippedDraw`
 (`0x000ce8a4`) remains internal setup, not a separate public SDK entrypoint.
 
-## Portable verification
+## Current raster regression boundaries
 
-`test_raster.cpp` checks exact span coverage, directed top- and bottom-plane clipping pixels,
-post-sort winding for a positive-area flat-bottom triangle, original-triangle winding/culling,
-near/far rejection, sequential/indexed/secondary-stream entry points, list/strip/fan topology,
-reciprocal-depth packing, independent depth test/write behavior, signed optimized loops, all four
-ordinary blend levels, texture wrapping and offsets, mode-3 UV generation, color keys, palette
-lighting, detail alpha, the selected state matrix, and the negated global-light sign.
-`test_sdk_resource.cpp` adds the public-consumer fixtures described above. Ordinary synthetic
-projection fixtures use depth 3.0 so they do not accidentally collapse through the original
-depth-2.0 reciprocal overflow. `test_effects.cpp` verifies the final direct-axis-column layout,
-fourth-row palette depth, single-shift matrix/vector accumulation, normal versus secondary-stream
-palette parity, the real lamp's five surfaces and intentional insect geometry, and portable
-regression hashes `0xc6cfa92b` at time 0 and `0xe82e7658` at time 1200. `test_spl.cpp` checks both
-the unprojected view and combined view-projection matrices. `test_bsprender.cpp` checks the exact
-ARM matrix layout for all five serialized lamp instances. Fixed division uses multiplication by
-`0x10000` rather than an undefined negative left shift while retaining the same quotient.
+Fixed division uses multiplication by `0x10000` rather than an undefined negative left shift while
+retaining the same quotient. Lamp regression hashes are `0xc6cfa92b` at time 0 and `0xe82e7658` at
+time 1200. The lossy `SymbianMenuFrames` sequence was compared visually without hashing it; frame 181
+still has a visible lamp-size/height mismatch. Full pixel parity is not established.
+## Verification
 
-The supplied lossy `SymbianMenuFrames` sequence was compared visually without hashing it. The
-corrected pipeline improves several views, but frame 181 still has a visible lamp-size/height
-mismatch. Full pixel parity is therefore **not yet established**, despite the ARM-confirmed matrix
-rules above.
+Verification: [`test_raster.cpp`](../../Reversed_Game/tests/test_raster.cpp), [`test_sdk_resource.cpp`](../../Reversed_Game/tests/test_sdk_resource.cpp), [`test_effects.cpp`](../../Reversed_Game/tests/test_effects.cpp), [`test_spl.cpp`](../../Reversed_Game/tests/test_spl.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P20](../../status/parity/P20.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).

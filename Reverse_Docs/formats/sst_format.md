@@ -1,5 +1,10 @@
 # SST simple scripts and the Symbian VM
 
+**Covers:** SST simple scripts and the Symbian VM.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and evidence
 
 SST is the compiled form of the game's “simple script” language. The Mobile/Symbian variant contains

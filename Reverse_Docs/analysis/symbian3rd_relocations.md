@@ -1,5 +1,10 @@
 # Symbian 3rd E32 code relocations
 
+**Covers:** Symbian 3rd E32 code relocations.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Encoding and address validation
 
 The source is the code-relocation directory dumped in `Raw_Binaries/7days_Symbian3rd.log`. The E32

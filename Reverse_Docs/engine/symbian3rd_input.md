@@ -1,5 +1,10 @@
 # Symbian 3rd input
 
+**Covers:** Symbian 3rd input.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Object layout and key numbers
 
 `Input_Ctor` (`0x000eec68`) allocates no storage itself; `S3dEngine_ctor` allocates the 49-byte
@@ -58,7 +63,7 @@ accepts either `DOWN` or `CLICK`.
 
 ## Platform key-event wrapper
 
-`GameView_OfferKeyEvent` (`0x00137fcc`, formerly unnamed) returns zero if the engine pointer is
+`GameView_OfferKeyEvent` (`0x00137fcc`) returns zero if the engine pointer is
 null. Otherwise it translates `keyEvent->iScanCode` and passes a true hardware-event flag:
 
 - event type 2 (`EKeyUp`) → `Input_KeyUp`, return 1;

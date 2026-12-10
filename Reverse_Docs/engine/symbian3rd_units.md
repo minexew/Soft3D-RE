@@ -1,5 +1,10 @@
 # Symbian3rd generic units, messaging, states, and physics
 
+**Covers:** Symbian3rd generic units, messaging, states, and physics.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and reconstruction status
 
 This document covers the reusable infrastructure, not episode-specific `Scene`, `Player`, `Enemy`,
@@ -166,29 +171,24 @@ restores the original velocity after the queries, then zeroes blocked X/Z and op
 components. If any axis is blocked, it applies the native scale-by-100 normalization before
 restoring original speed. BSP sliding performs at most five iterations, projects velocity with
 multiplier `0x1028f` (approximately 1.01), restores original speed, and **subtracts** each hit
-fraction from the remaining scale. Portable code previously double-translated collision bounds,
-cleared unblocked velocity components, and multiplied the remaining fraction.
+fraction from the remaining scale.
 
 At `0x000e6700`, ARM calls vtable slot `0x50` (`MoveSlide`) when bit 2 is set and slot `0x54`
-(`MoveSimple`) when it is clear. The player default `0xf` therefore selects sliding. Portable had
-this dispatch inverted even though both movement bodies matched ARM; the flag is now named
-`PhysicUseMoveSlide`. A real map-2019 regression through `PhysicUnit::Update` matches native
+(`MoveSimple`) when it is clear. The player default `0xf` therefore selects sliding. The portable flag is `PhysicUseMoveSlide`. A real map-2019 regression through `PhysicUnit::Update` matches native
 exactly: start `(-4994391,-606963,9532184)`, velocity `(-0xcccc,0,0x4000)`, final position
 `(-4992678,-606963,9586205)`, and final velocity `(1757,0,54986)`.
 
-The collision-query correction is explicit: `QueryUnitCollision` queries the stored
+`QueryUnitCollision` queries the stored
 `collisionBounds`, `MoveSimple` replaces those bounds with `localBounds + target` before its virtual
 query, and the BSP result is retained in `movementTrace`. `MoveSlide` uses that virtual query with
 only the candidate axis nonzero. These are covered by exact bounds/trace assertions in
 `test_units.cpp`; the reported wall climb and stuck positions no longer reproduce, and the
 wall-speed case is covered by the native-derived map-2019 assertion above.
 
-Ground checks trace down `0x8000`. Native has two distinct trace members: the field formerly called
-`groundTrace` in Ghidra is written by `MoveSlide` and `Creature_SnapToGround` (portable
-`movementTrace`), while the field formerly called `shadowTrace` is written by
-`PhysicUnit_CheckGround` and read by `IsOnGround` and ground projection (portable `groundTrace`).
-`PhysicUnit_UpdateShadow` uses only a stack trace; it does not overwrite either member. Portable
-previously swapped these roles, allowing the last wall/slide normal to drive ground projection.
+Ground checks trace down `0x8000`. Native has two distinct trace members: portable `movementTrace` is written by `MoveSlide` and
+`Creature_SnapToGround`; portable `groundTrace` is written by `PhysicUnit_CheckGround` and read by
+`IsOnGround` and ground projection.
+`PhysicUnit_UpdateShadow` uses only a stack trace; it does not overwrite either member.
 Step-down uses X/Z bounds shrunk by `0x28f`. Shadow tracing runs from +`0x20000` to -`0x140000` in
 Y. Its matrix is `I - direction * plane`, where direction is `(0,1,0)` for `FakeShadow`; for a
 shadow object it is the **negated renderer global/fog direction**, with X/Z halved and the full XYZ
@@ -262,8 +262,8 @@ word at `center + 0x0c`, ignoring its third register argument. Native execution 
 only this adjacent word changes the result. `Player_IsGunTarget` passes the embedded player position,
 so the effective threshold is the following `localBounds.minimum.x`; portable code passes that field
 explicitly instead of performing an out-of-field read. `Player_GetAttackDamage` instead passes a stack
-local, making its threshold an indeterminate adjacent stack word. That heavy-attack outcome remains
-UNVERIFIED pending a native stack trace; no fixed radius is inferred from the disassembly.
+local, making its threshold an indeterminate adjacent stack word. That heavy-attack outcome remains [P09-A19 UNVERIFIED](../status/parity/P09.md#p09-a19); no fixed
+radius is inferred.
 
 `HearSound` (`0x00076aec`) distinguishes position-based and id-based events and clears stale state
 outside range. `SetNavigationEnabled` clears destination state and velocity when enabled.
@@ -289,8 +289,7 @@ giving `4 + 0x400 + 20 * 12 = 0x4f4` bytes. Registration does not transfer owner
 The portable templates reproduce these rules and also expose direct enter-chain/current-state
 operations used by recovered player commands. All concrete states are implemented in
 `src/game/PlayerStates.cpp`; their behavior and native layouts are in
-`../game/symbian3rd_player.md`. `Input::IsAnyKeyClick` was separately corrected to scan the key
-array for QTE use.
+`../game/symbian3rd_player.md`.
 
 ## BSP collision and path queries
 
@@ -339,7 +338,7 @@ current intensity consumer distinguishes only -1 from a match. Portable bounds c
 indices and lightmap storage are safety differences. The generic unit implementation writes the
 result to object intensity as described above.
 
-### Leaf traversal correction
+### Leaf traversal
 
 `Bsp_FindLeaf` (`0x001070c8`) selects serialized child 0 when plane distance is greater than zero
 and child 1 otherwise. `Bsp_LoadNodes` also resolves a negative child `-n` directly to leaf `n`; the
@@ -372,14 +371,7 @@ remain outside `src/soft3d` and `src/platform`. Directed boundary and intersecti
 
 ## Verification
 
-The unit suite uses synthetic message receivers, manager units, state chains, a six-plane solid
-brush, physics units, and creature helpers. It checks virtual dispatch, message capacity, all three
-query types, bucket ownership/removal, update ordering, transition order, swept collision and solid
-flags, movement, destruction, hearing, and navigation.
-
-Real-resource tests load `menu.sbp` without an episode and exercise leaf/point/swept queries, and
-load `cg_bully_tuomao_a` twice through `VisUnit`, materials, transforms, direction, shadow creation,
-and submission.
+Verification: [`test_units.cpp`](../../Reversed_Game/tests/test_units.cpp); native evidence and dispositions: [P09](../../status/parity/P09.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

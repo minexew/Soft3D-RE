@@ -1,5 +1,10 @@
 # Symbian 3rd game-specific architecture
 
+**Covers:** Symbian 3rd game-specific architecture.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and evidence rules
 
 This document describes the 7 Days game layer and its boundary with reusable Soft3D engine
@@ -226,8 +231,7 @@ inventing a ranking algorithm.
 
 `Player` multiply inherits `Creature`, `StateMachine<Player>` at 0x6f0, and `CameraSpot` at 0x704.
 `Player_Ctor` is `0x0003867c` (duplicate `0x00038234`). ARM call evidence gives its parameters as
-`(resources, renderer, bsp, scene, audio, states)` after `this`; the BSP and audio arguments were
-previously swapped by the untyped decompiler. Its embedded `GunFire`, sword model, physics, combat,
+`(resources, renderer, bsp, scene, audio, states)` after `this`. Its embedded `GunFire`, sword model, physics, combat,
 QTE, inventory, note/event state, and camera bindings are all game work.
 
 The primary vtable's slots 28–34 implement the `CameraSpot` getters/setters: `Player_GetPosition`,
@@ -277,7 +281,7 @@ are:
 - `MyGameUnitMgr_SubmitRenderables` `0x00045414`;
 - `MyGameUnitMgr_LoadUnitState` `0x00048314`.
 
-`MyGameUnitMgr_GetEnemyBucket` (`0x00047cb0`) was formerly mislabeled as a Talk pre-pass. It only
+`MyGameUnitMgr_GetEnemyBucket` (`0x00047cb0`) only
 returns bucket zero's count/head record; the sole `bl` at `0x00045408` discards the result and has no
 state-writing side effect. The actual Talk pre-pass is the type-filtered bucket-4 loop at the start
 of `MyGameUnitMgr_Update`, followed by the ordinary unpaused second update documented with Talk.
@@ -342,8 +346,7 @@ Native writing can nevertheless emit concrete enemy tags `0x0a`–`0x1a`, and th
 embedded StayBoxes. Portable persistence deliberately completes those asymmetries with concrete-pool
 enemy reconstruction and explicit StayBox emission. Reverse-order bucket insertion and post-reset
 player visual replay provide deterministic second-save bytes. The complete schema, native/portable
-distinction, validation, and tests are in `symbian3rd_savegame.md`; `SaveGame.cpp` replaces the
-former header-only/stub path.
+distinction, validation, and tests are in `symbian3rd_savegame.md`; `SaveGame.cpp` owns the complete stream.
 
 ## Game-data tables
 
@@ -359,17 +362,16 @@ state, and model unlock. About-model rendering shares this same item array. See
 
 ### `gameitem1.sdt`–`gameitem7.sdt`
 
-`LoadGameItemSdt` (`0x00046288`, formerly `LoadNumberedSdtResourceA`) reads a 32-bit group count and
+`LoadGameItemSdt` (`0x00046288`) reads a 32-bit group count and
 **two 32-bit header words per group**, not a packed `{int16 id, int16 count}` pair. Each 0x60 record
 contains item ID, pickup dialog title text ID, 16-byte packed model name, position, three
-orientation axes, and pickup bounds. The title field was formerly mislabeled as a sound index;
-`PickTrigger_Update` proves its actual consumer. Shipped group counts are 9, 13, 13, 18, 14, 4, and
+orientation axes, and pickup bounds. `PickTrigger_Update` consumes the title field. Shipped group counts are 9, 13, 13, 18, 14, 4, and
 3. `MyGameUnitMgr_SpawnMapItems` (`0x00047198`) selects the first matching map group and creates
 `Pickable`/`PickTrigger` pairs.
 
 ### `einfo1.sdt`–`einfo5.sdt`
 
-`LoadEnemyInfoSdt` (`0x00046750`, formerly `LoadNumberedSdtResourceB`) uses the same eight-byte
+`LoadEnemyInfoSdt` (`0x00046750`) uses the same eight-byte
 group-header rule. A 0x20-byte spawn contains enemy type, position, direction, and waypoint count,
 followed by 0x1c-byte `{position, waitTime, direction}` waypoints. Runtime entries are 0x24 bytes
 with active/type/unit-ID/count words and a nested pointer; groups hold 32 entries in 0x484 bytes.
@@ -388,7 +390,7 @@ decoded with `ParseStateSdtTable` or treated as item text.
 ### Resource-name and statistics tables
 
 `InitializeAnimationResourceNames` (`0x00089238`) fills 260 names. `InitializeSoundResourceNames`
-(`0x00088594`, formerly `InitializeUiResourceNames`) fills 142 named slots following a reserved
+(`0x00088594`) fills 142 named slots following a reserved
 empty index 0, producing a 143-slot indexed table now present in `src/game/ResourceNames.cpp`.
 `Scene_InitializeDoorResources` (`0x0002b554`) has 22 model records and two 22-entry sound-index
 arrays; animation entries 238–259 mirror the door models. The HUD/inventory/map/QTE/story,
@@ -410,7 +412,7 @@ records them. Full scene save records and script sidecars are documented in
 
 `GameUI` resource pointers connect it to the player, scene, unit manager, content records, and map
 state. These consumers live in `game::GameUiController` and `GameUIDlg`, including the native
-statistics and unlock updates. The former `ClearRank` label was incorrect: ID 81 opens the map,
+statistics and unlock updates. ID 81 opens the map,
 `CalcRank` remains the original no-op, and ID 83 is another confirmed empty callback. Full layouts,
 map tables, dialog quirks, command IDs, and verification are in `symbian3rd_gameui.md`.
 
@@ -481,6 +483,6 @@ These scoped native-behavior records belong to the parity rows in the linked sco
 | <a id="p10-c08"></a>**P10-C08** | First map-ID group wins; zero item IDs are skipped. Each 0x60 record creates Pickable/PickTrigger with descending IDs from 9999, links the mutable item ID, then forwards title text and pickup bounds. |
 | <a id="p10-c09"></a>**P10-C09** | IDs and special missing-ID results follow native branches. Event count uses sign-extended low byte; Act index 0/5 aliases title and 6 targets prompt. Talk line reads signed shorts then stores text16/duration8/camera8. StayBox attaches before prepending the record. |
 | <a id="p10-c10"></a>**P10-C10** | Trap/thing creation and removal buckets, direction/collision/visibility, animation playback order, alternate model/material/animation calls, rotations, position-versus-move bounds asymmetry, depth/lighting/texture and break event all match native consumers. Bounds Outside swaps native result predicates exactly. Magic-cube probes native X/Y/Z offsets +0x30/+0x3c/+0x24 with strict 0x1999 and signed-Y result order. |
-| <a id="p10-c11"></a>**P10-C11** | Argument 3 calls `ScriptValue_GetFixed` at `0x6c544`, preserving 32 bits into the material's period parameter. The material tests raw period!=0 before LSL16 and reciprocal/multiply. Portable formerly called GetShort. |
+| <a id="p10-c11"></a>**P10-C11** | Argument 3 calls `ScriptValue_GetFixed` at `0x6c544`, preserving 32 bits into the material's period parameter. The material tests raw period!=0 before LSL16 and reciprocal/multiply.  |
 | <a id="p10-c12"></a>**P10-C12** | Raw period values such as 0x10000 are nonzero before LSL16 but produce a zero divisor. Native outcome belongs to unavailable Symbian division runtime; portable currently returns zero through its guarded arithmetic. |
 | <a id="p10-c13"></a>**P10-C13** | Both manager constructors contain 200 corresponding instructions with identical callee sequence and field effects. Four textual differences are literal addressing/register allocation around the same vtable and +0x2d4 stores; both literal pools point to `0x13e298`. ClearDayResources is empty. |

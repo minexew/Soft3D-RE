@@ -1,10 +1,13 @@
 # Symbian 3rd presentation shaders
 
+**Covers:** Symbian 3rd presentation shaders.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
-This document records the portable presentation effects recovered from `SymbianBin/out.bin`. The
-current database reports image base `0x8000`, but its corrected memory block resolves the
-native-offset addresses below directly; do not add another bias. It supplements
+This document records the portable presentation effects recovered from `SymbianBin/out.bin`. Native addressing follows `../conventions.md`. This document supplements
 `symbian3rd_video.md`: `BasicShader` and `FogShader` were already implemented, while this pass
 covers `MotionBlurShader`, `GrayShader`, `FadeShader`, `InkShader`, `BlindShader`, and
 `TwistShader`.
@@ -121,7 +124,7 @@ The original allocation is `0x34` bytes:
 | Address | Function |
 |---:|---|
 | `0x000e32f0`, `0x000e3270` | `FadeShader_Ctor`, duplicate |
-| `0x0003173c` | `FadeShader_SetRenderer` (formerly misnamed `ControlMap_SetInput`) |
+| `0x0003173c` | `FadeShader_SetRenderer` |
 | `0x000e3370` | `FadeShader_StartFade` |
 | `0x000e3414` / `0x000e3448` | `FadeShader_IsCompleted` / `FadeShader_IsActive` |
 | `0x000e347c` | `FadeShader_Complete` |
@@ -300,14 +303,6 @@ Depth is ignored. After the frame, persistent offset advances by velocity, and v
 when offset reaches either amplitude boundary. With defaults, the first three frames use row-offset
 pairs `(1,2)`, `(2,1)`, and `(3,2)`; clamping handles the out-of-range third offset.
 
-## Portable verification
+## Verification
 
-`test_shaders.cpp` checks both orientations, inactive/initial/intermediate/terminal states, exact
-packed arithmetic, Fade completion and renderer deselection, both Gray keys versus Fade's single
-key, MotionBlur reset/history reuse/saturation, Ink threshold polarity/modes/history
-alternation/engine hooks, Blind's 16-bit addressing and channel wrapping, and Twist's multi-frame
-bounce/clamping.
-
-The normal suite has 22 passing CTest tests, including the SDL application smoke tests. The
-SDL-independent AddressSanitizer/UndefinedBehaviorSanitizer suite has 16 passing tests. Existing
-real-resource BSP/SPL/menu/SOJ frames remain unchanged.
+Verification: [`test_shaders.cpp`](../../Reversed_Game/tests/test_shaders.cpp); native evidence and dispositions: [P20](../../status/parity/P20.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).

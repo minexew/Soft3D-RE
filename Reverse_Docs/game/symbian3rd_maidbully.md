@@ -1,11 +1,14 @@
 # Symbian3rd Maid and Bully enemy families
 
+**Covers:** Symbian3rd Maid and Bully enemy families.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and portable status
 
 This document covers `Maid`, `Maid2`, `Maid3`, `FatMaid`, `Bully`, `BullyDay3`, and `BullyDay5` from
-the ARM Symbian 3rd binary. Addresses are the corrected Ghidra/native offsets used by the current
-`out.bin` symbols. When indexing the raw file, subtract the memory base `0x8000`; do not add that
-bias to a symbol address.
+the ARM Symbian 3rd binary. Native addressing follows `../conventions.md`.
 
 The portable implementation is `Reversed_Game/src/game/MaidBully.*`. `MyGameUnitMgr::Initialize`
 selects these concrete classes, then the special classes in `SpecialEnemies.*` and the named classes
@@ -263,18 +266,7 @@ pause/navigation below state 15 goes directly to `Creature`.
 
 ## Verification
 
-`test_game_enemy.cpp` compares every common/extra animation and sound slot against the real archive,
-including intentional null entries. Directed cases cover Maid3 speed/death, Bully's two hit windows,
-FatMaid attachment/chase, owner exclusion by bucket and projectile impact, Day3 mode-1 attack
-selection, exact hurt/knockback RNG boundaries, initial/terminal QTE animation, repeated death, Day5
-indexed saw animation, pickup interruption, thrown-saw query retention, and the ordinary encounter
-transitions. Real map frames and shipped episode/daily continuation suites exercise these objects
-through the engine rather than isolated models alone. Six targeted scenarios cover all seven classes
-in native day/map contexts: day2 `ep1002`/`ep1007`, day3 `ep3008`, day4 `ep1031`, and day5
-`ep1053`/`ep3051`. When passive execution has not reached a spawn, the test executes that episode's
-exact command-180 argument record through GameSI, then checks the concrete class after save/reload and
-40 further frames. This is directed branch coverage, not a natural-playthrough claim.
-`test_game_data.cpp` checks the sound-block anchors.
+Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp), [`test_game_data.cpp`](../../Reversed_Game/tests/test_game_data.cpp); native evidence and dispositions: [P13](../../status/parity/P13.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

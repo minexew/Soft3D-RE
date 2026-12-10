@@ -105,6 +105,7 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P16-A19](P16.md#p16-a19)
 - [P16-B39](P16.md#p16-b39)
 - [P16-B44](P16.md#p16-b44)
+- [Raster frame-181 lamp mismatch](../../engine/symbian3rd_raster.md#current-raster-regression-boundaries)
 
 ### Pending source scopes
 

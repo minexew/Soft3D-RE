@@ -1,5 +1,10 @@
 # Symbian 3rd audio and software sound mixing
 
+**Covers:** Symbian 3rd audio and software sound mixing.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and reliability
 
 This document covers `SymbianBin/out.bin` (`out.bin` in Ghidra), whose image base is zero. Function

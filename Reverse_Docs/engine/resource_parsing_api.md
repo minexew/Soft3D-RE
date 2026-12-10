@@ -1,5 +1,10 @@
 # Soft3D resource objects and SAU/SOJ/SAI/STX parsing
 
+**Covers:** Soft3D resource objects and SAU/SOJ/SAI/STX parsing.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Shared `Resource` base
 
 RTTI identifies `Resource` as a direct `s3dBase` base class. Constructor analysis establishes a size
@@ -64,8 +69,7 @@ optional stdio backend. See `symbian3rd_logging.md` and `../analysis/s2dsdk_corr
 | `+0x130` | `int16_t *` | Mono signed-16-bit PCM allocation. |
 
 `LoadSauResource` (`0x00114b30`) allocates `pcmSampleCount * 2` bytes. That is exactly two bytes for
-every sample produced by `DecodeSauAdpcm`; there is no additional decoded-data tail. Earlier notes
-that called `+0x12c` a byte count and inferred a zero-filled tail were incorrect.
+every sample produced by `DecodeSauAdpcm`; there is no additional decoded-data tail.
 
 `GetAudioDataPcmSampleCount` (`0x001145c8`) and `GetAudioDataPcmBuffer` (`0x001145f0`) expose these
 fields. The mixer compares its sample position against the sample count, so its indexing is
@@ -160,11 +164,10 @@ insufficient source data, teardown, and real `aj_zhiwu_a.stx` pixels.
 parser allocates 0x34-byte material records and 0x30-byte surfaces, checks material errors, ignores
 surface parser return values, and frees both arrays when surface count is zero.
 
-Rendering analysis corrected several earlier interpretations: the records called “objects” are
-materials; the trailer is a bounding box; surface words are material index, primitive type, and
-primitive count; and the vertex header is `format`, `strideBytes`, `vertexCount`, `dataByteSize`.
+The material records, bounding-box trailer, surface material/primitive fields, and vertex header
+`format`, `strideBytes`, `vertexCount`, `dataByteSize` have the following current meanings.
 The material texture name is packed into four words using 24 five-bit symbols. See
-`../formats/soft3d_models_animations.md` for the complete corrected layout and vertex flags.
+`../formats/soft3d_models_animations.md` for the complete layout and vertex flags.
 
 ## SAI: `Animation`
 
@@ -175,22 +178,12 @@ records, not transforms. Each keyframe is a time followed by nine sign/magnitude
 three translation words, expanded into a 16.16 fixed-point 4×4 matrix. The optional morph section
 contains time-keyed pairs of 3D vectors. `Animation_SampleTransform` (`0x00115f30`) and
 `Animation_SampleMorph` (`0x001166b4`) establish interpolation and reciprocal-table truncation
-behavior. See `../formats/soft3d_models_animations.md` for the complete corrected layout and timing
+behavior. See `../formats/soft3d_models_animations.md` for the complete layout and timing
 semantics.
 
-## Reconstruction and verification
+## Verification
 
-Portable sources are under `Reversed_Game/src/soft3d/`: `Resource.*`, `AudioData.*`, `Texture.*`,
-`TextureRes.*`, `ObjectRes.*`, and `Animation.*`. Tests in `tests/test_s3dresmanager.cpp` use
-synthetic data to verify field conversions and real archive entries:
-
-- `.\\audio\\7DaysPiano03.sau`
-- `.\\common\\aj_zhiwu_a.stx`
-- `.\\common\\cg_bully_tuomao_a.soj`
-- `.\\common\\cg_bully_cc_aa.sai`
-
-The real SAI asset was essential in confirming the 32-bit track-count slot. All four real resources
-load successfully in the reconstruction.
+Verification: [`test_s3dresmanager.cpp`](../../Reversed_Game/tests/test_s3dresmanager.cpp); native evidence and dispositions: [P05](../../status/parity/P05.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

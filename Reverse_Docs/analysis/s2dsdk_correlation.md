@@ -1,10 +1,14 @@
 # Soft2D SDK and its relationship to Soft3D
 
+**Covers:** Soft2D SDK and its relationship to Soft3D.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and evidence rules
 
 This analysis compares `Other/S2DSDK` with the Symbian 3rd `out.bin` in Ghidra and the existing
-notes in `Reverse_Docs`. The current database reports image base `0x8000`, but its corrected memory
-block resolves documented native offsets directly; do not add another bias. The SDK is an earlier
+notes in `Reverse_Docs`. Native addressing follows `../conventions.md`. The SDK is an earlier
 Dingoo A320 implementation. It is evidence for API concepts, layouts, and algorithms only when the
 ARM binary independently supports the match.
 
@@ -241,8 +245,8 @@ retains the same start/stop/update responsibilities. `VidImpl_GetBackBufferPtr` 
 `S3dVideo_GetBackBufferPtr` (`0x000a702c`) are the direct counterparts of `vidptr`: they return the
 bitmap address, not a screen descriptor.
 
-Soft3D `VidImpl_Update` (`0x000a6cf4`, formerly `VidImpl_CompleteFrame`) and `S3dVideo_Update`
-(`0x000a705c`, formerly `S3dVideo_CompleteFrame`) complete the direct-screen frame after software
+Soft3D `VidImpl_Update` (`0x000a6cf4`) and `S3dVideo_Update`
+(`0x000a705c`) complete the direct-screen frame after software
 rendering. The new names align them with S2D `VID_impl::Update`/`vidupdate`; they do not imply
 identical platform code. `VidImpl_DrawText` and the empty `S3dVideo_SetTextColor` likewise
 correspond to S2D `vidtext` and `vidtextcolor`.
@@ -389,12 +393,11 @@ integer/64-bit support, not a Soft3D fixed-point SDK family.
 - **Binary formats**: MIPS objects help with symbols and logic but cannot establish ARM addresses or
   instruction identity.
 
-## Ghidra changes from this pass
+## Ghidra annotations
 
 Confirmed function names and parameter names were applied for input, `TranslateKey`, `GetPow2`,
 `ConvPow2`, timer functions, video update, audio pause/resume, FadeShader, StringManager, Font, and
-VisString. Previously undefined ARM destructors for FadeShader, StringManager, and Font were
-created. Layout bookmarks record the input, texture, string/font, and FadeShader findings; the
+VisString. ARM destructors for FadeShader, StringManager, and Font are defined. Layout bookmarks record the input, texture, string/font, and FadeShader findings; the
 report deliberately avoids assigning S2D-only types to incompatible Soft3D classes.
 
 These annotations support the existing resource, audio, video, RTTI, and SBN documentation rather

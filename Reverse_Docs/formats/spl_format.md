@@ -1,5 +1,10 @@
 # SPL camera paths
 
+**Covers:** SPL camera paths.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Identification and container
 
 SPL contains a counted sequence of general degree-N Bezier camera-path records.
@@ -220,7 +225,7 @@ deliberately preserves this constructor/setter difference.
 The screen descriptor's aspect ratio and the projection aspect ratio are separate fields. The
 constructor initializes both from width/height, but `Camera_SetProjection` changes only the latter.
 It also ignores its near/far arguments and restores the original defaults `near = 1.0` and `far =
-140.0`; earlier portable code incorrectly honored those arguments. `Camera_SetViewport`
+140.0`;`Camera_SetViewport`
 (`0x000fd41c`) updates the camera's copied bounds and embedded viewport, then forwards the viewport
 to the renderer. Tests cover the separate aspect field, ignored near/far arguments, negative
 viewport origins, and renderer propagation.
@@ -315,7 +320,7 @@ menu-only helper.
 `CameraController_StartPath` initializes the current position and target from the path when `snap ==
 0` (or its separate byte flag is set). The menu passes zero, so it starts at the SPL position before
 the first update rather than smoothing from `(0,0,0)`. The portable controller now follows that
-condition; its earlier inverted test put the camera outside the corridor for the initial frames.
+condition;
 
 The reusable portable `MenuBackdrop` host owns `Bsp`, `CameraPathCollection`,
 `CameraPathController`, and `DummySpot`. `GameEngine::LoadMenuBackdrop` loads style/SPL/map
@@ -324,29 +329,15 @@ builds a `BspRenderState` from the camera, prepares and rasterizes visible faces
 visible map models to the normal queues. No concrete enemy, trigger, episode, or `Scene`
 state-machine implementation is required.
 
-## Portable verification
+## Current SPL regression baselines
 
-`Reversed_Game/src/soft3d/BezierCurve3.*`, `Camera.*`, `CameraSpot.*`, and `MenuBackdrop.*`
-implement the recovered path. `tests/test_spl.cpp` verifies:
+The first menu frame has full 76,800-pixel depth coverage. Raw/presented hashes are
+`0x7b69898b`/`0xb30ab245` for frame 1, `0x87f97eef`/`0xc5fefa35` for frame 2, and
+`0x31944c79`/`0xe424a795` for frame 120. Frames 52 and 86 select 61 and 51 faces and submit three
+models; frame 484 selects 44 faces and submits two.
+## Verification
 
-- all 11 real records, fixed-point knots, binomial coefficients, differences, position/derivative
-  samples, chord lengths, and cumulative times;
-- synthetic linear evaluation and extrapolation, Reset's retained counts/empty storage, empty
-  collections, malformed counts, inconsistent counts, truncation, trailing data, and deep-copy
-  ownership;
-- exact default projection values, look-at translation, all `DummySpot` accessors, 136-unit time
-  steps, smoothing, endpoint clamping and wrapping, completion, and the original start-position
-  polarity with a nonzero path origin;
-- 484 complete real-menu frames through `GameEngine` and dummy video, including camera movement,
-  exact visible BSP face counts, raw and presented pixel hashes, the reported 3–5 second cabinet
-  interval, and two submitted models after wrapping into the second round.
-
-The first menu frame has full 76,800-pixel depth coverage with the native half-pixel BSP projection.
-Exact raw/presented hashes are `0x7b69898b`/`0xb30ab245` for that frame,
-`0x87f97eef`/`0xc5fefa35` for the second, and `0x31944c79`/`0xe424a795` for frame 120. Frames 52 and
-86 select 61 and 51 faces respectively and each submits three models; frame 484 selects 44 faces and
-submits two models. Native differential checks also parse the complete real `1000.spl`, rebuild every
-curve and timing array, and compare 60 curve objects plus 40 editable collections.
+Verification: [`test_spl.cpp`](../../Reversed_Game/tests/test_spl.cpp); native evidence and dispositions: [P04](../../status/parity/P04.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

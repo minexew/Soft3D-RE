@@ -1,5 +1,10 @@
 # S3DSTY lightmap styles
 
+**Covers:** S3DSTY lightmap styles.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Identification
 
 S3DSTY is the BSP lightmap-style animation table, not a general engine style sheet.
@@ -77,9 +82,6 @@ records have sequences. Examples:
 
 Observed frame values include 0 through 8. The loader accepts up to 16.
 
-## Reconstruction status
+## Verification
 
-The container, runtime ownership, update cadence, and lightmap consumer are implemented.
-`Reversed_Game/tests/test_bsprender.cpp` validates the real records, disabled styles, a complete
-20-frame cycle, lightmap output, and a real menu frame through dummy video. The full CTest suite and
-sanitizer verification pass.
+Verification: [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P20](../../status/parity/P20.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).

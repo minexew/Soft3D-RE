@@ -1,8 +1,12 @@
 # Symbian `s3dFilePak` and SPK archive API
 
+**Covers:** Symbian `s3dFilePak` and SPK archive API.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 This document describes the FilePak implementation in `SymbianBin/out.bin` and the 64-byte-path SPK
-variant used by `SymbianBin/res.spk`. Addresses refer to the existing Ghidra program with image base
-0; they have not been rebased using the E32Image header suggestion.
+variant used by `SymbianBin/res.spk`. Native addressing follows `../conventions.md`.
 
 The class RTTI name is `s3dFilePak` (`0x0014662c`). Its primary vtable address point is at
 `0x00146620`. The class layout, method names, prototypes, and helper identities described below have
@@ -89,8 +93,7 @@ English configuration.
 ## Class layout
 
 `s3dFilePak` inherits directly from `s3dBase`. It also owns an `s3dIO` file member at `+0x08` and an
-`s3dLog` member at `+0x34`; these are members, not additional RTTI bases. The unknown word formerly
-recorded at `+0x10` is the `s3dIO` platform-file pointer.
+`s3dLog` member at `+0x34`; these are members, not additional RTTI bases. The word at `+0x10` is the `s3dIO` platform-file pointer.
 
 | Offset | Size | Type/name | Meaning |
 |---:|---:|---|---|
@@ -310,28 +313,14 @@ S3dFilePak_Close
 The normal game resource path uses streaming mode. Memory-resident support is present in the class,
 but no caller passing a nonzero `loadIntoMemory` value has been identified in this binary.
 
-## C++ reconstruction and verification
+## Portable implementation
 
-The reconstructed classes live in `Reversed_Game/src/soft3d/`: `s3dBase.*`, `s3dIO.*`, `s3dLog.*`,
-and `s3dFilePak.*`. The shared host file counterpart is in `Reversed_Game/src/platform/File.*`; it
-accepts the original UTF-16-style path/mode arguments. Linux converts them bytewise and maps
-backslashes to POSIX separators, while Windows uses wide stdio directly.
+The reconstruction lives in `s3dBase.*`, `s3dIO.*`, `s3dLog.*`, `s3dFilePak.*`, and shared
+`Reversed_Game/src/platform/File.*`. Linux maps wide paths/modes and backslashes to host stdio/POSIX
+conventions; Windows uses wide stdio directly. Build/test commands are in the root `README.md`.
+## Verification
 
-`Reversed_Game/tests/test_s3dfilepak.cpp` covers construction, open failures, selection,
-case-sensitive lookup, seeking/clamping, telling, reading, closing/reopening, both storage modes,
-selected layout constants/synthetic archive sizes, and the intentional boundary overread. The
-default build also reads the real 3,322-entry `Reversed_Game/src/resources/res.spk` in both modes.
-Build and run with:
-
-```sh
-cmake -S Reversed_Game -B Reversed_Game/build
-cmake --build Reversed_Game/build --parallel
-ctest --test-dir Reversed_Game/build --output-on-failure
-```
-
-The reconstructed archive is also the SAU resource source in the audio path documented by
-`../engine/symbian3rd_audio.md`; `../engine/symbian3rd_video.md` covers the corresponding
-software-rendering and presentation paths.
+Verification: [`test_s3dfilepak.cpp`](../../Reversed_Game/tests/test_s3dfilepak.cpp); native evidence and dispositions: [P05](../../status/parity/P05.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

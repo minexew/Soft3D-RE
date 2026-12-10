@@ -1,5 +1,10 @@
 # 7 Days game-object recovery inventory
 
+**Covers:** 7 Days game-object recovery inventory.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
 This inventory covers game-owned objects and non-RTTI helpers that are not reusable Soft3D APIs. It
@@ -21,7 +26,7 @@ No missing game API or unresolved gameplay field remains in this inventory.
 | **E** | Existing game-focused and real engine-frame coverage. |
 | **X** | Explicit exclusion; no consumer-style implementation is warranted. |
 
-## Native ownership and naming corrections
+## Native ownership and naming
 
 These entries record current native meanings and prevent earlier field-name assumptions from being
 reused.

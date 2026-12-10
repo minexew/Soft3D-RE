@@ -1,5 +1,10 @@
 # Soft3D matrix, projection, ray, plane, and point-cloud APIs
 
+**Covers:** Soft3D matrix, projection, ray, plane, and point-cloud APIs.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and native types
 
 This document records the useful matrix/geometry surface cross-referenced by
@@ -97,7 +102,7 @@ The sign variants are observably different and remain separate portable APIs:
 | `0x00122674` | `PerspectiveTanMatrix` | Reciprocal tangent half-angle, aspect division, `m[11]=-1`, `far/(near-far)`, translation `near*depth`. |
 | `0x00122930` | `PerspectiveMatrix` | `2*near/width`, `2*near/height`, `far/(far-near)`, `m[11]=1`, translation `-near*depth`. |
 | `0x00122bf0` | `PerspectiveMatrixNegativeDepth` | Distinct negative depth/w convention; not a compiled duplicate. |
-| `0x00122ea4` | `FrustumMatrix` | Perspective left/right/bottom/top/near/far construction. This body was formerly misnamed `SetViewport`. |
+| `0x00122ea4` | `FrustumMatrix` | Perspective left/right/bottom/top/near/far construction. |
 | `0x00123208` | `FrustumMatrixNegativeDepth` | Distinct denominator and depth/w signs. |
 | `0x00123564` | `ViewportMatrix` | Actual viewport mapping. Integer half-width/height truncate before fixed conversion; `m[10]=far-near` is not rescaled. |
 
@@ -180,19 +185,7 @@ only newly exposed unused APIs; reachable gameplay call sites were not rerouted.
 
 ## Verification
 
-`test_math.cpp` checks exact determinant/inverse entries, singular behavior, identity and
-composition order, full and alias-dependent 3x3 transposes, unit/general quaternion matrices, both
-look-at conventions and the signed fallback, every rotation/factory family, all projection/sign
-variants, zero spans, odd viewport dimensions, reflection/projection construction, contiguous-row
-inverse transforms, Project's initial zero W, deliberate non-round-tripping affine examples, and a
-directed perspective projection.
-
-`test_geometry.cpp` checks direct/reversed bounds storage, exact invalid sentinels,
-inclusive/touching comparisons, center rounding and segment hits, plane/ray thresholds and optional
-outputs, behind/parallel rays, the nested-root and slide quirks, each frustum plane and boundary,
-every dominant plane-quad axis, deep/reversed ownership, allocation reuse,
-winding/area/bounds/center, empty/degenerate clouds, repeated optimization, all classifications,
-exact clip order and inside/outside/on-plane results, and every validation result 0 through 6.
+Verification: [`test_math.cpp`](../../Reversed_Game/tests/test_math.cpp), [`test_geometry.cpp`](../../Reversed_Game/tests/test_geometry.cpp); native evidence and dispositions: [P04](../../status/parity/P04.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 
@@ -253,7 +246,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p04-v10"></a>**P04-V10** | W==1 leaves all output untouched; otherwise reciprocal/xyz/W=1. Robust range uses XYZ but scales W too. Lerp has no quaternion sign correction; matrix transform covers all four rows. |
 | <a id="p04-v11"></a>**P04-V11** | Identity (0,0,0,1), XYZ-only conjugation, normalized-conjugate inverse (not squared-norm inverse), and unnormalized-axis half-angle construction. |
 | <a id="p04-v12"></a>**P04-V12** | Signed trace/diagonal branches and three >=0x28f root guards; native Euler products; negative-dot second-quaternion negation without normalize; axis fallback and doubled angle; doubled-product matrix entries. |
-| <a id="p04-m01"></a>**P04-M01** | Multiply accumulates signed 64-bit products once per output. Native determinant bodies are 2x2/nine-scalar-3x3/full-4x4 respectively, despite previous shifted names. |
+| <a id="p04-m01"></a>**P04-M01** | Multiply accumulates signed 64-bit products once per output. Native determinant bodies are 2x2/nine-scalar-3x3/full-4x4 respectively. |
 | <a id="p04-m02"></a>**P04-M02** | Full transpose covers all 16. 3x3 separate output preserves entries 3/7/11/12/13/14/15; in-place swaps (1,4),(2,8),(6,9) and additionally (7,13). |
 | <a id="p04-m03"></a>**P04-M03** | Not multiplies. Squared-norm diagonals, opposite skew signs, m15=norm². Mutation updates columns 0–2 across four rows, leaves m12–14 unchanged, and scales m15. |
 | <a id="p04-m04"></a>**P04-M04** | Full cofactor/inverse determinant order and separate 3x3 threshold/copy behavior match. |

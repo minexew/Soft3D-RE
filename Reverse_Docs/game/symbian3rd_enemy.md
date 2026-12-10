@@ -1,5 +1,10 @@
 # Symbian3rd common enemy AI, pools, and script commands
 
+**Covers:** Symbian3rd common enemy AI, pools, and script commands.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and portable status
 
 This document covers the common `Enemy` implementation shared by the ordinary enemy classes, the
@@ -239,8 +244,7 @@ native order. Weapon preparation lives in `PrepareDayEnemies`, including the unl
 selection and day-5 additional weapon; the scene no longer duplicates those calls.
 
 Ghost deliberately receives an empty model-name string on days 3 and 7. Its slot-34 body loads
-common sound indices 45–49 and a separate index-50 proximity sound at `Ghost+0x83c`; the older
-identification of that extra resource as index 49 was wrong. Kate's slot 34 loads sound index 109
+common sound indices 45–49 and a separate index-50 proximity sound at `Ghost+0x83c` Kate's slot 34 loads sound index 109
 into slots 1 and 2. The reviewed common animation/sound tables match native 0x80-byte table strides.
 All Maid/Bully and remaining variant resources use their native assignments, including the
 Victor/Day3 sound-block order.
@@ -315,7 +319,7 @@ native null-dereference bugs are called out where relevant.
 StayBox commands 205–207 remain documented with the other map-unit commands in
 `symbian3rd_mapunits.md`.
 
-## Persistence corrections
+## Persistence
 
 `Enemy_SaveState` first writes the inherited `VisUnit` record, then exactly four big-endian 32-bit
 words:
@@ -381,15 +385,7 @@ invalid memory.
 
 ## Verification
 
-`Reversed_Game/tests/test_game_enemy.cpp` covers common behavior and every concrete family,
-including every common config field, common virtual behavior and state transitions, perception,
-attack/damage/death, statistics, waypoints, pause/stop, exact save/second-save bytes, pool
-exhaustion/reuse, all commands above, real `einfo2` spawning and snapshotting, StayBox return state,
-all 18 concrete enemy classes including Boss, real SST encounters, and real map combat.
-`test_bsprender.cpp` adds directed blood-splat pixels for palette/blend arithmetic, transparency,
-flips, clipping, the axis-plane quirk, and an asymmetric crossing where native reciprocal arithmetic
-produces Y=0 while exact division would produce Y=1. The map-unit weapon tests prepare a real sword
-and use its computed hit bounds rather than relying on the former invalid zero-initialized box.
+Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P12](../../status/parity/P12.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

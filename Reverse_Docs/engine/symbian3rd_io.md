@@ -1,5 +1,10 @@
 # Soft3D IO and wide formatting on Symbian 3rd
 
+**Covers:** Soft3D IO and wide formatting on Symbian 3rd.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
 `s3dIO` is the engine-level file wrapper around a separately allocated platform file object. This
@@ -212,17 +217,7 @@ output while keeping them available for identifying logging call sites in later 
 
 ## Verification
 
-`Reversed_Game/tests/test_s3dio.cpp` is separate from the FilePak and logger tests. It covers:
-
-- raw writes and reads;
-- element reads, seek, and tell;
-- reopening;
-- `Printf` and `VPrintf`, including empty-output status;
-- every recovered conversion family;
-- prefixes, padding, truncation, precision, uppercase hexadecimal, and zero-value behavior.
-
-The complete suite passes in both the default null-logging and `SOFT3D_LOG_BACKEND=STDIO`
-configurations.
+Verification: [`test_s3dio.cpp`](../../Reversed_Game/tests/test_s3dio.cpp); native evidence and dispositions: [P05](../../status/parity/P05.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

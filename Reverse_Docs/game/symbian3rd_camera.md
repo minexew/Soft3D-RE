@@ -1,5 +1,10 @@
 # Symbian 3rd game camera and scene presentation
 
+**Covers:** Symbian 3rd game camera and scene presentation.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and evidence
 
 This document records the game-specific camera controller and the scene consumers recovered from the
@@ -212,8 +217,7 @@ initializes `previousPosition`/`previousTarget`, and rotation uses their previou
 than the newly overwritten current target. This preserves a nonzero view vector as the bound player
 moves. The correction restores hidden-view rotation, continuous world updates and vent movement, and
 leaves Ken with nonzero model bounds immediately after wardrobe exit. Real map-1004 and map-5001
-regressions cover those outcomes. It is not classified as an ARM match; the earlier collapse-retention
-guidance and movement-recovery-only test are superseded.
+regressions cover those outcomes. It is not classified as an ARM match.
 
 ## Map camera and light triggers
 
@@ -295,8 +299,7 @@ hide the player. `Scene_LoadNextLevel` clears triggers and unfreezes before queu
 state.
 
 Day titles load `riqi_<day>` and `<day>nd` from the active UI directory. On day 7 with event flag
-699 clear, ARM appends `_a` to the formatted name, selecting **`7nd_a`** instead of `7nd`. These are
-the two shipped ending-specific textures; replacing the whole name with `_a` was incorrect. The
+699 clear, ARM appends `_a` to the formatted name, selecting **`7nd_a`** instead of `7nd`. These are the two shipped ending-specific textures. The
 portable dummy-presented hashes for these two frames are `0x84f3b875` and `0x506a0bad` respectively.
 
 ## Environment audio and listener selection
@@ -362,25 +365,20 @@ when missing. `GameSI_SetFog` (`0x00066fc8`) disables fog for nonpositive range;
 RGB565, sets start/end, and enables fog. The real `day1/ep0` proceeds beyond ID 121 and reaches the
 later command **221** (`0x0006c08c`).
 
-## Portable integration and verification
+## Portable integration and safety
 
-The reusable menu `CameraPathController` remains unchanged. The game controller and triggers are
-separate game classes. `SceneCameraSpot` delegates position and orientation to the concrete Player
-while preserving the writable axes needed by native camera updates. Map triggers are destroyed
-through `ClearBucket(..., true)` before `ResetBuckets`, preventing leaks and stale back-pointers;
-the controller also clears its raw trigger list on unload as an explicit lifetime-safety boundary.
+The reusable menu `CameraPathController` is separate from game controller/trigger classes.
+`SceneCameraSpot` delegates to the concrete Player while preserving writable native-update axes. Map
+triggers are destroyed through `ClearBucket(..., true)` before `ResetBuckets`; the controller clears its
+raw trigger list on unload as a lifetime-safety boundary.
 
 Native `Scene_LoadMenuBackdrop` (`0x0002c268`) reuses the persistent game controller, sets path speed
-`0x1e0000` and loop=1, then starts mode 5. Portable `MenuBackdrop` uses the reusable path controller;
-its normal path arithmetic and restart timing match. Arbitrary prior native orbit/right/up state is
-UNVERIFIED until a native trace mutates it before repeated menu returns. This is not a claim that the
-two controller state layouts are interchangeable.
+`0x1e0000` and loop=1, then starts mode 5. Portable `MenuBackdrop` uses the reusable path controller.
+Arbitrary prior native orbit/right/up state remains [P08-B16 UNVERIFIED](../status/parity/P08.md#p08-b16);
+the controller state layouts are not interchangeable.
+## Verification
 
-`tests/test_game_camera.cpp` covers every mode, shared bind/snap/lock state, input cancellation,
-binding/freeze, timed and projected SPL playback, completion/wrapping, deterministic shake, and
-nested restoration. `tests/test_game_scene.cpp` adds real map and episode loading, direct-map/player
-state resets, negative/special/standard door frames, the fog-dependent timer-31 branch, repeated
-menu teardown/restart, ending-title hashes, and game-over restart.
+Verification: [`test_game_camera.cpp`](../../Reversed_Game/tests/test_game_camera.cpp), [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp); native evidence and dispositions: [P08](../../status/parity/P08.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

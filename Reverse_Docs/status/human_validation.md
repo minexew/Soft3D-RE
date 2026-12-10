@@ -1,5 +1,10 @@
 # Human gameplay and walkthrough-validation ledger
 
+**Covers:** Human gameplay and walkthrough-validation ledger.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Purpose and evidence rules
 
 This is the human-validation companion to `parity/INDEX.md`. It supports blocker

@@ -1,10 +1,13 @@
 # Symbian `ResManager` and resource-cache API
 
+**Covers:** Symbian `ResManager` and resource-cache API.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
-This document covers `SymbianBin/out.bin` (`out.bin` in Ghidra). The current database reports image
-base `0x8000`, but its corrected memory block resolves documented native offsets directly; do not
-add another bias. RTTI names the class `ResManager`; the portable reconstruction calls it
+This document covers `SymbianBin/out.bin` (`out.bin` in Ghidra). Native addressing follows `../conventions.md`. RTTI names the class `ResManager`; the portable reconstruction calls it
 `s3dResManager` to match the neighboring Soft3D classes. The recovered types, function names, and
 signatures are applied in Ghidra.
 

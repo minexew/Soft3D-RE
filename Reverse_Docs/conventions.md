@@ -25,7 +25,8 @@ Existing exact hashes may change only after the native evidence is explained.
 
 Addresses in the Symbian 3rd analysis are corrected `out.bin` offsets. The program reports image base
 `0x8000`, but its corrected memory block and symbols resolve at native offsets. Do not add another
-`0x8000` bias or rebase those offsets. Recheck symbol resolution when using a different import.
+`0x8000` bias or rebase those offsets. When indexing the raw file corresponding to a rebased symbol,
+subtract the memory base `0x8000`. Recheck symbol resolution when using a different import.
 
 ## Dispositions
 

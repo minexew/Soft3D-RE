@@ -1,10 +1,14 @@
 # Soft3D SOJ models and SAI animations
 
+**Covers:** Soft3D SOJ models and SAI animations.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
 This document describes the Symbian 3rd `out.bin` implementation and the matching portable code in
-`Reversed_Game/src/soft3d/`. It records corrections established by following `Object`, `Renderer`,
-and `Animation_SampleTransform`, not just the resource loaders. Integer coordinates and transforms
+`Reversed_Game/src/soft3d/`. It covers `Object`, `Renderer`, and `Animation_SampleTransform`, not just resource loaders. Integer coordinates and transforms
 are signed 16.16 fixed point unless stated otherwise.
 
 ## SOJ top-level layout
@@ -30,7 +34,7 @@ bounds at `+0x144`. If surface count is zero, the parser frees both arrays but r
 checks material parse errors and ignores surface parse return values. Serialized blocks advance by
 `byteSize & ~3`; this is not conventional round-up alignment.
 
-## Materials (formerly “objects”)
+## Materials
 
 A material record is 52 bytes serialized and 0x34 bytes internally. It describes render state, not a
 scene node.
@@ -49,9 +53,8 @@ scene node.
 | `+0x28` | `+0x2c` | Fixed-point V scroll velocity. |
 | `+0x2c`, `+0x30` | `+0x30` | Texture-coordinate generation mode: first nonzero → 3; otherwise second nonzero → 4; both zero → 0. |
 
-The coordinate-mode field was incorrectly called `primitiveType` in the earlier reconstruction.
-Topology belongs to the surface, not the material. The old `textureIndex` name was also incorrect:
-the field selects copy and three fixed RGB blend levels. Only level zero writes depth by default.
+Topology belongs to the surface, not the material. The coordinate field selects texture-coordinate
+mode; the blend field selects copy and three fixed RGB blend levels. Only level zero writes depth by default.
 The two scroll velocities and lighting fields are consumed by `ObjectMaterial_Update` and the
 renderer; see `../engine/symbian3rd_raster.md` for the exact formulas.
 
@@ -88,7 +91,7 @@ The derived index count is `primitiveCount * 3` for lists and `primitiveCount + 
 Strip rendering alternates winding on odd triangles. Fan rendering keeps the first index and
 advances the other two.
 
-### Vertex header correction
+### Vertex header
 
 The four vertex-header words are:
 
@@ -101,8 +104,7 @@ u8 vertexData[dataByteSize]
 ```
 
 The original parser internally changes `strideBytes` to `strideBytes / 4`, then multiplies it by
-four when addressing a vertex. This does not change the serialized meaning. Earlier notes and C++
-incorrectly called `vertexCount` the byte size and ignored `dataByteSize`.
+four when addressing a vertex. This does not change the serialized meaning.
 
 A real `cg_bully_tuomao_a.soj` surface confirms this directly: stride 36, vertex count 379, and data
 size 13644 = 36 × 379.
@@ -225,7 +227,7 @@ consumed.
 time-keyed morph records using the same reciprocal-table rule and final-to-first interval
 convention.
 
-## Portable reconstruction status
+## Portable reconstruction
 
 `ObjectRes.*` and `Animation.*` use the corrected names and layouts. `Object.*` implements material
 loading, animation timing, matrix-palette construction, indexed surface submission, and SBP
@@ -333,8 +335,8 @@ injection for tests and map loading. Per-object material state retains descripto
 default; narrow setters allow native consumers such as Lord to override descriptor scroll and
 runtime offsets without changing the shared resource parser. Matrix-palette composition uses the
 original ARM call order and the renderer's combined view-projection matrix; queue-depth sorting
-still uses view only. The portable `Multiply` correction is described in
-`../engine/symbian3rd_effects.md`; with the corrected operand order, an identity model and a
+still uses view only. The native `Multiply` operand order is described in
+`../engine/symbian3rd_effects.md`; with that order, an identity model and a
 `0xffff` sampled transform preserve view translation `0x40000` rather than incorrectly scaling it to
 `0x3fffc`. Palette transformation uses the fourth matrix row for camera depth, and matrix/vector dot
 products retain ARM's signed 64-bit accumulation with one final shift.

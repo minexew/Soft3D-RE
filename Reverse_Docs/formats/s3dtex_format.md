@@ -1,5 +1,10 @@
 # S3DTEX images and their relationship to STX
 
+**Covers:** S3DTEX images and their relationship to STX.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Status and evidence
 
 S3DTEX is the older S2D image container used by the vendored sample game. The format and loader
@@ -27,10 +32,7 @@ struct S3dTexHeader {
 };                              // 16 bytes, little-endian
 ```
 
-The previous `<HBBIII` interpretation happened to produce the right dimensions, but misnamed the
-fields. In particular, the old `unknown04` byte is the high byte of `format`, not a palette count or
-an independent unknown. The sample values `03 40` and `00 80` are the little-endian words `0x4003`
-and `0x8000`.
+Sample values `03 40` and `00 80` are the little-endian format words `0x4003` and `0x8000`.
 
 The format constants in `s2dcore_common.h` are:
 

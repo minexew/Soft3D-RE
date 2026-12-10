@@ -1,5 +1,10 @@
 # 7 Days game-data tables and fixed resource names
 
+**Covers:** 7 Days game-data tables and fixed resource names.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and authority
 
 This document covers the Symbian 3rd `itemdata.sdt`, `gameitem1.sdt`–`gameitem7.sdt`, and
@@ -210,7 +215,7 @@ requires valid `gameitem` on every day, and reports malformed/required-missing f
 `GameEngine + 0xa8`, with 0x80-byte strides. It includes player/enemy animation names and deliberate
 duplicate and empty entries. Entries 238–259 are the 22 door/cinematic names.
 
-`InitializeSoundResourceNames` (`0x00088594`, formerly `InitializeUiResourceNames`) fills **142
+`InitializeSoundResourceNames` (`0x00088594`) fills **142
 named sound slots** beginning at `GameEngine + 0x8328`. The indexed table passed to
 `AudioManager_SetSoundNameTable` instead starts at `GameEngine + 0x82a8`, exactly one 0x80-byte slot
 earlier. Slot 0 is therefore reserved and empty; indices 1–8 are `ui_select`, `ui_selectitem`,
@@ -235,25 +240,16 @@ point, and the close index plays at timer 31. Camera speed is `distance/8` befor
 `distance/20` afterward. Exact model positioning, fades, and frame tests are in
 `symbian3rd_camera.md`.
 
-## Portable validation and integration
+## Portable integration and safety
 
-The portable parsers preserve valid-file order, fixed-point words, duplicate groups, inactive
-zero-item records, and runtime initial states. They additionally reject truncation, trailing data,
-negative/overflowing counts, invalid item/text/map/sound IDs, more than 64 `einfo` groups, and more
-than 32 spawns in one group. Parsing is transactional: malformed input does not partially replace
-existing content. These are malformed-input safety checks, not changes to shipped-data behavior.
+Parsers preserve valid-file order, fixed-point words, duplicate groups, inactive zero-item records, and
+runtime initial states. They reject truncation, trailing data, invalid IDs, and excessive counts
+transactionally without partially replacing existing content. These are malformed-input safety checks.
 
-`MyGameUnitMgr::Initialize` loads item data and binds the full sound table. After
-`GameEngine::Init`, the application creates `Scene`, which owns and initializes the manager.
-`Scene::StartNewGame` selects day 1 through `Scene_LoadDay` and `MyGameUnitMgr::LoadDayContent`;
-later-day scene commands use the same owner. `GameUIDlg` and `AboutDlg` continue to consume
-`GameContent` and `GameConfiguration`, so item descriptions, model names, document/photo text, and
-unlock arrays meet on the existing application path without duplicate persistent unlock ownership.
-The smaller `GameEngine::InitializeUiSoundNames` fallback also includes reserved slot 0, keeping
-core-only hosts consistent. `tests/test_game_scene.cpp` covers repeated day loading through this
-concrete owner.
+`MyGameUnitMgr::Initialize` loads item data and binds the sound table. `Scene` owns the manager;
+`Scene::StartNewGame` selects day 1 through `Scene_LoadDay` and `MyGameUnitMgr::LoadDayContent`.
+`GameUIDlg` and `AboutDlg` consume `GameContent` and `GameConfiguration` without duplicate persistent
+unlock ownership. The core-only `GameEngine::InitializeUiSoundNames` fallback includes reserved slot 0.
+## Verification
 
-`tests/test_game_data.cpp` verifies the reserved index, shifted UI/door/high-index mappings, and
-actual PCM output: playback through index 1 is compared sample-for-sample with playback through the
-named `ui_select` resource. It also checks that the core-only fallback rejects index 0 and accepts
-index 1.
+Verification: [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp), [`test_game_data.cpp`](../../Reversed_Game/tests/test_game_data.cpp); native evidence and dispositions: [P17](../../status/parity/P17.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).

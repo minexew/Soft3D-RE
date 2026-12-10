@@ -1,10 +1,13 @@
 # Symbian 3rd video and software rendering
 
+**Covers:** Symbian 3rd video and software rendering.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and reliability
 
-This document covers `SymbianBin/out.bin` (`out.bin` in Ghidra). The current database reports image
-base `0x8000`, but its corrected memory block resolves the native-offset addresses below directly;
-do not add another bias. Names listed as recovered have been applied to the program. Platform
+This document covers `SymbianBin/out.bin` (`out.bin` in Ghidra). Native addressing follows `../conventions.md`. Names listed as recovered have been applied to the program. Platform
 behavior is established from local control flow, RTTI, the corrected E32 import names, and the S60
 3rd FP2 headers in `SDK/devices/`. The `CDirectScreenAccess` and `CDirectScreenBitmap` calls in this
 path now match those SDK declarations.
@@ -98,7 +101,7 @@ replaces Dingoo LCD presentation rather than sharing its platform code; see
 `../analysis/s2dsdk_correlation.md`.
 
 The start/resume path passes the returned pixel address to `Renderer_SetBackBufferPtr`
-(`0x000f36bc`), formerly misnamed `Renderer_SetScreenDescriptor`, which writes it to the embedded
+(`0x000f36bc`), which writes it to the embedded
 raster object. It also passes the renderer's current texture to `ScreenBlitter_SetTexture`
 (`0x000f367c`), which caches both the texture and its pixel pointer.
 
@@ -173,8 +176,7 @@ fixed-point, CPU triangle rasterizer; no GPU command submission appears in this 
 geometry; no depth reciprocal appears in that calculation. `Raster_SetupEdge` (`0x000ce170`) and
 `Raster_EmitScanline` (`0x000ce27c`) maintain the scanline state.
 
-The indexed-texture inner loop `Raster_InnerLoop05_TextureCopy` (`0x000b60c8`, formerly
-`Raster_InnerLoopIndexedTexture`) addresses source pixels as:
+The indexed-texture inner loop `Raster_InnerLoop05_TextureCopy` (`0x000b60c8`) addresses source pixels as:
 
 ```text
 maxU = (textureWidth - 1) << 16
@@ -190,7 +192,7 @@ conversion belongs in `sojconv.py`, not in the engine rasterizer.
 
 ### ScreenBlitter modes and clipping
 
-`ScreenBlitter_BlitUnscaled` (`0x000d49c8`, formerly `BlitTexture`) and `ScreenBlitter_BlitScaled`
+`ScreenBlitter_BlitUnscaled` (`0x000d49c8`) and `ScreenBlitter_BlitScaled`
 (`0x000d4cb0`) dispatch through `ScreenBlitter_SelectMode` (`0x000d53c0`). The 26-entry table
 contains six modes in unscaled and scaled forms, each with opaque and color-key variants, followed
 by unscaled and scaled secondary-alpha loops. The modes are copy, saturating add, saturating
@@ -205,7 +207,7 @@ textures provide 0–32 alpha values. The scaled secondary loop preserves the or
 comparing the fixed-x offset rather than the sampled palette index with the transparent color.
 `ScreenBlitter_Clear` writes from the last pixel through index 1, leaving pixel 0 unchanged.
 
-`BasicShader_Render` (`0x000aec98`, formerly `ConvertRgb565To32Bit`) expands packed pixels with:
+`BasicShader_Render` (`0x000aec98`) expands packed pixels with:
 
 ```c
 rgba = ((pixel & 0xf800) << 8) |
@@ -287,7 +289,7 @@ coordinate video and audio. Start and resume also rebind the current renderer te
 `ScreenBlitter`; start clears input. The embedded `s3dExit` and `s3dMemInfo` objects have no
 operational role. `StartGameEngineTimer` (`0x000f2c8c`) receives target FPS `0x11` during game
 initialization and computes `1000000 / 17 = 58823` microseconds. The disassembly's numerator is
-`0xf6240`, not the mislabeled imported function shown by the decompiler. `Engine_DrawFPS` formats
+`0xf6240`. `Engine_DrawFPS` formats
 the stale real-FPS field at engine offset `+0x18` and draws at `(width - 20, 10)`, but has no caller
 in this build and the field is not initialized or updated. `GameEngine_DrawFPS` is empty; see
 `symbian3rd_debug.md`.

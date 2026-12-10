@@ -1,5 +1,10 @@
 # 7 Days: Salvation — Symbian entry-point analysis
 
+**Covers:** 7 Days: Salvation — Symbian entry-point analysis.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Binary layout
 
 `out.bin` is the decompressed code section of the Symbian 9.3 E32Image. The import settings reported

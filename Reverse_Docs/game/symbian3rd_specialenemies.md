@@ -1,5 +1,10 @@
 # Symbian3rd Worm, Ghost, Lamper, and Weed
 
+**Covers:** Symbian3rd Worm, Ghost, Lamper, and Weed.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and portable status
 
 This document covers the four special enemy classes from the ARM Symbian 3rd binary. The loaded
@@ -170,24 +175,7 @@ relative offsets 0 and 4; the remaining 108 bytes stay opaque. Its placement mak
 
 ## Verification
 
-`test_game_enemy.cpp` covers these classes: concrete types/resources, Worm colour boundaries and
-jump/death, Ghost effects/immunity/attack, Lamper perception/point hit/one-hit death, Weed
-perception/custom damage, real content, and engine-frame encounters. Tests check every colour
-threshold, exact three-draw RNG states, minimum/maximum reachable speed and scale remainders, landing
-and damage, proximity voice/shader transitions, collision toggling, and blood-life clearing. Separate
-regressions preserve ground-trace state across common and Lamper spawn while clearing movement-trace
-collision, exercise zero-extended high-bit attack windows, and verify Weed's exact remainder 500/501
-boundary and absence of a fatal-hit RNG draw.
-
-The archived `common/einfo3.sdt` bytes contain two type-4 records at map 1008 (group offset `0x04`,
-record offsets `0x0c` and `0x2c`) and one type-5 record at map 2001 (group offset `0x9c`, record offset
-`0xa4`). Real-content tests load those native maps, verify the enemy counts, and advance subsequent
-frames. They also execute every day-3 `einfo` group through scene updates. The shipped `day5/ep1053`
-type-10 `AddEnemy` command objects run through production `GameSI` on native map 1053, creating worms
-2, 3, and 5. The shipped `day3/ep1020` Ghost command runs through the same dispatcher on native map
-1020. All four classes additionally run and attack through the real map-2008 engine frame loop. These
-directed tests execute actual SST host commands or archived spawn records rather than synthesized
-replacements. Integration coverage also runs every shipped episode in its own clean scene.
+Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp); native evidence and dispositions: [P14](../../status/parity/P14.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 
@@ -208,7 +196,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p14-g05"></a>**P14-G05** | Increment 16-bit time, virtual common hit test without ReceivePlayerAttack, and at exactly 20 reset time/start interval/enter idle without selecting idle animation. |
 | <a id="p14-g06"></a>**P14-G06** | Stop proximity handle if not -1 then direct common VisUnit stop. Pause rising edge stops proximity before common Enemy navigation; other edges do not. |
 | <a id="p14-l01"></a>**P14-L01** | Type 4/unit type 14, one HP, ATK 15, nonpositional audio and common configuration match. IDs 110–115 and 52–56 match native strides; destructors add nothing. |
-| <a id="p14-l02"></a>**P14-L02** | Custom spawn resets listed core state without common spawn. Final `str [this,#0xf0]` clears **movementTrace.startSolid**, not groundTrace `+0x128`; ground trace remains unchanged. Portable previously cleared the wrong member. |
+| <a id="p14-l02"></a>**P14-L02** | Custom spawn resets listed core state without common spawn. Final `str [this,#0xf0]` clears **movementTrace.startSolid**, not groundTrace `+0x128`; ground trace remains unchanged.  |
 | <a id="p14-l03"></a>**P14-L03** | Perception recomputes alive/not-hidden-or-FPS/strict distance<range and clears on every rejection. Idle orders perception, ReceivePlayerAttack, positive SelectAttack then BeginAttack. Begin is common entry without facing, slot 3 nonlooping and sound 3. |
 | <a id="p14-l04"></a>**P14-L04** | State time uses `ldrsh`, but both inclusive window limits use `ldrh` zero extension. Portable sign extension diverged for high-bit limits. Point is position plus half local Y height; latch/damage once. Temporary+`0xc` receives hitDistance at `0x90c68`, but downstream QueryPoint reads only XYZ. |
 | <a id="p14-l05"></a>**P14-L05** | Collision enabled only around damage query then always disabled. Any nonzero damage wraps health subtraction and calls Die unconditionally, even with positive remaining health; no common eight-frame cooldown. Damage forwards common then clears blood life `+0x758`. |

@@ -1,5 +1,10 @@
 # Symbian3rd Victor, Sam, Prisoner, Kate, DarkKen, Lord, and Boss
 
+**Covers:** Symbian3rd Victor, Sam, Prisoner, Kate, DarkKen, Lord, and Boss.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and portable status
 
 This document covers the six remaining ordinary enemy classes and the separately constructed `Boss`.
@@ -263,24 +268,7 @@ Portable `Boss::ConfigureSequences` owns equivalent arrays and validates equal l
 
 ## Verification
 
-`test_game_enemy.cpp` covers common behavior and every concrete family. Named-enemy tests cover
-every dynamic type/resource table, independent Victor movement/ground-trace cases, Sam
-blend/death/reward behavior, all Prisoner idle ranges and corrected reward, Kate's linked-Bully
-relay, and DarkKen's three-stage attack. The region test checks all 240 farthest-first neighbor
-indices produced by executing the original ARM distance and Qsort routines, plus region-0 elevation,
-shadow ownership, gun intensity/transforms, and taunt voices. Lord tests cover equipment impulses,
-zero-extended attack limits, haste completion, the real phase-3 dialog loop, crystal sound lifetime,
-and the final corpse. Boss tests cover delays/actions/death/statistics and wrapped random-delay
-arithmetic. All six pooled variants run through the real engine frame loop.
-
-Shipped SST `AddEnemy` commands run through production `GameSI` for all six pooled variants:
-
-- Native maps 1051, 1060, and 2066 successfully run Lord (`ep1051`), Victor (`ep1060`), and DarkKen
-  (`ep2066`).
-- The episode integration test runs Prisoner (`ep1056`), Sam (`ep2052`), and Kate (`ep6004`) in
-  their actual episode contexts through the production loader.
-- Lord's real map-1051 encounter creates its native objects/triggers. Boss uses real model/animation
-  resources and the real engine frame loop but has no shipped construction site.
+Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp); native evidence and dispositions: [P15](../../status/parity/P15.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

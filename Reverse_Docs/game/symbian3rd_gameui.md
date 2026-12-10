@@ -1,10 +1,14 @@
 # Symbian 3rd GameUI, HUD, maps, inventory, and extras
 
+**Covers:** Symbian 3rd GameUI, HUD, maps, inventory, and extras.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Evidence and portable ownership
 
 This document records the game UI/runtime behavior from the ARMv5 Symbian binary. Addresses are
-native offsets in the corrected `out.bin` program, despite its reported image base of `0x8000`; do
-not add another bias when resolving them.
+native offsets; addressing follows `../conventions.md`.
 
 The implementation is split without creating a second UI system:
 
@@ -269,9 +273,7 @@ records at `0x00140230` remap axes and optionally invert each ratio for searched
 `2023, 2024, 2006, 2022, 2025, 2020, 1020` from `0x00140214`. Native reads axis fields at
 record offsets 0/4 and negative inversion flags at 6/10. Map **1061**, handled separately, swaps
 X/Z ratios for position and builds its direction vector as `(forward.z,forward.x)` instead of
-`(forward.x,forward.z)` (`0x0005c778`–`0x0005c7a0`). The previous docs and portable code incorrectly
-swapped ordinary output ratios; diagonal-only tests could not detect that defect. All calibration,
-axis and marker fields match the original bytes exactly.
+`(forward.x,forward.z)` (`0x0005c778`–`0x0005c7a0`). All calibration, axis and marker fields match the original bytes exactly.
 
 The eight-direction marker uses the recovered fixed-point arc cosine (`FixedArcCosine`,
 `0x00125454`; arc sine at `0x00125050`). Its truncated polynomial is intentionally approximate:
@@ -350,7 +352,7 @@ death. Pending-save has no current portable producer and remains an explicit tes
 | 61 | Open in-game save menu. |
 | 62 | Pause/unpause manager. |
 | 73–80 | Event text, dialog strings, choice, simple/timed text, result, close, and finished query. |
-| 81 | Open map directly. This was incorrectly called `ClearRank` in the plan. |
+| 81 | Open map directly. |
 | 82 | Empty `CalcRank`. |
 | 83 | Another confirmed empty callback (`0x00066a24`). |
 | 96–97 | Timed result dialog and close. |
@@ -365,16 +367,7 @@ The real `day1/ep0` path passes command 102 and executes input query ID 47 (`0x0
 the completed dispatcher. ID 102's native Boolean arguments are suppression values: nonzero disables
 the selected actions.
 
-## Verification and Ghidra state
-
-`test_game_ui.cpp` covers every command above, dialog state/result behavior, empty/invalid item
-operations, health and directional combination through engine input, real map-2008 pickup and
-unlocks, statistics/secrets, map bounds/door state, arc-cosine boundaries, and configuration output
-in a temporary directory. Live soft-right and asterisk clicks open/close the gameplay menu and
-direct map through `RunFrame`; opening requires the native idle condition `mapProgress < 0`, not the
-former portable `>= 0`. `test_game_triggers.cpp` also drives shipped `day1/ep0` through the
-introductory messages and timed text, verifies ground movement, and presses Enter to acquire the
-real map-2008 papers.
+## Current GameUI regression baselines
 
 Exact FNV-1a dummy-presented frame baselines are:
 
@@ -390,18 +383,11 @@ item examine   6fd1ff55    map            ac605735
 map/other hand 96792195     About model    dbdfcee5
 ```
 
-The event baseline includes visible dialogue text after correcting localized day-font loading and
-the accept/number-6 action bindings. `TestGameplayMenuInput` drives health 100/20/10/21 to native
-overlay elements 10/9/8/10 through real frames. The updated choice hash includes the ARM-established
-`0x6fff0000` FillRect high word, and the five menu hashes include the restored health overlay. The
-old item-examine hash `a31af135` was actually captured in inventory mode 2 because the fixture used
-Right; native item actions increment with Down (`0x00058fec`–`0x00059050`), so the corrected fixture
-uses Down twice, asserts genuine mode 6, and records `6fd1ff55`. It also verifies ordinary Back to
-mode 2 before closing. The resulting corrected sequence's About model baseline is `dbdfcee5`; both
-map hashes remain unchanged. These are native-derived portable regressions, not an
-original-emulator frame comparison. HUD checks also assert that the danger animation remains at time
-zero at full health and advances at 10 HP. Lit-model baselines include the native material-scale ×
-global-directional-scale multiplication.
+The choice hash includes native `0x6fff0000` FillRect high state; the five menu hashes include the
+health overlay. These are native-derived portable regressions, not original-emulator comparisons.
+## Verification
+
+Verification: [`test_game_ui.cpp`](../../Reversed_Game/tests/test_game_ui.cpp), [`test_game_triggers.cpp`](../../Reversed_Game/tests/test_game_triggers.cpp), `TestGameplayMenuInput`; native evidence and dispositions: [P16](../../status/parity/P16.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 
@@ -450,7 +436,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p16-b39"></a>**P16-B39** | Native opens `7days.bin` and consumes248 bytes: schedule128, schedule MD5 plaintext16, encrypted identity MD5/STX16/24, encrypted verification64. Identity MD5 covers two256-byte buffers plus UTF-16LE `DingooGames2006 7days` NUL. Both MD5 checks gate decryption and the64-byte verification copy. |
 | <a id="p16-b40"></a>**P16-B40** | Active About clears renderer target0 on every page and with no model. Page1/model>=0 loads shared item/about objects at cache1, applies native look-at/model×rotation order and queue3. Transition translation uses `(16-transition)` above8, otherwise transition, times `FixedDivide(zoom,-0xa0000)` and signed direction. Native LSL wraps negative direction; portable uses ShiftLeftFixed to avoid C++ UB without changing the result. |
 | <a id="p16-b41"></a>**P16-B41** | Entry scans1–99 upward without wrapping and stores -1 only after passing99. Direction starts16 frames with sound1. At decremented8, repeatedly add direction, wrap <=0→99/>99→1, stop on unlocked OR original. If all unlocks vanish, retain original. Zoom increment0x6666 and signed limits -4/-12 match. |
-| <a id="p16-b42"></a>**P16-B42** | Boundary crossing scans the other category from1/99; if empty, continue in the same category. Stop on unlocked or original and always play sound7. The old portable198-iteration cap could return silently before the original. Scroll resets only for documents, not photo destinations. About photos reload type3/cache3 through fixed `.\\ui\\` every frame; no retained release is native. |
+| <a id="p16-b42"></a>**P16-B42** | Boundary crossing scans the other category from1/99; if empty, continue in the same category. Stop on unlocked or original and always play sound7. Scroll resets only for documents, not photo destinations. About photos reload type3/cache3 through fixed `.\\ui\\` every frame; no retained release is native. |
 | <a id="p16-b43"></a>**P16-B43** | Constructor orientationChoice=1; activation resets selection only. Option volume plays sound1 before SetGlobalVolume, so up-from-mute is silent and down-to-mute is audible. Handedness direction clicks sound even with no choice change; confirmation sound3 precedes applying orientation. Back directly activates Main/select1/deactivates Option and does not force Main mode. |
 | <a id="p16-b44"></a>**P16-B44** | Type1/8 always returns1; only key8/19 deactivates and starts a new game. Other types use base0. Update skips advancement when reserved+0x278!=0, otherwise advances state0/deactivates at completion. |
 | <a id="p16-b45"></a>**P16-B45** | Back directly activates Main, sets selection0, deactivates Load, then sound4. It does not call the broad portable ShowMainMenu helper, force Main mode, or globally deactivate every dialog. Slot rendering/navigation/load acceptance at B17/B19 otherwise match. |

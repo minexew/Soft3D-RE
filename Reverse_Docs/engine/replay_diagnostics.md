@@ -1,5 +1,10 @@
 # Reconstruction replay movies and runtime tracing
 
+**Covers:** Reconstruction replay movies and runtime tracing.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
 The SDL application can record and replay **Soft3D-RE movies**. This is an invented diagnostic
@@ -244,21 +249,15 @@ retroactively prove that every shipped conditional has been exercised; a per-epi
 still has to compare traces with the static records. Tracing is null-by-default, and the movie test
 compares an uninstrumented baseline with a traced recording to guard against simulation side effects.
 
-## Source ownership and verification
+## Source ownership
 
-The binary codec is SDL-independent in `Reversed_Game/src/app/Movie.*`. SDL orchestration and host
-controls live in `Application.*` and `main.cpp`; text output lives in `Trace.*`. The narrow engine
-additions are input snapshots, an optional seed source, an optional limiter bypass, a
-null-by-default `TraceSink`, and the opt-in frame-driven audio policy. Script and manager
-instrumentation emits only when that sink is installed.
+The SDL-independent binary codec is in `Reversed_Game/src/app/Movie.*`; SDL orchestration and controls
+are in `Application.*` and `main.cpp`, and text output is in `Trace.*`. Engine additions are input
+snapshots, optional seed/limiter policies, a null-by-default `TraceSink`, and opt-in frame-driven audio.
+Script and manager instrumentation emits only when that sink is installed.
+## Verification
 
-`seven_days_movie` checks the binary contract, malformed/truncated streams, SHA-256, input state,
-real new-game and save-anchored replay, and baseline/record/replay fingerprints over presented
-pixels, scene/player state, input, positions, and RNG state. It also rejects version 1 and a version
-2 header without frame-driven audio. `seven_days_movie_smoke` exercises the executable's
-record/replay/termination path, persistence isolation, and an SDL-audio recording replayed with
-dummy output. The audio suite checks exact frame-paced sample totals, completion, and pause/resume;
-the input suite checks limiter bypass and re-enablement.
+Verification: `seven_days_movie`, `seven_days_movie_smoke`; native evidence and dispositions: [replay](../../status/parity/replay.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

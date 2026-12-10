@@ -1,5 +1,10 @@
 # Symbian3rd things, map units, traps, and stay boxes
 
+**Covers:** Symbian3rd things, map units, traps, and stay boxes.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and portable status
 
 This document covers the game-specific `Things` descendants and map-unit consumers.
@@ -56,8 +61,7 @@ is a texture override, not a model replacement.
 
 `Pushable_Update` (`0x0003246c`) derives velocity from `player.position - player.previousPosition`
 while enabled, zeroes squared velocity below `0x28f`, calls `Things_Update`, and then clears the
-native current-leaf pointer. `Pushable_SetPusherAndClearVelocity` (`0x000323d8`, formerly mislabeled
-`Player_SetPushTarget`) stores the pusher and, when assigned null, also zeroes the pushable
+native current-leaf pointer. `Pushable_SetPusherAndClearVelocity` (`0x000323d8`) stores the pusher and, when assigned null, also zeroes the pushable
 velocity. `CPush_Exit` uses this setter; omitting its velocity clear made a released box coast
 through map bounds. The real map-2019 regression covers continued pushes, null pusher on exit, zero
 velocity, and no position change over 20 further updates. `Pickable_Update` (`0x0003f97c`) calls the
@@ -85,7 +89,7 @@ starting destruction.
 The shared destruction timer and blend thresholds remain in `Things_Update`; the concrete
 descendants do not replace that implementation.
 
-## `Things` persistence correction
+## `Things` persistence
 
 `Things_SaveState`/`LoadState` (`0x0003261c`/`0x0003276c`) append to `VisUnit`:
 
@@ -95,8 +99,7 @@ descendants do not replace that implementation.
 4. signed 16-bit destruction duration and timer;
 5. the native 32-bit word at `0x67c`.
 
-The `0x67c` word is separate from the transient BSP leaf pointer at `0x680`. Earlier portable code
-incorrectly serialized the leaf index. The native constructor does not initialize `0x67c`; portable
+The `0x67c` word is separate from the transient BSP leaf pointer at `0x680`. The native constructor does not initialize `0x67c`; portable
 construction initializes it to zero to avoid indeterminate output, then preserves it on round trips.
 
 `Pushable` appends its push-sound file name. `Pickable` appends item ID and pickup-sound file name.
@@ -106,7 +109,7 @@ these methods.
 
 ## Map entities
 
-`Bsp_CreateGameEntity` (`0x000528ec`, containing address previously identified as `0x52948`)
+`Bsp_CreateGameEntity` (`0x000528ec`)
 allocates `BspUnit` only for entity types -1 and 0. Other records dispatch to
 `MyGameUnitMgr_EntityFactory`; null entries are valid for non-renderable game-owned entities.
 
@@ -212,24 +215,7 @@ Portable calls validate the bucket-2 class where ARM would otherwise dereference
 
 ## Verification
 
-`Reversed_Game/tests/test_game_mapunits.cpp` covers every command above, all four AddThing variants,
-break hit latching and weapon gates, push velocity and threshold behavior, pickup and spawn-record
-clearing, trap entry/exit/removal, destruction/removal, animation state, rotations and all
-magic-cube orientations, movement/bounds asymmetry, lighting/depth/texture state, ElectricSaw
-expansion, StayBox defaults/restoration, allowed/denied regions, enemy attachment, spawn/despawn,
-and persistence second-save equality. The command-228 regression deliberately calls the missing
-`r_bug_stand_a`, verifies that it remains nonfatal, clears animation/time, applies speed 123, and
-leaves the prior nonlooping flag unchanged. A subsequent valid reload covers pause/time/completion.
-
-Real map 2008 creates 15 `BspUnit` instances and exercises opaque/transparent submission. Real map
-2009 creates and submits its shipped lensflare. Both paths run through incremental loading and the
-real engine frame loop, followed by teardown. `TestParallelTraceGround` uses the exact map-2019
-combined push bounds and verifies the ARM-confirmed parallel split: brush 16 is reached, fraction is
-2620, the normal is +Y, and the epsilon-adjusted endpoint equals the start. `TestRealPushablePuzzle`
-runs the actual `day1/ep2019` initialization to spawn unit 1, then drives the player into it through
-real camera-relative input. The first small displacement continues for all 20 frames instead of
-stalling when `Pushable_Update` receives sub-threshold motion. The real `day1/ep0` startup passes
-the trigger commands and input command 47 (`0x00065560`), then continues through the running script.
+Verification: [`test_game_mapunits.cpp`](../../Reversed_Game/tests/test_game_mapunits.cpp), `TestParallelTraceGround`, `TestRealPushablePuzzle`; native evidence and dispositions: [P10](../../status/parity/P10.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

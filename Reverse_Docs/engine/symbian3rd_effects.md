@@ -1,5 +1,10 @@
 # Symbian 3rd renderable effects and fixed-point support
 
+**Covers:** Symbian 3rd renderable effects and fixed-point support.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
 This document covers the four engine `Renderable` implementations implemented by the engine:
@@ -212,7 +217,7 @@ floating-point trigonometry.
 (`0x001284fc`) preserve original multiplication order and intermediate truncation. `Matrix4_RotateY`
 (`0x0011e1bc`) constructs camera roll.
 
-## Matrix and raster corrections
+## Matrix and raster behavior
 
 Portable `Multiply` uses the native operand order for this layout. Matching ARM `0x0011ac98`, it
 computes, for each column and row:
@@ -247,21 +252,7 @@ the former one-past-end access with Valgrind.
 
 ## Verification
 
-`test_effects.cpp` covers:
-
-- exact sine/cosine, arctangent, and camera-roll values;
-- texture extended-palette cleanup, type preservation, and allocation size;
-- Lensflare exact additive pixels, placement, element lifetime, and depth rejection;
-- billboard capacity, placement, and back-face rejection;
-- shadow vertex layout, orientation, exact flat-color pixels, and scaling;
-- GunFire UV layout, exact textured pixels, and two-frame countdown;
-- Object animation pause/direction/loop state and exact palette composition;
-- real `cg_bully_tuomao_a` SOJ loading/materials/rendering and `cg_bully_cc_aa` SAI playback through
-  `Object`.
-
-`test_raster.cpp` additionally covers an offscreen triangle spanning negative X, oversized X, and
-out-of-range Y. The normal and sanitizer CTest suites and standalone SOJ converter suite cover this
-area.
+Verification: [`test_effects.cpp`](../../Reversed_Game/tests/test_effects.cpp), [`test_raster.cpp`](../../Reversed_Game/tests/test_raster.cpp); native evidence and dispositions: [P19](../../status/parity/P19.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

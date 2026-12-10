@@ -1,5 +1,10 @@
 # GameEngine and software rendering API
 
+**Covers:** GameEngine and software rendering API.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Engine and game-specific object
 
 RTTI distinguishes `Engine` from its game-specific `GameEngine` subclass. `S3dEngine_ctor`
@@ -134,8 +139,7 @@ before the main-menu backdrop appears.
 The original `Engine_Resume` tests the running flag as nonzero, unlike `Engine_Start`; this unusual
 condition is retained in the portable reconstruction. Start and resume also rebind `ScreenBlitter`
 to the renderer's current texture. Start clears all key state, and `Input_Update` clears only
-`FIRSTDOWN` and `CLICK` at the end of each frame. `Engine_IsRunning` (`0x000f2d84`, formerly
-misnamed `Engine_GetResourceManager`) returns the running word at `+0x08`; the native periodic app
+`FIRSTDOWN` and `CLICK` at the end of each frame. `Engine_IsRunning` (`0x000f2d84`) returns the running word at `+0x08`; the native periodic app
 callback checks it before each frame. Native focus loss invokes Suspend, while focus gain invokes
 Start—not Resume—so restarting from the cleared running flag works. Native user event 1000 invokes
 Resume separately. Native start/resume/suspend also notify the Symbian phone-services object at
@@ -173,7 +177,7 @@ Queues 0–5 are scene layers. Queue 6 is the overlay/UI queue. `RenderQueues_Su
 accepts counts 0–99 and drops entries once the count reaches 100. It has no native queue-index bounds
 check; the portable invalid-index rejection is a safety boundary.
 
-`RenderQueues_SortFrameQueues` (`0x000f37c4`, formerly `RenderQueues_SortSceneQueues`) calls the native
+`RenderQueues_SortFrameQueues` (`0x000f37c4`) calls the native
 quickSort for queues **0, 1, 3, 4, 5, and 6 only**. Queue 2 deliberately retains submission order,
 and the overlay is sorted before scene rendering. With the frame path's `reverse=0`,
 `Renderable_CompareLargerKeysFirst` (`0x000f77b0`) and native `Qsort` render larger signed
@@ -219,7 +223,7 @@ buffer, an index buffer, primitive type, first index, and primitive count.
 - `+0x1a84`: 0x38-byte `FogShader`;
 - `+0x1a7c`: active shader selected by `Raster_SelectShader` (`0x00031dc4`).
 
-`BasicShader_Render` (`0x000aec98`, previously `ConvertRgb565To32Bit`) is the vtable `+0x08` routine
+`BasicShader_Render` (`0x000aec98`) is the vtable `+0x08` routine
 called by `Raster_Present`. `FogShader_Render` is `0x000af3e4`. `BasicShader_SetEnabled`
 (`0x000aec50`) writes the shader field and changes zero to one.
 
@@ -239,27 +243,15 @@ tests. SDL uses `SDL_PIXELFORMAT_XRGB8888` for the resulting words.
 `FogShader` adds depth attenuation and a 16×16×16×16 RGB565 interpolation table.
 `FogShader_BuildAttenuationTable` and `FogShader_BuildColorTable` recover that table-driven path.
 
-## Portable reconstruction and tests
+## Portable ownership
 
-`Reversed_Game/src/soft3d/` implements the engine lifecycle, input/timing, resource and stream
-infrastructure, renderer/rasterizer, BSP/SPL, models/animation, effects, fonts/strings, SDT
-dialogs/menu flow, SST VM, generic units, and audio. `SceneHost`, `GameplayHooks`, and
-`ScriptInterface` are the reusable boundaries; the application installs concrete `game::Scene` and
-`game::GameSI` implementations from `seven_days_game`.
+`Reversed_Game/src/soft3d/` implements the reusable engine boundaries; `SceneHost`, `GameplayHooks`,
+and `ScriptInterface` are implemented by the application's concrete `game::Scene` and `game::GameSI`.
+Renderer behavior is owned by `symbian3rd_raster.md`, formats by the corresponding format documents,
+and platform video by `symbian3rd_video.md`.
+## Verification
 
-Focused tests cover queue capacity/order, exact framebuffer conversion, real engine-to-dummy-video
-frames, model rasterization and animation, real/synthetic maps, camera paths, fonts, every
-dialog/blitter family, menu/configuration flows, scripts, units, input, and audio. Integration tests
-exercise shipped episodes/maps and concrete gameplay through real engine frames. Exact counts and
-historical milestone results are intentionally not duplicated here; use the current CTest suite for
-verification.
-
-The portable renderer implements the recovered sequential/indexed/secondary-stream entry points,
-clipping, winding, affine attribute deltas, lighting, blending, texture offsets/wrapping, detail
-alpha, and depth/specialized scanline behavior. `test_raster.cpp` supplies directed exact-pixel
-coverage. SOJ UVs are affine; the separate BSP lightmap path is perspective-correct. See
-`symbian3rd_raster.md` for the complete recovered behavior, `../formats/soft3d_models_animations.md`
-for format details, and `symbian3rd_video.md` for platform video.
+Verification: `seven_days_game`, [`test_raster.cpp`](../../Reversed_Game/tests/test_raster.cpp); native evidence and dispositions: [P06](../../status/parity/P06.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

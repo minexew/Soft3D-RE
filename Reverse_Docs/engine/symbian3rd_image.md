@@ -1,5 +1,10 @@
 # Symbian 3rd image loader
 
+**Covers:** Symbian 3rd image loader.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## `s3dImageLoader` RTTI and lifecycle
 
 `s3dImageLoader` is a real portable engine class, not an S3DTEX handler. Its RTTI record is at
@@ -18,7 +23,7 @@ STX through `Texture_LoadStx`/`TextureRes_LoadStx`.
 
 ## TGA entry point
 
-`ImageLoader_LoadTGA` (`0x0009ebac`, formerly `FUN_0009ebac`) is present but has no caller in the
+`ImageLoader_LoadTGA` (`0x0009ebac`) is present but has no caller in the
 examined binary. It accepts a wide path and a 20-byte output record:
 
 ```c
@@ -48,22 +53,16 @@ Return codes are `S3D_OK` (0), `S3D_FILE` (3), `S3D_UNKNOWN` (8) for a failed si
 `S3D_MEMORY` (4), and `S3D_FORMAT` (6) for unsupported input. Diagnostic strings occupy
 `0x001464d8..0x00146588`; release builds route them to `NullLog`.
 
-## Portable reconstruction and verification
+## Portable implementation and safety
 
-`Reversed_Game/src/soft3d/s3dImageLoader.*` implements the class, engine propagation, file entry
-point, parser, and `ImageInfo::Free`. `ParseTga` exposes the memory parser for directed tests while
-`LoadTGA` exercises the real `s3dIO` file path.
+`Reversed_Game/src/soft3d/s3dImageLoader.*` implements the class, engine propagation, file entry point,
+parser, and `ImageInfo::Free`. `ParseTga` exposes the memory parser; `LoadTGA` exercises real `s3dIO`.
+Portable checks reject malformed headers, dimensions, overflow, packets, and source bounds and release
+storage on errors. These are malformed-input safety differences; valid decoding is unchanged.
+Palette/color-mapped, grayscale, 15/16-bit, and origin-aware variants remain unsupported.
+## Verification
 
-Unlike ARM, the reconstruction validates headers, dimensions, multiplication, packet lengths, and
-source bounds, rejects zero-sized images and packets that exceed the declared pixel count, and
-releases temporary/output storage on errors. These are memory-safety differences for malformed
-inputs, not changes to valid decoding. Palette/color-mapped, grayscale, 15/16-bit, and origin-aware
-variants remain unsupported because the original function rejects or does not implement them.
-
-`tests/test_image.cpp` covers 24-bit vertical flipping and channel conversion, ID skipping, 32-bit
-RLE across rows, mixed raw/repeated packet rules, actual file loading, missing files, unsupported
-formats, truncation, and oversized packets. The full CTest and sanitizer suites exercise the
-ownership and bounds behavior.
+Verification: [`test_image.cpp`](../../Reversed_Game/tests/test_image.cpp); native evidence and dispositions: [P05](../../status/parity/P05.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

@@ -1,5 +1,10 @@
 # Symbian 3rd debug and diagnostic helpers
 
+**Covers:** Symbian 3rd debug and diagnostic helpers.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## `s3dMemInfo` is an empty class shell
 
 RTTI identifies `s3dMemInfo` with typeinfo `0x0015d958`, name `0x0015d988`, and vtable function area
@@ -9,7 +14,7 @@ fields beyond `s3dBase` and no memory-query method.
 `S3dMemInfo_Ctor` (`0x000f3640`) constructs the eight-byte object at `Engine + 0x58`;
 `S3dMemInfo_Dtor` (`0x000f3348`) and `S3dMemInfo_DeletingDtor` (`0x000f3a1c`) only tear down the
 base. All references are construction, destruction, vtable, and engine-link operations. Earlier
-notes that called this member `s3dTimer` were incorrect. The actual `s3dTimer` time source is at
+the `s3dTimer` time source is at
 `Engine + 0x2c`, constructed by `S3dTimer_Ctor` (`0x000e47e8`) with vtable function area
 `0x0013e3d0`.
 
@@ -92,7 +97,7 @@ returns one. The command grammar is:
 | two spaces plus decimal day 1–7 | Unload and load that day. A same-day reload clears the event block but preserves flags 1000–1002. |
 | four decimal digits, greater than 100 and less than 7000 | Read that map's SBP header and start the corresponding map/episode transition with its spawn position/direction. |
 
-`DebugConsole_LoadMapSpawn` (`0x0009639c`, formerly `LoadSbpMapHeader`) reads the 0xf8-byte SBP
+`DebugConsole_LoadMapSpawn` (`0x0009639c`) reads the 0xf8-byte SBP
 header from the current day and falls back to `day1`. It converts header floats 0–5 to 16.16 fixed
 point. Native file selection/read/version failures are unchecked and its return type is void. The
 portable implementation returns false for those failures rather than proceeding with invalid data.

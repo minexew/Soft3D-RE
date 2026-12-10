@@ -1,5 +1,10 @@
 # Symbian3rd license, verification, device services, and vibration
 
+**Covers:** Symbian3rd license, verification, device services, and vibration.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and evidence
 
 This document covers the game-owned license state machine and its platform consumers in the ARMv5
@@ -42,15 +47,14 @@ The same helper also makes every `result == 0` branch in `MyClientSession_Handle
 unreachable: its only possible results are 1 and nonpositive scan indices. Those branches are
 preserved as native control flow and are not described as successful activation paths.
 
-## Verification state and gates
+## Authorization state and gates
 
 `License_SetVerificationWord` (`0x0000d5c0`) writes 1 to the selected array word. Response records
 select that index from the server. `DoorTrigger_Update` checks **unit ID 10056**, computed by
 `mov r3,#0x2740; add r3,r3,#8` at `0x00076204`–`0x00076208`, and invokes
 `Scene_BeginAuthorization` when the slot-7 result is below 1. The shipped `day1/ep2009.sst` creates
-this door (and the distinct 10057 return door); map 2009 itself has no serialized door record. The
-older ID-10000 statement and portable comparison were wrong. This does not establish additional
-hooks in demo, retail, or uncracked variants, whose bytes are not available.
+this door (and the distinct 10057 return door); map 2009 itself has no serialized door record. This does not
+establish additional hooks in demo, retail, or uncracked variants, whose bytes are not available.
 
 Scene phases use distinct slots:
 
@@ -64,16 +68,12 @@ Scene phases use distinct slots:
 
 Days after day 1 enter the gate when the check fails and authorization is not active. Day-1 scene
 phases otherwise continue normally. Scene `0x6b04` is the authorization-active flag and `0x6b08` is
-the registration state; the earlier portable `authorizationTimer` name was incorrect and has been
-removed.
+the registration state.
 
 `MainUIDlg_Update` calls `GameEngine_LoadPlayerAndLicenseData` at `0x0004f4bc` during the logo
-transition; that helper calls `GameEngine_LoadRegistrationData`. A maintainer reports an unexpected
-authorization screen after loading Day-2+ saves, while the native branch itself is unambiguous.
-Portable currently has no corresponding registration-record load. This is UNVERIFIED pending a
-native capture of all 16 verification words after startup and save loading, both external 256-byte
-phone-identity buffers, and the real 248-byte `7days.bin` record. The filename and record layout are
-already established; do not force `OfflineAuthorized` or delete the native gate to hide the symptom.
+transition; that helper calls `GameEngine_LoadRegistrationData`. The native branch is unambiguous, but the Day-2+ load symptom and missing registration-record adapter
+remain [P16-B27/B39 UNVERIFIED](../status/parity/P16.md#p16-b39). Do not force `OfflineAuthorized`
+or delete the native gate.
 
 `OfflineAuthorized` is deliberately different from the recovered protocol: it returns 1 for every
 query. It is used by existing later-day combat/map tests so they can test their intended subsystem
@@ -107,8 +107,7 @@ little-endian 32-bit words) and MD5 digests. `DesSpTable.inc` is the native 512-
 file offset `0x1324f0`. `DesDecryptBlock` (`0x00009900`) and `DesEncryptBlock` (`0x0000b66c`) consume
 fifteen schedule pairs, in reverse 14–0 order for decryption and forward 0–14 order for encryption,
 with alternating destination words. Their rotate/mask entry and exit networks, output ordering,
-OR-combined SP terms, and `ROR(value,4) XOR scheduleWord` Feistel input are preserved exactly. The
-previous conventional translation was incompatible. Native/portable differential cases include
+OR-combined SP terms, and `ROR(value,4) XOR scheduleWord` Feistel input are preserved exactly. Native/portable differential cases include
 arbitrary schedules, both directions, one-to-four-block wrappers, and the recovered domain,
 initial-schedule, and `7days.bin` ciphertext fixtures.
 
@@ -237,27 +236,12 @@ SDL3 3.2.10 haptics are available in the build environment. `SdlVibrationBackend
 `SDL_PlayHapticRumble`. It reports unsupported when no such device exists and stops rumble when
 disabled. Deterministic dummy pulses are recorded only when supported and enabled.
 
+## Current license regression baselines
+
+Scene prompt/progress hash is `0xd893fa55` (both screens currently produce the same dummy-presented
+output), scene failure is `0xbc523725`, and menu failure is `0x4f70a5fd`. The direct menu test clears
+the framebuffer before mode 4 because that mode preserves the previous startup background. The native
+registration-reader harness is diagnostic only; no real `7days.bin` or original phone identity is available.
 ## Verification
 
-`test_game_license.cpp` covers:
-
-- independent libdes decryption/encryption fixtures, zero-key behavior, and round trips;
-- real `message.sdt` and `domain.sdt` bytes;
-- MD5 vectors, service/request framing, code-100/101 handling, malformed responses, and session-key
-  installation;
-- cracked, parameterized, and offline-authorized policy differences;
-- SMS success, retry, failure, timeout, pending/cancel, and missing identity/network/SMS support;
-- the Luhn-valid host test identity and vibration support results;
-- real engine-frame day-1 nag, later-day gating, offline contrast, SMS completion/failure, menu
-  connection failure, and exact framebuffer hashes.
-
-Exact hashes are scene prompt/progress `0xd893fa55` (both screens currently produce the same
-dummy-presented output), scene failure `0xbc523725`, and menu failure `0x4f70a5fd`. The direct menu
-test clears the framebuffer before entering mode 4 because that mode preserves the previous startup
-background.
-
-Fresh validation for this correction passes 46/46 default, 38/38 SDL-independent, and 46/46 each
-for STDIO, host-math, and WAR options. English real-resource validation is blocked by the lack of a
-matching 32-byte-path archive. Strict sanitizer execution also exposes pre-existing unrelated UB;
-those failures are not presented as passing license coverage. The native registration-reader harness
-is diagnostic only; no real `7days.bin` or original phone-identity capture is available.
+Verification: [`test_game_license.cpp`](../../Reversed_Game/tests/test_game_license.cpp); native evidence and dispositions: [P21](../../status/parity/P21.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).

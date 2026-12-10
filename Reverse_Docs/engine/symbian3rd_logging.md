@@ -1,5 +1,10 @@
 # Soft3D logging on Symbian 3rd
 
+**Covers:** Soft3D logging on Symbian 3rd.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Conclusion
 
 The logging implementation is present in the Symbian 3rd binary. It is not accurate to describe the

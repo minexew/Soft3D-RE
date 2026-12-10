@@ -1,5 +1,10 @@
 # Symbian3rd interaction triggers
 
+**Covers:** Symbian3rd interaction triggers.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and evidence
 
 This document recovers `EventTrigger`, `PickTrigger`, `DoorTrigger`, `ActTrigger`, `HideTrigger`,
@@ -380,21 +385,7 @@ ARM-defined missing-ID behavior above is preserved explicitly.
 
 ## Verification
 
-`Reversed_Game/tests/test_game_triggers.cpp` covers every trigger command, finite/infinite event
-entry and exit, pickup accept/cancel/full-inventory/disable behavior, door
-item/lock/timer/tracking/authorization states, act choices and camera-warmup restoration, hide
-confirmation/direct masks and player state, item capacity and paused registration, navigation/combat
-gates, multi-line Talk camera/dialog timing and both completion paths, removal, and second-save byte
-equality. Camera/Light fixtures also verify their native persistence fields without changing camera
-behavior.
-
-Real-resource tests verify map-2008 item creation, spawn-record clearing and non-respawn, the
-no-spawn path for restored saves, and item-trigger use through `GameEngine::RunFrame`. A real
-`day1/ep1013` regression loads map/script 1013, places Ken in the six-word region from `func_1`, and
-verifies that script command 124 sets event flag 54 through the production VM. The same test
-distinguishes full bounds intersection from the former minimum-point-only call. The real `day1/ep0`
-engine-frame-loop path passes the trigger commands and input query 47 (`0x00065560`), then continues
-execution.
+Verification: [`test_game_triggers.cpp`](../../Reversed_Game/tests/test_game_triggers.cpp); native evidence and dispositions: [P10](../../status/parity/P10.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

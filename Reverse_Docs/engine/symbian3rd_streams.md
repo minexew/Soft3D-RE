@@ -1,5 +1,10 @@
 # Symbian 3rd streams and generic state serialization
 
+**Covers:** Symbian 3rd streams and generic state serialization.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope
 
 The binary contains a small polymorphic stream hierarchy used by save files and by the
@@ -216,21 +221,14 @@ and `0x001373a8`.
   `GlobalMemoryStatusEx`, and both return total/free bytes or -1. The portable signature uses 64-bit
   values to avoid overflow on modern hosts; the original returns signed 32-bit values.
 
-## Reconstruction and verification
+## Portable ownership and safety
 
-`Reversed_Game/src/soft3d/Stream.*` implements all seven classes and vector/fixed helpers. `Units.*`
-implements the generic state slots, `SimpleScript.*` implements archive sizing and file round trips,
-`s3dIO.*` adds narrow overloads and shared widening, and `platform/linux/Memory.cpp`,
-`platform/windows/Memory.cpp`, and `s3dMemory.hpp` implement RAM queries. The SDL app no longer
-duplicates that widening logic. The game layer adds a sticky portable read-error query for checked
-scene reconstruction without changing native size/cursor semantics.
+`Stream.*`, `Units.*`, `SimpleScript.*`, `s3dIO.*`, host `Memory.cpp`, and `s3dMemory.hpp` own their
+corresponding portable implementations. The game layer's sticky read-error query supports checked scene
+reconstruction without changing native size/cursor semantics.
+## Verification
 
-`tests/test_stream.cpp` checks exact typed bytes, sentinel and EOF behavior, seeking,
-growth/copying, file flush/reopen/truncation/error paths, narrow IO, RAM diagnostics, `GameUnit` and
-empty/real `VisUnit` state, lifecycle persistence, quit, and fresh-engine restoration. The real
-fixture uses `cg_bully_tuomao_a` and `cg_bully_cc_aa`. `tests/test_script.cpp` checks real SST
-archive round trips, exact second serialization, typed globals/locals, shared words and task state,
-and truncated/missing archives.
+Verification: [`test_stream.cpp`](../../Reversed_Game/tests/test_stream.cpp), [`test_script.cpp`](../../Reversed_Game/tests/test_script.cpp); native evidence and dispositions: [P05](../../status/parity/P05.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

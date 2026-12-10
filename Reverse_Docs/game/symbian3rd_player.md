@@ -1,11 +1,14 @@
 # Symbian3rd player, sword, and 20 player states
 
+**Covers:** Symbian3rd player, sword, and 20 player states.
+**Read when:** working on this format, subsystem, analysis, or its native evidence.
+**Read instead:** `../README.md` for navigation; `../conventions.md` for shared evidence and status rules.
+
+
 ## Scope and evidence
 
 This document records the recovery of `Player`, `Sword`, and `PlayerStateSet`. The authority is the
-ARMv5 Symbian 3rd binary, not the leaked early script sources. The current database reports image
-base `0x8000`, but its corrected memory block resolves the native-offset addresses below directly.
-Do not add another bias.
+ARMv5 Symbian 3rd binary, not the leaked early script sources. Native addressing follows `../conventions.md`.
 
 The portable implementation is in `Reversed_Game/src/game/Player.*`, `PlayerStates.cpp`, and
 `Sword.*`. It uses generic `Creature`, `StateMachine`, `CameraSpot`, `Object`, `GunFire`, physics,
@@ -420,7 +423,7 @@ addresses:
 | 256 | `0x6d9d4` `GameSI_PlayerHasItem` | Returns ordinary/note membership. |
 | 257 | `0x6da2c` `GameSI_PlayerRemoveItem` | Removes the signed-short ID. |
 
-## Generic corrections and integration
+## Generic integration
 
 - `Input::IsAnyKeyClick` now scans all 23 keys for `CLICK`, matching `0x000ef2a0`; the former
   member-only implementation could never report QTE input.
@@ -459,20 +462,7 @@ checks facing, real-model bounds, orbit forwarding and a subsequent engine frame
 real QTE frame sequence, and distinct primary/secondary gun cancellation through real frames. Camera
 semantics are detailed in `symbian3rd_camera.md`.
 
-## Verification
-
-`Reversed_Game/tests/test_game_player.cpp` covers registration and every virtual enter/update/exit
-path, all attack chains, hit windows and melee/gun damage, hurt/death variants, QTE
-success/failure/timeout, hide/FPS, push attach/detach, inventory/use/combine/snapshot/save round
-trips, every command above, and real `GameEngine::RunFrame` movement/combat input on map 2008.
-Directed additions pin B2 phase 2, extended-range gating, dying-versus-removed gun targets,
-no-attacker and young damage, selection/reset preservation, navigation-only pushing, Sword initial
-history/culling, all Lord/Bully special-resource branches, and exact QTE seeds. The persistence
-fixtures include the output sentinel (`GetSize()+1`); omitting it caused a false end-of-stream read.
-Additional native-derived cases cover the per-state death-interrupt matrix, simultaneous hurt
-priority, real-animation history clamps 3/-1, resource-failure returns, navigation-speed precedence,
-and wrapping health/statistics/inventory counters. These are directed portable checks against ARM
-semantics, not original-emulator or human-playthrough evidence.
+## Current player regression baselines
 
 Exact default dummy-presented FNV-1a hashes over 320×240 XRGB pixels are:
 
@@ -484,12 +474,11 @@ hurt   0xcf566fe5
 QTE    0x73bbc745
 ```
 
-The frame hashes above include the HUD and the ARM-confirmed CameraSpot/orbit-clipping,
-ground/movement-trace, slide-dispatch, and global directional-scale corrections; map-only UI hashes
-remained unchanged. The real `day1/ep0` application path executes input command 47 and continues
-through the running script; real map-2008 engine frames also exercise ItemTrigger registration,
-`Player_UseItem`, and common enemy combat. Directed synthetic coverage exercises every player
-command and every other callback.
+These frames include the HUD and the native CameraSpot/orbit-clipping, ground/movement-trace,
+slide-dispatch, and global directional-scale behavior. They are not human-playthrough evidence.
+## Verification
+
+Verification: [`test_game_player.cpp`](../../Reversed_Game/tests/test_game_player.cpp); native evidence and dispositions: [P11](../../status/parity/P11.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 
@@ -531,7 +520,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p11-f02"></a>**P11-F02** | Model failure skips only Sword_LoadAnimations inside the helper. Native manager discards that return and still calls Player_LoadWeaponAnimations. |
 | <a id="p11-f03"></a>**P11-F03** | Native player loader itself calls GunFire_LoadTextures for types 3/4; its direct DarkKen type-1 call does not. |
 | <a id="p11-f04"></a>**P11-F04** | Active changed samples preincrement/clamp signed halfword index to 3, shift six interleaved vectors at overflow, then store. Inactive decrements, shifts when signed >0, and clamps below -1. |
-| <a id="p11-t03"></a>**P11-T03** | Initial fixture wrongly demanded six keyframes; cycling the actual three supplies six changed samples without weakening the native index assertions. |
+| <a id="p11-t03"></a>**P11-T03** | Cycling the actual three keyframes supplies six changed samples without weakening the native index assertions. |
 | <a id="p11-n01"></a>**P11-N01** | Incoming r2 is never saved/read. Native accepts target only and always passes navigation speed +`0x6b4` to Creature_NavigateTo. First call sets navigating; arrival clears it. |
 | <a id="p11-s01"></a>**P11-S01** | Independently checked all state actions, loop flags, physics masks, attack counters/windows, hurt/death timers, push geometry, QTE/hide/FPS and registration. A/B duplicates differ only in verified action/blend/next-state constants; B2 remains the separately corrected phase-2 case. |
 | <a id="p11-s02"></a>**P11-S02** | Common order is death,hurt1,hurt2,hurt3,hurt4. Hurt4 omits self; Hurt2/3 and Push do not test death; QTE tests death only; Hide/FPS have no damage interrupt; Die returns no next state. |
