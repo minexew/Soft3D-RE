@@ -281,3 +281,50 @@ Shipped SST `AddEnemy` commands run through production `GameSI` for all six pool
   their actual episode contexts through the production loader.
 - Lord's real map-1051 encounter creates its native objects/triggers. Boss uses real model/animation
   resources and the real engine frame loop but has no shipped construction site.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P15.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p15-v01"></a>**P15-V01** | Type 12/unit 22, HP 150, ATK 30, reward 8, leap bounds and IDs 204–212/110–117 match instruction stores and name-table strides. |
+| <a id="p15-v02"></a>**P15-V02** | Common spawn/update order, paused early return, player append only outside airborne phase 1, random thresholds/delays and leap distance gates match. |
+| <a id="p15-v03"></a>**P15-V03** | Two ordered RNG draws, strict 6000/7000 branches, unsigned window halves, half-width forward volume, health/death/blood and airborne return behavior match. |
+| <a id="p15-v04"></a>**P15-V04** | Native clears/tests **movementTrace** `this+0xf0`, not groundTrace `this+0x128`, for airborne reset and recovery. Portable used groundTrace in both places. |
+| <a id="p15-s01"></a>**P15-S01** | Constructor duplicate is equivalent. IDs 234/107/108 and constant perception/attack zero match. |
+| <a id="p15-s02"></a>**P15-S02** | Blend 0 after spawn, common damage plus blood clear, kill/fade/16 countdown/10 reward, and blend bands after each decrement match. |
+| <a id="p15-p01"></a>**P15-P01** | Both constructors assign reward 1; common/extra IDs 196–203/89–93 and constant perception/attack zero match. |
+| <a id="p15-p02"></a>**P15-P02** | Idle transition or finished idle draws once and selects A/B/C at 11000/19000; common death then sink/clear slide/remove at exact zero. |
+| <a id="p15-k01"></a>**P15-K01** | Reward 0, resources 235–237/109, perception true, attack -1, stopped/scripted/distance conditions match. |
+| <a id="p15-k02"></a>**P15-K02** | Face player, common update, healing/alert gates, distance/intensity/dot thresholds and direct/fallback traces match ordinary noncoincident inputs. Latch is a direct store to Bully+`0x7ec`. |
+| <a id="p15-k03"></a>**P15-K03** | Exactly coincident endpoints select native point tracing rather than ordinary line tracing. |
+| <a id="p15-d01"></a>**P15-D01** | Configuration/equipment IDs match. Native virtual call at `0x1fe00` loads `r_ken_shadow_a` on **this DarkKen**, not the player. |
+| <a id="p15-d02"></a>**P15-D02** | Native builds 15 eight-byte records per region and Qsorts record pointers. Comparator polarity yields farthest-first rows with exact tie permutations; portable used ascending `std::sort`. |
+| <a id="p15-d03"></a>**P15-D03** | Both point elevations use half of **region 0** Y extent (`0x8000`), not model local bounds. Current/recent skips and rank-15 fallback match existing loop outcomes. |
+| <a id="p15-d04"></a>**P15-D04** | Taunt plays second extra sound at `this+0x848` (sound 28), then `(Random()%3072)>>8 + 20`; portable used null common slot zero. |
+| <a id="p15-d05"></a>**P15-D05** | Region navigation, clear-line gate, three animation stages, middle-stage hit and transform/animation updates match. Near distance is `FixedMultiply(0x20000, playerDistance)`, not `/8`. |
+| <a id="p15-d06"></a>**P15-D06** | Copies primary Object intensity +`0x5c` only to primary gun and shadow Object secondary transform to secondary gun; no sort-key copies. Queue order is primary 3, secondary 2. |
+| <a id="p15-d07"></a>**P15-D07** | Base wrappers, PhysicUnit-only query, dying gate, equipment index/speed behavior and uncalled helper's +1/-1/0 ordering match. |
+| <a id="p15-x01"></a>**P15-X01** | Every native vtable difference maps to a portable override or common inherited body; constructor duplicates are true equivalents. |
+| <a id="p15-r01"></a>**P15-R01** | Actual archive models/animations/sounds, spawn records and scripts construct every P15-A class and continue real frames. |
+| <a id="p15-l01"></a>**P15-L01** | Type 8/unit 18, HP 240, common/alternate windows 14–16/11–13, body/equipment animation IDs 136–183 and sounds 95–106 match. Constructor duplicate and equipment deletion are equivalent. |
+| <a id="p15-l02"></a>**P15-L02** | Loads body/sword/shield and scrolling, common spawn, speeds/impulses, special player animations, four crystals, event-dependent weapon, five triggers, and final equipment transforms match. |
+| <a id="p15-l03"></a>**P15-L03** | RNG kind threshold 5000/5001, stage powers/equipment animations, hit/blood/cancel thresholds, haste setup, leap distance/velocity/collision/recovery and random delay match. |
+| <a id="p15-l04"></a>**P15-L04** | Kind-0 common limits are zero-extended halfwords with full width; kind-1 signed 32-bit limits use half width. Haste uses ASR 1. Portable sign-extended common limits. |
+| <a id="p15-l05"></a>**P15-L05** | Finished animation clears **haste** at `this+0x93c`, then common attack update runs. Portable cleared alternateAttackStart at `+0x940`. |
+| <a id="p15-l06"></a>**P15-L06** | Stage 2 writes `0x20000` to alternateHitImpulse `this+0x94c`; primaryHitImpulse `+0x948` remains at spawn value. Portable changed the primary field. Stage 3 writes both `0x8000`/`0x10000` and already matched. |
+| <a id="p15-l07"></a>**P15-L07** | Encounter then navigation/combat/equipment transform order and stage-gated animation advancement match. Submission copies primary Object intensity to sword/shield, not sort key. |
+| <a id="p15-l08"></a>**P15-L08** | Weapon/event selection, dialogs, first crystal, transformation and stage-1 restoration match. Native phase-3 timeout decrements back to phase 2 with timer 4; portable advanced to phase 7. |
+| <a id="p15-l09"></a>**P15-L09** | Damage entry, animations, trigger/cancel HP 200, crystal replacement, camera, shield break, and stage-2 setup match apart from P15-L06. |
+| <a id="p15-l10"></a>**P15-L10** | Stage-2 damage entry, HP 120 cancellation, third crystal, sword break and stage-3 setup match. |
+| <a id="p15-l11"></a>**P15-L11** | Post-crystal phases set renderActive after camera setup. Phases 18/30 preserve sound; only phase 42 stops it. Portable stopped sound in all three and set renderActive earlier. Final corpse/quake/music transitions match. |
+| <a id="p15-l12"></a>**P15-L12** | Dying gate, sound transitions, stage-gated equipment indices, kill-without-reward, secondary streams/collision-off and base wrapper match. |
+| <a id="p15-b01"></a>**P15-B01** | Duplicate constructor is equivalent. Native leaves sequenceCount/delay/currentAction/randomRanges indeterminate while clearing attack slot 0, current sequence/index and actions/delays arrays. Nested array deletion matches RAII. |
+| <a id="p15-b02"></a>**P15-B02** | Resets all sequence fields, computes player distance before common spawn using current position at player Y, then delegates common spawn. |
+| <a id="p15-b03"></a>**P15-B03** | Movement gating, action 2 range wait, delay countdown, action loading, attacks 3–6, action 7 reset, RNG draw timing and common update match. `range<<8` and delay addition wrap 32 bits. |
+| <a id="p15-b04"></a>**P15-B04** | Native reaches imported unsigned division by zero; runtime result/exception is absent from out.bin. |
+| <a id="p15-b05"></a>**P15-B05** | Receive-hit first, no-movement face versus chase, attack slot 0–3 without common sound, original empty selector and advance predicate match. |
+| <a id="p15-x02"></a>**P15-X02** | Every native vtable difference maps to a portable override or common inherited method; Boss remains outside the pool with no native constructor xref. |
+| <a id="p15-r02"></a>**P15-R02** | Lord creates native encounter objects and progresses real subsequent frames; Boss runs generic sequences with real model/animation resources. |
+| <a id="p15-w01"></a>**P15-W01** | Native negates each fixed component with RSB, including `INT32_MIN` unchanged. Unary signed minus was host UB at that edge. |

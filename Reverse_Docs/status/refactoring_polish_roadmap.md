@@ -199,7 +199,7 @@ maintainer confirmed the license and manual/pickup inventory corrections and can
 the camera aiming discrepancy after the target-smoothing correction. The late-fog symptom is reported
 improved.
 Full native persistence and generic UI internals stay with P18 and P16/P17. Native addresses, tests,
-safety boundaries and fresh validation are recorded in `portable_parity_ledger.md`.
+safety boundaries and fresh validation are recorded in `parity/INDEX.md`.
 
 ### Generic units, physics, BSP collision, and paths
 
@@ -219,7 +219,7 @@ yaw, signed destruction thresholds, navigation branch/bounds/arrival behavior, a
 arithmetic/returns. The later absolute nearest-node-bound correction resolves D2-B003 with maintainer
 confirmation. The heavy-attack adjacent-stack read and one uncalled state-link helper remain explicitly
 unresolved. The diagnostic native map-1004 harness is not a complete game emulation or human
-playthrough. Fresh validation and exact native addresses are recorded in `portable_parity_ledger.md`.
+playthrough. Fresh validation and exact native addresses are recorded in `parity/INDEX.md`.
 
 ### Map units and all interaction triggers
 
@@ -240,7 +240,7 @@ Talk helper is actually a discarded bucket-zero lookup; the confirmed Talk pre-p
 remains unchanged. A raw nonzero period whose low 16 bits are zero still has an unresolved native
 zero-divisor outcome at `0x000ed69c`; no result was guessed. No observed Bully, graphics,
 persistence, or camera symptom is declared closed by this session. Exact addresses, safety
-boundaries, systemic sweeps and the fresh validation matrix are in `portable_parity_ledger.md`.
+boundaries, systemic sweeps and the fresh validation matrix are in `parity/INDEX.md`.
 
 ### Player, sword, and all player states
 
@@ -263,7 +263,7 @@ weapon-4 heavy-attack callee still reads an indeterminate adjacent stack word at
 `0x0003bea8`; its runtime value remains UNVERIFIED and was not guessed. This is not a human
 playthrough or whole-game equivalence claim. D2-B001 was subsequently resolved by P12-A01. D2-B004
 is code-corrected by the explicit first-person stabilization and awaits human retest alongside
-D2-B005. Exact findings, systemic sweeps, and fresh validation are in `portable_parity_ledger.md`.
+D2-B005. Exact findings, systemic sweeps, and fresh validation are in `parity/INDEX.md`.
 
 ### Common enemy AI, pooling, perception, and combat
 
@@ -283,7 +283,7 @@ death/rewards, map-1004 navigation, hide-dialog lifetime, pool placement/reuse, 
 promotion. Imported zero-divisor results and appended-record initialization remain UNVERIFIED with
 bookmarks. D2-B004's portable stabilization and D2-B005's host guard have directed regressions;
 human retests remain pending. Concrete variant overrides remain
-with P13–P15; detailed evidence and Ghidra readback are in `portable_parity_ledger.md`.
+with P13–P15; detailed evidence and Ghidra readback are in `parity/INDEX.md`.
 
 ### Maid and Bully families
 
@@ -303,7 +303,7 @@ native vtable difference through `0xc4` is classified; the Day5 false `SetAnimat
 missing indexed override. Real resource identities, directed encounters, all shipped episodes and daily
 save continuations pass in the default and ASan/UBSan suites (46/46 each); Python suites pass 6/6 SOJ
 and 8/8 S3DTEX. No original-emulator encounter differential or new human issue closure is claimed.
-Detailed addresses, safety boundaries, sweeps and saved Ghidra readback are in `portable_parity_ledger.md`.
+Detailed addresses, safety boundaries, sweeps and saved Ghidra readback are in `parity/INDEX.md`.
 
 ### Worm, Ghost, Lamper, and Weed
 
@@ -325,7 +325,7 @@ corrected. Exact RNG-state, native-map 1008/2001/1020/1053, and subsequent-frame
 Default and ASan/UBSan suites pass 46/46 each; Python suites pass 6/6 SOJ and 8/8 S3DTEX. No
 original-emulator encounter differential or human-observed issue closure is claimed. Detailed
 addresses, safety boundaries, sweeps, coverage, and saved Ghidra readback are in
-`portable_parity_ledger.md`.
+`parity/INDEX.md`.
 
 ### Named enemies, Lord, and Boss
 
@@ -347,7 +347,7 @@ execution validates all 240 DarkKen region records. Default and ASan/UBSan suite
 Python suites pass 6/6 SOJ and 8/8 S3DTEX. Boss's shifted zero divisor and coincident perception
 tracing remain explicitly unresolved and bookmarked. No original-emulator encounter differential or
 human-observed issue closure is claimed. Exact addresses, sweeps, coverage, and saved Ghidra readback
-are in `portable_parity_ledger.md`.
+are in `parity/INDEX.md`.
 
 ### Generic UI, menus, fonts, configuration, and extras storage
 
@@ -373,7 +373,7 @@ and strict UBSan stops on pre-existing unrelated camera/BSP/file-pack undefined 
 runtime differentials and human UI closure are not claimed. Day-2+ registration remains unresolved
 because the two external phone-identity buffers and real record are unavailable; Play's unproduced
 `+0x278` gate and unlisted large-dispatcher branches also remain open. Exact entries, saved Ghidra
-readback, and residual actions are in `portable_parity_ledger.md`.
+readback, and residual actions are in `parity/INDEX.md`.
 
 ### Concrete GameUI, items, maps, statistics, and unlock progression
 

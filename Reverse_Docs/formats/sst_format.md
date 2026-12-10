@@ -306,3 +306,26 @@ opcode, all value types, branches, loops, calls, waits, termination, reset, and 
 | `ScriptFunction` | `0x30` | state `0x0`, commands `0x4/0x8`, current `0xc`, entry `0x10/0x14`, called task/command `0x18/0x1c`, script `0x20`, locals `0x24/0x28`, total commands `0x2c` |
 | `ScriptInterface` | `0x40` | generic callback pairs `0x4..0x3b`, script back-pointer `0x3c` |
 | `SimpleScript` | `0x34dc` | state `0x28`, functions `0x30/0x34`, initializer `0x3034/0x3038`, interface `0x306c`, shared words `0x30b4`, globals `0x34bc/0x34c0`, current locals `0x34c4/0x34c8`, pool usage `0x34cc/0x34d0`, pools `0x34d4/0x34d8` |
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P07.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p07-a01"></a>**P07-A01** | LE globals/initializer/functions; local types, entry and primary trees; up to 32 args; signed type/size and cursor `size&~1`; narrow string becomes size*2 UTF-16. |
+| <a id="p07-a02"></a>**P07-A02** | Type-6 args and outputs are resolved during load to pointers in the owning function's locals. Borrowed execution does not rebind them. |
+| <a id="p07-a03"></a>**P07-A03** | Entry and primary trees independently number commands in post-order from zero. Zero is also the sidecar null sentinel. |
+| <a id="p07-a04"></a>**P07-A04** | Opcode 14 clears local next then uses continuation. Empty true if/else/case/while bodies supply null and also use continuation, not next. |
+| <a id="p07-a05"></a>**P07-A05** | If skips one else; else inherits next/continuation; while returns to itself; case skips other cases. Linking starts only when bodyCount>0. Switch itself does not recurse into cases. |
+| <a id="p07-a06"></a>**P07-A06** | Left type selects operation. Signed integer compare/wrap, fixed helpers, bool normalization, wcscmp, unsupported types leave output unchanged. In-place operations map to 31–35. |
+| <a id="p07-a07"></a>**P07-A07** | Nonzero divisors use quotient/remainder truncation toward zero. Zero divisor reaches the external Symbian signed-division runtime, whose outcome is absent from `out.bin`. |
+| <a id="p07-a08"></a>**P07-A08** | Entry null result starts immediately; borrowed stream runs first; type-0/nested/wait/runTask branches match. Called completion clears caller locals; primary completion resets only without a borrowed cursor. |
+| <a id="p07-a09"></a>**P07-A09** | Initializer ordinal<=2 takes one Step, otherwise loops to completion. Tasks update in index order; later enabled tasks run in the same update. Menu saves/restores state. |
+| <a id="p07-a10"></a>**P07-A10** | Enable/disable/runTask/intermit and shared words work on valid indices. Native enable/disable allows index==count out of bounds. Native runScript immediately reloads active pools. |
+| <a id="p07-a11"></a>**P07-A11** | Signed id>42 invokes game virtual. Otherwise r0 adjusted this, r1 args, r2 count, r3 output; seven generic IDs have the recovered meanings. |
+| <a id="p07-a12"></a>**P07-A12** | Byte is signed. Values are raw buffers with stored sizes; cross-type Assign copies bytes. Shorter SetString writes no new terminator; ClearData zeroes without shrinking. |
+| <a id="p07-a13"></a>**P07-A13** | Records are size + exact raw payload + four-byte padding. Cleared strings retain size. Entry/primary ordinals restart independently. Native nested ordinal lookup is broken. |
+| <a id="p07-a14"></a>**P07-A14** | 32 start/current pairs. Start {0,0}, stop {-1,-1}, elapsed current-start; only unpaused active timers increment. |
+| <a id="p07-a15"></a>**P07-A15** | Both constructor bodies produce identical inline task/shared/pool/current-variable state. |
+| <a id="p07-a16"></a>**P07-A16** | Static resources prove which records exist, not which branches execute. Frame/task/command/ordinal tracing and coverage totals now exist, but no complete shipped-script trace comparison has been performed. |

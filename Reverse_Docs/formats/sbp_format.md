@@ -498,3 +498,20 @@ ASan+UBSan after restoring native `ClearBucket(..., true)` destruction before `R
 - blood-splat fixtures verify exact palette/blend pixels, transparency, U/V flips, edge clipping,
   and the native axis-plane Y behavior;
 - the exact hashes above are covered in both the normal and combined ASan+UBSan configurations.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in the linked scope files in `../status/parity/INDEX.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p09-b01"></a>**P09-B01** | Exact vector equality dispatches to point traversal; native classifies start+minimum, returns start as end, and sets all three solid flags on a solid leaf. Split classification/near-then-far behavior matches. |
+| <a id="p09-b02"></a>**P09-B02** | Result zero/default fraction 1; extents=max(-min,max) with wrapping; allSolid forces fraction 0; fraction<1 sets startSolid and adds plane normal*0x51e to interpolated endpoint. |
+| <a id="p09-b03"></a>**P09-B03** | Low16 plane index and signed high16 side index; nonstandard early-out `(first>0 && (last>=0 || last>=first))`; start inside does not itself force fraction zero; allSolid requires no endpoint outside; enter/leave/current-fraction bounds match. Brush once-per-trace and fraction-zero exit match. |
+| <a id="p09-b04"></a>**P09-B04** | Initial result.fraction<=firstFraction prune; signed plane comparisons; nonaxis offset adds 0x50000; difference branches <-0xff, parallel, >0xff; parallel near uses 1 and far starts at 0; native enter/leave order and interpolation match. |
+| <a id="p09-b05"></a>**P09-B05** | Signed <=0 uses wrapped negation around magnitude; unsigned thresholds 0x20000/0x80000/... select shifts; each table index truncates to 16 bits. Native zero produces wrapped 2 through this path. |
+| <a id="p09-b06"></a>**P09-B06** | Raw little-endian records and native strides match. Path pair is nextNode+weight; path node count raw halfword/first-pair link/zero-based index; leaf contents and cluster remain distinct; negative child -n resolves leaf n. |
+| <a id="p09-b07"></a>**P09-B07** | Nearest starts best=0x7fff0000, excludes pointer, requires nonnegative nearer squared distance and startSolid==0. FindLeaf distance>0 selects child 0. 0xffff returns null; other native path indices are unchecked. |
+| <a id="p09-b08"></a>**P09-B08** | 32-record cap, zero Plane, previous/next insertion and clear; no numeric ID. No lightmap returns 1.0 before lights; otherwise sample<<16, positive radius-distance additions newest first, threshold 0xff0000 and arithmetic >>8. |
+| <a id="p09-b09"></a>**P09-B09** | Nonaxis split calls Fixed_ReciprocalSigned17, not TraceReciprocal; axis split always writes middle.y=-distance. UV/lightmap bounds/style shift order matches. Successful face returns constant 1, not index. |
+| <a id="p20-b-f01"></a>**P20-B-F01** | Camera viewport centers at `+0x1b4/+0x1b8` are `origin+halfSize-0x8000`; 320×240 projection uses `(159.5,119.5)`. Depth/lightmap ray centers are separate. |

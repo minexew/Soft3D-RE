@@ -259,3 +259,12 @@ pixels, scene/player state, input, positions, and RNG state. It also rejects ver
 record/replay/termination path, persistence isolation, and an SDL-audio recording replayed with
 dummy output. The audio suite checks exact frame-paced sample totals, completion, and pause/resume;
 the input suite checks limiter bypass and re-enablement.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/PA.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="pa-rng01"></a>**PA-RNG01** | Native reseeds the wrapping 32-bit LCG from the clock on both day load and successful save load, not only at process startup. Portable default still reads the same host clock; an optional movie source records/restores the seed without changing reset position or pause clearing. |
+| <a id="pa-audio01"></a>**PA-AUDIO01** | QTE draws only use `Random_Next`; they do not reseed. A supplied v1 movie completed with audio disabled but requested an unexpected restart seed at frame 15845 with SDL audio. Host-timed voice completion changes environment RNG consumption. |

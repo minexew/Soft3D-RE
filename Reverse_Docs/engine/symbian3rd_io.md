@@ -223,3 +223,18 @@ output while keeping them available for identifying logging call sites in later 
 
 The complete suite passes in both the default null-logging and `SOFT3D_LOG_BACKEND=STDIO`
 configurations.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P05.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p05-a01"></a>**P05-A01** | Base engine starts null and SetEngine stores offset +4. IO construction does not initialize its platform-file pointer and its destructor does not close it. |
+| <a id="p05-a02"></a>**P05-A02** | Mode parser accepts r/w/a/b/t/+ in any order and rejects every other character, including trailing characters. Empty and b-only modes select read. w truncates/creates; a creates if needed and seeks end **once**; + selects update. |
+| <a id="p05-a03"></a>**P05-A03** | Read multiplies 32-bit size/count and returns bytes or -1 on platform read error; write returns 0/-1, not a byte count. Seek adds one to the public origin for the platform API. |
+| <a id="p05-a04"></a>**P05-A04** | LDRB zero-extends narrow bytes; reverse conversion stores each UTF-16 low byte; both copy the terminator and return the original output pointer. |
+| <a id="p05-a05"></a>**P05-A05** | One optional flag, decimal width/precision, conversion; width/precision may truncate. Only d zero-pads; i/u/S receive no field padding. # and + behavior is conversion-specific. |
+| <a id="p05-a06"></a>**P05-A06** | Octal walks shifts 30,27,...,0 with **ASR**, masks 7, suppresses leading zeroes and emits none for zero. High-bit inputs therefore begin 6/7 rather than mathematical octal's 2/3. Hex ASR+mask is equivalent to unsigned grouping; signed decimal negation wraps. |
+| <a id="p05-a07"></a>**P05-A07** | Jump table covers S/X/c/d/i/o/s/u/x; unknown conversions emit nothing. VPrintf rejects formatted lengths <=0 and writes length*2 bytes. |
+| <a id="p05-a08"></a>**P05-A08** | Real log opens resolved log.log with w/a, writes/closes on success, drops open failures, and propagates engine to embedded IO then base. Release macro callee is empty. |

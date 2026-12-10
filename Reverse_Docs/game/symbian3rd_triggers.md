@@ -395,3 +395,21 @@ verifies that script command 124 sets event flag 54 through the production VM. T
 distinguishes full bounds intersection from the former minimum-point-only call. The real `day1/ep0`
 engine-frame-loop path passes the trigger commands and input query 47 (`0x00065560`), then continues
 execution.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P10.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p10-b00"></a>**P10-B00** | Non-pushing queries use player bounds +0x30; pushing translates saved push-local bounds at +0x98c by current position. Prompt writes and attack-disable stores occur before click processing. Native click receives primaryOnly=0 and respectActionGate=1; portable's fourth default argument supplies that gate. |
+| <a id="p10-b01"></a>**P10-B01** | Count zero returns. Entry shows event text, decrements only signed-positive count, clears outside; exit sets outside=1. Final finite activation remains latched inside after exit. Persistence is signed16 count, int32 text, signed16 outside. |
+| <a id="p10-b02"></a>**P10-B02** | Availability requires enabled, linked Pickable and item!=-1. Action 5 uses full-inventory rejection below 1000, otherwise two choices and item/document/photo title lookup. Native TryPickUp's final store is `str zero,[this+0x60]` at `0x3f434`; there is no store to prompt-active +0x5c. |
+| <a id="p10-b03"></a>**P10-B03** | Eight-frame unlock opens only at equality 8. Tracked index is signed `unitId-10000`; negative IDs disable tracking, while IDs >=10000 have no native upper-bound check. Authorization compare constructs 10056. Save/load begins with enabled at +0x5c before resource/map/episode/spawn/item/text. |
+| <a id="p10-b04"></a>**P10-B04** | Prompt 3 is combat-suppressed only with zero options. Camera override compares all components, freezes/normalizes/updates/hides on entry, then restores freeze/warmup/instant/visibility on any nonpending result before storing result+1. Enabled setter always clears both camera vectors. Seven words persist: enabled/count/four options/title. |
+| <a id="p10-b05"></a>**P10-B05** | Hidden/FPS/dead/disabled paths clear active prompt/attack state. Mask -1 enters only with no attacking enemy; other masks use title 24/options 3,4 or busy text 25. EnterHide leaves dialog-active unchanged. Enabled, two vectors, prompt/dialog and mask persist; angular limits do not. |
+| <a id="p10-b06"></a>**P10-B06** | Eight slots start -1; AddItem takes the first signed-negative slot and stops. Update registers itself while enabled and overlapping, with no death check. AcceptsItem scans all eight; persistence stores enabled then eight 32-bit IDs. |
+| <a id="p10-b07"></a>**P10-B07** | Entry checks prompt, active==0, running==0, action-5 and navigation==0; native has no phase test there. Start snapshots actors, sets axis/updates, fixes camera, opens first line, adds five to nonzero byte duration. Advance/final phases, control restoration and persistence field/narrowing order match. |
+| <a id="p10-b08"></a>**P10-B08** | Frozen controller returns. Entry applies mode, saves only at trigger count zero, appends and clears outside. Exit with <=1 restores snapshot; top-of-stack exit restores previous mode; non-top exit only unlinks. Mode 5 loads a 64-capacity SPL collection. Persistence order is mode/two vectors/time/snap/pathSpeed/active/outside/targetMode. |
+| <a id="p10-b09"></a>**P10-B09** | On ordinary collision overlap, obtains renderer and selects normalized(player position-trigger position) when usePlayerDirection is nonzero, else stored direction. Loads three entity pairs and six signed brush shorts. Persistence writes 32-bit direction-source word then XYZ; position is not serialized. |
+| <a id="p10-b10"></a>**P10-B10** | Listed post/message/submit bodies have no semantic calls/stores. Destructors release native vector/path storage where present; other classes only run GameUnit teardown. Constructor/destructor duplicates differ only in ABI deletion path, not game state. |

@@ -140,3 +140,14 @@ removal, promotion, and native call ordering are otherwise unchanged.
 hash-bucket operation, cache hits and promotion, directory normalization, release and clearing, and
 real resources from `src/resources/res.spk`. Resource formats and exact parser behavior are
 documented in `resource_parsing_api.md`.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P05.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p05-c03"></a>**P05-C03** | Zeroes path[64], name[32], directory[32], unknown; initialization copies directory/name/path then strips four extension characters and invokes virtual Load(path,filePak). Engine order IO, log, base. |
+| <a id="p05-c04"></a>**P05-C04** | Types 0–3 map sau/soj/sai/stx and allocation sizes; null/empty names fail. Directory normalization, ascending cache search, type-agnostic hit, lower-level promotion, load/delete-on-error match. |
+| <a id="p05-c05"></a>**P05-C05** | Four caches of 256 native 0x108-byte bucket records; hash=(hash*33+UTF16)%count. Find/remove chain behavior and distinct-key tail insertion match. Native Insert compares bucket-record garbage and skips the last actual node's key, accepting duplicate keys. |
+| <a id="p05-c06"></a>**P05-C06** | Destructor clears levels 0–3, closes FilePak, destroys caches/base. Clear gathers resource pointers, deletes resources then nodes; release removes first matching path then deletes even if no node was found. |

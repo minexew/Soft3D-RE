@@ -2,7 +2,7 @@
 
 ## Purpose and evidence rules
 
-This is the human-validation companion to `portable_parity_ledger.md`. It supports blocker
+This is the human-validation companion to `parity/INDEX.md`. It supports blocker
 investigation and the human gates in the roadmap. A checked row requires a run identifier and
 observable evidence; source inspection or an automated test alone does not check a human row.
 
@@ -78,7 +78,7 @@ even when a field is unavailable:
 | Script location | Day, episode, task/function, command ID, command arguments, and previous/next host command. |
 | World location | Map ID/progress, door ID, unit IDs/types, item IDs, event flags, player state/position, and relevant enemy state. |
 | Evidence | Screenshot/video, input recording, trace, stdout/stderr, and `log.log` when STDIO logging is enabled. |
-| Native comparison | Implicated ARM addresses and portable functions; link the `portable_parity_ledger.md` entries. |
+| Native comparison | Implicated ARM addresses and portable functions; link the `parity/INDEX.md` entries. |
 | Persistence | Whether save, reload, second save, day transition, return to menu, and process restart preserve or clear the issue. |
 | Disposition | Open/duplicate/accepted/fixed; fix commit, regression test, retest run ID, and remaining hypothesis. |
 

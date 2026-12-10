@@ -179,3 +179,19 @@ state (`anyKeyDown`, all 24 key-state slots, and all 24 repeat counters). The ap
 snapshot immediately before each recorded frame and restores it during replay, avoiding dependence
 on host event timing. These are portable debugging APIs, not additional native Input methods. See
 `replay_diagnostics.md` for the S3DM stream and manual takeover rules.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P06.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p06-b01"></a>**P06-B01** | Unsigned `(scanCode-0x0e)<=0x99` jump table; exact 19 primary keys and ten aliases; all other signed inputs return zero. |
+| <a id="p06-b02"></a>**P06-B02** | Any-key byte starts zero; Clear zeroes exactly 24 state bytes at +1 and 24 repeats at +0x19 without changing gate. Update indices 1–23 uses BIC 0x0a. |
+| <a id="p06-b03"></a>**P06-B03** | Common hardware gate; first down=3, held 8-bit repeat increment, unsigned >5 sets PRESS and resets, explicit press ORs 4, release writes exactly 8 or 0 and clears repeat. |
+| <a id="p06-b04"></a>**P06-B04** | Raw byte inequality clears both arrays; same byte preserves them; distinct nonzero values still reset. Hardware gate admits 17–19 when gate nonzero; programmatic events bypass. |
+| <a id="p06-b05"></a>**P06-B05** | Bit tests and short-circuit Down OR Click; UP is inverse DOWN, not a separate stored flag. |
+| <a id="p06-b06"></a>**P06-B06** | Each scans 1–23 and returns immediately on first true. AnyUp is true on fresh input and only false when all 23 are down. |
+| <a id="p06-b07"></a>**P06-B07** | Native event type 2 releases, type 1/repeats==1 presses, type 3 downs, all with hardwareEvent=true. SDL has a desktop mapping and intentionally routes initial/repeat downs to KeyDown. |
+| <a id="p06-b08"></a>**P06-B08** | Native release uses the same translated scan-code identity as down. Former SDL host code recomputed identity from current Shift/orientation, leaving a different key down. |
+| <a id="p06-b09"></a>**P06-B09** | Native clock returns low 32 microseconds; sleep receives unsigned remainder. Host monotonic clocks truncate to uint32 and use host microsecond sleep without a second limiter. |

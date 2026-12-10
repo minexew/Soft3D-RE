@@ -188,3 +188,35 @@ type-10 `AddEnemy` command objects run through production `GameSI` on native map
 1020. All four classes additionally run and attack through the real map-2008 engine frame loop. These
 directed tests execute actual SST host commands or archived spawn records rather than synthesized
 replacements. Integration coverage also runs every shipped episode in its own clean scene.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P14.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p14-w01"></a>**P14-W01** | Type 10/unit type 20, one HP, ATK 5, reward 1 and remaining common constructor stores match. Animation IDs 190–195 preserve empty slot 4; sound IDs 83–87 follow reserved slot 0. Destructors add no variant resource behavior. |
+| <a id="p14-w02"></a>**P14-W02** | Common spawn first, clear path byte, then exactly three draws in speed/scale/colour order. Speed base `0x3333`, scale base `0x10000`, X/Z scale only; colour thresholds 11000/19000 are strict signed `bgt` branches. Texture helper `0x10dd0` iterates every object/material 0 without RNG. |
+| <a id="p14-w03"></a>**P14-W03** | Common update first; paused returns. Otherwise path starts true and rejects Y difference >`0x50000`, start-solid BSP trace, or signed count >0 from bucket 0 then bucket 2. Expanded bounds use player bounds behind player along forward by enemy/player half-width sum minus one; both queries exclude self. Getter reads byte `+0x83c`. |
+| <a id="p14-w04"></a>**P14-W04** | Alert clears cooldown only within hit distance and clear path before common alert. Selection rejects stopped/scripted movement/non-alert/blocked/range, returns -1 only for signed cooldown >0 and does no BSP check. Begin sets KeepDirection and clears StepOffset/UseMoveSlide. Hit query latches only when the last query result is player and does not damage. |
+| <a id="p14-w05"></a>**P14-W05** | Accepted player hit resets motion/physics and returns. Signed 16-bit time increments; exactly 14 performs jump and returns. Before landing clamp `0x12c0`; hit assigns backward X/Z and damages; landing requires time>14, Y velocity<=0 and ground trace, assigns `0x13ec` once and increments count. Finished animation restores idle/cooldown without resetting state time. |
+| <a id="p14-w06"></a>**P14-W06** | Common death first; every finished-animation update subtracts `0x1999` from Y and clears SlideMovement; exact signed-short countdown zero removes through manager. |
+| <a id="p14-g01"></a>**P14-G01** | Both constructors have identical type/configuration stores and set only proximityVoice `+0x840` to -1. Neither initializes proximitySound `+0x83c`; sound loading stores separate index-50 resource there after common slots 45–49. |
+| <a id="p14-g02"></a>**P14-G02** | Submission body is empty; receive always returns false without querying player damage. |
+| <a id="p14-g03"></a>**P14-G03** | Common spawn, then overwrite proximity voice with -1. No independent-voice stop precedes the overwrite; common spawn stops only the base VisUnit voice directly. |
+| <a id="p14-g04"></a>**P14-G04** | State>15 stops only proximity and returns. Otherwise copy player local bounds and force X/Z ±one before common update. Fade/pause preserve old presentation. Distance<=`0xa0000` Twist 2 leaves voice alone; <=`0x140000` Twist 1 starts loop only at voice -1; farther selects default and stops. |
+| <a id="p14-g05"></a>**P14-G05** | Increment 16-bit time, virtual common hit test without ReceivePlayerAttack, and at exactly 20 reset time/start interval/enter idle without selecting idle animation. |
+| <a id="p14-g06"></a>**P14-G06** | Stop proximity handle if not -1 then direct common VisUnit stop. Pause rising edge stops proximity before common Enemy navigation; other edges do not. |
+| <a id="p14-l01"></a>**P14-L01** | Type 4/unit type 14, one HP, ATK 15, nonpositional audio and common configuration match. IDs 110–115 and 52–56 match native strides; destructors add nothing. |
+| <a id="p14-l02"></a>**P14-L02** | Custom spawn resets listed core state without common spawn. Final `str [this,#0xf0]` clears **movementTrace.startSolid**, not groundTrace `+0x128`; ground trace remains unchanged. Portable previously cleared the wrong member. |
+| <a id="p14-l03"></a>**P14-L03** | Perception recomputes alive/not-hidden-or-FPS/strict distance<range and clears on every rejection. Idle orders perception, ReceivePlayerAttack, positive SelectAttack then BeginAttack. Begin is common entry without facing, slot 3 nonlooping and sound 3. |
+| <a id="p14-l04"></a>**P14-L04** | State time uses `ldrsh`, but both inclusive window limits use `ldrh` zero extension. Portable sign extension diverged for high-bit limits. Point is position plus half local Y height; latch/damage once. Temporary+`0xc` receives hitDistance at `0x90c68`, but downstream QueryPoint reads only XYZ. |
+| <a id="p14-l05"></a>**P14-L05** | Collision enabled only around damage query then always disabled. Any nonzero damage wraps health subtraction and calls Die unconditionally, even with positive remaining health; no common eight-frame cooldown. Damage forwards common then clears blood life `+0x758`. |
+| <a id="p14-v01"></a>**P14-V01** | Type 5/unit type 15, 80 HP, ATK 15, chance 500, speeds/delays/range and resource IDs 116–121/58–62 match. Destructors add nothing. |
+| <a id="p14-v02"></a>**P14-V02** | Existing visible latch returns true before every other test. New acquisition requires alive/not-hidden-or-FPS/strict distance<range; rejection does not explicitly clear an already zero field. |
+| <a id="p14-v03"></a>**P14-V03** | Rejected and fatal hits draw nothing. Nonfatal hit draws exactly once; remainder>chance hurts, remainder<=chance knockbacks. Common tail after all damage outcomes resets time, faces player, assigns backward velocity and cooldown 8; no blood. |
+| <a id="p14-v04"></a>**P14-V04** | Common Damage then clear blood life `+0x758`, not pending knockback `+0x7f4`. |
+| <a id="p14-c01"></a>**P14-C01** | Spawn placement trace is copied to this+`0xe4` (**movementTrace**); +`0xf0` controls endpoint snapping and is cleared at the end. Separate groundTrace +`0x11c`/`+0x128` is untouched. Portable used groundTrace for placement, snapping and final clear. |
+| <a id="p14-c02"></a>**P14-C02** | Same signed-stateTime versus zero-extended 16-bit limits as Lamper. Portable direct signed-short promotion diverged for high-bit limits. Native returns Boolean byte, not signed char. |
+| <a id="p14-x01"></a>**P14-X01** | Native sizes `0x840`/`0x844`/`0x83c`/`0x83c`, types 10/3/4/5 and every vtable difference through `0xc4` map to a portable override or common inherited method. No hidden SetAnimation/indexed or resource override exists. |
+| <a id="p14-r01"></a>**P14-R01** | Little-endian counts/records yield two type-4 Lampers on map 1008 and one type-5 Weed on map 2001, both with zero waypoints. These are real shipped spawn scenarios, not inferred from class names or docs. |

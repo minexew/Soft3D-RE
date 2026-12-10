@@ -380,3 +380,30 @@ flags, movement, destruction, hearing, and navigation.
 Real-resource tests load `menu.sbp` without an episode and exercise leaf/point/swept queries, and
 load `cg_bully_tuomao_a` twice through `VisUnit`, materials, transforms, direction, shadow creation,
 and submission.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P09.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p09-a01"></a>**P09-A01** | Default null/empty methods; append `{type,value,data}` at `count*12+4`; sender uses virtual slot 2 and appends only a nonnull queue. Native has no 20-message bound. |
+| <a id="p09-a02"></a>**P09-A02** | Type/id/zero bounds/link defaults; 32-bit visible/collision flags; inclusive point/AABB helpers and collision-gated virtual query results. Save omits collision-enabled; load starts after consumed type. |
+| <a id="p09-a03"></a>**P09-A03** | Unlink head/predecessor, decrement count, optionally invoke deleting destructor. No native store clears removed `unit+0x48`. |
+| <a id="p09-a04"></a>**P09-A04** | Eight `{count,head}` buckets; head insertion; reset/clear distinction; update saves next before virtual dispatch, post-update does not; submission checks visible. |
+| <a id="p09-a05"></a>**P09-A05** | Bucket -1 visits 0..2 and checks visible in **all three** bodies; specific bucket omits that check. Exclusion and native unbounded result writes match by branch. |
+| <a id="p09-a06"></a>**P09-A06** | State size 12, enabled at +4, next at +8; reset exits old chain/gets initial/enters new; enter child-first, exit outer-first, first nonnull child transition wins; pending deletion follows transition. |
+| <a id="p09-a07"></a>**P09-A07** | Native stores argument 3 into `this+8`, tests target enabled byte, and may invoke target virtual slot `0x0c` with argument 2. Only data/vtable references were found. |
+| <a id="p09-a08"></a>**P09-A08** | Group allocation occurs only when absent; reload clears objects but retains current LOD/depth until update. Name construction is ineffective. Main Things animation accepts null/missing resource, applies it with direction=loop=1, and returns zero. Native null clear sets animation null/time 0 and restores primary model bounds without changing direction, loop or pause; the group helper subsequently clears pause. Opcode 228 still sets speed, but playback with null leaves direction/loop unchanged. |
+| <a id="p09-a09"></a>**P09-A09** | Build/transpose object-zero axis matrix, add position, update every matrix and world bound, sample depth, then select LOD. Direction and animation bounds use object zero; rendering/post-update use current primary. |
+| <a id="p09-a10"></a>**P09-A10** | Native animation handling does not force time zero: playback sets native start/end and the final helper clears pause. Depth bias and lighting each process slots 0 and 1. Both command callers verified. |
+| <a id="p09-a11"></a>**P09-A11** | Existing positional instance receives direct data/looping stores; Initialize is new-allocation-only. Stop uses list index for positional sound and voice for direct sound. Position update requires listIndex!=-1 and nonnull manager. |
+| <a id="p09-a12"></a>**P09-A12** | Near-zero uses signed <=0x28f and optional Y bit 9; per-axis candidate order X,Y(if enabled),Z; all-blocked/partial rules, scale-by-100/normalize/original length; at most five traces, remaining -= hit fraction, slide multiplier 0x1028f. |
+| <a id="p09-a13"></a>**P09-A13** | Clear axis flags/save old position/friction/direction/yaw/movement/restore/step-ground/visual-light/shadow/bounds order. Yaw uses signed halfword and current primary stored axis Z at Object+0x24, not matrix/fallback. Ground and shadow traces remain distinct. |
+| <a id="p09-a14"></a>**P09-A14** | Type 4/flags 0x1e0; destroying suppresses all three queries; alternate loaders return zero; current leaf is native pointer/null while portable uses checked index/sentinel; MoveTowards signed-overflow guard and snap threshold match. |
+| <a id="p09-a15"></a>**P09-A15** | Timer increments as 16 bits, then timer and duration use signed LDRSH for thresholds/equality. Destruction copies object-zero position/X/Y/Z/model matrix to alternate, then selected primary world bounds to collision bounds. |
+| <a id="p09-a16"></a>**P09-A16** | Navigation enable clears destination state/velocity when true; hearing has position versus ID dedupe/clear behavior; snap traces down 0xa0000 into movement trace and updates previous position; query wrappers use virtual hits. |
+| <a id="p09-a17"></a>**P09-A17** | Most direct/retry/fallback paths always normalize/scale; only final unobstructed next-node branch applies >=0x28f guard. P12-H01 establishes that nearest-node X/Z bounds are overwritten with absolute ±0x11999, not expanded from actor bounds. Next trace retains the Y-shrunk path bounds. Current-node arrival requires distance>=0 and <1.0. |
+| <a id="p09-a18"></a>**P09-A18** | Native computes distance but compares with `center+0x0c`; third register is ignored. Gun caller passes embedded position, making the following localBounds.minimum.x the effective threshold. |
+| <a id="p09-a19"></a>**P09-A19** | This caller passes a stack-local start. The native callee's `center+0x0c` therefore reads an indeterminate adjacent stack word, not a stable object bound or the supplied end vector. |
+| <a id="p09-a20"></a>**P09-A20** | Native destruction releases group/shadow/alternate/sound objects and manager subobjects; duplicate constructors inspected independently have matching stores. |

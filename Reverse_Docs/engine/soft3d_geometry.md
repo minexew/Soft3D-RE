@@ -193,3 +193,78 @@ outputs, behind/parallel rays, the nested-root and slide quirks, each frustum pl
 every dominant plane-quad axis, deep/reversed ownership, allocation reuse,
 winding/area/bounds/center, empty/degenerate clouds, repeated optimization, all classifications,
 exact clip order and inside/outside/on-plane results, and every validation result 0 through 6.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P04.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p04-s01"></a>**P04-S01** | SMULL followed by LSR/OR selects product bits 16–47 with wrapping. |
+| <a id="p04-s02"></a>**P04-S02** | Zero denominator returns zero. Equal highest-set-bit positions suppress quotient 1; quotient bits use `index & 31` and fold into the low word with OR before sign wrapping. |
+| <a id="p04-s03"></a>**P04-S03** | 32-bit `add`, wrapping both signs. |
+| <a id="p04-s04"></a>**P04-S04** | `rsb right,left` computes left-right with wrapping. |
+| <a id="p04-s05"></a>**P04-S05** | `rsb value,#0`; `INT32_MIN` is unchanged. |
+| <a id="p04-s06"></a>**P04-S06** | `asr #31`, conditional XOR/subtract sign-mask idiom; `INT32_MIN` is unchanged. |
+| <a id="p04-s07"></a>**P04-S07** | CMP followed by signed `lt/le/gt/ge`, never unsigned `lo/ls/hi/hs`. |
+| <a id="p04-s08"></a>**P04-S08** | Exponent zero returns 1; positive exponents repeatedly wrap MUL; negative exponents return `1 / wrappedPower`, except explicit zero base returns 0. |
+| <a id="p04-s09"></a>**P04-S09** | Native calls imported `__aeabi_idivmod` for `1 / 0`; portable returns 0. |
+| <a id="p04-s10"></a>**P04-S10** | ASR 16 floors negative fractions and preserves both signed extremes. |
+| <a id="p04-s11"></a>**P04-S11** | Wrapped `value + 0xffff`, then ASR 16. |
+| <a id="p04-s12"></a>**P04-S12** | ASR 16 then `& 0xff`. |
+| <a id="p04-s13"></a>**P04-S13** | Pointer input; ASR 16 then LSL/ASR 16 sign-extends a signed short. |
+| <a id="p04-s14"></a>**P04-S14** | Signed `0x40000000 / (value >> 2)`, truncating toward zero. |
+| <a id="p04-s15"></a>**P04-S15** | Native calls imported signed division with denominator zero; portable returns 0. |
+| <a id="p04-s16"></a>**P04-S16** | Entry 0 is `0x7fffffff`; entry i>0 is unsigned `0x40000000 / i`. |
+| <a id="p04-s17"></a>**P04-S17** | Seven unsigned range branches; 16-bit index truncation and arithmetic result shifts; zero produces `0xfffffffc`. |
+| <a id="p04-s18"></a>**P04-S18** | `value <= 0` negates input and result with wrapping; zero produces 4. |
+| <a id="p04-s19"></a>**P04-S19** | Five unsigned range branches with distinct 1/3/5/7/9-bit index shifts; zero produces `0xfffffffe`. |
+| <a id="p04-s20"></a>**P04-S20** | `value <= 0` negates input and result with wrapping; zero produces 2. |
+| <a id="p04-s21"></a>**P04-S21** | `mov r3,r2,lsl r3`: low eight count bits; 32–255 return zero, 256 wraps to zero count. |
+| <a id="p04-s22"></a>**P04-S22** | `mov r3,r2,asr r3`: low eight count bits; 32–255 sign-fill, 256 wraps to zero count. |
+| <a id="p04-s23"></a>**P04-S23** | Sixteen signed trial stages from `0x40000000` to 1, final `root < remainder` rounding, LSL 8; negatives return 0. |
+| <a id="p04-s24"></a>**P04-S24** | Fourteen `trial <= 0x4000` stages with arithmetic shifts and wrapped sums; zero/negative inputs return `0x1fffc`. |
+| <a id="p04-s25"></a>**P04-S25** | Low 11-bit index, mirror on `0x800`, negate on `0x1000`; other high bits ignored. |
+| <a id="p04-s26"></a>**P04-S26** | Sine of `(angle + 0x800) & 0x1fff`. |
+| <a id="p04-s27"></a>**P04-S27** | Low 11-bit index and mirror/negate on `0x800`; `0x1000` ignored; `0x800 -> 0x80000001`. |
+| <a id="p04-s28"></a>**P04-S28** | Each table has 2,049 little-endian signed 32-bit entries; sine peaks at 65535 and tangent entry 2048 is `0x7fffffff`. |
+| <a id="p04-s29"></a>**P04-S29** | Pointer inputs. Outside [-1,1] uses reciprocal. Unit result is masked to 13 bits; value < -1 sign-extends a negative short. |
+| <a id="p04-s30"></a>**P04-S30** | Clamp, odd polynomial coefficients through `0x027f`, final `0x0517cc18`; negative original input returns signed short `(angle & 0x1fff)-0x2000`. |
+| <a id="p04-s31"></a>**P04-S31** | Signed short `0x800 - FixedArcSine(input)`; outputs remain nonnegative. |
+| <a id="p04-c01"></a>**P04-C01** | Repeated signed `FixedGreater`/`FixedLess` calls clamp X/Y/Z in offset order. Only the first body continues to W at `0x00125b04`; the second returns at `0x001263e4`. |
+| <a id="p04-c02"></a>**P04-C02** | `FixedSubtract(0x10000, component)` writes XYZ in both bodies; only the first writes W at `0x00125c78`–`0x00125cb0`. No clamp. |
+| <a id="p04-c03"></a>**P04-C03** | Each RGB term is wrapped `0x8000 + contrast*(input-0x8000)`. First body copies W and calls RGBA clamp; second has no W copy and calls RGB-only clamp at `0x00126644`. |
+| <a id="p04-c04"></a>**P04-C04** | Literal constructions at `0x00125e8c`, `0x00125eb8`, `0x00125efc` yield `0x3666`, `0xb724`, `0x1275`; instructions form luma, then `luma + saturation*(component-luma)`. RGBA body copies W at `0x00126030`; RGB body does not. |
+| <a id="p04-c05"></a>**P04-C05** | Wrapped delta, fixed multiply, wrapped add in component order. First body processes W and calls RGBA clamp; second stops after Z and calls RGB-only clamp at `0x00126954`. |
+| <a id="p04-c06"></a>**P04-C06** | STRB narrows R/G/B before LSR 3/2/3 and shifts 11/5/0. Expansion masks `f800/07e0/001f` then shifts 8/5/3; no replicated low bits. |
+| <a id="p04-c07"></a>**P04-C07** | Native typed streams use LDRB and shifts 24/16/8/0 for BE reads, ASR then STRB for BE writes. LE helper matches native ARM word consumers in license/save paths; no host-endian cast is used. |
+| <a id="p04-c08"></a>**P04-C08** | Unsigned `cmp/bcs` probes double from 2. Exact powers return exponent/value, zero and nonpowers follow native sentinel paths. Above `0x80000000`, the native probe wraps to zero and does not terminate. |
+| <a id="p04-c09"></a>**P04-C09** | Shift/add network at `0x0009a2c0`–`0x0009a2e4` forms multiplier `0x343fd`; additions form `0x269ec3`; ASR/LSL/LSR yields `(state>>16)&0x7fff`. |
+| <a id="p04-c10"></a>**P04-C10** | Signed `count<=1` and widths other than 1/2/4 return. Partitions <=8 select a strict-comparator maximum, swap to last, and decrement; larger partitions use signed comparator results and unsigned pointer guards exactly as listed. |
+| <a id="p04-v01"></a>**P04-V01** | Separate FixedMultiply results and wrapped adds feed sqrt/inverse-sqrt; normalization scales X then Y. |
+| <a id="p04-v02"></a>**P04-V02** | Native output/input/matrix order; affine rows include +12/+13, direction omits them, projective computes reciprocal W before affine outputs. |
+| <a id="p04-v03"></a>**P04-V03** | Offset order is X/Y/Z. Copies and default initialization are ordinary value semantics; compound operations and equality short-circuit in component order. Arithmetic wraps per component. |
+| <a id="p04-v04"></a>**P04-V04** | Dot uses `smull` + two `smlal` at `0x00127ea4`–`0x00127eac` and one final extraction. Squared length/distance use separately rounded FixedMultiply and wrapped adds. |
+| <a id="p04-v05"></a>**P04-V05** | Wrapped abs-sum, signed `>0xb50000` range loop, shift+=2. Normalize's `<0x4000` branch uses <<12/inverse-root/>>shift and input<<6; ordinary branch multiplies original input. |
+| <a id="p04-v06"></a>**P04-V06** | Native cross minors/signs and per-component lerp product extraction match. Both component helpers deliberately repeat `input.x` for every output. |
+| <a id="p04-v07"></a>**P04-V07** | Euler Z is the fifth stack argument; coefficient/sign grouping is native. Affine transform uses 64-bit dot rows, projective/direction use separate fixed products; direction has no translation. |
+| <a id="p04-v08"></a>**P04-V08** | Four sign quadrants use strict dominance; branches select asin/acos and offsets 0/0x1000/0x2000. Final `ldrsh` at `0x0012a554` sign-extends one signed-short result. |
+| <a id="p04-v09"></a>**P04-V09** | Each alleged duplicate pair was independently executed. All use four separate fixed products, wrapped adds, and the same sqrt/inverse-sqrt behavior. |
+| <a id="p04-v10"></a>**P04-V10** | W==1 leaves all output untouched; otherwise reciprocal/xyz/W=1. Robust range uses XYZ but scales W too. Lerp has no quaternion sign correction; matrix transform covers all four rows. |
+| <a id="p04-v11"></a>**P04-V11** | Identity (0,0,0,1), XYZ-only conjugation, normalized-conjugate inverse (not squared-norm inverse), and unnormalized-axis half-angle construction. |
+| <a id="p04-v12"></a>**P04-V12** | Signed trace/diagonal branches and three >=0x28f root guards; native Euler products; negative-dot second-quaternion negation without normalize; axis fallback and doubled angle; doubled-product matrix entries. |
+| <a id="p04-m01"></a>**P04-M01** | Multiply accumulates signed 64-bit products once per output. Native determinant bodies are 2x2/nine-scalar-3x3/full-4x4 respectively, despite previous shifted names. |
+| <a id="p04-m02"></a>**P04-M02** | Full transpose covers all 16. 3x3 separate output preserves entries 3/7/11/12/13/14/15; in-place swaps (1,4),(2,8),(6,9) and additionally (7,13). |
+| <a id="p04-m03"></a>**P04-M03** | Not multiplies. Squared-norm diagonals, opposite skew signs, m15=norm². Mutation updates columns 0–2 across four rows, leaves m12–14 unchanged, and scales m15. |
+| <a id="p04-m04"></a>**P04-M04** | Full cofactor/inverse determinant order and separate 3x3 threshold/copy behavior match. |
+| <a id="p04-m05"></a>**P04-M05** | Inversion itself matched. Subsequent output X/Y/Z/W uses contiguous inverse entries 0–3/4–7/8–11/12–15, not strided `TransformVec4` rows. |
+| <a id="p04-m06"></a>**P04-M06** | Cached column pairs, individual fixed products/adds, native matrix signs/order and 16-scalar stack layout match. `0x0011d698` is translation factory; `0x0011e1bc` is Y factory. |
+| <a id="p04-m07"></a>**P04-M07** | Positive-Z body uses target-position and raw signed right<=0x4000 fallback without abs; negative-Z body uses position-target and has no fallback. |
+| <a id="p04-m08"></a>**P04-M08** | Every depth/W sign variant differs. Camera tangent body is positive far/(far-near), m11=+1; `0x00122674` is negative far/(near-far), m11=-1. Viewport truncates integer halves and uses raw far-near. |
+| <a id="p04-m09"></a>**P04-M09** | Vec4_FromVec3 explicitly stores W=0. Project applies world/view/projection, reciprocal W, viewport. Unproject applies inverse viewport/projection/view/world without final divide. |
+| <a id="p04-g01"></a>**P04-G01** | ObjectBounds_Set stores six scalars directly, no sorting. Invalid literals are +0x270f0000 minima and -0x270f0000 maxima. |
+| <a id="p04-g02"></a>**P04-G02** | Inclusive comparisons, native point/bounds argument order, wrapped center sum/ASR1, strict segment rejection branches. |
+| <a id="p04-g03"></a>**P04-G03** | Native direction-translation quirk, signed projection thresholds, nested root, parallel/behind behavior, 0x1028f slide factor and five-plane -W comparisons match. |
+| <a id="p04-g04"></a>**P04-G04** | Both FromPlane bodies are true equivalents. Exact point order/count, sentinel bounds, fixed average, cyclic optimize and native result/check order match for valid nonempty input. |
+| <a id="p04-g05"></a>**P04-G05** | Native in-place body returned count zero in every random valid case; allocating variants lose outputs/leak. Portable implements intended usable clipping. |
+| <a id="p04-c11"></a>**P04-C11** | Constructor angle*aspect vs setter angle/aspect, ignored near/far, positive projection, roll branches and 16-bit narrowing match. Both tangent half angles use signed ASR 1 before narrowing. Native SetLookAt and UpdateRoll are separate; portable combines their resulting state. |

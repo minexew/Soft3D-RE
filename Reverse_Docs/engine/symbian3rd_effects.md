@@ -262,3 +262,11 @@ the former one-past-end access with Valgrind.
 `test_raster.cpp` additionally covers an offscreen triangle spanning negative X, oversized X, and
 out-of-range Y. The normal and sanitizer CTest suites and standalone SOJ converter suite cover this
 area.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P19.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p19-c-f01"></a>**P19-C-F01** | Native destruction/death writes runtime blend 3→2→1; drawing must consume that runtime field rather than reopening the serialized SOJ descriptor. |

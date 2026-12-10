@@ -78,7 +78,7 @@ validation status, or work planning, and do not make active documentation depend
 | Document | Subject |
 |---|---|
 | `status/refactoring_polish_roadmap.md` | Remaining correctness, validation, refactoring, and optional work. |
-| `status/portable_parity_ledger.md` | ARM-to-portable audit coverage and open divergences. |
+| `status/parity/INDEX.md` | ARM-to-portable audit coverage and open divergences. |
 | `status/human_validation.md` | Human test protocol, current blocker, and walkthrough checklist. |
 | `status/validation_limits.md` | Limits that apply to automated coverage and parity claims. |
 

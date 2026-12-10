@@ -490,3 +490,52 @@ remained unchanged. The real `day1/ep0` application path executes input command 
 through the running script; real map-2008 engine frames also exercise ItemTrigger registration,
 `Player_UseItem`, and common enemy combat. Directed synthetic coverage exercises every player
 command and every other callback.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P11.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p11-a01"></a>**P11-A01** | Both constructors store signed halfword history index -1 at `+0x6e`, clear active, create inverted bounds, and initialize four interleaved point pairs. |
+| <a id="p11-a02"></a>**P11-A02** | Calls `Object_UpdateFrustumVisibility` at `0x28810`, rejects nonzero culled byte, then computes signed sort depth and submits queues 3/2. |
+| <a id="p11-a03"></a>**P11-A03** | Changed first point computes normalized `(first-previous)*10`, expands current/history points, preincrements/clamps 3; inactive decrements/clamps -1. Native history is four interleaved `{first,second}` pairs at `+0xdc`, stride 24. |
+| <a id="p11-a04"></a>**P11-A04** | Lord always loads base action 12/name 34. Event clear: type-3 player action 12/name 34 and sword action 0/name 77. Event set: type-4 player action 12/name 40 and sword action 0/name 85 at `0x3b17c`. |
+| <a id="p11-a05"></a>**P11-A05** | Loads selected player type 3/4 action 12/name 36, copies existing sword action 0 to action 12, and never writes base-player action 12. |
+| <a id="p11-b01"></a>**P11-B01** | `str 2,[owner+0x7f8]` at `0x34020`; timer/counter and hit window match A2, but B2 sounds cover only types 1/2. |
+| <a id="p11-b02"></a>**P11-B02** | Native sequence forms `(Random_Next()%1024)>>8` then +1. Wrong/correct click, mash timeout and death branches otherwise match. |
+| <a id="p11-b03"></a>**P11-B03** | Nonpositive amount with null attacker branches directly to return at `0x3c0e0`; no fallback 1 is applied. Valid attacker ATK clamps to >=1 and health subtraction wraps. |
+| <a id="p11-b04"></a>**P11-B04** | Only `usedItemHealing` suppresses damage; young flag is never read. Stores attacker then calls Damage(0). |
+| <a id="p11-b05"></a>**P11-B05** | Extended range requires weapon>2 AND gunAttackActive!=0 at `0x3ba34`–`0x3ba50`, otherwise `0xf0000`; no gun-level read. Removed and dying targets are rejected. |
+| <a id="p11-b06"></a>**P11-B06** | Gun refresh excludes only removed states 16/17; dying state 15 is not rejected. Melee uses the separate state-15 filter. |
+| <a id="p11-b07"></a>**P11-B07** | Reset clears navigating `+0x6d0`; neither reset writes selections. Both constructors initialize selectedNote/selectedItem to -1. |
+| <a id="p11-b08"></a>**P11-B08** | Navigation-only branch clears velocity, conditionally updates shadow, clears item-trigger count and returns; no `pushing` store exists. |
+| <a id="p11-b09"></a>**P11-B09** | Serialized word is day-start healthPackDayStart `+0xb30`, loaded back into that field; live manager count is not written by these bodies or native ResetAll. |
+| <a id="p11-t01"></a>**P11-T01** | Output GetSize excludes the stored sentinel; constructing input without it makes the final derived read fail. Debugger first located the same pre-existing error in the older test. |
+| <a id="p11-d01"></a>**P11-D01** | Both native tables contain five rows of 16 pointers, not 20. Portable row length 20 is an internal representation only and is not exposed as native layout. |
+| <a id="p11-c01"></a>**P11-C01** | Stores action/direction/loop, indexes `weapon*16+action` at `0x3cd38`–`0x3cd58`, calls PhysicUnit then Sword with stack time zero. |
+| <a id="p11-c02"></a>**P11-C02** | Base materials first; adult event 1000 -> `dj_ken_ab`, else event 1001 -> `dj_ken_ac`; young suppresses overrides. Scene uses native vtable slot `0x34`. |
+| <a id="p11-c03"></a>**P11-C03** | Adult directly applies event-1000/1001 texture selection regardless of previous young state; young directly calls base materials and loads names 41/42/43. |
+| <a id="p11-c04"></a>**P11-C04** | Every primary object updates; shadow updates only when shadowEnabled and nonnull. |
+| <a id="p11-r01"></a>**P11-R01** | Signed index starts 1, continues while <=8, stores zero to current inventory; slot 0, notes, and day-start arrays are not cleared by this loop. |
+| <a id="p11-r02"></a>**P11-R02** | Sole type-0x1d hit is written to manager+0x08 before push-enabled/displacement/dot filters; Player+0x9bc is written only after acceptance. |
+| <a id="p11-r03"></a>**P11-R03** | Alternate constructor has the primary parameter order and no distinct game behavior. Command 117 directly calls Creature_SetDirection; current SceneCameraSpot forwards the same axis to the same player, making its adapter write effectively neutral. |
+| <a id="p11-r04"></a>**P11-R04** | Native new game clears the live manager health-pack count before `Player_ResetAll`; native load has no equivalent clear. Removing the clear from ResetAll therefore required a new-game caller correction. |
+| <a id="p11-m01"></a>**P11-M01** | Sign-extend the short delta, add modulo 2^32, clamp negative then above-maximum, and set death fields only at exactly zero. |
+| <a id="p11-m02"></a>**P11-M02** | Subtract 30 or clamped attacker power with 32-bit wrap, then use signed `health<=0`; request and death stores remain in native order. |
+| <a id="p11-m03"></a>**P11-M03** | Health-pack success requires `health!=maxHealth`, increments item-use count, adds `maxHealth ASR 1`, clamps only signed `health>maxHealth`, decrements live packs, and compacts at signed packs<=0. |
+| <a id="p11-m04"></a>**P11-M04** | Both counters add modulo 2^32. Gun addition occurs before gun-level-2 return and signed 50/100 checks; both upgrades can run sequentially. |
+| <a id="p11-m05"></a>**P11-M05** | Every discovered inline/common health subtraction is a 32-bit `rsb`/wrap before its signed death or stage tests. Enemy dispatcher itself does not subtract. |
+| <a id="p11-t02"></a>**P11-T02** | The first fixture wrote little-endian health into the big-endian save-stream field and read -129. The field offset itself was confirmed by debugger at the native-equivalent load read. |
+| <a id="p11-f01"></a>**P11-F01** | Native discards both Object_Load results, returns FILE for null primary Object allocation, propagates primary material failure, attempts shadow only after material success, then returns zero. |
+| <a id="p11-f02"></a>**P11-F02** | Model failure skips only Sword_LoadAnimations inside the helper. Native manager discards that return and still calls Player_LoadWeaponAnimations. |
+| <a id="p11-f03"></a>**P11-F03** | Native player loader itself calls GunFire_LoadTextures for types 3/4; its direct DarkKen type-1 call does not. |
+| <a id="p11-f04"></a>**P11-F04** | Active changed samples preincrement/clamp signed halfword index to 3, shift six interleaved vectors at overflow, then store. Inactive decrements, shifts when signed >0, and clamps below -1. |
+| <a id="p11-t03"></a>**P11-T03** | Initial fixture wrongly demanded six keyframes; cycling the actual three supplies six changed samples without weakening the native index assertions. |
+| <a id="p11-n01"></a>**P11-N01** | Incoming r2 is never saved/read. Native accepts target only and always passes navigation speed +`0x6b4` to Creature_NavigateTo. First call sets navigating; arrival clears it. |
+| <a id="p11-s01"></a>**P11-S01** | Independently checked all state actions, loop flags, physics masks, attack counters/windows, hurt/death timers, push geometry, QTE/hide/FPS and registration. A/B duplicates differ only in verified action/blend/next-state constants; B2 remains the separately corrected phase-2 case. |
+| <a id="p11-s02"></a>**P11-S02** | Common order is death,hurt1,hurt2,hurt3,hurt4. Hurt4 omits self; Hurt2/3 and Push do not test death; QTE tests death only; Hide/FPS have no damage interrupt; Die returns no next state. |
+| <a id="p11-s03"></a>**P11-S03** | FixedLess is signed `<`, FixedGreater signed `>`. Run accepts push only when either absolute displacement is `<0x20000`, normalized velocity/target dot is `>0x9999`, and earlier gates pass. Push completion uses `!moving||turning` -> Stand and dot<=`0x9999` -> Run. |
+| <a id="p11-m06"></a>**P11-M06** | Native counters/timers use wrapping 32-bit adds/subs. Run's four query-bound expansions are wrapping fixed operations. |
+| <a id="p11-v01"></a>**P11-V01** | Original empty bodies stay empty; constructor pairs have no normalized semantic difference; destructor flag differences are equivalent before conditional deletion. Simple getters/axes/navigation/reset/post/submit calls match their native targets. |
+| <a id="p11-k01"></a>**P11-K01** | Rechecked argument counts/order, signed-byte weapon, signed-short health/QTE/item IDs, full fixed coordinates/speed, output predicates, missing-unit hearing, item loops, native combination stride and snapshot ownership. |

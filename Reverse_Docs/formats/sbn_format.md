@@ -140,3 +140,16 @@ standalone-file loading share `StringManager::ParseSbnFont`, so the uncalled fil
 into a simplified parser. `tests/test_font.cpp` validates both real SBN resources, capacity-filled
 blank codes, and `LoadSbnFontFromFile` with the actual 581-string `system.sbn`, and checks glyph
 drawing, wrapping, anchoring, and ranged text.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P16.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p16-a06"></a>**P16-A06** | Requested length is filled with code 3 (blank), not zero/newline. |
+| <a id="p16-a07"></a>**P16-A07** | Independent instruction read confirms the same blank-code-3 construction; it is a true duplicate, not a divergent variant. |
+| <a id="p16-a08"></a>**P16-A08** | Native frees storage but leaves stale length/capacity. |
+| <a id="p16-a09"></a>**P16-A09** | True duplicate of native free-with-stale-metadata behavior. |
+| <a id="p16-a10"></a>**P16-A10** | Native directly stores supplied buffer pointer/length; no character copy. |
+| <a id="p16-a18"></a>**P16-A18** | Unsigned start/end guards, code-1 payload and code-2/0/3 handling match. Non-English width fitting returns position-start-1 on ordinary exit and +1 on code0. Language2 uses whole blank-delimited words and reverts the last word on overflow. Range uses end>start when end>=0, native line accounting and bottom clipping; non-language2 branch ignores the end counter. |

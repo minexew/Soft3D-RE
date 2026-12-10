@@ -416,3 +416,13 @@ global-volume gating, fixed-point distances, positional muting, threaded pause/r
 sample counts/completion/pause/resume, and backend start failure. The audio suite also passes under AddressSanitizer and UndefinedBehaviorSanitizer.
 CTest runs the SDL app with dummy video and audio drivers so the actual SDL stream lifecycle is
 exercised headlessly.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P05.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p05-d01"></a>**P05-D01** | Count=compressedBytes*2; temporary compressed allocation, PCM allocation of count*2 bytes and zeroing; decode/free order, selection and allocation statuses. Destructor frees PCM and clears native pointer. |
+| <a id="p05-d02"></a>**P05-D02** | Eight low-first nibbles per little-endian word, predictor/index start zero, ASR arithmetic, index clamp 0..88 and signed-16 saturation. Input advances on alternating nibble groups exactly as portable. |
+| <a id="p05-d03"></a>**P05-D03** | Examined Soft3D uses low nibble first; WAR host variant changes only bitOffset^4 code selection. |

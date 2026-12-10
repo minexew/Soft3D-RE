@@ -441,3 +441,46 @@ Native layouts, function addresses, and recovered semantics are recorded with th
 subsystems. The current `out.bin` database resolves native offsets directly despite reporting image
 base `0x8000`; do not apply a second bias. Ghidra writeback history is not required to use this
 document.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in the linked scope files in `../status/parity/INDEX.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p08-a01"></a>**P08-A01** | Both compiled bodies store initial day 1 at Scene+0x38. |
+| <a id="p08-a02"></a>**P08-A02** | Prompt=-1; content load precedes platform-clock RNG seed; manager+0x194 pause is cleared directly; shared variables then clear. |
+| <a id="p08-a03"></a>**P08-A03** | Clear triggers/unfreeze, queue map/episode, then clear player fpsActive(+0x9e0) and hideReturnFPS(+0xa04). |
+| <a id="p08-a04"></a>**P08-A04** | Vtable+0x34 is LoadMaterials, not visibility. The later store at `0x2ca20` clears presentationVisible only. |
+| <a id="p08-a05"></a>**P08-A05** | Door zero directly seeds desired/current camera fields, then computes transition target; no fixed-mode setup. Nonnegative door calls navigation=true. |
+| <a id="p08-a06"></a>**P08-A06** | Preserve health, generic visibility and other unwritten fields; reset transient combat/QTE/death/path state. Active FPS exits and clears itself. |
+| <a id="p08-a07"></a>**P08-A07** | Unload calls navigation=true. Manager reset clears buckets/lensflares/timers only; no pause or interaction reset exists. |
+| <a id="p08-a08"></a>**P08-A08** | 26 chunk steps, current-day then day-1 fallback, delay 1/2 selection, 102->103 and finalization order match. |
+| <a id="p08-a09"></a>**P08-A09** | Timer 28 disables navigation, not visibility. Timer 31 calls StartFade only when Renderer_IsFogEnabled()==0; stage 4/close sound still occur. |
+| <a id="p08-a10"></a>**P08-A10** | Clear only native pending/transition/day/authorization stores; do not reset mapId/progress/timer/gameOver/specialDoor. |
+| <a id="p08-a11"></a>**P08-A11** | Door post-update has no special-door high-word exclusion; ordinary order is BSP virtual+0x24, player, then manager units. |
+| <a id="p08-a12"></a>**P08-A12** | BSP prepare/render/visible submission precede engine+0xca34 gate on player/units. No GameUI-mode switch exists in the scene body. |
+| <a id="p08-a13"></a>**P08-A13** | Mode-0 completion saves/disables fog and disables preparation; close restores preparation, saved non-fade shader and conditionally saved fog. |
+| <a id="p08-a14"></a>**P08-A14** | Pickup selects mode 6, clears error timer and disables scene preparation without executing mode 0. |
+| <a id="p08-a15"></a>**P08-A15** | Native constant is 10056 from 0x2740+8, not 10000. Slot-7 failure begins authorization and clears input; normal door handling then continues. |
+| <a id="p08-a16"></a>**P08-A16** | Four resources/channel, next-delay=-1 selection, finished-voice gate, elapsed>=delay, random ranges and player/camera listener selection match. |
+| <a id="p08-a17"></a>**P08-A17** | Day-7 `7nd_a` selection, centered blits, fade polling and shader choices match. |
+| <a id="p08-a18"></a>**P08-A18** | Restore day-start player state, reset player, reset script/camera, set manager map=-1, restore event snapshot, reload current day. |
+| <a id="p08-a19"></a>**P08-A19** | Successful native load lifecycle resets manager RNG from platform clock and directly clears pause. |
+| <a id="p08-a20"></a>**P08-A20** | All 22 door model/open/close entries match native-initialized memory. Actual day resource counts are 9,13,13,18,14,4,3. |
+| <a id="p08-a21"></a>**P08-A21** | These bodies are intentionally empty or true compiled duplicates. |
+| <a id="p08-a22"></a>**P08-A22** | Native unchecked malformed pointers, resource errors and stale trigger pointers can fault; portable guards valid behavior while preventing those faults. |
+| <a id="p10-c00"></a>**P10-C00** | Reset destroys buckets 1,2,4,5,6,7, resets bucket heads, clears lensflare count and writes 32 timer pairs to -1. It does not clear pause or StayBox count. Day loading derives numbered resources from scene day and zeroes exactly 0x1000 door-state bytes. Manager save/load transfers that raw block. |
+| <a id="p10-c01"></a>**P10-C01** | Map assignment snapshots old spawn records, stores map, and resets one slot for singleton types 1,2,3,8,12,13,14,15,16 versus eight otherwise. Pause invokes native slot-0x5c on bucket-0 enemies then player, then stores the flag. |
+| <a id="p10-c02"></a>**P10-C02** | restoreSavedState==0 calls SpawnMapItems then SpawnMapEnemies. Both paths clear pause and StayBox count. |
+| <a id="p10-c03"></a>**P10-C03** | Types -1/0 allocate/load BspUnit; all others forward to manager and return null. Manager handles camera 10/bucket6, light 11/bucket7, six signed header words 102 and lensflare 202. Type 202 skips exactly count==16, loads three elements and parses pair zero. |
+| <a id="p10-c04"></a>**P10-C04** | Signed-byte variant selects ordinary/Breakable/Pushable/Pickable. Loads model/materials, applies native option-dependent material-0 replacements, sets ID/position/axes, updates object zero, stores collision, sets manager/leaf and inserts bucket 2. Pickable then receives bounce and collision=0. Command hardcodes collision=1 and writes inverted Boolean to render mode 0/1. |
+| <a id="p10-c05"></a>**P10-C05** | Each body allocates the confirmed native layout, installs player/control/UI/manager links, copies fields/bounds and inserts bucket 4, 1, or 5 respectively. Hide subtracts one from script mask. Talk snapshots the controller position. FindStayBox scans active 0x6c-byte slots in ascending index order. |
+| <a id="p10-c06"></a>**P10-C06** | Type-0x28 bucket-4 pre-pass always runs. Unpaused path increments active timer pairs, updates active StayBoxes, then all units. Paused path updates bucket 1 then only Item type 0x27. Final unpaused helper returns bucket 0 and is discarded; it does not update Talk. |
+| <a id="p10-c07"></a>**P10-C07** | Base unit submission precedes active lensflares; each active lensflare enters queue 6 in ascending slot order. |
+| <a id="p10-c08"></a>**P10-C08** | First map-ID group wins; zero item IDs are skipped. Each 0x60 record creates Pickable/PickTrigger with descending IDs from 9999, links the mutable item ID, then forwards title text and pickup bounds. |
+| <a id="p10-c09"></a>**P10-C09** | IDs and special missing-ID results follow native branches. Event count uses sign-extended low byte; Act index 0/5 aliases title and 6 targets prompt. Talk line reads signed shorts then stores text16/duration8/camera8. StayBox attaches before prepending the record. |
+| <a id="p10-c10"></a>**P10-C10** | Trap/thing creation and removal buckets, direction/collision/visibility, animation playback order, alternate model/material/animation calls, rotations, position-versus-move bounds asymmetry, depth/lighting/texture and break event all match native consumers. Bounds Outside swaps native result predicates exactly. Magic-cube probes native X/Y/Z offsets +0x30/+0x3c/+0x24 with strict 0x1999 and signed-Y result order. |
+| <a id="p10-c11"></a>**P10-C11** | Argument 3 calls `ScriptValue_GetFixed` at `0x6c544`, preserving 32 bits into the material's period parameter. The material tests raw period!=0 before LSL16 and reciprocal/multiply. Portable formerly called GetShort. |
+| <a id="p10-c12"></a>**P10-C12** | Raw period values such as 0x10000 are nonzero before LSL16 but produce a zero divisor. Native outcome belongs to unavailable Symbian division runtime; portable currently returns zero through its guarded arithmetic. |
+| <a id="p10-c13"></a>**P10-C13** | Both manager constructors contain 200 corresponding instructions with identical callee sequence and field effects. Four textual differences are literal addressing/register allocation around the same vtable and +0x2d4 stores; both literal pools point to `0x13e298`. ClearDayResources is empty. |

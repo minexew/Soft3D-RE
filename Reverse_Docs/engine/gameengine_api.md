@@ -260,3 +260,29 @@ alpha, and depth/specialized scanline behavior. `test_raster.cpp` supplies direc
 coverage. SOJ UVs are affine; the separate BSP lightmap path is perspective-correct. See
 `symbian3rd_raster.md` for the complete recovered behavior, `../formats/soft3d_models_animations.md`
 for format details, and `symbian3rd_video.md` for platform video.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P06.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p06-a01"></a>**P06-A01** | ARM stores running=0, four hook halfwords=1 and presentation=1; allocates seven zeroed 0x194-byte queue records and reads initial tick. GameEngine destructor unloads scene before destroying owned subsystems. |
+| <a id="p06-a02"></a>**P06-A02** | Start acts only when running==0; Suspend only when nonzero; Resume unusually acts only when running!=0. Video, back-buffer, blitter, running and audio order matches; Start clears keys. |
+| <a id="p06-a03"></a>**P06-A03** | Back buffer, pre-update, clear+Update, submit, prepare, sort/render, post-render, conditional present, post-update, nonnull audio, video, input, limiter. No native null/status early exits or FPS call. |
+| <a id="p06-a04"></a>**P06-A04** | Positive target FPS stores target and unsigned `1000000/fps`; 17 gives 58823. Limiter wraps 32-bit subtraction, signed-negative skip, unsigned interval compare, sleep remainder, fresh +0xc tick. |
+| <a id="p06-a05"></a>**P06-A05** | Native target FPS zero reaches the imported unsigned-division runtime; the result/exception is not in `out.bin`. |
+| <a id="p06-a06"></a>**P06-A06** | Base formats stale +0x18 at (width-20,10); derived native override is empty and native RenderFrame never calls either body. |
+| <a id="p06-a07"></a>**P06-A07** | Opens archive, initializes script/UI/fonts/state, reads two 0x100-byte message chunks, binds scene, calls `InitializeGameState(0,0)`. Shutdown unloads level and deletes owned scene/UI objects. |
+| <a id="p06-a08"></a>**P06-A08** | Menu camera update precedes in-game script+Scene update or non-game UI input. PostUpdate/PostRender are in-game gated; scene submission precedes overlay UI; native Update and PostRender callees are empty. PrepareRender selects in-game or active-menu scene work and always prepares About model. |
+| <a id="p06-a09"></a>**P06-A09** | Shared transition reset enables actions 5,6,7,1,2,3,4, restores 17 FPS, pre-update, prepare and presentation, then clears global ControlMap suppression; it does not reset post-update/submit. |
+| <a id="p06-a10"></a>**P06-A10** | Seven 0x194-byte records; count 0–99 accepted, 100 drops. Clear indices 0–6. Render scene 0–5 then separate overlay 6, each entry 0..count-1. |
+| <a id="p06-a11"></a>**P06-A11** | Sort call indices are exactly 0,1,3,4,5,6: queue 2 is unsorted and overlay 6 is sorted. reverse=0 yields larger signed keys first; reverse!=0 smaller first. Native Qsort fixes equal-key permutations. |
+| <a id="p06-a12"></a>**P06-A12** | Native load-slot wrapper resets player/script/camera/header-derived state and returns 1; HasSaveSlots probes slots 1–3 and closes first success; orientation updates renderer then ControlMap. |
+| <a id="p06-d01"></a>**P06-D01** | Native constructs fixed 320×240 descriptor/GameEngine, calls virtual Init, then LoadConfigSdt, then starts engine timer path. Config is not loaded inside GameEngine_Init. |
+| <a id="p06-d02"></a>**P06-D02** | Native periodic callback checks nonnull engine and running word, resets inactivity, calls exactly one Engine_RunFrame, returns 1 even when skipped. Timer Start calls Engine_Start and starts periodic source. |
+| <a id="p06-d03"></a>**P06-D03** | Native event 10=FocusLost→timer cancel+virtual Suspend; 11=FocusGained→Engine_Start+timer restart; 1000=User→running-only Resume. Base UI handler always follows. Portable focus gain additionally resumes the audio stream that its Suspend paused. |
+| <a id="p06-d04"></a>**P06-D04** | Native view destruction suspends a running engine, deletes engine/timer; menu exit saves configuration. Host quit uses running flag/event loop and explicit teardown. |
+| <a id="p06-d05"></a>**P06-D05** | Native logical framebuffer is 320×240; handedness drives native shader orientation. Portable explicit portrait/landscape and automatic portrait-handedness→landscape are host presentation policies over the same pixels. |
+| <a id="p06-d06"></a>**P06-D06** | Native opens res.spk during GameEngine_Init. Host resolves explicit path, executable-adjacent archive, then known working-directory candidates and initializes with actual archive bytes. |
+| <a id="p06-d07"></a>**P06-D07** | Desktop-only options control renderer, scale, orientation, resources, audio, FPS text, new-game skip and frame termination. Defaults preserve normal native startup path. |

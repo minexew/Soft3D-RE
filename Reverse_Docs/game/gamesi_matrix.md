@@ -283,3 +283,19 @@ result. ID 69's callback is empty despite its position in the camera family.
 - Native dispatch has no ID range check. Portable throws `std::out_of_range` for IDs outside 43–260,
   rejects missing arguments, and checks null outputs/contexts rather than reproducing invalid native
   accesses. Command-specific missing-resource/object behavior remains audited by its owner.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P07.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p07-b01"></a>**P07-B01** | 218 handler/zero-adjustment records. Dispatcher indexes id-43 with no range check and passes this,args,count,output. Both constructors install the exact same table. |
+| <a id="p07-b02"></a>**P07-B02** | These slots use signed-byte `ScriptValue_AsChar`, not GetInt. Duration/mode/type/index and playback Boolean values truncate before use. |
+| <a id="p07-b03"></a>**P07-B03** | Result is full integer `EventTrigger_IsInside()` through SetInt, not SetBool. |
+| <a id="p07-b04"></a>**P07-B04** | Unfreeze clears `Scene+0x1af8` cameraWarmupCounter and sets instant. |
+| <a id="p07-b05"></a>**P07-B05** | Positive end configures/enables renderer fog and stores packed color at BSP+0x2a2a8. Nonpositive end only disables renderer fog and preserves color. |
+| <a id="p07-b06"></a>**P07-B06** | Argument/result conversions and command-scoped side effects match the scoped native marshalling. Empty callbacks remain empty; 259 writes shared word 255. |
+| <a id="p07-b07"></a>**P07-B07** | scene 40, unitManager 44, camera 48, player 4c, GameUI 50, audio 54, resources 58, BSP 5c, ControlMap 60, paths 64, script 3c. |
+| <a id="p07-b08"></a>**P07-B08** | Native invalid ID, missing argument, null output/context and missing object/resource paths generally continue into invalid accesses. |
+| <a id="p07-b09"></a>**P07-B09** | 181 slots already had the correct common callback prototype; 37 incomplete/guessed prototypes were corrected during the first write pass. |

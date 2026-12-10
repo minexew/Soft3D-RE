@@ -14,3 +14,5 @@ Archived files are kept as historical snapshots. Their paths, counts, plans, and
 | `refactoring_polish_roadmap_with_completed_sessions.md` | Full roadmap snapshot, including completed Phase A replay diagnostics and exit notes, Phase D sessions, and old status reports. |
 | `resolved_first_room.md` | Resolved FR-001 first-room blocker record; current acceptance steps remain in the human-validation ledger. |
 | `game_ghidra_stage_log.md` | Stage-by-stage Ghidra writeback record formerly embedded in the game architecture document. |
+| `docs_refactor_map.md` | Block classification, relocation destinations, and size plan for the docs refactor. |
+| `sessions/portable_parity_ledger_pre_refactor.md` | Complete pre-refactor parity ledger and session narratives; superseded as active guidance by `../status/parity/INDEX.md`. |

@@ -381,3 +381,28 @@ binding/freeze, timed and projected SPL playback, completion/wrapping, determini
 nested restoration. `tests/test_game_scene.cpp` adds real map and episode loading, direct-map/player
 state resets, negative/special/standard door frames, the fog-dependent timer-31 branch, repeated
 menu teardown/restart, ending-title hashes, and game-over restart.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P08.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p08-b01"></a>**P08-B01** | 0x208-byte controller; trigger list, current/desired/history vectors and service pointers mapped by offset. +0x1b8 is snap/preserve, +0x1c4 is shared lock, +0x1e0/+0x1e4 are limits. |
+| <a id="p08-b02"></a>**P08-B02** | Shared byte stores the preserve argument; false also writes desiredPosition and current target from spot position. |
+| <a id="p08-b03"></a>**P08-B03** | Frozen->false always sets resume state; nonempty stack reapplies its last trigger first. |
+| <a id="p08-b04"></a>**P08-B04** | Native default orbit reset and unsigned eight-entry dispatch match; mode history and follow distance are stored before setup. |
+| <a id="p08-b05"></a>**P08-B05** | Fixed target selection, projection-aware follow, orbit blending/terminal priority and native orbit center/target semantics match after the earlier native corrections. |
+| <a id="p08-b06"></a>**P08-B06** | No ClipCamera call; desired position remains unchanged. Previous target adds only `{previousBound.y-previousDesiredPosition.y,0,0}`. |
+| <a id="p08-b07"></a>**P08-B07** | Candidate is written to previousDesiredTarget for clipping; desired position is not directly replaced by the candidate. |
+| <a id="p08-b08"></a>**P08-B08** | Native rotates current position-target after the main target overwrite; position=target+rotatedDelta. Post-clip spot forward is target-position, and final previousDirection=previousDesiredTarget. Portable matches those operands but intentionally rotates the previous-pose delta to prevent zero separation. |
+| <a id="p08-b09"></a>**P08-B09** | Lateral=Normalize(Cross(worldUp,target-position)); lock is shared with FPS; horizontal dot uses saved right at +0x1c8. |
+| <a id="p08-b10"></a>**P08-B10** | Zero-speed projection and timed playback share endpoint/discriminant logic with different nonpositive fallbacks (setup 0, update 1). Target mode 3 drops its setup +2 on update. |
+| <a id="p08-b11"></a>**P08-B11** | Signed ASR 2, 14-bit low/truncated-high split, cross products, low>>18, high low16<<14, clear bit31, reapply sign; wrapping is intentional. |
+| <a id="p08-b12"></a>**P08-B12** | Inclusive overlap uses push bounds when pushing; entry/exit order and first-trigger post-setup snapshot match. Restore uses current paths, saved current target/direction and exact target mode after its temporary Boolean use. |
+| <a id="p08-b13"></a>**P08-B13** | ActionClick 1..4 then ActionFirstDown 1..4, all primaryOnly=false with enabled gate; no ActionDown query exists. |
+| <a id="p08-b14"></a>**P08-B14** | Bound refresh, callback, smoothing/orientation/orbit/shake and LookAt order match after B17/B18. Near is component-wise <=0x28f; MoveCamera returns position-arrival only; shake draws exactly three mapped random components. |
+| <a id="p08-b15"></a>**P08-B15** | Native loads menu into scene BSP, sets speed 0x1e0000/loop=1 and starts mode 5. Portable reusable controller matches normal position/derivative/step/wrap output and restart timing. |
+| <a id="p08-b16"></a>**P08-B16** | Native can retain prior orbit/right/up/other controller fields that the portable helper does not represent. Ordinary tested path state does not prove those arbitrary histories. |
+| <a id="p08-b17"></a>**P08-B17** | `0x7a98c: add r2,r3,#0xac` selects desiredTarget and `0x7a994: add r3,r3,#0x40` selects desiredPosition before the vector subtraction at `0x7a9a0`; current position is used only for the separate currentForward calculation beginning at `0x7a9a4`. |
+| <a id="p08-b18"></a>**P08-B18** | ARM first calls vector FixedMultiply at `0x7a890`, then `0x8106c` computes `FixedDivide(0x10000,distance)` at `0x810a4` and multiplies XYZ at `0x810b8`/`0x810d0`/`0x810e8`. Target step is `Scale(Scale(targetDelta,speed),1.0/distance)`, not `Scale(targetDelta,speed/distance)` or three direct component divisions. |

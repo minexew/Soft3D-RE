@@ -231,3 +231,19 @@ empty/real `VisUnit` state, lifecycle persistence, quit, and fresh-engine restor
 fixture uses `cg_bully_tuomao_a` and `cg_bully_cc_aa`. `tests/test_script.cpp` checks real SST
 archive round trips, exact second serialization, typed globals/locals, shared words and task state,
 and truncated/missing archives.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P05.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p05-b01"></a>**P05-B01** | Default zeroes buffer/size/cursor; sized/from-memory constructors allocate only for positive size. Sized native construction clears four bytes, not the whole allocation; from-memory leaves cursor uninitialized. |
+| <a id="p05-b02"></a>**P05-B02** | GetSize=size-1; IsEnd uses signed position>=size-1; valid means buffer!=null OR size==0. Seek origins 0/1/2 and strict destination<size. Raw read requires position+bytes<size; SetData stores bytes+1. |
+| <a id="p05-b03"></a>**P05-B03** | Big-endian integers, raw little-endian UTF-16 payload, first-error propagation, output sentinel maintenance. Native WriteBool writes its incoming byte directly. |
+| <a id="p05-b04"></a>**P05-B04** | Signed byte count compared directly with character capacity; destination zeroed by capacity*2; zero count succeeds; payload copied without a serialized terminator. |
+| <a id="p05-b05"></a>**P05-B05** | Both bodies resolve/open rb, seek end, store file length as stored size, allocate/read whole file and close immediately; last file byte is sentinel. Missing file remains valid with size zero/GetSize -1. |
+| <a id="p05-b06"></a>**P05-B06** | Grow while position+bytes>=capacity; new capacity=old+2*bytes, or +1 when unchanged; after write size=max(size,position+1). Clear retains allocation. |
+| <a id="p05-b07"></a>**P05-B07** | Assign clears then writes other's **stored** size. Append sets cursor=size-1 before that write. Empty+empty Append leaves size=0, cursor=-1, capacity=0; nonempty append to empty underflows native destination by one byte. |
+| <a id="p05-b08"></a>**P05-B08** | Constructors allocate the IO member even when wb open fails; open flag is +0x18. Flush checks only IO pointer +0x14, writes stored size including sentinel, ignores write result, and returns 0; null IO pointer returns 3. Destructor does not flush. |
+| <a id="p05-b09"></a>**P05-B09** | Native standalone queries return signed 32-bit total/free physical memory or -1; no methods are added to the empty shells. |

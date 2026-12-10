@@ -390,3 +390,32 @@ all 18 concrete enemy classes including Boss, real SST encounters, and real map 
 flips, clipping, the axis-plane quirk, and an asymmetric crossing where native reciprocal arithmetic
 produces Y=0 while exact division would produce Y=1. The map-unit weapon tests prepare a real sword
 and use its computed hit bounds rather than relying on the former invalid zero-initialized box.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P12.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p12-a01"></a>**P12-A01** | Reject `navigationEnabled != 0` or signed `state > 14`. Otherwise replace an existing move target; stopped stops/returns 1. Close horizontal target stops, snaps and returns 1; negative wrapped distance or distance >= chaseSpeed returns 0 with move mode retained. |
+| <a id="p12-b01"></a>**P12-B01** | Null name returns before any slot/state access. Nonnull name replaces the slot through resource type 2, cache level 3; state==index reapplies forward looping animation. |
+| <a id="p12-b02"></a>**P12-B02** | Null name is a no-op; nonnull name replaces the slot with type 0, level 3, `.\audio\`, without restarting sound. |
+| <a id="p12-c01"></a>**P12-C01** | Complete Reset/Spawn field/call listing checked. Neither body writes `knockbackPending` (`+0x7f4`); Spawn binds blood RNG to manager `+0x198`, does not reset blood life, and restores the documented defaults/state. |
+| <a id="p12-d01"></a>**P12-D01** | Every internal common-Enemy call bypasses the Enemy virtual override and invokes VisUnit directly. The virtual hook remains available to actual virtual callers. |
+| <a id="p12-e01"></a>**P12-E01** | Update does movement/damping/life only. At life 1, Blend draws U,V,selection in that order; <=500 flips, <=555 selects B. Update runs before attack/wait/hit decrements; Blend runs after them and only when manager+0x2d4 is nonzero. |
+| <a id="p12-e02"></a>**P12-E02** | Manager+0x2d4 is vibrationEnabled, default 1, restored from Scene+0x2c. Native setter performs no vibration call; Enemy_Update shares the field. Portable reads the synchronized engine configuration at the native decision point. |
+| <a id="p12-f01"></a>**P12-F01** | Healing clears latch; existing latch returns true before state/hidden test; new acquisition rejects hidden/FPS, then range/darkness/facing/BSP checks follow. Command 137 directly returns hidden OR FPS. |
+| <a id="p12-f02"></a>**P12-F02** | MoveToTarget/FollowPlayer/ordinary chase ordering, alert wait/waypoint order, attack -1/0/1 results and signed bounds match. |
+| <a id="p12-f03"></a>**P12-F03** | Action 5/7 click exits Hide; direction actions drive first-person view; disabled global/action gates reject. Native ControlMap layout is 0x68 bytes with disabled, input, action-disabled[8], configured[8], primary[8]. |
+| <a id="p12-g01"></a>**P12-G01** | Inclusive attack window, forward-point AABB, one hit latch, virtual damage calls, wrapping 16-bit state time, cooldown install, hurt>5/knockback>4 motion clears, death countdown only on animation completion and exact-zero terminal state match. |
+| <a id="p12-g02"></a>**P12-G02** | Common/Sam increment kills before death setup but call AddGunExperience after it. Lord/BullyDay3 have no reward call. Common clears spawn active last. |
+| <a id="p12-h01"></a>**P12-H01** | Overwrite copied nearest-node X/Z minima/maxima with absolute `-0x11999/+0x11999`; do not expand existing actor bounds. |
+| <a id="p12-h02"></a>**P12-H02** | EnterHide clears dialogActive `+0x74`, not promptActive `+0x70`; hidden/disabled update clears the latter later. Close preserves result 0. CHide action-5/7 return and state-machine delivery match. |
+| <a id="p12-k01"></a>**P12-K01** | Native map-1004 +Z/no-input execution still establishes view Z `9350733,9350732,9350731,9350730,9350729,9350729`, zero separation, zero orientation and zero axes. Exit does not restore axes. Portable deliberately uses the previous-pose delta so the playable route does not enter this state. |
+| <a id="p12-k02"></a>**P12-K02** | Player setters copy only object-zero axis vectors and retain stored lengths. SetDirection preserves axes for near-zero input; otherwise it scales normalized forward/right/up by prior stored Z/X/Y lengths, copies results without recomputing lengths, then updates primary and shadow transforms. |
+| <a id="p12-i01"></a>**P12-I01** | Failed initial placement probes requested X-0x40000 with Z unchanged before the nested X/Z search; successful probe updates the requested-position output. |
+| <a id="p12-i02"></a>**P12-I02** | Drop AddEnemy's return; immediately look up the requested ID and configure any nonnull existing unit. Decrement next ID under the nonnull guard. |
+| <a id="p12-i03"></a>**P12-I03** | Delay loads are unsigned 16-bit; remainder and delay+remainder are truncated to 16 bits. Exact-zero completion branches match. |
+| <a id="p12-i04"></a>**P12-I04** | Test `soundVoice != -1`; only a same-type unit already in chase state 2 suppresses the new looping sound. |
+| <a id="p12-i05"></a>**P12-I05** | Native writes type, unit ID, zero waypoint count and null pointer; append uses 32×0x24 records in a 0x484 group. It does not initialize appended active/position/direction and has no capacity checks. |
+| <a id="p12-j01"></a>**P12-J01** | PlaySound returns -1 for zero effects volume, null data, or exhausted voices 1–15. Native scene stores -1 and queries any nonzero voice. The device helper reads `this+0x154+(voice<<2)` without sign/range checks, so -1 reads outside the finished array. |

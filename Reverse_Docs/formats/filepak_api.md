@@ -332,3 +332,13 @@ ctest --test-dir Reversed_Game/build --output-on-failure
 The reconstructed archive is also the SAU resource source in the audio path documented by
 `../engine/symbian3rd_audio.md`; `../engine/symbian3rd_video.md` covers the corresponding
 software-rendering and presentation paths.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P05.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p05-c01"></a>**P05-C01** | Signed 16-bit count; Chinese native record stride 68/path 64, absolute little-endian offsets. Streaming reads table and keeps file open; resident reads whole archive then closes. Status 3/4/8 and partial field reset match. |
+| <a id="p05-c02"></a>**P05-C02** | Case-sensitive bytewise binary search; next offset/final archive size selects end. Seek uses three independent origin branches and unsigned pointer clamps, end inclusive. Read uses unsigned boundary compare and native end-current+1 when over end. |
+| <a id="p05-c07"></a>**P05-C07** | Examined native binary implements only 64-byte paths/68-byte records. Portable 32/36 layout is a separate packaging compatibility option, not runtime auto-detection. |

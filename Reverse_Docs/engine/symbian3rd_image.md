@@ -64,3 +64,13 @@ variants remain unsupported because the original function rejects or does not im
 RLE across rows, mixed raw/repeated packet rules, actual file loading, missing files, unsupported
 formats, truncation, and oversized packets. The full CTest and sanitizer suites exercise the
 ownership and bounds behavior.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P05.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p05-d04"></a>**P05-D04** | Native zeroes 20-byte output, opens rb, obtains whole size, allocates/reads/closes, parses and frees temporary input. Supports status 3/8/4/6 on scoped branches. Engine order IO/log/base. |
+| <a id="p05-d05"></a>**P05-D05** | Types 2/10, colorMapType 0, 24/32 bits, ID skip, BGR(A)->RGB(A), bottom-up rows, raw/repeat RLE packets crossing rows; descriptor origin ignored. |
+| <a id="p05-d06"></a>**P05-D06** | Actual order is FillMemory(destination,value,bytes). Second argument becomes memset's value and third becomes count; returns original destination. |

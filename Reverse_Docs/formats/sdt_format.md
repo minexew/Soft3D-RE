@@ -637,3 +637,24 @@ enemy/pool/command coverage, and `test_bsprender.cpp` adds exact blood-splat pix
 `test_game_scene.cpp` and `test_game_camera.cpp` cover camera/environment/presentation integration
 and ending-title checks described in
 `../game/symbian3rd_camera.md`.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P16.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p16-a01"></a>**P16-A01** | Arg5 selects a field word. Between keys, previous selected signed-halfword 5 returns 5 without changing hidden; every other previous value is interpolated, including mode field 5, and clears hidden. This differs from SetElementTime's previous-mode/divisor rule. Hidden public X/Y becomes -9999. |
+| <a id="p16-a02"></a>**P16-A02** | Signed-halfword result starts at -1; only behavior-zero elements contribute their last-key time through GetElementEndTime. Behavior-one/manual elements are excluded. |
+| <a id="p16-a03"></a>**P16-A03** | `0xfa710` calls AbsFixed; `cmp`/`ble` at `0xfa720/0xfa724` accepts signed <=100000, including unchanged INT32_MIN. Backward digit loop; negative nondigit skips drawing but stays in length; return length×key-1 sourceWidth. |
+| <a id="p16-a04"></a>**P16-A04** | Wrapping absolute and signed <=10000; nine-pixel source/destination step; length includes '-'. INT32_MIN passes the signed bound. |
+| <a id="p16-a05"></a>**P16-A05** | `0x4b2d8` AbsFixed, `0x4b2e8/0x4b2ec` signed <=10000, then forward nine-pixel digit drawing and length×9 return. Sole caller supplies header word 5. |
+| <a id="p16-a11"></a>**P16-A11** | Fifth stack argument is initial high word. Calls `0x5e470–0x5e48c` and `0x3045c–0x30474` supply 0x6fff0000; fill mode 0 writes that OR color. Exit restores blitter high state 0x7fff0000. |
+| <a id="p16-a12"></a>**P16-A12** | Sequential signed-halfword indices and circular next/previous links are maintained independently of host vector position. |
+| <a id="p16-a13"></a>**P16-A13** | Circular search compares stored dialog index; vector position is not authoritative. |
+| <a id="p16-a14"></a>**P16-A14** | Parser consumes preregistered derived dialogs. Missing object stops the native parse path; it does not create a generic replacement. First word remains stored declared total, not an allocation size. |
+| <a id="p16-a15"></a>**P16-A15** | Backward name scan returns the last existing duplicate; only missing names append/load type-3 cache-1 resources. |
+| <a id="p16-a16"></a>**P16-A16** | `ldr r3,[r0,#0xc]` returns manager blitter. Dialog callers load manager from Dialog+0x34 before the call and then issue ScreenBlitter calls. It is not Dialog+0x10 blend mode. |
+| <a id="p16-a17"></a>**P16-A17** | Native pointer helpers mutate destination RGB565; saturating add/subtract and masked weighted blends match portable. Transparency byte selects opaque/key variants; secondary validity/dimensions match. Negative-origin clipping and fixed-ratio scaled clipping match. No blanket mode-0 transparency divergence exists. |
+| <a id="p16-a19"></a>**P16-A19** | Fifty pairs were reviewed: 33 normalized instruction matches, eight manually established valid-input equivalents, and nine wrappers or genuinely different routines. Four-byte resource-pointer and 52-byte `DialogVisual` vectors both have size/capacity/growth/data at 0/4/8/12, but different element semantics. `StoreIndexedWordAt72` remains uncalled and is not `ControlMap_SetActionDisabled`. |
+| <a id="p16-a20"></a>**P16-A20** | Every table's six words were byte-verified. UpdateAndRender invokes +0x14 then +0x10 and ignores both results; HandleInput is dispatched separately. Base HandleInput returns0 despite its redundant active query; +0x0c is an empty void body; base Update returns1. |

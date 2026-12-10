@@ -346,3 +346,18 @@ background, startup/menu/configuration flow, directed raster pixels, and all six
 effects. Audio uses `AudioDevice`/`AudioManager` with SDL and dummy backends. Concrete episode
 behavior remains in `src/game`, behind the engine's explicit host interfaces. See
 `symbian3rd_raster.md`, `symbian3rd_shaders.md`, and `gameengine_api.md` for the owning APIs.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P06.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p06-c01"></a>**P06-C01** | Both native constructors have 141 corresponding instructions: platform access/bitmap setup and initial StartL, but public started remains zero and bufferReady is zero. Destructor releases platform state; bitmap Close belongs to Stop. |
+| <a id="p06-c02"></a>**P06-C02** | Start no-ops when started, otherwise successful platform setup stores 1; Stop only closes/clears when started. Native returns void. |
+| <a id="p06-c03"></a>**P06-C03** | BeginUpdate whenever bufferReady==0, logs nonzero error, then always caches and returns bitmapInfo.iAddress even after error. No started guard; no local path sets bufferReady. |
+| <a id="p06-c04"></a>**P06-C04** | Cancel still-active request, EndUpdate(iStatus), mark active, clear bufferReady; no started guard and void result. |
+| <a id="p06-c05"></a>**P06-C05** | Native DrawText wraps UTF-16 and forwards x/y; RunL/RunError/restart/abort and SetTextColor are original empty methods. |
+| <a id="p06-c06"></a>**P06-C06** | Thin s3dVideo Start/Stop/Get/Update/DrawText forwarders preserve argument order and return only back-buffer pointer; implementation pointer lives at s3dVideo +8. |
+| <a id="p06-c07"></a>**P06-C07** | Reads low RGB565 per 4-byte source, expands without low-bit replication. enabled==1 maps source (x,y) to height*(width-1-x)+y; other values to height*x+(height-1-y). Native unrolls four pixels and frame width 320 is divisible by four. |
+| <a id="p06-c08"></a>**P06-C08** | Native presents current texture through the active shader then VidImpl_Update. Bitmap Close does not destroy the app-view-owned window. SDL uploads portrait directly or applies the exact landscape inverse; Stop must similarly permit later Start. |

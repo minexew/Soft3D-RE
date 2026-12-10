@@ -347,3 +347,17 @@ Exact raw/presented hashes are `0x7b69898b`/`0xb30ab245` for that frame,
 86 select 61 and 51 faces respectively and each submits three models; frame 484 selects 44 faces and
 submits two models. Native differential checks also parse the complete real `1000.spl`, rebuild every
 curve and timing array, and compare 60 curve objects plus 40 editable collections.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P04.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p04-s32"></a>**P04-S32** | Triangular binomial matrix and difference arrays, allocation layout and degree-elevation weights match. |
+| <a id="p04-s33"></a>**P04-S33** | No native clamp in any evaluator; each computes 1-time directly. Native recurrence and derivative scales match. |
+| <a id="p04-s34"></a>**P04-S34** | Stores zero to offsets 0/0c/10/14 only; pointCount(+4) and segmentCount(+8) remain unchanged. |
+| <a id="p04-s35"></a>**P04-S35** | File is count 11 + eleven 180-byte cubic records = 1,984 bytes. Native cursor advances exactly 180 each time and returns boolean 1; Append rebuilds/discards serialized NaN matrix padding. Complete knots/matrix/differences/timing match. |
+| <a id="p04-s37"></a>**P04-S37** | Portable rejects nonfinite/out-of-range knot floats. Native conversion result for NaN/Inf/overflow cannot be derived from the import thunk. |
+| <a id="p04-s36"></a>**P04-S36** | Control-polygon lengths, cumulative times, global/local clamps, endpoint propagation and no timing rebuild after translate/transform match. |
+| <a id="p04-c12"></a>**P04-C12** | Start snap polarity, pre-increment desired position, post-increment target derivative, 136-unit step at speed 30, 0x1999 smoothing, loop/completion and spot offset stores match. |

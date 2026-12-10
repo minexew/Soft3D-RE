@@ -230,3 +230,20 @@ runs the actual `day1/ep2019` initialization to spawn unit 1, then drives the pl
 real camera-relative input. The first small displacement continues for all 20 frames instead of
 stalling when `Pushable_Update` receives sub-threshold motion. The real `day1/ep0` startup passes
 the trigger commands and input command 47 (`0x00065560`), then continues through the running script.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P10.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p10-a01"></a>**P10-A01** | Constructor clears sound/player/event/latch and sets type 0x1c. Update uses signed attack/halfword event/latch tests, strict hit-latch gate, signed weapon `blt`, sound, alternate speed 300, event 1, destruction 32, then base update. Save/load appends weapon and sound name. |
+| <a id="p10-a02"></a>**P10-A02** | Both constructor bodies store enabled=1, sound/pusher=null, type 0x1d, physics 0x100. Enabled update derives current-minus-previous player position, signed squared-length `<0x28f` clears velocity, calls base update, then clears native leaf pointer. Null pusher assignment also clears velocity. |
+| <a id="p10-a03"></a>**P10-A03** | Type 0x1e/physics 0x1e0/item -1; update forces object intensity zero after base update. Pickup calls `Player_AddItem(item,1)` before clearing the linked spawn record's first word. Item availability is exactly `itemId != -1`. |
+| <a id="p10-a04"></a>**P10-A04** | Unit ID is the entity type. Six `ldrsh`/`lsl #16` pairs fill local bounds when the brush pointer is nonnull. Model pointers are copied only when the model pointer is nonnull; entity state is cleared last. The model loader leaves secondary pointer null unless mode 1/count/vertex storage satisfy its branches. |
+| <a id="p10-a05"></a>**P10-A05** | `ldrsb Object+0x6b` selects external transform. External calls update at `0xfd7bc`–`0xfd7c4` and branches directly to animation at `0xfd800`. Only non-external code calls visibility at `0xfd7e4`, reads `Object+0x68` at `0xfd7f0`, and returns on nonzero. Opaque sort is `rsb depth,0`; transparent sort is positive depth. |
+| <a id="p10-a06"></a>**P10-A06** | Both constructors only initialize the VisUnit base/vtable. Update performs visual update, translates local bounds by position, then expands X/Z by 0x20000 and Y by 0xa0000 in native store order. Eleven animation lookups use 128-byte name strides corresponding to IDs 223,224,224,225,226,227,228,229,230,231,232. |
+| <a id="p10-a07"></a>**P10-A07** | Type 0x1f and zero impulse/player. Overlap copies impulse to player external velocity; outside clears it only when all three components still equal this trap's impulse. Persistence appends XYZ to GameUnit. |
+| <a id="p10-a08"></a>**P10-A08** | Defaults are outside=0/spawned=1. Region/record insertion is head-first. Update tests enemy against local bounds, then allowed/spawn and denied/despawn in that order. Spawn consumes active bytes and restores spawn state/return position; despawn snapshots configured return position/type/health/spawn state before removal and clears active on missing or state>14. Only outside/spawned words persist. |
+| <a id="p10-a09"></a>**P10-A09** | Bodies contain no semantic stores or calls; BspUnit update/post-update and Trap submit/post-update remain empty. |
+| <a id="p10-a10"></a>**P10-A10** | Native destructors release owned extension storage; BspUnit deletes its object and secondary stream. StayBox frees record, allowed and denied lists in that order. Inspected duplicate destructor bodies differ only in their deletion flag path. |

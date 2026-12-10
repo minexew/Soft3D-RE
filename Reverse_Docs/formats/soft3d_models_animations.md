@@ -385,3 +385,11 @@ binary/OBJ round trips, all primitive modes and vertex fields, packed names, nor
 negative V coordinates, SAI interpolation, and real SOJ/SAI resources from
 `Reversed_Game/src/resources/res.spk`. Real SOJ→OBJ/MTL→SOJ and direct binary serialization are
 verified byte-for-byte.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P19.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p19-a-f01"></a>**P19-A-F01** | Mode 0 installs normal, mode 1 secondary streams, and mode 2 black unlit wireframe/depth-write-disabled rendering with the secondary transform. |

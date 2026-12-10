@@ -191,3 +191,16 @@ synthetic data to verify field conversions and real archive entries:
 
 The real SAI asset was essential in confirming the 32-bit track-count slot. All four real resources
 load successfully in the reconstruction.
+
+## Parity native behavior
+
+These scoped native-behavior records belong to the parity rows in `../status/parity/P05.md`. Dispositions and tests are not repeated here.
+
+| ID | Scoped native behavior and branches |
+|---|---|
+| <a id="p05-e01"></a>**P05-E01** | Whole-entry read/status mapping; material count/records, surface count/two unknown words, six bounds words. Frees prior arrays; zero surfaces frees both arrays after bounds but returns success and retains counts. |
+| <a id="p05-e02"></a>**P05-E02** | 52 serialized bytes to 0x34 internal material; RGB565, cull offset, 0xff detail/blend behavior, low16 flags, four packed words, U/V and coordinate modes. 24 five-bit symbols with alphabet code 31 terminator. |
+| <a id="p05-e03"></a>**P05-E03** | List index count=count*3, other topology=count+2. Copies dataByteSize then advances dataByteSize&~3 for both streams. Native stores stride/4; portable keeps byte stride and consumers index by bytes directly. Top level ignores surface statuses. |
+| <a id="p05-e04"></a>**P05-E04** | Start/end/flags, bounds count and one-bounds duplication, signed track count+padding, 0x44 keyframes with nine signed magnitudes/translations/constants, optional two-target morph records. Reset frees arrays only, not counts. |
+| <a id="p05-e05"></a>**P05-E05** | 12-byte header, signed16 transparency, independent depth bits 4–5 (zero=4), palette bits 6–7, zero palette count->256, 64/2-byte entries and round-up cursor, wrapped pixel size/alignment/copy/GetPow2. |
+| <a id="p05-e06"></a>**P05-E06** | Both Texture constructors have identical ordinary initialization. Reset frees allocations and clears width/height/depth/fixed dimensions only. TextureRes SetEngine targets embedded Texture +0x12c then Resource, not a duplicate Resource-only body. |
