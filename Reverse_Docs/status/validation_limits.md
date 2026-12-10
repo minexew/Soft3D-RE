@@ -1,5 +1,9 @@
 # Validation limits
 
+**Covers:** canonical limits on automated coverage and parity claims.
+**Read when:** interpreting test results, audit completion, or human-validation claims.
+**Read instead:** `../conventions.md` for evidence rules; `human_validation.md` for current baseline.
+
 These limits apply to current claims about the reconstruction. Test counts from individual
 development sessions are historical and are not maintained here.
 
@@ -23,5 +27,5 @@ development sessions are historical and are not maintained here.
   protocol fixtures and dummy, host-test, or SDL policies. `OfflineAuthorized` is test/host policy,
   not the application default.
 - The recovered debug console is dead code in the analyzed build and remains opt-in.
-- Green automated tests do not close human-observed discrepancies. Current issues and evidence
-  requirements are in `human_validation.md` and `portable_parity_ledger.md`.
+- Closure and whole-game parity claims follow `../conventions.md`. Current issues and evidence
+  requirements are in `human_validation.md` and `parity/INDEX.md`.

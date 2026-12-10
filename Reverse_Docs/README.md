@@ -1,8 +1,7 @@
 # Reverse-engineering documentation
 
-This index points to the **current** technical documentation. Read only the documents relevant to
-the task; source code and tests remain the authoritative portable implementation, while ARM
-disassembly is the authority for original behavior.
+This index points to the **current** technical documentation. Read `conventions.md` once for shared
+rules, then only the documents relevant to the task.
 
 `Archive/` contains completed plans, superseded audits, resolved incidents, and session logs. It is
 retained for historical research only. Do not read it for current behavior, API ownership,
@@ -85,13 +84,5 @@ validation status, or work planning, and do not make active documentation depend
 
 ## Maintenance rules
 
-- Keep current behavior, layouts, native evidence, portable ownership, tests, and open questions in
-  the appropriate active document.
-- Remove superseded interpretations rather than retaining both the old and new version as equal
-  guidance. If a correction needs explanation, state only the current conclusion and the evidence
-  needed to avoid repeating the mistake.
-- Move completed plans, milestone matrices, session handoffs, Ghidra writeback logs, and resolved
-  incident narratives to `Archive/` when they no longer guide work.
-- Do not use session/stage numbers as the main organization for active technical facts.
-- Wrap prose to a readable width. Keep tables and code blocks valid; split or simplify tables when
-  they become inventories better represented in source.
+See `conventions.md` for the canonical evidence, disposition, addressing, closure, and documentation
+hygiene rules.

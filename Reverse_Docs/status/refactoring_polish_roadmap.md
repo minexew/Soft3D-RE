@@ -20,20 +20,8 @@ maintainer confirmations, but none of these confirmations replace the broader na
 human playthrough. Human playthroughs supplement, rather than replace, auditing portable code
 against ARM.
 
-The faithful configuration remains the compatibility baseline:
-
-- ARM disassembly/decompilation is the behavioral authority; shipped resources and walkthroughs
-  provide scenarios and coverage evidence.
-- Preserve native update order, fixed-point overflow/truncation, timing, resource lifetime, save
-  bytes, and observable quirks unless a difference is explicitly documented as a portable safety
-  fix.
-- Default builds preserve 320×240 rendering, original lookup tables, release-like disabled logging,
-  and the disabled native debug console.
-- New behavior, cheats, assists, filters, and presentation changes must be opt-in and preferably
-  live in the application or platform layer.
-- Do not recover Symbian application/UI boilerplate, C++ runtime, vendor code, or platform services
-  as reusable Soft3D APIs. Do not invent implementations for original empty methods or duplicate
-  compiled bodies.
+Evidence authority, native fidelity, exclusions, safety differences, and the faithful configuration
+follow `../conventions.md`.
 
 ## Implementation contract
 
@@ -42,19 +30,18 @@ subsystem or a small set of related files, not an entire phase.
 
 Every implementation session must leave behind:
 
-1. A scoped evidence ledger mapping native addresses to portable functions, with one disposition:
-   **matches**, **corrected**, **original no-op**, **intentional portable safety difference**, or
-   **unresolved**. No unresolved item may be hidden by a passing test.
+1. A scoped evidence ledger mapping native addresses to portable functions, using the dispositions
+   and unresolved-item policy in `../conventions.md`.
 2. Directed tests whose expected values are derived from ARM or native data, not copied from current
    portable output. Existing exact hashes may only be changed after explaining the native evidence.
 3. Real engine-frame coverage for behavioral changes, plus focused tests for branches that real
    content does not reach.
 4. Corrected Ghidra names, prototypes, types, variables, comments, and tags where the investigation
    changes native understanding; save and read back the program.
-5. Updates to the relevant active `Reverse_Docs` document. Record current facts and evidence without
-   adding a session narrative or retaining superseded interpretations as parallel guidance.
-6. A short handoff in the relevant ledger: changed behavior, new regression tests, remaining
-   hypotheses, and the next blocking scenario.
+5. Updates to the relevant active `Reverse_Docs` document, following the documentation-hygiene rule
+   in `../conventions.md`.
+6. Any needed session handoff in `../Archive/sessions/`; active parity rows retain only current
+   behavior, tests, hypotheses, and the next blocking scenario.
 
 Run the default CTest suite and the affected focused/sanitizer suites in every implementation
 session. Run the complete matrix—default, core, STDIO logging, host trigonometry, WAR, ASan/UBSan,

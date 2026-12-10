@@ -22,45 +22,15 @@ The recorded source, archive hash, build options, and reproduction baseline are 
 
 ## Evidence and disposition rules
 
-ARM disassembly is authoritative. Ghidra decompilation is an analysis aid and must be checked
-against instructions when types, arithmetic, calls, or control flow are ambiguous. Shipped
-resources, walkthroughs, and portable output supply scenarios, not semantic authority.
-
-Every audited function or coherent inlined body gets one row with exactly one final disposition:
-
-- **matches:** portable behavior agrees with native over the scoped inputs and side effects.
-- **corrected:** a divergence was found and fixed; identify the fix commit and native-derived
-  regression.
-- **original no-op:** the native body is empty or an intentional shared empty implementation; keep
-  it empty.
-- **intentional portable safety difference:** valid native behavior is retained, while malformed
-  input, host termination, bounds, allocation, ownership, or undefined behavior is deliberately
-  guarded; state the observable boundary.
-- **unresolved:** evidence is incomplete, behavior differs without a fix, or a hypothesis remains. A
-  passing test cannot hide an unresolved row.
-
-`pending` is allowed only as an initial workflow marker in the coverage matrix; it is **not** a
-final function disposition. A function with several materially different branches may be split into
-multiple rows. Original duplicate compiled bodies remain separate entries. Original empty methods
-are not filled with invented behavior. Symbian shell/runtime/vendor code stays excluded unless it
-has a portable platform contract.
-
-For each correction, update Ghidra names, prototypes, variables, types, comments, and tags as
-needed; save and read back the program. Derive expected test values from ARM or native data, not
-from current portable output. Link exact source symbols and test names rather than relying on line
-numbers alone.
+See `../conventions.md` for the canonical evidence, address, disposition, safety, UNVERIFIED, and
+Ghidra rules.
 
 ## Function-entry template
 
 Copy this table row into the relevant audit section and complete every field:
 
-| Entry | Native address / symbol / variant | Portable symbol and file | Scoped native behavior and branches | Disposition | Native-derived test / real-frame scenario | Safety difference or remaining hypothesis | Fix / evidence / Ghidra readback |
-|---|---|---|---|---|---|---|---|
-| _pending_ | `0x........` / symbol / called or uncalled | `Type::Method`, `src/...` | Inputs, outputs, order, arithmetic, persistence, lifetime | pending | | | |
-
-For a subsystem handoff, add: audited source revision, functions classified/total by disposition,
-changed behavior, new regression tests, real engine-frame result, remaining hypotheses, next
-blocking scenario, and explicit exclusions.
+Use the seven-column schema in `../conventions.md`. Native behavior belongs in the owning subsystem
+document; session handoffs belong in `../Archive/sessions/`, not in active parity rows.
 
 ## Source-surface coverage matrix
 
