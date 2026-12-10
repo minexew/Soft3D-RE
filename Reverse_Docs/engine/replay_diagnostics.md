@@ -257,7 +257,7 @@ snapshots, optional seed/limiter policies, a null-by-default `TraceSink`, and op
 Script and manager instrumentation emits only when that sink is installed.
 ## Verification
 
-Verification: `seven_days_movie`, `seven_days_movie_smoke`; native evidence and dispositions: [replay](../../status/parity/replay.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: `seven_days_movie`, `seven_days_movie_smoke`; native evidence and dispositions: [replay](../status/parity/replay.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

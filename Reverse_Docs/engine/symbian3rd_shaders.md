@@ -305,4 +305,4 @@ pairs `(1,2)`, `(2,1)`, and `(3,2)`; clamping handles the out-of-range third off
 
 ## Verification
 
-Verification: [`test_shaders.cpp`](../../Reversed_Game/tests/test_shaders.cpp); native evidence and dispositions: [P20](../../status/parity/P20.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_shaders.cpp`](../../Reversed_Game/tests/test_shaders.cpp); native evidence and dispositions: [P20](../status/parity/P20.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).

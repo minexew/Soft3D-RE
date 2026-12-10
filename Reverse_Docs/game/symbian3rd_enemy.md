@@ -164,8 +164,7 @@ threshold of `fixedOne`. Wait values and the alert/idle randomized delays use th
 into `waitTimer`. Portable uses the same unsigned-16-bit promotion and wrapping; a directed
 `0x8001`-delay test obtains remainder 13289 and wrapped sum `0xb3ea` from seed `0x12345678`. Both
 native bodies call the signed division helper without a zero check (`0x00074264`/`0x00074118`).
-The zero-divisor outcome remains UNVERIFIED; the portable zero/null guards are a host safety
-boundary, not a recovered native result.
+The zero-divisor and host-guard boundary is [P12-I03](../status/parity/P12.md#p12-i03).
 
 `Enemy_BeginChase` suppresses a new looping sound only when a same-type enemy has
 `soundVoice != -1` and is already in chase state 2 (`0x00073fa8`–`0x00073fc8`), matching the helper
@@ -270,7 +269,7 @@ enemy type, unit ID, zero waypoint count and null waypoint pointer. The append h
 with count 1 and return their first record; existing groups append at the old 16-bit count. Native
 code has no capacity checks and does not initialize the appended record's `active`, position, or
 direction. Portable null/capacity checks and deterministic field defaults are safety boundaries.
-The native appended-active value remains UNVERIFIED pending an allocator/runtime record trace.
+The appended-active boundary is [P12-I05](../status/parity/P12.md#p12-i05).
 
 ## Script commands
 
@@ -385,7 +384,7 @@ invalid memory.
 
 ## Verification
 
-Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P12](../../status/parity/P12.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P12](../status/parity/P12.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

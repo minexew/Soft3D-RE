@@ -244,4 +244,4 @@ the framebuffer before mode 4 because that mode preserves the previous startup b
 registration-reader harness is diagnostic only; no real `7days.bin` or original phone identity is available.
 ## Verification
 
-Verification: [`test_game_license.cpp`](../../Reversed_Game/tests/test_game_license.cpp); native evidence and dispositions: [P21](../../status/parity/P21.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_license.cpp`](../../Reversed_Game/tests/test_game_license.cpp); native evidence and dispositions: [P21](../status/parity/P21.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).

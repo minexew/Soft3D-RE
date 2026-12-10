@@ -175,7 +175,7 @@ relative offsets 0 and 4; the remaining 108 bytes stay opaque. Its placement mak
 
 ## Verification
 
-Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp); native evidence and dispositions: [P14](../../status/parity/P14.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp); native evidence and dispositions: [P14](../status/parity/P14.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

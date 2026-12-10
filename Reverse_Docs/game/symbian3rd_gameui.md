@@ -387,7 +387,7 @@ The choice hash includes native `0x6fff0000` FillRect high state; the five menu 
 health overlay. These are native-derived portable regressions, not original-emulator comparisons.
 ## Verification
 
-Verification: [`test_game_ui.cpp`](../../Reversed_Game/tests/test_game_ui.cpp), [`test_game_triggers.cpp`](../../Reversed_Game/tests/test_game_triggers.cpp), `TestGameplayMenuInput`; native evidence and dispositions: [P16](../../status/parity/P16.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_ui.cpp`](../../Reversed_Game/tests/test_game_ui.cpp), [`test_game_triggers.cpp`](../../Reversed_Game/tests/test_game_triggers.cpp), `TestGameplayMenuInput`; native evidence and dispositions: [P16](../status/parity/P16.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

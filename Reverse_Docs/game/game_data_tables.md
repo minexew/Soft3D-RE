@@ -252,4 +252,4 @@ transactionally without partially replacing existing content. These are malforme
 unlock ownership. The core-only `GameEngine::InitializeUiSoundNames` fallback includes reserved slot 0.
 ## Verification
 
-Verification: [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp), [`test_game_data.cpp`](../../Reversed_Game/tests/test_game_data.cpp); native evidence and dispositions: [P17](../../status/parity/P17.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp), [`test_game_data.cpp`](../../Reversed_Game/tests/test_game_data.cpp); native evidence and dispositions: [P17](../status/parity/P17.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).

@@ -252,7 +252,7 @@ the former one-past-end access with Valgrind.
 
 ## Verification
 
-Verification: [`test_effects.cpp`](../../Reversed_Game/tests/test_effects.cpp), [`test_raster.cpp`](../../Reversed_Game/tests/test_raster.cpp); native evidence and dispositions: [P19](../../status/parity/P19.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_effects.cpp`](../../Reversed_Game/tests/test_effects.cpp), [`test_raster.cpp`](../../Reversed_Game/tests/test_raster.cpp); native evidence and dispositions: [P19](../status/parity/P19.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

@@ -334,8 +334,8 @@ runs before BSP/player/unit/camera update and only when transition processing re
 The native voice test at `0x0002e298`–`0x0002e2d0` accepts every nonzero value, including a failed
 PlaySound result of -1, and reaches unchecked `IsAudioVoiceFinished` indexing. Portable code uses
 `voice > 0` solely as a host-memory-safety boundary and retains -1 rather than inventing a native
-completion result. This resolves the host assertion reported as D2-B005 without changing valid voice
-IDs 1–15 or the scheduler's native delay ordering.
+completion result. The host assertion is tracked in [D2-B005](../status/human_validation.md#d2-b005); valid voice
+IDs 1–15 and the scheduler's native delay ordering are unchanged.
 
 Listener selection uses player position by default and controller position when enabled. Music
 commands operate on voice 0; environment/effect voices use 1–15. Game over stops sounds, plays
@@ -378,7 +378,7 @@ Arbitrary prior native orbit/right/up state remains [P08-B16 UNVERIFIED](../stat
 the controller state layouts are not interchangeable.
 ## Verification
 
-Verification: [`test_game_camera.cpp`](../../Reversed_Game/tests/test_game_camera.cpp), [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp); native evidence and dispositions: [P08](../../status/parity/P08.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_camera.cpp`](../../Reversed_Game/tests/test_game_camera.cpp), [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp); native evidence and dispositions: [P08](../status/parity/P08.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

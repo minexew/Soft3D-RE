@@ -238,16 +238,13 @@ FPS state. Native `CameraController_UpdateFirstPerson` accepts direction actions
 suite exercises right-arrow view movement and an actual soft-right click rather than calling
 `ExitHide` directly. Both real map-1004 route variants place the player at an actual overlapping
 position, exit through full engine frames, and verify that the player remains unhidden on later
-frames. The maintainer confirms the D2-B002 exit correction. The tests also complete two re-entry
-cycles in both route variants and check restored visibility and changed pixel hashes. D2-B004 is
-code-corrected by the portable first-person stabilization: idle hide now retains camera separation
-and Ken has nonzero bounds immediately after exit, with human retest pending. D2-B005's invalid
-voice now has a host safety guard, but repeated live re-entry remains the maintainer's retest.
+frames. The tests also complete two re-entry cycles in both route variants and check restored visibility and
+changed pixel hashes. Idle hide retains camera separation and nonzero Ken bounds immediately after
+exit. Human states and pending retests: [D2-B002](../status/human_validation.md#d2-b002),
+[D2-B004](../status/human_validation.md#d2-b004), and [D2-B005](../status/human_validation.md#d2-b005).
 
 Hide persistence (`0x00054e98`/`0x00054f2c`) appends enabled, hide position, camera direction,
-prompt-active, dialog-active, and mask index. **The two angular limits are not serialized.** Typed
-decompilation corrected the earlier assumption that the final three words were mask plus both
-limits.
+prompt-active, dialog-active, and mask index. **The two angular limits are not serialized.**
 
 ### `ItemTriggerLayout` — 0x7c bytes
 
@@ -385,7 +382,7 @@ ARM-defined missing-ID behavior above is preserved explicitly.
 
 ## Verification
 
-Verification: [`test_game_triggers.cpp`](../../Reversed_Game/tests/test_game_triggers.cpp); native evidence and dispositions: [P10](../../status/parity/P10.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_triggers.cpp`](../../Reversed_Game/tests/test_game_triggers.cpp); native evidence and dispositions: [P10](../status/parity/P10.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

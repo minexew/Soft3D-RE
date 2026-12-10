@@ -21,8 +21,8 @@ its actual day/episode selection. `common/menu.sbp`, the 152nd shipped SBP, is e
 startup. These tests distinguish static call-record coverage from conditional runtime coverage; they
 do not claim that every branch of every episode is reached in 120 frames. The application tracer now
 records frame-indexed script/task/command/ordinal events and clean-shutdown coverage totals; see
-`../engine/replay_diagnostics.md`. No complete per-episode trace comparison has been performed, so
-the exact set of unexecuted shipped conditionals and task entry branches remains UNVERIFIED.
+`../engine/replay_diagnostics.md`. Dynamic shipped-conditional/task accounting remains open at
+[P07-A16](../status/parity/P07.md#p07-a16).
 Directed synthetic tests cover the implemented VM opcodes and every callback slot, but that is
 dispatch coverage, not a substitute for a shipped-script dynamic coverage ledger.
 

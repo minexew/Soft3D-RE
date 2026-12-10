@@ -167,4 +167,4 @@ This does not change its native cursor/sentinel layout or public result codes. D
 
 ## Verification
 
-Verification: [`test_game_save.cpp`](../../Reversed_Game/tests/test_game_save.cpp); native evidence and dispositions: [P18](../../status/parity/P18.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_save.cpp`](../../Reversed_Game/tests/test_game_save.cpp); native evidence and dispositions: [P18](../status/parity/P18.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).

@@ -478,7 +478,7 @@ These frames include the HUD and the native CameraSpot/orbit-clipping, ground/mo
 slide-dispatch, and global directional-scale behavior. They are not human-playthrough evidence.
 ## Verification
 
-Verification: [`test_game_player.cpp`](../../Reversed_Game/tests/test_game_player.cpp); native evidence and dispositions: [P11](../../status/parity/P11.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_player.cpp`](../../Reversed_Game/tests/test_game_player.cpp); native evidence and dispositions: [P11](../status/parity/P11.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

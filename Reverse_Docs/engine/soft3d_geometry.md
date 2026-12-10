@@ -185,7 +185,7 @@ only newly exposed unused APIs; reachable gameplay call sites were not rerouted.
 
 ## Verification
 
-Verification: [`test_math.cpp`](../../Reversed_Game/tests/test_math.cpp), [`test_geometry.cpp`](../../Reversed_Game/tests/test_geometry.cpp); native evidence and dispositions: [P04](../../status/parity/P04.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_math.cpp`](../../Reversed_Game/tests/test_math.cpp), [`test_geometry.cpp`](../../Reversed_Game/tests/test_geometry.cpp); native evidence and dispositions: [P04](../status/parity/P04.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

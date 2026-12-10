@@ -337,7 +337,7 @@ The first menu frame has full 76,800-pixel depth coverage. Raw/presented hashes 
 models; frame 484 selects 44 faces and submits two.
 ## Verification
 
-Verification: [`test_spl.cpp`](../../Reversed_Game/tests/test_spl.cpp); native evidence and dispositions: [P04](../../status/parity/P04.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_spl.cpp`](../../Reversed_Game/tests/test_spl.cpp); native evidence and dispositions: [P04](../status/parity/P04.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

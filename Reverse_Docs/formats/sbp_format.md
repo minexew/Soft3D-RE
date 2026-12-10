@@ -460,7 +460,7 @@ visible faces, and three queue-3 map models. Exact raw/dummy-presented hashes ar
 `0x54984ac5`. The loader reaches 100 in exactly 26 calls and accepts arbitrary magic with valid version.
 ## Verification
 
-Verification: [`test_bsp.cpp`](../../Reversed_Game/tests/test_bsp.cpp), [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P20](../../status/parity/P20.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_bsp.cpp`](../../Reversed_Game/tests/test_bsp.cpp), [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P20](../status/parity/P20.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

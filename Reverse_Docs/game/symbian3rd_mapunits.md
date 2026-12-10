@@ -215,7 +215,7 @@ Portable calls validate the bucket-2 class where ARM would otherwise dereference
 
 ## Verification
 
-Verification: [`test_game_mapunits.cpp`](../../Reversed_Game/tests/test_game_mapunits.cpp), `TestParallelTraceGround`, `TestRealPushablePuzzle`; native evidence and dispositions: [P10](../../status/parity/P10.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_mapunits.cpp`](../../Reversed_Game/tests/test_game_mapunits.cpp), `TestParallelTraceGround`, `TestRealPushablePuzzle`; native evidence and dispositions: [P10](../status/parity/P10.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

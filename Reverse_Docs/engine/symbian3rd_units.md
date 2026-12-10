@@ -247,7 +247,7 @@ The nearest-node calls use a second bounds copy whose X/Z minima and maxima are 
 **absolute** `-0x11999` and `+0x11999` (`0x00076fe8`–`0x00077088`); they are not offsets added to
 the actor bounds. The later next-node trace uses the original Y-shrunk path bounds. On real map 1004,
 these native queries select start node 1 and target node 0, and the corrected Bully route reaches
-its destination and despawns (D2-B003). Reaching the current node requires a nonnegative squared
+its destination and despawns; see [D2-B003](../status/human_validation.md#d2-b003). Reaching the current node requires a nonnegative squared
 distance strictly below `0x10000`.
 The path-pair selection preserves the original cumulative `nodes[1]` comparison against
 `targetNode.index`; it is not replaced with an invented A* search.
@@ -371,7 +371,7 @@ remain outside `src/soft3d` and `src/platform`. Directed boundary and intersecti
 
 ## Verification
 
-Verification: [`test_units.cpp`](../../Reversed_Game/tests/test_units.cpp); native evidence and dispositions: [P09](../../status/parity/P09.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_units.cpp`](../../Reversed_Game/tests/test_units.cpp); native evidence and dispositions: [P09](../status/parity/P09.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

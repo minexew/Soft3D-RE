@@ -722,3 +722,17 @@ verified sizes belong in the refactor completion report/commit, not in active te
 
 **Active Markdown before:** 1393355 bytes. **Estimated active Markdown after:** approximately 850–950 KiB, with exact totals measured
 after the split. Historical archive size is intentionally excluded from active budgets.
+
+## Removed or respelled address tokens
+
+The final address audit found the following exact pre-refactor tokens outside the active tree. Their
+current native addresses remain represented by equivalent zero-padded tokens, containing ranges, or
+owning rows where applicable. Superseded interpretations and verification-only occurrences remain in
+`Archive/sessions/portable_parity_ledger_pre_refactor.md`,
+`Archive/sessions/subsystem_verification_pre_refactor.md`, or Git history. In particular, `0x52948`
+was a superseded identification, not a second current function address.
+
+`0x00058fec`, `0x00059050`, `0x00073bd4`, `0x00093f20`, `0x00093f68`, `0x000ea094`, `0x000fd7d0`, `0x000fd7e8`,
+`0x105b10`, `0x105ed4`, `0x149f8`, `0x2e0`, `0x32204`, `0x334d0`, `0x3b53c`, `0x3b9d8`,
+`0x3bd80`, `0x3bea8`, `0x3c0d0`, `0x3cc24`, `0x4f0cc`, `0x52948`, `0x59e9c`, `0x5aee4`,
+`0x67a54`, `0x74300`, `0x77a18`, `0xe65a8`, `0xef9f4`, `0xefb10`, `0xfd790`, `0xfd7e8`,

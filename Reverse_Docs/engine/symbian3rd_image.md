@@ -62,7 +62,7 @@ storage on errors. These are malformed-input safety differences; valid decoding 
 Palette/color-mapped, grayscale, 15/16-bit, and origin-aware variants remain unsupported.
 ## Verification
 
-Verification: [`test_image.cpp`](../../Reversed_Game/tests/test_image.cpp); native evidence and dispositions: [P05](../../status/parity/P05.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_image.cpp`](../../Reversed_Game/tests/test_image.cpp); native evidence and dispositions: [P05](../status/parity/P05.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

@@ -143,7 +143,7 @@ state-table records.
 claim. Archive and standalone-file loading share `StringManager::ParseSbnFont`.
 ## Verification
 
-Verification: [`test_font.cpp`](../../Reversed_Game/tests/test_font.cpp); native evidence and dispositions: [P16](../../status/parity/P16.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_font.cpp`](../../Reversed_Game/tests/test_font.cpp); native evidence and dispositions: [P16](../status/parity/P16.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

@@ -320,7 +320,7 @@ The reconstruction lives in `s3dBase.*`, `s3dIO.*`, `s3dLog.*`, `s3dFilePak.*`, 
 conventions; Windows uses wide stdio directly. Build/test commands are in the root `README.md`.
 ## Verification
 
-Verification: [`test_s3dfilepak.cpp`](../../Reversed_Game/tests/test_s3dfilepak.cpp); native evidence and dispositions: [P05](../../status/parity/P05.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_s3dfilepak.cpp`](../../Reversed_Game/tests/test_s3dfilepak.cpp); native evidence and dispositions: [P05](../status/parity/P05.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

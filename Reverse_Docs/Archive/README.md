@@ -18,3 +18,4 @@ Archived files are kept as historical snapshots. Their paths, counts, plans, and
 | `sessions/portable_parity_ledger_pre_refactor.md` | Complete pre-refactor parity ledger and session narratives; superseded as active guidance by `../status/parity/INDEX.md`. |
 | `sessions/soft3d_sdk_inventory_pre_refactor.md` | SDK inventory verification prose before crosswalk compaction; current ownership is in `../engine/soft3d_sdk_inventory.md`. |
 | `sessions/subsystem_verification_pre_refactor.md` | Pre-compaction subsystem verification sections; current links remain in the named active documents. |
+| `docs_refactor_report.md` | Per-file sizes, acceptance evidence, and organizational decisions for the completed docs refactor. |

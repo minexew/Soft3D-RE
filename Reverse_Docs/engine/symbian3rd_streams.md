@@ -228,7 +228,7 @@ corresponding portable implementations. The game layer's sticky read-error query
 reconstruction without changing native size/cursor semantics.
 ## Verification
 
-Verification: [`test_stream.cpp`](../../Reversed_Game/tests/test_stream.cpp), [`test_script.cpp`](../../Reversed_Game/tests/test_script.cpp); native evidence and dispositions: [P05](../../status/parity/P05.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_stream.cpp`](../../Reversed_Game/tests/test_stream.cpp), [`test_script.cpp`](../../Reversed_Game/tests/test_script.cpp); native evidence and dispositions: [P05](../status/parity/P05.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

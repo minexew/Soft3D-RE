@@ -251,7 +251,7 @@ Renderer behavior is owned by `symbian3rd_raster.md`, formats by the correspondi
 and platform video by `symbian3rd_video.md`.
 ## Verification
 
-Verification: `seven_days_game`, [`test_raster.cpp`](../../Reversed_Game/tests/test_raster.cpp); native evidence and dispositions: [P06](../../status/parity/P06.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: `seven_days_game`, [`test_raster.cpp`](../../Reversed_Game/tests/test_raster.cpp); native evidence and dispositions: [P06](../status/parity/P06.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

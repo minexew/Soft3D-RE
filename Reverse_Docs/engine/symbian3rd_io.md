@@ -217,7 +217,7 @@ output while keeping them available for identifying logging call sites in later 
 
 ## Verification
 
-Verification: [`test_s3dio.cpp`](../../Reversed_Game/tests/test_s3dio.cpp); native evidence and dispositions: [P05](../../status/parity/P05.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_s3dio.cpp`](../../Reversed_Game/tests/test_s3dio.cpp); native evidence and dispositions: [P05](../status/parity/P05.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 

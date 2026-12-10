@@ -258,7 +258,7 @@ ranges.
 Delay -1 means immediate advancement. Nonnegative delays count down before the next action; a
 positive random range adds `(Random()%(range<<8))>>8`. Both the shift and delay addition wrap to 32
 bits. A positive range whose shifted value is zero reaches the imported unsigned-division runtime at
-`0x00083558`; its zero-divisor result is **UNVERIFIED** and no portable sentinel is claimed. Attack
+`0x00083558`; its zero-divisor boundary is [P15-B04](../status/parity/P15.md#p15-b04). Attack
 entry does not perform common sound playback. Idle uses the same movement-mode word: no movement
 faces the player, while a movement mode enters common chase.
 
@@ -268,7 +268,7 @@ Portable `Boss::ConfigureSequences` owns equivalent arrays and validates equal l
 
 ## Verification
 
-Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp); native evidence and dispositions: [P15](../../status/parity/P15.md); current matrix: [recorded baseline](../../status/human_validation.md#recorded-reproduction-baseline).
+Verification: [`test_game_enemy.cpp`](../../Reversed_Game/tests/test_game_enemy.cpp); native evidence and dispositions: [P15](../status/parity/P15.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Parity native behavior
 
