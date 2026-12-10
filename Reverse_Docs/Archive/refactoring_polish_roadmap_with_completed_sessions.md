@@ -588,3 +588,165 @@ Add an opt-in loose-file/resource-override provider or mount layer above SPK loo
 8. **Sessions 52–55:** choose optional polish individually; none is required for a faithful release.
 
 The core roadmap ends at Session 51, with Sessions 52–55 optional. The most important scheduling rule is to avoid mixing categories: a correctness patch proves native behavior, a refactor proves unchanged behavior, and an enhancement proves that the default remains faithful.
+
+
+---
+
+# Status narratives preserved from the active roadmap
+
+Historical snapshot before active-status compaction. Current status is in `../status/refactoring_polish_roadmap.md` and the active parity/human documents.
+
+## Fixed-point scalar arithmetic and trigonometry
+
+**Status:** P04-A/P04-B scoped audits are complete. Beyond the scalar corrections, six missing
+RGB/RGBA color operations and five missing matrix operations were recovered; LookAt, inverse
+transform, Project W, bounds construction/sentinels, Bezier extrapolation/Reset, and Camera high-bit
+half-angle behavior were corrected. The full serial matrix passed: 44/44 default, 37/37 core, 44/44
+STDIO, 44/44 host-math, 44/44 WAR, 37/37 ASan/UBSan, 23/23 applicable English-layout tests, and 6/6
+SOJ plus 8/8 S3DTEX Python tests. Three imported-runtime branches remain explicitly unresolved and
+bookmarked: two zero-divisor outcomes and malformed nonfinite/out-of-range SPL float conversion. No
+human-observed issue is claimed closed; the broader camera symptom still requires human retest.
+
+## Base IO, streams, archives, resources, and images
+
+**Status:** P05-A through P05-E are complete. Native-mode parsing and one-shot append seeking,
+high-bit octal arithmetic shifts, and empty output-stream append state were corrected. Differential
+checks covered 6,642 formatter cases, 419 SAU inputs, 124 TGA images, and 12 complete SOJ/SAI/STX
+parser cases, including real resources and archive bytes. The final serial matrix passed 44/44
+default, 37/37 core, 44/44 STDIO, 44/44 host-math, 44/44 WAR, 37/37 ASan/UBSan, and 24/24
+applicable English-layout tests; 13 Chinese-fixture suites were explicitly excluded. Python suites
+passed 6/6 SOJ and 8/8 S3DTEX. No human-observed issue is claimed closed. Native English/WAR
+behavior remains unclaimed without matching original binaries, and unsafe native malformed-input or
+ownership edges remain explicitly listed in the parity ledger.
+
+## Engine lifecycle, input, timing, queues, and resource presentation
+
+**Status:** P06-A through P06-D are complete. Native queue selection/key polarity/Qsort ordering,
+transition-state resets, SDL key-release identity, focus Suspend/Start and window lifetime, and
+configuration-load call order were corrected. Native differentials covered 2,055 translations, 9,600
+input events, 115,200 queries, and both presentation orientations over all 65,536 colors plus 320×240
+frames. The serial matrix passed 44/44 default, 37/37 core, 44/44 STDIO, 44/44 host-math, 44/44 WAR,
+37/37 ASan/UBSan, 24/24 applicable English-layout tests, and 6/6 SOJ plus 8/8 S3DTEX Python tests. A
+real X11 focus-loss/refocus run passed. Zero-target-FPS imported division remains unresolved and
+bookmarked at P06-A05; no human-observed issue is claimed closed.
+
+## SST VM, task lifecycle, and GameSI marshalling
+
+**Status:** P07-A/P07-B scoped audits are complete. Nested terminate/empty-body continuation,
+independent entry/primary ordinals, called-function reference ownership, raw value storage, signed
+bytes, 23 callback marshalling mismatches, camera warmup reset, and BSP fog-color storage were
+corrected. All 218 callback signatures and context owners are classified, including original no-ops
+and unknown-ID behavior. The serial matrix passed 44/44 default, 37/37 core, 44/44 STDIO, 44/44
+host-math, 44/44 WAR, 37/37 ASan/UBSan, 24/24 applicable English-layout tests, and 6/6 SOJ plus 8/8
+S3DTEX Python tests. Replay tracing and per-command dynamic coverage are now available, but exact
+shipped conditional/task coverage remains UNVERIFIED until traces are compared with the static
+inventory; synthetic dispatch coverage is reported separately. External signed
+division-by-zero and malformed uninitialized-next behavior remain bookmarked. No human-observed
+issue is claimed closed.
+
+## Scene, day/map loading, camera, doors, and presentation sequencing
+
+**Status:** P08-A/P08-B scoped audits are complete. Native corrections cover shared camera state,
+all eight modes, path projection/multiply, trigger restore/input, target smoothing and direct-follow
+rounding, scene reset/visibility ordering, fog-gated fades, manual and pickup UI preparation, and the
+actual 10056 authorization door. Three Reset cases matched 18 fields and 108 controlled updates
+matched native controller state exactly. The persistent native menu controller's arbitrary prior
+state remains a P2 unresolved item, and other retail/demo/uncracked variants are unverified. The
+maintainer confirmed the license and manual/pickup inventory corrections and can no longer reproduce
+the camera aiming discrepancy after the target-smoothing correction. The late-fog symptom is reported
+improved.
+Full native persistence and generic UI internals stay with P18 and P16/P17. Native addresses, tests,
+safety boundaries and fresh validation are recorded in `parity/INDEX.md`.
+
+## Generic units, physics, BSP collision, and paths
+
+**Status:** P09-A/P09-B scoped audits are complete. Native corrections cover retained removal links,
+LOD/group transforms and reload state, visual command propagation, positional-sound reuse, stored-axis
+yaw, signed destruction thresholds, navigation branch/bounds/arrival behavior, and light-sampler
+arithmetic/returns. The later absolute nearest-node-bound correction resolves D2-B003 with maintainer
+confirmation. The heavy-attack adjacent-stack read and one uncalled state-link helper remain explicitly
+unresolved. The diagnostic native map-1004 harness is not a complete game emulation or human
+playthrough. Fresh validation and exact native addresses are recorded in `parity/INDEX.md`.
+
+## Map units and all interaction triggers
+
+**Status:** P10-A through P10-C are complete at scoped source-family granularity. Five corrections
+restore external-transform BspUnit submission, Pickup dialog/prompt state, Door enabled persistence,
+Talk's native entry conditions, and command 225's raw 32-bit period conversion. The falsely labeled
+Talk helper is actually a discarded bucket-zero lookup; the confirmed Talk pre-pass/double update
+remains unchanged. A raw nonzero period whose low 16 bits are zero still has an unresolved native
+zero-divisor outcome at `0x000ed69c`; no result was guessed. No observed Bully, graphics,
+persistence, or camera symptom is declared closed by this session. Exact addresses, safety
+boundaries, systemic sweeps and the fresh validation matrix are in `parity/INDEX.md`.
+
+## Player, sword, and all player states
+
+**Status:** P11's scoped instruction audit is complete at grouped-function granularity. All 20
+states, Sword behavior, inventory/snapshots, and commands 114–148/255–257 were classified. Native
+corrections cover combat/QTE selection, damage/reset/inventory ownership, material and special-
+animation paths, Sword submission/resource handling, navigation, and wrapping arithmetic. The
+weapon-4 heavy-attack callee still reads an indeterminate adjacent stack word at native call
+`0x0003bea8`; its runtime value remains UNVERIFIED and was not guessed. This is not a human
+playthrough or whole-game equivalence claim. D2-B001 was subsequently resolved by P12-A01. D2-B004
+is code-corrected by the explicit first-person stabilization and awaits human retest alongside
+D2-B005. Exact findings, systemic sweeps, and fresh validation are in `parity/INDEX.md`.
+
+## Common enemy AI, pooling, perception, and combat
+
+**Status:** P12's common enemy/pool scope is classified. Corrections include movement retargeting,
+resource replacement, pooled state, sound dispatch, blood ordering, perception/route control,
+death/rewards, map-1004 navigation, hide-dialog lifetime, pool placement/reuse, and unsigned delay
+promotion. Imported zero-divisor results and appended-record initialization remain UNVERIFIED with
+bookmarks. D2-B004's portable stabilization and D2-B005's host guard have directed regressions;
+human retests remain pending. Concrete variant overrides remain
+with P13–P15; detailed evidence and Ghidra readback are in `parity/INDEX.md`.
+
+## Maid and Bully families
+
+**Status:** P13 is complete at scoped class/override granularity. Nine native-backed corrections cover
+FatMaid chase/projectiles, Day3 idle/damage/QTE/death, and Day5 saw animation/pickup/query state. Every
+native vtable difference through `0xc4` is classified; the Day5 false `SetAnimation` duplicate was the
+missing indexed override. Real resource identities, directed encounters, all shipped episodes and daily
+save continuations pass in the default and ASan/UBSan suites (46/46 each); Python suites pass 6/6 SOJ
+and 8/8 S3DTEX. No original-emulator encounter differential or new human issue closure is claimed.
+Detailed addresses, safety boundaries, sweeps and saved Ghidra readback are in `parity/INDEX.md`.
+
+## Worm, Ghost, Lamper, and Weed
+
+**Status:** P14 is complete at scoped class/override granularity. All 46 native special-enemy
+functions, four vtables through `0xc4`, constructor/destructor duplicates, and RNG ordering are
+classified. Corrections cover common/Lamper spawn movement-trace ownership and common/Lamper
+zero-extended attack-window limits; the Ghost constructor duplicate's Ghidra prototype was also
+corrected. Exact RNG-state, native-map 1008/2001/1020/1053, and subsequent-frame regressions pass.
+Default and ASan/UBSan suites pass 46/46 each; Python suites pass 6/6 SOJ and 8/8 S3DTEX. No
+original-emulator encounter differential or human-observed issue closure is claimed. Detailed
+addresses, safety boundaries, sweeps, coverage, and saved Ghidra readback are in
+`parity/INDEX.md`.
+
+## Named enemies, Lord, and Boss
+
+**Status:** P15-A/P15-B are complete at scoped class/override granularity. All 107 native functions
+and seven vtables are classified. Corrections cover Victor movement traces, DarkKen shadow ownership,
+farthest-first region ordering/elevation, equipment intensity and taunt audio, Lord's attack limits,
+haste/impulses, phase-3 loop, camera/render/sound ordering, and Boss wrapping arithmetic. Native
+execution validates all 240 DarkKen region records. Default and ASan/UBSan suites pass 46/46 each;
+Python suites pass 6/6 SOJ and 8/8 S3DTEX. Boss's shifted zero divisor and coincident perception
+tracing remain explicitly unresolved and bookmarked. No original-emulator encounter differential or
+human-observed issue closure is claimed. Exact addresses, sweeps, coverage, and saved Ghidra readback
+are in `parity/INDEX.md`.
+
+## Generic UI, menus, fonts, configuration, and extras storage
+
+**Status:** P16-A/P16-B remain in progress at whole-function granularity. Instruction-checked
+corrections now cover the seven dialog vtables, 50 scoped duplicate pairs, generic field/text/blit
+behavior, health overlays, Files selection/input, control defaults, Main/About/Help/Play/Load/Option
+paths, model/document/photo navigation and storage, map projection/close, inventory/action/
+combination behavior, save-menu ordering, and menu guards. Native DES and the registration-record
+layout are established. Fresh validation passes 46/46 default, 38/38 core, and 46/46 each for
+STDIO/host-math/WAR; ASan with non-halting UBSan diagnostics also passes 46/46. Python passes 6/6
+SOJ plus 8/8 S3DTEX. This is not a fully green matrix: English lacks a matching 32-byte-path archive,
+and strict UBSan stops on pre-existing unrelated camera/BSP/file-pack undefined behavior. Original-
+runtime differentials and human UI closure are not claimed. Day-2+ registration remains unresolved
+because the two external phone-identity buffers and real record are unavailable; Play's unproduced
+`+0x278` gate and unlisted large-dispatcher branches also remain open. Exact entries, saved Ghidra
+readback, and residual actions are in `parity/INDEX.md`.
