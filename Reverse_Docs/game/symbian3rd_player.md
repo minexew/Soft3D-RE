@@ -338,7 +338,10 @@ healing flag. Its explicit presentation-visible write is independent of generic 
 
 Nine ordinary slots hold IDs below 1001; 128 note slots hold larger IDs. Item 1 is special: it
 occupies slot zero, increments the manager's health-pack count, and recursively reinserts displaced
-slot-zero content. Other items use the first empty slot. Pickup sound is index 141. Adding items
+slot-zero content. That live count is item runtime word 1 at native manager `0x15c3c`, serialized with
+manager content; Player `0xb30` remains the separate day-start snapshot (see
+[save schema](symbian3rd_savegame.md#manager-content)). Other items use the first empty slot. Pickup sound is index
+141. Adding items
 updates model/document/photo unlocks through the existing configuration owner. Native unlock words
 are at document/photo record `+8`: IDs 1001 and 2001 select indices 1, so the formulas are
 `itemId - 1000` and `itemId - 2000` (`0x0003c328` and `0x0003c360`).
@@ -512,7 +515,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p11-r01"></a>**P11-R01** | Signed index starts 1, continues while <=8, stores zero to current inventory; slot 0, notes, and day-start arrays are not cleared by this loop. |
 | <a id="p11-r02"></a>**P11-R02** | Sole type-0x1d hit is written to manager+0x08 before push-enabled/displacement/dot filters; Player+0x9bc is written only after acceptance. |
 | <a id="p11-r03"></a>**P11-R03** | Alternate constructor has the primary parameter order and no distinct game behavior. Command 117 directly calls Creature_SetDirection; current SceneCameraSpot forwards the same axis to the same player, making its adapter write effectively neutral. |
-| <a id="p11-r04"></a>**P11-R04** | Native new game clears the live manager health-pack count before `Player_ResetAll`; native load has no equivalent clear. Removing the clear from ResetAll therefore required a new-game caller correction. |
+| <a id="p11-r04"></a>**P11-R04** | Native new game clears the live manager health-pack count before `Player_ResetAll`; native load restores that count through manager item runtime word 1 rather than clearing it. Removing the clear from ResetAll therefore required a new-game caller correction; P18-S23 completes the serialized alias. |
 | <a id="p11-m01"></a>**P11-M01** | Sign-extend the short delta, add modulo 2^32, clamp negative then above-maximum, and set death fields only at exactly zero. |
 | <a id="p11-m02"></a>**P11-M02** | Subtract 30 or clamped attacker power with 32-bit wrap, then use signed `health<=0`; request and death stores remain in native order. |
 | <a id="p11-m03"></a>**P11-M03** | Health-pack success requires `health!=maxHealth`, increments item-use count, adds `maxHealth ASR 1`, clamps only signed `health>maxHealth`, decrements live packs, and compacts at signed packs<=0. |

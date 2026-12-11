@@ -157,6 +157,21 @@ void MyGameUnitMgr::FinishMapLoad(bool restoreSavedState)
     paused = false;
 }
 
+int32_t MyGameUnitMgr::GetHealthPackCount() const
+{
+    auto* engine = static_cast<soft3d::GameEngine*>(GetContext().gameContext);
+    return engine != nullptr ? engine->GetContent().items[1].runtimeState : healthPackCount;
+}
+
+void MyGameUnitMgr::SetHealthPackCount(int32_t value)
+{
+    healthPackCount = value;
+    auto* engine = static_cast<soft3d::GameEngine*>(GetContext().gameContext);
+    if (engine != nullptr) {
+        engine->GetContent().items[1].runtimeState = value;
+    }
+}
+
 bool MyGameUnitMgr::IsVibrationEnabled() const
 {
     const auto* engine = static_cast<const soft3d::GameEngine*>(GetContext().gameContext);

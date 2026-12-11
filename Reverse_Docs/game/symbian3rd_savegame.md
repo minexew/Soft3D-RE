@@ -60,10 +60,15 @@ body. Portable `SaveSlotInfo::GetSaveNumber()` reads word 5 and `GetPlayTime()` 
 9. The separately written script archive.
 
 The reader loads day-specific GameUI/font resources, restores music/environment state, prepares
-concrete enemy pools before loading the player, and only then loads manager/unit state. It
-subsequently reloads the script sidecar and begins the normal restore-map transition. Map-owned
-camera and light triggers are excluded from the unit writer and reconstructed from BSP entity data.
-Restore finalization skips ordinary table-driven item/enemy spawning.
+concrete enemy pools before loading the player, and only then loads manager/unit state. Both native
+and portable full-slot entry paths unload the old level first. The complete native unload body is
+`0x0002c700`–`0x0002c87b`; `0x0002c808` is its fallthrough continuation, not a separate function.
+That teardown clears the old music pointer and resets environment scheduling. Native
+`Scene_LoadSave` calls `AudioManager_PlayMusic` even for an empty saved name (`0x0002fb54`–
+`0x0002fb70`); portable skips that call after equivalent teardown, so no stale track survives.
+The reader subsequently reloads the script sidecar and begins the normal restore-map transition.
+Map-owned camera and light triggers are excluded from the unit writer and reconstructed from BSP
+entity data. Restore finalization skips ordinary table-driven item/enemy spawning.
 
 The portable implementation checks every fixed-section read, string, environment count, and sidecar
 result. Missing or truncated files and invalid days fail instead of continuing with partially read
@@ -91,8 +96,14 @@ The native manager writer (`0x00047cdc`) emits:
 
 The manager loader resets ordinary buckets and the serialized 32-record block, replaces both data
 tables transactionally after validation, resets the embedded StayBox cursor, and restores all
-content before unit reconstruction. Health-pack count belongs to the player record; manager reset
-must not clear it after the player has restored it.
+content before unit reconstruction. Item runtime word `i` is native manager `0x159d8 + i*0x264`.
+Word 1, at manager `0x15c3c`, is also the live health-pack count: `Player_AddItem` increments that
+same address at `0x0003c3e0`–`0x0003c408`, and the manager writer/reader serializes it with the 100
+runtime words. Player `0xb30` is only the day-start health-pack snapshot; `Player_LoadState` does
+not restore the live count. Portable `MyGameUnitMgr::GetHealthPackCount` and `SetHealthPackCount`
+therefore access `GameContent::items[1].runtimeState` when an engine context exists. This keeps
+acquisition, use, UI quantity, fresh-process loading, and second saves on the native canonical word.
+Manager reset itself leaves the count unchanged, matching native reset behavior.
 
 Portable bounds checks limit enemy-info groups to the 64 embedded native groups and 32 records per
 group. The native constructor initializes 64 0x484-byte groups. Dynamic gameitem groups and nested counts are checked against remaining input
@@ -150,9 +161,11 @@ the portable implementation:
   state matches the bytes just loaded.
 
 A save number and timestamp naturally change in a new header. Determinism therefore compares scene
-bytes from offset `0x2c` onward and compares the complete script sidecar. Environment scheduling
-cursors, voices, camera transition state, and other fields absent from the native schema are reset
-rather than serialized.
+bytes from offset `0x2c` onward and compares the complete script sidecar. Tests cover both immediate
+second saves and repeated 40-frame continuations from the same original slot on every day with the
+same injected zero seed. They also destroy and reconstruct the engine to prove that four live health
+packs survive through item runtime word 1. Environment scheduling cursors, voices, camera transition
+state, and other fields absent from the native schema are reset rather than serialized.
 
 Native day loading and successful slot loading both reseed the manager from the platform clock
 through `MyGameUnitMgr_ResetRandomSeed` (`0x00043e38`). Portable replay therefore records seed

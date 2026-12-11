@@ -69,7 +69,7 @@ each other as combination inputs and both produce item 19.
 | `+0x250` | `int32_t` | Combination input item ID. |
 | `+0x254` | `int32_t` | Combination result item ID. |
 | `+0x258` | `int32_t` | Description string index. |
-| `+0x25c` | `int32_t` | Saved runtime state, initially zero. |
+| `+0x25c` | `int32_t` | Saved runtime state, initially zero; item 1 aliases the live health-pack count at manager `0x15c3c`. |
 | `+0x260` | `int32_t` | Model unlock flag, initially zero. |
 
 The loader also configures the embedded `Object`, enables culling-disabled mode, and initializes the

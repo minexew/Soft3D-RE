@@ -136,6 +136,16 @@ void TestManagerRoundTrip()
     PopulateUnits(manager);
     soft3d::Vec3 enemyPosition{0x100000, 0, 0};
     CHECK(manager.AddEnemy(1200, 0, 50, enemyPosition, {0, 0, soft3d::fixedOne}, false));
+    for (int32_t type = 1; type < 17; ++type) {
+        game::Enemy* enemy = manager.GetPooledEnemy(type, 0);
+        CHECK(enemy != nullptr);
+        enemy->Reset();
+        enemy->SetManager(&manager);
+        enemy->SetPlayer(fixture.scene->GetPlayer());
+        enemy->SetUnitId(1200 + type);
+        enemy->SetHealth(50 + type);
+        manager.AddUnit(enemy, 0);
+    }
     manager.SetDoorState(10003, 2);
     manager.SetHealthPackCount(7);
     fixture.engine.GetContent().items[4].runtimeState = 0x12345678;
@@ -157,6 +167,11 @@ void TestManagerRoundTrip()
     CHECK(manager.FindStayBox(1100) != nullptr);
     CHECK(manager.FindEnemy(1200) != nullptr && manager.FindEnemy(1200)->GetEnemyType() == 0 &&
           manager.FindEnemy(1200)->GetHealth() == 50);
+    for (int32_t type = 1; type < 17; ++type) {
+        const game::Enemy* enemy = manager.FindEnemy(1200 + type);
+        CHECK(enemy != nullptr && enemy->GetEnemyType() == type && enemy->GetHealth() == 50 + type);
+        CHECK(enemy == manager.GetPooledEnemy(type, 0));
+    }
     CHECK(manager.FindUnit(1, 100) != nullptr);
     for (int id = 200; id <= 203; ++id) CHECK(manager.FindUnit(2, id) != nullptr);
     for (int id : {400, 500, 600, 700, 800, 900, 1000}) CHECK(manager.FindUnit(4, id) != nullptr);
@@ -246,6 +261,38 @@ void TestFullSceneRoundTripAndResume()
     CHECK(fixture.scene->GetUnitManager()->IsMapReady());
     CHECK(fixture.scene->GetPlayer()->IsVisible());
     CHECK(fixture.engine.RunFrame());
+}
+
+void TestFreshProcessHealthPackContinuation()
+{
+    TemporaryDirectory temporary;
+    std::vector<uint8_t> saved;
+    std::vector<uint8_t> script;
+    {
+        GameFixture fixture(temporary.path);
+        fixture.engine.StartNewGame();
+        fixture.RunFrames(62);
+        for (int count = 0; count < 4; ++count) fixture.scene->GetPlayer()->AddItem(1, false);
+        CHECK(fixture.engine.GetContent().items[1].runtimeState == 4);
+        CHECK(fixture.scene->SaveSaveSlot(1));
+        saved = ReadFile(temporary.path / "slot1.sav");
+        script = ReadFile(temporary.path / "spt" / "slot1.sav");
+    }
+    {
+        GameFixture fixture(temporary.path);
+        CHECK(fixture.scene->GetUnitManager()->GetHealthPackCount() == 0);
+        CHECK(fixture.engine.LoadSaveSlot(1));
+        CHECK(fixture.scene->GetPlayer()->GetHealthPackCount() == 4);
+        CHECK(fixture.engine.GetContent().items[1].runtimeState == 4);
+        CHECK(fixture.scene->SaveSaveSlot(2));
+        const std::vector<uint8_t> restored = ReadFile(temporary.path / "slot2.sav");
+        CHECK(restored.size() == saved.size());
+        CHECK(std::equal(saved.begin() + 44, saved.end(), restored.begin() + 44));
+        CHECK(ReadFile(temporary.path / "spt" / "slot2.sav") == script);
+        fixture.RunFrames(40);
+        CHECK(fixture.scene->GetMapProgress() == -1);
+        CHECK(fixture.scene->GetUnitManager()->IsMapReady());
+    }
 }
 
 void TestProgressionFamilies()
@@ -360,9 +407,97 @@ void TestMalformedInputs()
 
     CHECK(!fixture.scene->LoadSaveSlot(0));
     CHECK(!fixture.scene->LoadSaveSlot(4));
-    for (std::size_t size : {std::size_t(0), std::size_t(43), std::size_t(44), std::size_t(45),
-                             std::size_t(50), std::size_t(60), std::size_t(100),
-                             saved.size() / 2, saved.size() - 2}) {
+    std::vector<std::size_t> truncations{0, 43, 44};
+    const auto readBe16 = [&](std::size_t offset) {
+        CHECK(offset + 2 <= saved.size());
+        return static_cast<uint16_t>(static_cast<uint16_t>(saved[offset]) << 8 |
+                                     saved[offset + 1]);
+    };
+    const auto readBe32 = [&](std::size_t offset) {
+        CHECK(offset + 4 <= saved.size());
+        return static_cast<uint32_t>(saved[offset]) << 24 |
+               static_cast<uint32_t>(saved[offset + 1]) << 16 |
+               static_cast<uint32_t>(saved[offset + 2]) << 8 |
+               saved[offset + 3];
+    };
+    const auto sectionEnd = [&](std::size_t end) {
+        CHECK(end > 0 && end <= saved.size());
+        truncations.push_back(end - 1);
+    };
+    std::size_t cursor = 44;
+    cursor += 4;
+    sectionEnd(cursor);
+    cursor += 4;
+    sectionEnd(cursor);
+    const auto skipWideString = [&] {
+        const uint16_t bytes = readBe16(cursor);
+        cursor += 2 + bytes;
+        CHECK(cursor <= saved.size());
+    };
+    skipWideString();
+    sectionEnd(cursor);
+    for (int channel = 0; channel < 2; ++channel) {
+        cursor += 8;
+        sectionEnd(cursor);
+        const uint32_t count = readBe32(cursor);
+        cursor += 4;
+        for (uint32_t index = 0; index < count; ++index) skipWideString();
+        sectionEnd(cursor);
+    }
+    cursor += 0x2800;
+    sectionEnd(cursor);
+    cursor += 0x2800;
+    sectionEnd(cursor);
+    cursor += 4;
+    sectionEnd(cursor);
+
+    soft3d::OutputDataStream playerState;
+    fixture.scene->GetPlayer()->SaveState(playerState);
+    CHECK(cursor + playerState.GetSize() <= saved.size());
+    CHECK(std::equal(playerState.GetData(), playerState.GetData() + playerState.GetSize(),
+                     saved.begin() + cursor));
+    cursor += playerState.GetSize();
+    sectionEnd(cursor);
+
+    const std::size_t managerStart = cursor;
+    soft3d::OutputDataStream managerState;
+    CHECK(fixture.scene->GetUnitManager()->SaveState(managerState) == soft3d::S3D_OK);
+    CHECK(static_cast<std::size_t>(managerState.GetSize()) == saved.size() - 1 - managerStart);
+    CHECK(std::equal(managerState.GetData(), managerState.GetData() + managerState.GetSize(),
+                     saved.begin() + managerStart));
+    cursor += 0x100;
+    sectionEnd(cursor);
+    cursor += 0x1000;
+    sectionEnd(cursor);
+    const uint32_t enemyGroups = readBe32(cursor);
+    cursor += 4;
+    sectionEnd(cursor);
+    for (uint32_t group = 0; group < enemyGroups; ++group) {
+        const uint16_t records = readBe16(cursor + 2);
+        cursor += 4;
+        for (uint16_t record = 0; record < records; ++record) {
+            cursor += 32;
+            const uint16_t waypoints = readBe16(cursor - 2);
+            cursor += static_cast<std::size_t>(waypoints) * 0x1c;
+        }
+    }
+    sectionEnd(cursor);
+    const uint32_t itemGroups = readBe32(cursor);
+    cursor += 4;
+    sectionEnd(cursor);
+    for (uint32_t group = 0; group < itemGroups; ++group) {
+        const uint16_t records = readBe16(cursor + 2);
+        cursor += 4 + static_cast<std::size_t>(records) * 0x60;
+    }
+    sectionEnd(cursor);
+    cursor += 100 * 4;
+    sectionEnd(cursor);
+    CHECK(cursor <= saved.size() - 1);
+    truncations.push_back(saved.size() - 1);
+    truncations.push_back(saved.size() - 2);
+    std::sort(truncations.begin(), truncations.end());
+    truncations.erase(std::unique(truncations.begin(), truncations.end()), truncations.end());
+    for (std::size_t size : truncations) {
         WriteFile(slot, std::vector<uint8_t>(saved.begin(), saved.begin() + size));
         CHECK(!fixture.scene->LoadSaveSlot(1));
     }
@@ -405,6 +540,7 @@ int main()
     try {
         TestManagerRoundTrip();
         TestFullSceneRoundTripAndResume();
+        TestFreshProcessHealthPackContinuation();
         TestProgressionFamilies();
         TestMalformedInputs();
     } catch (const std::exception& error) {

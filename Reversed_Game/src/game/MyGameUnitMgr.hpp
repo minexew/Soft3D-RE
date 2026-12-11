@@ -36,8 +36,8 @@ public:
     bool IsMapReady() const { return mapReady; }
     int32_t GetDay() const { return day; }
     int32_t GetMapId() const { return mapId; }
-    int32_t GetHealthPackCount() const { return healthPackCount; }
-    void SetHealthPackCount(int32_t value) { healthPackCount = value; }
+    int32_t GetHealthPackCount() const;
+    void SetHealthPackCount(int32_t value);
     void RestoreDayAndMap(int32_t savedDay, int32_t savedMap) { day = savedDay; mapId = savedMap; }
     soft3d::result SaveState(soft3d::OutputStream& stream) const;
     soft3d::result LoadUnitState(soft3d::InputStream& stream);

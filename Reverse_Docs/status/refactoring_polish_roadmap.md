@@ -296,6 +296,12 @@ unlock/config interactions and new-game reset after loading.
 **Exit:** exact expected bytes are native-justified, every reconstruction family is covered, and no
 loaded state requires a debug repair to continue.
 
+**Status:** P18 is complete at scoped persistence granularity; see [P18](parity/P18.md). The live
+health-pack/item-runtime alias correction, all 17 enemy reconstruction types, section-derived scene and
+sidecar truncation, fresh-process continuation, all-day deterministic post-frame second saves, and
+load-then-new-game reset pass. Native writer/reader asymmetries and portable completion choices remain
+explicit; human original-save interchange and continuous completion are still separate gates.
+
 ### Objects, models, animation, effects, and render-state ownership
 
 Audit `Object*`, `Animation`, `Texture*`, `Renderer`, and `Effects`: model/material loading,

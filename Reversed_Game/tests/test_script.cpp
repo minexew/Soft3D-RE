@@ -727,14 +727,54 @@ void TestArchiveState()
     CHECK(restored.SaveArchive(secondPath.u16string().c_str()) == S3D_OK);
     CHECK(ReadBinaryFile(firstPath) == ReadBinaryFile(secondPath));
 
-    std::vector<uint8_t> truncated = ReadBinaryFile(firstPath);
-    truncated.pop_back();
-    {
-        std::ofstream output(firstPath, std::ios::binary | std::ios::trunc);
-        output.write(reinterpret_cast<const char*>(truncated.data()),
-                     static_cast<std::streamsize>(truncated.size()));
+    const std::vector<uint8_t> archive = ReadBinaryFile(firstPath);
+    std::size_t accountedValues = source.GetGlobalVariableCount();
+    if (source.GetInitializer() != nullptr) {
+        accountedValues += source.GetInitializer()->GetLocalVariableCount();
     }
-    CHECK(restored.LoadArchive(firstPath.u16string().c_str(), manager.GetFilePak()) == S3D_FORMAT);
+    for (uint32_t index = 0; index < source.GetFunctionCount(); ++index) {
+        accountedValues += source.GetFunction(index).GetLocalVariableCount();
+    }
+    CHECK(accountedValues <= source.GetVariableCount());
+    const std::size_t scope0Values = source.GetVariableCount() - accountedValues;
+    std::vector<std::size_t> truncations{0, 1, 63, 64, 65, 0x43f, 0x440, 0x441};
+    const auto readLe32 = [&](std::size_t offset) {
+        CHECK(offset + 4 <= archive.size());
+        return static_cast<uint32_t>(archive[offset]) |
+               static_cast<uint32_t>(archive[offset + 1]) << 8 |
+               static_cast<uint32_t>(archive[offset + 2]) << 16 |
+               static_cast<uint32_t>(archive[offset + 3]) << 24;
+    };
+    const auto sectionEnd = [&](std::size_t end) {
+        CHECK(end > 0 && end <= archive.size());
+        truncations.push_back(end - 1);
+    };
+    std::size_t cursor = 0x440;
+    const auto skipValue = [&] {
+        const uint32_t payloadSize = readLe32(cursor);
+        cursor += (static_cast<std::size_t>(payloadSize) + 7) & ~std::size_t(3);
+        CHECK(cursor <= archive.size());
+    };
+    for (std::size_t index = 0; index < scope0Values; ++index) skipValue();
+    sectionEnd(cursor);
+    for (uint32_t index = 0; index < source.GetGlobalVariableCount(); ++index) skipValue();
+    sectionEnd(cursor);
+    for (uint32_t index = 0; index < source.GetFunctionCount(); ++index) {
+        cursor += 0x10;
+        sectionEnd(cursor);
+        const ScriptFunction& task = source.GetFunction(index);
+        for (std::size_t local = 0; local < task.GetLocalVariableCount(); ++local) skipValue();
+        sectionEnd(cursor);
+    }
+    CHECK(cursor == archive.size());
+    truncations.push_back(archive.size() - 1);
+    for (std::size_t size : truncations) {
+        std::ofstream output(firstPath, std::ios::binary | std::ios::trunc);
+        output.write(reinterpret_cast<const char*>(archive.data()), static_cast<std::streamsize>(size));
+        output.close();
+        CHECK(output.good());
+        CHECK(restored.LoadArchive(firstPath.u16string().c_str(), manager.GetFilePak()) == S3D_FORMAT);
+    }
     CHECK(restored.LoadArchive(u".\\path-that-does-not-exist\\missing.spt",
                                manager.GetFilePak()) == S3D_FILE);
     std::filesystem::remove_all(directory, error);

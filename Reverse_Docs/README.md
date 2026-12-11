@@ -81,6 +81,7 @@ is not current technical guidance; active documents do not depend on it for curr
 | Document | Approx. size | Read when |
 |---|---:|---|
 | [`conventions.md`](conventions.md) | ~7.3 KiB | Shared evidence, address, disposition, safety, closure, and documentation rules. |
+| [`status/portable_parity_ledger.md`](status/portable_parity_ledger.md) | ~1.5 KiB | Resuming the latest completed parity session and locating canonical findings. |
 | [`status/refactoring_polish_roadmap.md`](status/refactoring_polish_roadmap.md) | ~36 KiB | Remaining tasks, exits, gates, and execution order. |
 | [`status/parity/INDEX.md`](status/parity/INDEX.md) | ~12 KiB | Parity coverage, disposition roll-up, and open-item routing. |
 | [`status/human_validation.md`](status/human_validation.md) | ~18 KiB | Human protocol, reproduction/test baseline, and current issue states. |
@@ -105,7 +106,7 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`status/parity/P15.md`](status/parity/P15.md) | ~19 KiB | Parity rows for named enemies/Lord/Boss. |
 | [`status/parity/P16.md`](status/parity/P16.md) | ~37 KiB | Parity rows for generic UI/menus/config/extras. |
 | [`status/parity/P17.md`](status/parity/P17.md) | ~0.9 KiB | Parity rows for concrete GameUI/items/unlocks. |
-| [`status/parity/P18.md`](status/parity/P18.md) | ~0.9 KiB | Parity rows for save/load continuation. |
+| [`status/parity/P18.md`](status/parity/P18.md) | ~29 KiB | Parity rows for save/load continuation. |
 | [`status/parity/P19.md`](status/parity/P19.md) | ~2.7 KiB | Parity rows for objects/models/animation/effects. |
 | [`status/parity/P20.md`](status/parity/P20.md) | ~1.9 KiB | Parity rows for raster/BSP/shaders. |
 | [`status/parity/P21.md`](status/parity/P21.md) | ~1.3 KiB | Parity rows for audio/license/platform. |

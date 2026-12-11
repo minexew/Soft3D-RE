@@ -10,6 +10,7 @@
 #include <array>
 #include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <set>
@@ -463,6 +464,12 @@ void TestShippedEpisodeExecution(const std::vector<std::string>& names)
 
 using TemporaryDirectory = soft3d_test::TemporaryDirectory;
 
+std::vector<uint8_t> ReadSaveBytes(const std::filesystem::path& path)
+{
+    std::ifstream input(path, std::ios::binary);
+    return std::vector<uint8_t>(std::istreambuf_iterator<char>(input), {});
+}
+
 void TestDailySaveContinuations()
 {
     for (int day = 1; day <= 7; ++day) {
@@ -490,6 +497,26 @@ void TestDailySaveContinuations()
             fixture.RunFrames(40);
             CHECK(fixture.scene->GetMapProgress() == -1);
             CHECK(fixture.scene->GetUnitManager()->IsMapReady());
+            CHECK(fixture.scene->SaveSaveSlot(2));
+            const std::vector<uint8_t> second = ReadSaveBytes(temporary.path / "slot2.sav");
+            const std::vector<uint8_t> secondScript = ReadSaveBytes(temporary.path / "spt" / "slot2.sav");
+
+            CHECK(fixture.engine.LoadSaveSlot(1));
+            fixture.RunFrames(40);
+            CHECK(fixture.scene->SaveSaveSlot(3));
+            const std::vector<uint8_t> repeated = ReadSaveBytes(temporary.path / "slot3.sav");
+            CHECK(repeated.size() == second.size());
+            CHECK(std::equal(second.begin() + 44, second.end(), repeated.begin() + 44));
+            CHECK(ReadSaveBytes(temporary.path / "spt" / "slot3.sav") == secondScript);
+
+            CHECK(fixture.engine.LoadSaveSlot(2));
+            fixture.RunFrames(40);
+            CHECK(fixture.scene->GetDay() == day);
+            CHECK(fixture.scene->GetMapId() == map);
+            CHECK(fixture.scene->GetScriptName() == script);
+            CHECK(fixture.scene->GetEventFlag(500 + day));
+            CHECK(fixture.scene->GetMapProgress() == -1);
+            CHECK(fixture.scene->GetUnitManager()->IsMapReady());
         } catch (const std::exception& error) {
             throw std::runtime_error("day " + std::to_string(day) + " continuation: " + error.what());
         }
@@ -500,6 +527,19 @@ void TestDailySaveContinuations()
     fixture.engine.StartNewGame();
     fixture.RunFrames(62);
     CHECK(fixture.engine.IsInGame());
+    fixture.scene->SetEventFlag(900);
+    fixture.scene->GetPlayer()->AddItem(1, false);
+    CHECK(fixture.scene->SaveSaveSlot(1));
+    CHECK(fixture.engine.LoadSaveSlot(1));
+    fixture.RunFrames(40);
+    fixture.engine.StartNewGame();
+    fixture.RunFrames(62);
+    CHECK(fixture.engine.IsInGame());
+    CHECK(fixture.scene->GetDay() == 1);
+    CHECK(!fixture.scene->GetEventFlag(900));
+    CHECK(fixture.scene->GetPlayer()->GetHealthPackCount() == 0);
+    CHECK(!fixture.scene->GetPlayer()->HasItem(1));
+    CHECK(fixture.engine.GetConfiguration().unlocks.models[1] == 1);
     fixture.engine.ReturnToMainMenu();
     CHECK(!fixture.engine.IsInGame());
     CHECK(fixture.scene->GetDay() == 0);
