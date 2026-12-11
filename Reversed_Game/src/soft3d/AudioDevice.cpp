@@ -94,6 +94,18 @@ void s3dAudioDevice::Resume()
     commandChanged.notify_all();
 }
 
+void s3dAudioDevice::SetOutputSuppressed(bool suppressed)
+{
+    std::lock_guard<std::mutex> lock(outputMutex);
+    if (outputSuppressed == suppressed) {
+        return;
+    }
+    outputSuppressed = suppressed;
+    if (streamOpen && !backend->ClearQueuedAudio()) {
+        RecordStreamError();
+    }
+}
+
 void s3dAudioDevice::Update()
 {
     {
@@ -310,8 +322,9 @@ void s3dAudioDevice::Run()
 
 void s3dAudioDevice::SubmitBlock()
 {
+    std::lock_guard<std::mutex> lock(outputMutex);
     const auto& samples = MixBlock();
-    if (streamOpen && !backend->Submit(samples.data(), samples.size())) {
+    if (streamOpen && !outputSuppressed && !backend->Submit(samples.data(), samples.size())) {
         RecordStreamError();
     }
 }

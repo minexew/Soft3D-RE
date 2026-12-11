@@ -312,7 +312,7 @@ int Application::Run()
         if (movieWriter != nullptr) {
             movieWriter->WriteInput(MovieFrame(), engine->GetInput());
         }
-        UpdateFrameLimiting(fastForwardHeld);
+        UpdateFastForward(fastForwardHeld);
         if (!engine->RunFrame()) {
             if (movieWriter != nullptr) {
                 movieWriter->Abort();
@@ -516,12 +516,14 @@ void Application::StopPlayback(bool interrupted)
               << "; manual control, engine still running\n";
 }
 
-void Application::UpdateFrameLimiting(bool fastForwardHeld)
+void Application::UpdateFastForward(bool fastForwardHeld)
 {
     const bool automatic = movieReader != nullptr &&
         (config.fastForwardToEnd ||
          (config.fastForwardTo && currentFrame < *config.fastForwardTo));
-    engine->SetFrameLimitingEnabled(!fastForwardHeld && !automatic);
+    const bool fastForwarding = fastForwardHeld || automatic;
+    engine->SetFrameLimitingEnabled(!fastForwarding);
+    engine->GetAudioManager().GetDevice().SetOutputSuppressed(fastForwarding);
 }
 
 bool Application::IsLandscapeDisplay() const

@@ -28,6 +28,14 @@ bool DummyAudioBackend::Submit(const int16_t* samples, std::size_t sampleCount)
     return true;
 }
 
+bool DummyAudioBackend::ClearQueuedAudio()
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    ++clearCount;
+    lastBlock.clear();
+    return true;
+}
+
 void DummyAudioBackend::SetStartResult(bool result)
 {
     std::lock_guard<std::mutex> lock(mutex);
@@ -56,6 +64,12 @@ int DummyAudioBackend::GetStopCount() const
 {
     std::lock_guard<std::mutex> lock(mutex);
     return stopCount;
+}
+
+int DummyAudioBackend::GetClearCount() const
+{
+    std::lock_guard<std::mutex> lock(mutex);
+    return clearCount;
 }
 
 uint64_t DummyAudioBackend::GetSubmittedSampleCount() const

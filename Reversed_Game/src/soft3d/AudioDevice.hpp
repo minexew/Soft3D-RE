@@ -18,6 +18,7 @@ public:
     virtual bool Start(int sampleRate, int channels) = 0;
     virtual void Stop() = 0;
     virtual bool Submit(const int16_t* samples, std::size_t sampleCount) = 0;
+    virtual bool ClearQueuedAudio() = 0;
 };
 
 class s3dAudioDevice {
@@ -36,6 +37,7 @@ public:
     void Stop();
     void Pause();
     void Resume();
+    void SetOutputSuppressed(bool suppressed);
     void Update();
 
     void StartVoice(const int16_t* pcm, uint32_t pcmSampleCount, int voice, int volume,
@@ -82,6 +84,8 @@ private:
 
     std::unique_ptr<AudioBackend> backend;
     std::thread worker;
+    std::mutex outputMutex;
+    bool outputSuppressed = false;
     std::mutex commandMutex;
     std::condition_variable commandChanged;
     int command = 0;

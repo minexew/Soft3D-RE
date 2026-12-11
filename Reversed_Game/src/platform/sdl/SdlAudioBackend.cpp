@@ -48,4 +48,9 @@ bool SdlAudioBackend::Submit(const int16_t* samples, std::size_t sampleCount)
         stream, samples, static_cast<int>(sampleCount * sizeof(int16_t)));
 }
 
+bool SdlAudioBackend::ClearQueuedAudio()
+{
+    return stream != nullptr && SDL_ClearAudioStream(stream);
+}
+
 } // namespace soft3d::platform

@@ -412,15 +412,21 @@ created; each active engine update synchronously mixes 400-sample blocks to the 
 `frames * 16000 / 17`. This prevents host audio timing from changing voice completion, environment
 RNG consumption, or QTE outcomes during fast-forward. SDL output remains available, while movie
 `--no-audio` uses dummy output with identical logical audio state. Ordinary runs retain the worker.
-See `replay_diagnostics.md`; version 1 movies are incompatible because they lack this policy.
+
+Application fast-forward suppresses backend submission while continuing every logical mix. Entering
+and leaving fast-forward clears queued backend PCM; SDL uses `SDL_ClearAudioStream`. Voices completed
+while suppressed retire normally, and voices still active at normal pacing resume from their current
+logical positions. This output policy does not change the S3DM version 2 format. See
+`replay_diagnostics.md`; version 1 movies are incompatible because they lack frame-driven audio.
 
 `tests/test_audio.cpp` checks exact direct and shift arithmetic, negative rounding, saturation,
 looping and completion, mode reset, voice allocation, real `7DaysPiano03.sau` and
 `ui_selectitem.sau` playback, the one-byte/final-word decoder boundary, fade quantization,
 global-volume gating, fixed-point distances, positional muting, threaded pause/resume, frame-driven
-sample counts/completion/pause/resume, and backend start failure. The audio suite also passes under AddressSanitizer and UndefinedBehaviorSanitizer.
-CTest runs the SDL app with dummy video and audio drivers so the actual SDL stream lifecycle is
-exercised headlessly.
+sample counts/completion/pause/resume, output suppression with exact resumed tails and voice
+completion, threaded suppression, and backend start failure. The audio suite also passes under
+AddressSanitizer and UndefinedBehaviorSanitizer. CTest runs the SDL app with dummy video and audio
+drivers so the actual SDL stream lifecycle is exercised headlessly.
 
 ## Parity native behavior
 

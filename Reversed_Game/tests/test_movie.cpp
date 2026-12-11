@@ -431,7 +431,8 @@ std::vector<Fingerprint> RunRecording(const std::filesystem::path& persistence,
 
 std::vector<Fingerprint> RunReplay(const std::filesystem::path& persistence,
                                    const std::filesystem::path& moviePath,
-                                   const ResourceIdentity& resource, uint32_t frames)
+                                   const ResourceIdentity& resource, uint32_t frames,
+                                   bool toggleFastForward = false)
 {
     MovieReader reader(moviePath, resource, app::GetMovieSyncFlags(), app::GetMovieBuildIdentifier());
     Extract(reader.GetHeader(), persistence);
@@ -447,6 +448,9 @@ std::vector<Fingerprint> RunReplay(const std::filesystem::path& persistence,
     }
     std::vector<Fingerprint> result;
     for (; currentFrame < frames; ++currentFrame) {
+        const bool fastForwarding = toggleFastForward && currentFrame < frames / 2;
+        fixture.engine.SetFrameLimitingEnabled(!fastForwarding);
+        fixture.engine.GetAudioManager().GetDevice().SetOutputSuppressed(fastForwarding);
         CHECK(reader.PrepareFrame(currentFrame));
         fixture.engine.GetInput().RestoreState(reader.GetPreparedInput());
         CHECK(fixture.engine.RunFrame());
@@ -469,6 +473,9 @@ void TestRealEngineDeterminism(const TemporaryDirectory& temporary, const Resour
     const auto replayed = RunReplay(temporary.path / "replay", temporary.path / "engine.s3m",
                                     resource, frames);
     CHECK(replayed == recorded);
+    const auto fastForwarded = RunReplay(temporary.path / "fast-forward-replay",
+                                         temporary.path / "engine.s3m", resource, frames, true);
+    CHECK(fastForwarded == recorded);
     const std::string trace = [] (const std::filesystem::path& path) {
         const auto bytes = ReadFile(path);
         return std::string(bytes.begin(), bytes.end());

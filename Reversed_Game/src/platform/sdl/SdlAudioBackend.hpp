@@ -14,6 +14,7 @@ public:
     bool Start(int sampleRate, int channels) override;
     void Stop() override;
     bool Submit(const int16_t* samples, std::size_t sampleCount) override;
+    bool ClearQueuedAudio() override;
 
 private:
     SDL_AudioStream* stream = nullptr;

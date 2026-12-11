@@ -194,7 +194,8 @@ This invented **S3DM** format is specific to the reconstruction; it is neither a
 resource format nor Scream Tracker audio. Current movies use version 2 with frame-driven logical
 audio. Version 1 is rejected because its wall-clock audio timing can change RNG-dependent behavior;
 record a new movie instead. `--no-audio` silences output without disabling logical audio in movie
-mode.
+mode. Fast-forward also suppresses audible output and clears queued PCM on transitions while logical
+voice state continues advancing; active sounds resume at their current positions at normal pacing.
 
 ### Controls
 
@@ -205,7 +206,7 @@ mode.
 - Number keys retain their phone-key bindings (1 is the native secondary menu binding; 9 is used by
   native direct-number back paths). About uses 9 for local page Back and E/soft-right for a full exit
   to Main; other dialogs retain their own native action-7/soft-right paths.
-- Hold Tab: temporarily fast-forward without changing simulation frames.
+- Hold Tab: temporarily fast-forward without changing simulation frames; audible output is muted.
 - F6: toggle paused frame-advance mode; F7: run one frame while paused.
 - F8: stop recording or interrupt replay and take control without stopping the engine.
 - Escape: quit the application shell.

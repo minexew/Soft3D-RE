@@ -29,7 +29,7 @@ endif()
 set(RECORDED_SCENE "${CMAKE_MATCH_0}")
 
 execute_process(
-    COMMAND "${SEVEN_DAYS}" --play "${MOVIE}" --frames 9 --renderer software --no-audio
+    COMMAND "${SEVEN_DAYS}" --play "${MOVIE}" --frames 9 --renderer software
         --orientation landscape --resources "${RESOURCE_ARCHIVE}"
         --fast-forward-to-end --replay-directory "${REPLAY_FILES}"
     WORKING_DIRECTORY "${WORK_DIR}/host"

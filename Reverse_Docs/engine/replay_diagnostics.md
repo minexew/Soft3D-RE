@@ -44,8 +44,9 @@ Replay and optionally start paused or fast-forward:
 Playback takes new-game options or the save slot from the movie; do not also pass `--new-game` or
 `--load-slot`. `--fast-forward-to N` disables the frame limiter until N movie frames have completed,
 then restores normal pacing. `--fast-forward-to-end` runs without the limiter until the end marker
-or crash tail. `--frames N` still limits total frames executed by that application invocation,
-including a manual frame after playback ends.
+or crash tail. Fast-forward suppresses audible output and discards queued PCM at both transitions;
+logical audio continues advancing. `--frames N` still limits total frames executed by that application
+invocation, including a manual frame after playback ends.
 
 Recording and trace creation use exclusive file creation and never overwrite an existing artifact.
 Choose a new path for each run. Movie files are unbuffered and flushed after every record. The input
@@ -56,7 +57,7 @@ the failing frame. A presentation failure deliberately closes without an end mar
 
 | Key | Application action |
 |---|---|
-| Tab (held) | Temporarily disable frame limiting; releasing it restores the limiter. |
+| Tab (held) | Temporarily disable frame limiting and suppress audible output; releasing restores both. |
 | F6 | Toggle frame-advance mode between paused and running. |
 | F7 | Execute one frame while paused, then pause again. |
 | F8 | Stop recording, or interrupt replay and take manual control. |
@@ -110,6 +111,13 @@ in this mode. Each active `AudioManager::Update` advances a frame counter and sy
 voice state, and stream-error recovery retains its existing frame-counted policy. SDL can still emit
 the resulting PCM; `--no-audio` selects dummy output while preserving the same logical mixer and
 voice-completion state. Ordinary non-movie runs keep the worker-driven implementation.
+
+Fast-forward changes only host presentation. The device still advances its frame/sample counters and
+mixes every block, but suppresses backend submission. Entering and leaving fast-forward discards
+queued backend PCM, using `SDL_ClearAudioStream` for SDL output. One-shots completed during
+fast-forward therefore cannot play later, while active music, loops, and effects resume at their
+current logical positions without pitch shifting. This policy leaves the version 2 logical timeline
+and movie format unchanged.
 
 S3DM version 1 did not capture or control this dependency and is **incompatible** with version 2.
 There is no legacy fallback: the reader rejects version 1 before playback, and version 2 requires the

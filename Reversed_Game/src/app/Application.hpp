@@ -60,7 +60,7 @@ private:
     uint32_t NextMovieSeed();
     void StopRecording();
     void StopPlayback(bool interrupted);
-    void UpdateFrameLimiting(bool fastForwardHeld);
+    void UpdateFastForward(bool fastForwardHeld);
     void Shutdown();
 
     ApplicationConfig config;

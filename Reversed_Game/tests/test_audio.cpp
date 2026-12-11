@@ -265,6 +265,70 @@ void TestFrameDrivenBackend()
     CHECK(dummy->GetSubmittedSampleCount() == 3200);
 }
 
+void TestOutputSuppression()
+{
+    auto referenceBackend = std::make_unique<soft3d::platform::DummyAudioBackend>();
+    auto* referenceDummy = referenceBackend.get();
+    auto suppressedBackend = std::make_unique<soft3d::platform::DummyAudioBackend>();
+    auto* suppressedDummy = suppressedBackend.get();
+    soft3d::s3dAudioDevice reference(std::move(referenceBackend), true);
+    soft3d::s3dAudioDevice suppressed(std::move(suppressedBackend), true);
+    std::array<int16_t, 4600> pcm{};
+    for (std::size_t index = 0; index < pcm.size(); ++index) {
+        pcm[index] = static_cast<int16_t>(static_cast<int>(index % 2001) - 1000);
+    }
+    reference.SetMasterVolume(255);
+    suppressed.SetMasterVolume(255);
+    reference.StartVoice(pcm.data(), pcm.size(), 0, 255, false);
+    suppressed.StartVoice(pcm.data(), pcm.size(), 0, 255, false);
+
+    suppressed.SetOutputSuppressed(true);
+    suppressed.SetOutputSuppressed(true);
+    CHECK(suppressedDummy->GetClearCount() == 1);
+    for (int frame = 0; frame < 3; ++frame) {
+        reference.Update();
+        suppressed.Update();
+        CHECK(suppressed.GetVoicePosition(0) == reference.GetVoicePosition(0));
+        CHECK(suppressed.IsVoiceFinished(0) == reference.IsVoiceFinished(0));
+    }
+    CHECK(reference.GetVoicePosition(0) == 3200);
+    CHECK(referenceDummy->GetSubmittedSampleCount() == 3200);
+    CHECK(suppressedDummy->GetSubmittedSampleCount() == 0);
+
+    suppressed.SetOutputSuppressed(false);
+    suppressed.SetOutputSuppressed(false);
+    CHECK(suppressedDummy->GetClearCount() == 2);
+    reference.Update();
+    suppressed.Update();
+    CHECK(reference.GetVoicePosition(0) == 4000);
+    CHECK(suppressed.GetVoicePosition(0) == 4000);
+    CHECK(!suppressed.IsVoiceFinished(0));
+    CHECK(suppressedDummy->GetSubmittedSampleCount() == 800);
+    CHECK(suppressedDummy->GetLastBlock() == referenceDummy->GetLastBlock());
+
+    std::array<int16_t, 800> oneShot{};
+    oneShot.fill(777);
+    reference.StartVoice(oneShot.data(), oneShot.size(), 1, 255, false);
+    suppressed.StartVoice(oneShot.data(), oneShot.size(), 1, 255, false);
+    suppressed.SetOutputSuppressed(true);
+    CHECK(suppressedDummy->GetClearCount() == 3);
+    reference.Update();
+    suppressed.Update();
+    CHECK(reference.IsVoiceFinished(0) && reference.IsVoiceFinished(1));
+    CHECK(suppressed.IsVoiceFinished(0) && suppressed.IsVoiceFinished(1));
+    CHECK(suppressedDummy->GetSubmittedSampleCount() == 800);
+
+    suppressed.SetOutputSuppressed(false);
+    CHECK(suppressedDummy->GetClearCount() == 4);
+    reference.Update();
+    suppressed.Update();
+    CHECK(suppressedDummy->GetSubmittedSampleCount() == 2000);
+    const auto resumed = suppressedDummy->GetLastBlock();
+    CHECK(resumed.size() == soft3d::s3dAudioDevice::mixSampleCount);
+    CHECK(std::all_of(resumed.begin(), resumed.end(), [](int16_t sample) { return sample == 0; }));
+    CHECK(resumed == referenceDummy->GetLastBlock());
+}
+
 void TestThreadedBackendLifecycle()
 {
     auto backend = std::make_unique<soft3d::platform::DummyAudioBackend>();
@@ -281,6 +345,15 @@ void TestThreadedBackendLifecycle()
         const auto block = dummy->GetLastBlock();
         return dummy->GetSubmittedSampleCount() >= 800 && !block.empty() && block[0] == 123;
     }));
+
+    device.SetOutputSuppressed(true);
+    CHECK(dummy->GetClearCount() == 1);
+    const uint64_t suppressedSamples = dummy->GetSubmittedSampleCount();
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    CHECK(dummy->GetSubmittedSampleCount() == suppressedSamples);
+    device.SetOutputSuppressed(false);
+    CHECK(dummy->GetClearCount() == 2);
+    CHECK(WaitFor([&] { return dummy->GetSubmittedSampleCount() > suppressedSamples; }));
 
     device.Pause();
     CHECK(WaitFor([&] { return !dummy->IsRunning(); }));
@@ -319,6 +392,7 @@ int main()
         TestManagerWithRealAudio();
         TestPositionalSoundWithRealAudio();
         TestFrameDrivenBackend();
+        TestOutputSuppression();
         TestThreadedBackendLifecycle();
         TestBackendStartFailure();
     } catch (const std::exception& error) {
