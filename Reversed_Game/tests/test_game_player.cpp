@@ -502,8 +502,8 @@ void TestInventoryAndPersistence()
     player->AddItem(2001, false);
     CHECK(player->HasItem(1001));
     CHECK(player->HasItem(2001));
-    CHECK(fixture.engine.GetConfiguration().unlocks.documents[0] == 1);
-    CHECK(fixture.engine.GetConfiguration().unlocks.photos[0] == 1);
+    CHECK(fixture.engine.GetConfiguration().unlocks.documents[1] == 1);
+    CHECK(fixture.engine.GetConfiguration().unlocks.photos[1] == 1);
     player->SnapshotDayState();
     player->RemoveItem(1001);
     player->RemoveItem(2001);

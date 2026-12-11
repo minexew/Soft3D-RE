@@ -1043,6 +1043,7 @@ void Scene::ShowQte(int32_t key, int32_t time, int32_t mode)
     qteUiKey = key - 1;
     qteUiTime = time;
     qteUiMode = mode;
+    qteUiWaitMode = 0;
     qteUiFailure = 0;
 }
 
@@ -1055,6 +1056,7 @@ void Scene::FailQte()
 {
     qteUiTime = 0;
     qteUiMode = 0;
+    qteUiWaitMode = 0;
     qteUiFailure = 1;
 }
 

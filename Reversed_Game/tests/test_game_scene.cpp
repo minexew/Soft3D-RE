@@ -843,7 +843,7 @@ void TestNonstandardAndModelLessDoorTransitions()
         CHECK(fixture.scene->LoadMap(2008) == 0);
         if (door == 0x10003) {
             CHECK(fixture.scene->GetSpecialDoorIndex() == 3);
-            CHECK(fixture.scene->GetGameUi()->GetSubtitleTextId() == -1);
+            CHECK(fixture.scene->GetGameUi()->GetSubtitleTextId() == 0);
         } else {
             CHECK(fixture.scene->GetSpecialDoorIndex() == -1);
         }

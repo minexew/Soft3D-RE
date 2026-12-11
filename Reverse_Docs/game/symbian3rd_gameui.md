@@ -65,10 +65,17 @@ and explicit padding, plus `GameUIMapMarkerRecord` (0x0c). The main regions are:
 | `0x4c4`, `0x4c8` | Two door-marker textures. |
 | `0x4e4` | Eight `{sin,cos}` map-direction vectors. |
 
-`GameUI_ResetLevelState` (`0x0005fc10`) clears transient level/modal state but does not clear the
-custom marker descriptors. Day resource loading at `0x000562dc` acquires `qiang_01`–`qiang_04` at
-cache level 2 only for day 5 and resets the gun-HUD enable word. `GameUI_ClearDayResources`
-(`0x000563fc`) is an original empty function.
+`GameUI_ResetLevelState` (`0x0005fc10`) clears menuOpen, item/map/direct actions, combination source,
+shared selection, prompt state, dialog kind/active/text/options, hide state, active QTE state, map floor,
+dialog timer, subtitle state, item error, centering and the photo pointer. It stores zero rather than -1
+for combination source, hide index and subtitle text. It does **not** clear custom marker descriptors,
+dialog result/secondary/lines/count/portrait, save status, gun-HUD enable, map offsets, document-view
+state, or QTE wait-hint mode `+0x284`. Initialization at `0x00055360` is a separate sequence and must
+not be confused with this narrower reset. Portable `Scene` owns the active/wait QTE fields separately;
+the controller reset hook clears active QTE/hide state while preserving wait mode.
+Day resource loading at `0x000562dc` acquires `qiang_01`–`qiang_04` at cache level 2 only for day 5
+and resets the gun-HUD enable word. `GameUI_ClearDayResources` (`0x000563fc`) is an original empty
+function.
 
 The uncalled getter at `0x0006e120` returns inherited storage: `+0x80` is inherited Dialog
 element-template 1 `value3`, not an unknown GameUI gameplay field. It is now named
@@ -97,14 +104,18 @@ current health/threshold from the player, and `GameUIDlg::RenderInventoryHealth`
 paths.
 
 QTE functions are `GameUI_ShowQte` (`0x0005ac74`) and `GameUI_FailQte` (`0x0005acdc`). Keys are
-stored zero-based. Single-hit mode follows the mapped phone key; mash mode alternates from the
-remaining frame count. Failure displays four result textures at two frames each. Waiting hints use
-the player's state counter and original QTE duration to select blend modes 3/4/5 at the two
-endpoints. The existing `PlayerStateSet::CQTE` remains the sole input/result state machine.
+stored zero-based. Active/mash mode is `+0x27c`; waiting-hint mode is the independent `+0x284` and
+has rendering priority. Show/fail clear wait mode, while level reset preserves it. Single-hit mode
+follows the mapped phone key; mash mode alternates from the remaining frame count. Failure displays
+four result textures at two frames each. Waiting hints use the player's state counter and original
+QTE duration to select blend modes 3/4/5 at the two endpoints. The existing `PlayerStateSet::CQTE`
+remains the sole input/result state machine.
 
 Hide masks use `fengmian_bj` and `fengmian_bj2` from `ui`, selected by the hide index. Subtitles
-fill the top and bottom 32-pixel strips black and draw anchored base-font text in the lower strip. A
-high-`0x10000` door resource index selects the same subtitle path, with the low word as its text ID.
+fill the top and bottom 32-pixel strips black and draw anchored base-font text in the lower strip.
+Rendering is suppressed when Scene `+0x990` (show-day-title) is nonzero (`0x0005e40c`–`0x0005e41c`);
+transition stage is not the native condition. A high-`0x10000` door resource index selects the same
+subtitle path, with the low word as its text ID.
 
 ## Dialogs
 
@@ -116,7 +127,7 @@ high-`0x10000` door resource index selects the same subtitle path, with the low 
 | 1 | `juqing_02` | Choice; left/right clamp at the ends, action 5 records a zero-based result. Portrait mode closes and clears the four options. |
 | 2 | `juqing_03` | Timed tutorial/text; setup does not change manager pause. Closes at timer zero and unpauses only when player navigation is enabled. |
 | 3 | `juqing_01` | Simple message; action 5 advances lines, stores result 0, and closes. |
-| 4 | `juqing_01` | Timed result; at zero stores result 0 and becomes inactive without an extra implicit close. |
+| 4 | `juqing_01` | Timed result; at zero stores result 0 and becomes inactive without an extra implicit close. Values outside kinds 0–3 take this same branch (`0x0005f21c`). |
 
 `GameUI_CloseDialog` (`0x0005ded4`) clears active and secondary-label state and unpauses the
 manager. **It does not clear the result.** `GameUI_ClearDialogResult` (`0x0005e380`) is the explicit
@@ -145,11 +156,13 @@ the controller forwards to these player functions. Inventory/action/combination 
 `nameString`; examine mode draws `descriptionString`. Error text uses string 14 in red, and
 selecting the same combination slot uses string 26.
 
-Item IDs below 1001 update model unlock progression. Notes 1001–2000 update documents, and 2001
-upward update photos. The portable `GameConfiguration` remains the persistent unlock owner, while
-`GameContent` mirrors current player inventory/notes for the existing dialogs. The files screen
-lists documents and photos, supports scrolling and close/reopen, and honors player-selected
-note/document slots.
+Item IDs below 1001 update model unlock progression. Native document/photo unlock words are at
+record `+8`, so notes 1001–2000 select `documents[itemId - 1000]` and photos 2001 upward select
+`photos[itemId - 2000]`; IDs 1001 and 2001 therefore unlock index 1. Pickup titles use those same
+indices (`0x0003c328`, `0x0003c360`, `0x0003f250`, `0x0003f2a8`). The portable
+`GameConfiguration` remains the persistent unlock owner, while `GameContent` mirrors current player
+inventory/notes for the existing dialogs. The files screen lists documents and photos, supports
+scrolling and close/reopen, and honors player-selected note/document slots.
 
 `GameUIDlg_RenderFiles` (`0x0005cf24`) places the list highlight from selected-note field `+0x43c`;
 `+0x440` is document-text scroll. Portable now uses `documentIndex` for the native
@@ -166,8 +179,9 @@ Files and the main menu. The real map-2008 pickup test verifies this document pa
 transition, and the follow-up dialogs 48 then 72.
 
 Direct item pickup similarly retains `player.selectedItem` (`+0xf38`) instead of clearing it on entry.
-Native entry at `0x00059e58` calls `GameUI_SetMenuOpen(true)`, selects mode 6, disables preparation,
-and copies the selected slot to `+0x43c`. On Back/Accept, the direct branch (`0x00058a60` onward)
+Native entry at `0x00059e58` tests only that sentinel, calls `GameUI_SetMenuOpen(true)`, selects mode
+6, disables preparation, and copies the selected slot to `+0x43c`; it does not require the slot's item
+ID to remain nonzero. On Back/Accept, the direct branch (`0x00058a60` onward)
 sets mode `-1`, clears `menuOpen`/selection/sentinel, restores shader/preparation/script/music, and
 unpauses without the ordinary cancel sound. Ordinary inventory examine (`selectedItem == -1`) instead
 selects mode 2 and plays UI sound 4 at `0x00058be0`. Portable retains the sentinel and implements the
@@ -179,9 +193,12 @@ Opening a GameUI menu saves the current script state and switches it to 3 (initi
 script tasks do not run behind the menu; closing restores the previous state. The HUD renders the
 active dialog before processing selected documents/items, in native order.
 
-`HelpDlg` consumes item uses, kills, elapsed seconds, deaths, files, and secrets. The former
-`nPlayerCounter710` is now `nKillCount` in Ghidra and `killCount` in portable code. Secret count is
-the number of set scene events in this 22-entry table at `0x001414e8`:
+`HelpDlg` displays item uses, kills, files, deaths, and secrets in that order, plus elapsed time.
+The former `nPlayerCounter710` is now `nKillCount` in Ghidra and `killCount` in portable code. Files
+come from Help `+0x250`, deaths from Player `+0x718`, and secrets from Help `+0x254` (`0x0004d7b4`).
+The wrapping score is `files + secrets - itemUses/2 - kills/3 - overtime - deaths + 60`
+(`0x0004dba4`–`0x0004dc24`), not deaths plus secrets minus files. Secret count is the number of set
+scene events in this 22-entry table at `0x001414e8`:
 
 ```text
 51 55 60 72 74 8 189 234 245 248 250
@@ -234,17 +251,22 @@ action 7/soft-right; action 6/soft-left does not close them.
 `GameUIDlg_RenderMap` (`0x0005af24`), `GameUIDlg_ProjectMapPosition` (`0x0005fda0`), and
 `GameUIDlg_LoadMapTexture` (`0x0006149c`) contain the native behavior.
 
-Unavailable maps clear black, draw string 29 and the standard help textures. This includes the
-explicit native ID set and the 5000-series group. Day 6 uses `day6` from the Chinese `ui` directory
-and fixed screen positions for its maps. Other days select floor resources as follows:
+Unavailable maps fill black using blend mode 4 (50% RGB565 average with high state `0x6fff0000`),
+then draw string 29 and the standard help textures. This includes the explicit native ID set and the
+5000-series group. Day 6 additionally treats 2008 and 6006 as unavailable; 2008 remains available on
+other days. Day 6 uses `day6` from the Chinese `ui` directory and fixed screen positions for its
+other maps. Other days select floor resources as follows:
 
 - day 5: `_1f_day5`, `1f_day5`, `2f_day5`, `3f_day5`, including floor zero;
 - other days: no floor-zero image, then `1f_00`, `2f_00`, `3f_00`.
 
-Maps pan by ten pixels per held direction and clamp to the image/help-bar bounds. Accept/Number6
-cycles floors, wrapping to zero on day 5 and one otherwise. Returning to the current floor
-re-centers on the player. Maps 1030 and 1052 select floor 2 above the native -10.0 Y threshold and
-project through maps 2030 and 2048 respectively.
+Maps pan by ten pixels per held direction with `primaryOnly=true` and action gates ignored, and
+clamp to the image/help-bar bounds. Accept/Number6 increments the raw floor, releases the current
+texture, then wraps to zero on day 5 and one otherwise. A non-recentering floor transition leaves
+the pointer null until the next render. Returning to the current floor re-centers and reloads through
+`GameUIDlg_ProjectMapPosition`, which calls the texture loader on every invocation. Maps 1030 and
+1052 select floor 2 and project through 2030/2048 only above the native -10.0 Y threshold; below it,
+the original map ID and `mapId/1000` floor are used for both markers and Accept recentering.
 
 Map close at `0x00057518`–`0x0005772c` is separate from floor navigation: Accept does not close the
 map. Ordinary and direct close accept Number9/action 7, with direct close additionally accepting
@@ -268,10 +290,11 @@ x = record.width - FixedToInt(xRatio * record.width) + record.offsetX;
 y = FixedToInt(zRatio * record.height) + record.offsetY;
 ```
 
-The manager's six type-102 values are maximum/minimum XYZ triples, not an opaque header. Seven
-records at `0x00140230` remap axes and optionally invert each ratio for searched map IDs
-`2023, 2024, 2006, 2022, 2025, 2020, 1020` from `0x00140214`. Native reads axis fields at
-record offsets 0/4 and negative inversion flags at 6/10. Map **1061**, handled separately, swaps
+The manager's six type-102 values are maximum/minimum XYZ triples, not an opaque header. The search
+at `0x000601ac`–`0x000601bc` reads IDs at four-byte stride from `0x00140214`; the effective sequence
+is `2023, 2024, 2006, 2022, 2025, 2020, 1020`. Seven records at `0x00140230` remap axes and
+optionally invert each ratio. Native reads axis fields at record offsets 0/4 and negative inversion
+flags at 6/10. Map **1061**, handled separately, swaps
 X/Z ratios for position and builds its direction vector as `(forward.z,forward.x)` instead of
 `(forward.x,forward.z)` (`0x0005c778`–`0x0005c7a0`). All calibration, axis and marker fields match the original bytes exactly.
 
@@ -285,10 +308,11 @@ projections are covered in `game_ui`; current map hashes are `52acd2f5` and `a86
 ### Door markers
 
 The table at `0x00140284` has **256** `{x,y,floor,day,icon}` int16 records. A record displays when
-its floor matches and the manager's corresponding door-state entry is positive. Day 6 additionally
-requires native record day 5. The door-state value minus one selects one of three horizontal
-animation frames in `door01`/`door02`. This is the existing 1024-entry manager block at `0x2500c`;
-it is not a second marker array.
+its floor matches and the manager's corresponding door-state entry is positive. On day 5 the special
+branch additionally requires native record day 5 (`0x0005c230`–`0x0005c2a8`); day 6 takes the
+ordinary branch and does not filter that field. The door-state value minus one selects one of three
+horizontal animation frames in `door01`/`door02`. This is the existing 1024-entry manager block at
+`0x2500c`; it is not a second marker array.
 
 Commands 104/105 also write/clear the eight custom descriptor records in GameUI. The native map
 function does not consume those descriptors as substitutes for the fixed table, so portable code
@@ -406,7 +430,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p16-b09"></a>**P16-B09** | Accept 19/Number6 key 8 leads to `0x4fbec` PlaySoundByIndex(3,false), then helper. Helper virtual +0x18 resolves through vtable bytes `0x141888+0x18` to `0x6f6a4` SaveConfigSdt, then `0x506f4` calls Engine_Shutdown. Back 11/18 returns mode 5 with sound 4. |
 | <a id="p16-b10"></a>**P16-B10** | All four renderer Back branches call Input_IsKeyClick with r1=11 only. Separately, vtable+8 accepts type1/8 key18 SoftRight from any page and directly activates Main/select2, resets page0, deactivates About, plays sound4 and returns1. |
 | <a id="p16-b11"></a>**P16-B11** | Photo resource path is fixed `.\\ui\\`; language 2 does not select uien on this native path. |
-| <a id="p16-b12"></a>**P16-B12** | State 2 numbers use element 1, coordinates element 4. Signed hours=/3600, wrapping remainder, minutes=/60, seconds=wrapping remainder. Overtime above 18000 is /900. Wrapping score = deaths+secrets-itemUses/2-kills/3-overtime-files+60; rank >=90/80/70 selects 0/1/2 else 3. |
+| <a id="p16-b12"></a>**P16-B12** | State 2 numbers use element 1, coordinates element 4. Display order is uses/kills/files/deaths/secrets. Signed hours=/3600, wrapping remainder, minutes=/60, seconds=wrapping remainder. Overtime above 18000 is /900. Wrapping score = files+secrets-itemUses/2-kills/3-overtime-deaths+60; rank >=90/80/70 selects 0/1/2 else 3. |
 | <a id="p16-b13"></a>**P16-B13** | Ordinary credits select default shader. Completion entry sets time=0, +24c=1/+24d=0 but preserves scroll. At time==954 native starts black fade-out(1,0,16,0); natural credits completion sets +24d=1 and completes Scene fade. Input skip omits that completion. Statistics exit selects main entry 6 and orders StopAllSounds/sound4/clear/wind, without StopMusic. Mode-0 fade timeout sets completed but not active. |
 | <a id="p16-b14"></a>**P16-B14** | Initial selection clears scroll/textLines. Already-unlocked starting document skips CountTextLines and cannot initially scroll; scanning or moving to a document computes lines at width-30. Signed quotient/remainder logic equals min(scroll+1,max(0,textLines-linesPerPage)) on valid positive input; Up clamps <=0. Range end=scroll+linesPerPage. |
 | <a id="p16-b15"></a>**P16-B15** | Highlight uses selected-note/list field +0x43c: baseY+index*15-2, then baseY+linesPerPage*15-17 at index>=linesPerPage; first-text Y adjusts by -(index-linesPerPage)*15-15. Field +0x440 is text scroll. Native renders before processing the click. |

@@ -278,6 +278,11 @@ Create one end-to-end test per walkthrough progression family: acquire → use/c
 **Exit:** every item and unlock consumer has a native-backed result; all content-matrix
 prerequisites can be inspected and tested without relying only on screenshots.
 
+**Status:** P17 is complete at scoped function/table granularity; see [P17](parity/P17.md). Corrections
+cover QTE/reset state, direct HUD entry, document/photo indices, animation slots, map availability,
+projection/marker/floor behavior, and statistics. All six combination families have bidirectional
+save/reload/unlock coverage. The full matrix passes, with no unresolved P0/P1 row in this scope.
+
 ### Full save/load and deterministic continuation
 
 Audit `SaveGame.cpp`, generic archive state, every concrete unit extension, slot headers, script

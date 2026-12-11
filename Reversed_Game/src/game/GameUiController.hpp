@@ -37,7 +37,7 @@ public:
     bool IsDialogActive() const override;
     void CloseDialog() override;
 
-    soft3d::Point ProjectMapPosition(const soft3d::Vec3& position, int32_t mapId) const;
+    soft3d::Point ProjectMapPosition(const soft3d::Vec3& position, int32_t mapId);
     int32_t GetMapDirection() const { return mapDirection; }
     soft3d::TextureRes* GetMapTexture() const { return mapTexture; }
     soft3d::Object* GetItemObject(std::size_t index) const;

@@ -132,6 +132,7 @@ public:
     int32_t GetQteUiKey() const { return qteUiKey; }
     int32_t GetQteUiTime() const { return qteUiTime; }
     int32_t GetQteUiMode() const { return qteUiMode; }
+    int32_t GetQteUiWaitMode() const { return qteUiWaitMode; }
     int32_t GetQteUiFailure() const { return qteUiFailure; }
     int32_t GetHideMask() const { return hideMaskIndex; }
     bool IsHideMaskActive() const { return hideMaskActive != 0; }
@@ -151,7 +152,7 @@ public:
     void ResetCameraWarmup() { cameraWarmupCounter = 0; }
     int32_t GetCameraWarmupCounter() const { return cameraWarmupCounter; }
     void ShowQte(int32_t key, int32_t time, int32_t mode);
-    void SetQteMode(int32_t mode) { qteUiMode = mode; }
+    void SetQteMode(int32_t mode) { qteUiWaitMode = mode; }
     void AdvanceQteUi();
     void ClearQteFailure() { qteUiFailure = 0; }
     void FailQte();
@@ -229,6 +230,7 @@ private:
     int32_t qteUiKey = 0;
     int32_t qteUiTime = 0;
     int32_t qteUiMode = 0;
+    int32_t qteUiWaitMode = 0;
     int32_t qteUiFailure = 0;
     int32_t hideMaskIndex = -1;
     int32_t hideMaskActive = 0;

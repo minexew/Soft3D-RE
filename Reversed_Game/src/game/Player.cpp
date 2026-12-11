@@ -1065,10 +1065,10 @@ void Player::AddItem(int32_t itemId, bool playSound)
     }
     selectedNote = slot;
     if (itemId < 2001) {
-        const int index = itemId - 1001;
+        const int index = itemId - 1000;
         if (index >= 0 && index < 100) unlocks.documents[index] = 1;
     } else {
-        const int index = itemId - 2001;
+        const int index = itemId - 2000;
         if (index >= 0 && index < 100) unlocks.photos[index] = 1;
     }
 }

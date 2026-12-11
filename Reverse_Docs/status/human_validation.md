@@ -44,16 +44,13 @@ options, and test result.
 
 ### Latest recorded automated matrix
 
-The latest recorded full-matrix checkpoint used source baseline
-`03cd5aa0cf62db0d18ee1f672019a2f681a9bd3b` plus the corrections recorded in `parity/P16.md`.
-Default, STDIO, host-math, and WAR each passed **46/46**; SDL-independent core passed **38/38**.
-Python passed **6/6 SOJ** and **8/8 S3DTEX**. English built but failed **20/46**
-real-resource/application tests because only the incompatible Chinese archive was available; that is
-not English validation. Strict ASan/UBSan stopped on pre-existing unrelated UB in
-Camera/BspRender/s3dFilePak/test_raster and failed **12/46**. A subsequent ASan run with non-halting
-UBSan diagnostics passed **46/46**; this does not erase the strict findings. No original-emulator or
-human closure is claimed by this matrix. Later sessions must replace this checkpoint only with a new
-complete result and source revision, not accumulate another status copy.
+The latest recorded full-matrix checkpoint used source baseline `6ef20ba77` plus the corrections
+recorded in `parity/P17.md`. Default, STDIO, host-math, WAR, and ASan/UBSan each passed **46/46**;
+SDL-independent core passed **38/38**. English passed **24/24** applicable tests, with the same 14
+Chinese-archive-dependent suites explicitly excluded; no English-resource parity is claimed.
+Python passed **6/6 SOJ** and **8/8 S3DTEX**. No original-emulator or human closure is claimed by
+this matrix. Later sessions must replace this checkpoint only with a new complete result and source
+revision, not accumulate another status copy.
 
 ### Validation limits
 

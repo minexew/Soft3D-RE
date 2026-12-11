@@ -49,17 +49,12 @@ GameUIDlg::GameUIDlg(GameEngine& owner, UiManager* manager)
 void GameUIDlg::Initialize()
 {
     LoadResources();
-    ResetLevelState();
-}
-
-void GameUIDlg::ResetLevelState()
-{
     mode = -1;
     selection = 0;
     returnSelection = 0;
     optionSelection = 0;
     itemAction = 0;
-    combineSource = -1;
+    combineSource = 0;
     documentIndex = 0;
     documentLineCount = 0;
     scroll = 0;
@@ -82,8 +77,8 @@ void GameUIDlg::ResetLevelState()
     dialogTimer = 0;
     dialogOptions.fill(-1);
     subtitleActive = 0;
-    subtitleTextId = -1;
-    hideMaskIndex = -1;
+    subtitleTextId = 0;
+    hideMaskIndex = 0;
     hideMaskActive = 0;
     gunHudEnabled = 0;
     mapOffsetX = 0;
@@ -94,6 +89,38 @@ void GameUIDlg::ResetLevelState()
     directMap = 0;
     photoTexture = nullptr;
     mapNeedsCentering = false;
+}
+
+void GameUIDlg::ResetLevelState()
+{
+    menuOpen = false;
+    itemAction = 0;
+    mapBlinkDirection = 0;
+    directMap = 0;
+    combineSource = 0;
+    mapBlinkFrame = 0;
+    mode = -1;
+    selection = 0;
+    documentIndex = 0;
+    dialogSelection = 0;
+    interactionPrompt = -1;
+    dialogKind = 0;
+    dialogActive = 0;
+    dialogTextId = 0;
+    dialogOptions.fill(-1);
+    hideMaskActive = 0;
+    interactionPromptFrame = 0;
+    hideMaskIndex = 0;
+    mapFloor = 0;
+    dialogTimer = 0;
+    subtitleActive = 0;
+    subtitleTextId = 0;
+    errorTimer = 0;
+    mapNeedsCentering = false;
+    photoTexture = nullptr;
+    if (engine.GetGameplayHooks().resetGameLevelState) {
+        engine.GetGameplayHooks().resetGameLevelState();
+    }
 }
 
 void GameUIDlg::LoadResources()

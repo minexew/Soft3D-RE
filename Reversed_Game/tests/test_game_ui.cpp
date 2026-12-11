@@ -259,8 +259,8 @@ void TestCommandsAndStatistics()
     CHECK(fixture.Execute(111, {}, true) == 2);
     fixture.scene->SetEventFlag(51);
     CHECK(fixture.Execute(112, {}, true) == 1);
-    CHECK(fixture.engine.GetConfiguration().unlocks.documents[0] == 1);
-    CHECK(fixture.engine.GetConfiguration().unlocks.photos[0] == 1);
+    CHECK(fixture.engine.GetConfiguration().unlocks.documents[1] == 1);
+    CHECK(fixture.engine.GetConfiguration().unlocks.photos[1] == 1);
 }
 
 void TestInventoryMapAndUnlocks()
@@ -347,7 +347,7 @@ void TestInventoryMapAndUnlocks()
     CHECK(pickable != nullptr && pickable->GetItemId() == 1005);
     pickable->PickUp(player);
     CHECK(player->HasItem(1005));
-    CHECK(fixture.engine.GetConfiguration().unlocks.documents[4] == 1);
+    CHECK(fixture.engine.GetConfiguration().unlocks.documents[5] == 1);
     fixture.scene->GetUiController()->SynchronizeContent();
     CHECK(fixture.engine.GetContent().noteIds[0] == 1005);
     CHECK(fixture.engine.GetContent().statistics.filesFound == 1);
@@ -843,6 +843,219 @@ void TestCompletionFlow()
     CHECK(fixture.engine.GetMainMenu()->IsActive() && !help->IsActive());
 }
 
+void TestHudNativeGates()
+{
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        CHECK(fixture.scene->LoadDay(2) == soft3d::S3D_OK);
+        CHECK(fixture.scene->IsDayTitleVisible());
+        CHECK(fixture.scene->GetTransitionStage() == 0);
+        fixture.scene->GetGameUi()->SetSubtitle(true, 24);
+        fixture.engine.GetRenderer().Clear(0);
+        const uint32_t before = reinterpret_cast<const uint32_t*>(
+            fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels())[0];
+        fixture.scene->GetUiController()->RenderHud();
+        const uint32_t after = reinterpret_cast<const uint32_t*>(
+            fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels())[0];
+        CHECK(after == before);
+    }
+    {
+        GameFixture fixture;
+        fixture.Start();
+        auto* player = fixture.scene->GetPlayer();
+        player->AddItem(2, true);
+        CHECK(player->GetSelectedItemSlot() >= 0);
+        player->RemoveItem(2);
+        CHECK(player->GetSelectedItemSlot() >= 0);
+        CHECK(player->GetInventoryItem(static_cast<std::size_t>(player->GetSelectedItemSlot())) == 0);
+        fixture.scene->GetUiController()->RenderHud();
+        CHECK(fixture.scene->GetGameUi()->GetMode() == 6);
+        CHECK(fixture.scene->GetGameUi()->IsMenuOpen());
+    }
+}
+
+void TestMapAvailabilityAndProjectionLoad()
+{
+    {
+        GameFixture fixture;
+        fixture.Start();
+        fixture.RunFrames(1);
+        const uint32_t before = reinterpret_cast<const uint32_t*>(
+            fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels())[0];
+        fixture.scene->GetUiController()->RenderMap(101);
+        const uint32_t after = reinterpret_cast<const uint32_t*>(
+            fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels())[0];
+        const uint32_t expected = 0x6fff0000U |
+            (static_cast<uint16_t>(before & 0xf7deU) >> 1);
+        CHECK(after == expected);
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        CHECK(fixture.scene->LoadDay(6) == soft3d::S3D_OK);
+        fixture.scene->GetUiController()->RenderMap(2008);
+        CHECK(fixture.scene->GetUiController()->GetMapTexture() == nullptr);
+    }
+    {
+        GameFixture fixture;
+        fixture.Start();
+        auto* ui = fixture.scene->GetGameUi();
+        ui->SetMapView(1, 0, 0);
+        CHECK(fixture.scene->GetUiController()->GetMapTexture() == nullptr);
+        const auto& bounds = fixture.scene->GetUnitManager()->GetMapHeaderValues();
+        fixture.scene->GetUiController()->ProjectMapPosition({bounds[3], 0, bounds[5]}, 2008);
+        CHECK(fixture.scene->GetUiController()->GetMapTexture() != nullptr);
+    }
+}
+
+void TestMapNavigationAndMarkerDays()
+{
+    {
+        GameFixture fixture;
+        fixture.Start();
+        auto* ui = fixture.scene->GetGameUi();
+        auto* controller = fixture.scene->GetUiController();
+        ui->SetMapView(2, 0, 0);
+        controller->RenderMap(2008);
+        CHECK(controller->GetMapTexture() != nullptr);
+        fixture.engine.GetInput().KeyDown(soft3d::Key::Accept);
+        fixture.engine.GetInput().KeyUp(soft3d::Key::Accept);
+        controller->RenderMap(2008);
+        CHECK(ui->GetMapFloor() == 3);
+        CHECK(controller->GetMapTexture() == nullptr);
+        fixture.engine.GetInput().ClearKey();
+        controller->RenderMap(2008);
+        CHECK(controller->GetMapTexture() != nullptr);
+    }
+    for (int mapId : {1030, 1052}) {
+        GameFixture fixture;
+        fixture.Start();
+        auto* ui = fixture.scene->GetGameUi();
+        auto* controller = fixture.scene->GetUiController();
+        auto* player = fixture.scene->GetPlayer();
+        soft3d::Vec3 position = player->GetPosition();
+        position.y = -0xa0000 + 1;
+        player->SetPosition(position);
+        ui->SetMapView(1, 0, 0);
+        const int projectedMap = mapId == 1030 ? 2030 : 2048;
+        const soft3d::Point point = controller->ProjectMapPosition(position, projectedMap);
+        fixture.engine.GetInput().KeyDown(soft3d::Key::Accept);
+        fixture.engine.GetInput().KeyUp(soft3d::Key::Accept);
+        controller->RenderMap(mapId);
+        CHECK(ui->GetMapFloor() == 2);
+        CHECK(ui->GetMapOffsetX() == point.x - fixture.engine.GetWidth() / 2);
+        CHECK(ui->GetMapOffsetY() == point.y - fixture.engine.GetHeight() / 2);
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        CHECK(fixture.scene->LoadDay(5) == soft3d::S3D_OK);
+        auto* ui = fixture.scene->GetGameUi();
+        auto* controller = fixture.scene->GetUiController();
+        auto* manager = fixture.scene->GetUnitManager();
+        ui->SetMapView(1, 0, 0);
+        const soft3d::Texture* marker = ui->GetGameplayTexture(soft3d::UiDoorMarker1)->GetTexture();
+        CHECK(marker != nullptr);
+        const int width = static_cast<int>(marker->GetWidth()) / 3;
+        const int height = static_cast<int>(marker->GetHeight());
+        auto capture = [&] {
+            controller->RenderMap(1001);
+            std::vector<uint32_t> pixels;
+            const uint32_t* frame = reinterpret_cast<const uint32_t*>(
+                fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+            for (int y = 188; y < 188 + height; ++y) {
+                for (int x = 13; x < 13 + width; ++x) {
+                    pixels.push_back(frame[y * fixture.engine.GetWidth() + x]);
+                }
+            }
+            return pixels;
+        };
+        manager->SetDoorState(10001, 0);
+        const std::vector<uint32_t> baseline = capture();
+        manager->SetDoorState(10001, 1);
+        CHECK(capture() == baseline);
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        CHECK(fixture.scene->LoadDay(6) == soft3d::S3D_OK);
+        auto* ui = fixture.scene->GetGameUi();
+        auto* controller = fixture.scene->GetUiController();
+        auto* manager = fixture.scene->GetUnitManager();
+        ui->SetMapView(1, 0, 0);
+        const soft3d::Texture* marker = ui->GetGameplayTexture(soft3d::UiDoorMarker1)->GetTexture();
+        CHECK(marker != nullptr);
+        const int width = static_cast<int>(marker->GetWidth()) / 3;
+        const int height = static_cast<int>(marker->GetHeight());
+        auto capture = [&] {
+            controller->RenderMap(6001);
+            std::vector<uint32_t> pixels;
+            const uint32_t* frame = reinterpret_cast<const uint32_t*>(
+                fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+            for (int y = 188; y < 188 + height; ++y) {
+                for (int x = 13; x < 13 + width; ++x) {
+                    pixels.push_back(frame[y * fixture.engine.GetWidth() + x]);
+                }
+            }
+            return pixels;
+        };
+        manager->SetDoorState(10001, 0);
+        const std::vector<uint32_t> baseline = capture();
+        manager->SetDoorState(10001, 1);
+        CHECK(capture() != baseline);
+    }
+}
+
+void TestLevelResetNativeState()
+{
+    GameFixture fixture;
+    fixture.Start();
+    auto* ui = fixture.scene->GetGameUi();
+    auto* scene = fixture.scene;
+    ui->SetDialogString(0, 30);
+    ui->SetDialogString(1, 31);
+    ui->ShowChoiceDialog(32, 2, false);
+    ui->SetDialogString(4, 33);
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Right);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Right);
+    ui->Render(0);
+    fixture.engine.GetInput().ClearKey();
+    CHECK(ui->GetDialogSelection() == 1);
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Accept);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Accept);
+    ui->Render(0);
+    fixture.engine.GetInput().ClearKey();
+    CHECK(ui->GetDialogResult() == 1);
+    CHECK(ui->GetDialogSelection() == 1);
+    ui->OpenMap();
+    ui->SetMapView(3, 17, 23);
+    ui->SetGunHudEnabled(1);
+    scene->ShowQte(2, 9, 2);
+    scene->SetQteMode(2);
+    scene->SetHideMask(2, true);
+    ui->SetSubtitle(true, 24);
+
+    ui->ResetLevelState();
+
+    CHECK(ui->GetMode() == -1 && !ui->IsMenuOpen() && !ui->IsDirectMap());
+    CHECK(ui->GetDialogResult() == 1);
+    CHECK(ui->GetDialogSecondaryTextId() == 33);
+    CHECK(ui->GetDialogOptionCount() == 2);
+    CHECK(ui->GetDialogSelection() == 0);
+    CHECK(ui->GetDialogKind() == 0 && ui->GetDialogTextId() == 0 && !ui->IsDialogActive());
+    CHECK(ui->IsGunHudEnabled() == 1);
+    CHECK(ui->GetMapFloor() == 0);
+    CHECK(ui->GetMapOffsetX() == 17 && ui->GetMapOffsetY() == 23);
+    CHECK(!ui->ConsumeMapCentering());
+    CHECK(!ui->IsSubtitleActive() && ui->GetSubtitleTextId() == 0);
+    CHECK(scene->GetQteUiTime() == 0 && scene->GetQteUiKey() == 0);
+    CHECK(scene->GetQteUiMode() == 0 && scene->GetQteUiFailure() == 0);
+    CHECK(scene->GetQteUiWaitMode() == 2);
+    CHECK(scene->GetHideMask() == 0 && !scene->IsHideMaskActive());
+    CHECK(ui->GetHideMask() == 0 && !ui->IsHideMaskActive());
+}
+
 void TestExactRendering()
 {
     GameFixture fixture;
@@ -956,6 +1169,10 @@ int main()
         TestGameplayMenuInput();
         TestPickupExamineSuppressesWorldPreparation();
         TestCompletionFlow();
+        TestHudNativeGates();
+        TestMapAvailabilityAndProjectionLoad();
+        TestMapNavigationAndMarkerDays();
+        TestLevelResetNativeState();
         TestExactRendering();
         std::cout << "game UI tests passed\n";
         return 0;

@@ -209,13 +209,14 @@ uint16_t SubtractColors(uint16_t destination, uint16_t source)
     return static_cast<uint16_t>(red | green | blue);
 }
 
-void ApplyMode(uint32_t& destination, uint16_t source, uint32_t mode)
+void ApplyMode(uint32_t& destination, uint16_t source, uint32_t mode,
+               uint32_t high = PixelHigh)
 {
     if (mode == 0) {
-        destination = PixelHigh | source;
+        destination = high | source;
         return;
     }
-    destination |= PixelHigh;
+    destination |= high;
     uint16_t color = static_cast<uint16_t>(destination);
     switch (mode) {
     case 1:
@@ -378,9 +379,9 @@ void ScreenBlitter::Clear(uint8_t red, uint8_t green, uint8_t blue)
     }
 }
 
-void ScreenBlitter::FillRect(uint16_t color, ScreenRect rectangle)
+void ScreenBlitter::FillRect(uint16_t color, ScreenRect rectangle, uint32_t mode)
 {
-    if (target == nullptr || target->GetPixels() == nullptr) return;
+    if (target == nullptr || target->GetPixels() == nullptr || mode > 5) return;
     const int32_t left = std::max(0, rectangle.left);
     const int32_t top = std::max(0, rectangle.top);
     const int32_t right = std::min(static_cast<int32_t>(target->GetWidth()), rectangle.right);
@@ -388,7 +389,7 @@ void ScreenBlitter::FillRect(uint16_t color, ScreenRect rectangle)
     uint32_t* pixels = reinterpret_cast<uint32_t*>(target->GetPixels());
     for (int32_t y = top; y < bottom; ++y) {
         for (int32_t x = left; x < right; ++x) {
-            pixels[y * target->GetWidth() + x] = 0x6fff0000U | color;
+            ApplyMode(pixels[y * target->GetWidth() + x], color, mode, 0x6fff0000U);
         }
     }
 }

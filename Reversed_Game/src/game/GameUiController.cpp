@@ -47,12 +47,13 @@ soft3d::ScreenRect FullImage(const soft3d::Texture* texture)
         0, 0, static_cast<int32_t>(texture->GetWidth()), static_cast<int32_t>(texture->GetHeight())};
 }
 
-bool IsUnavailableMap(int32_t, int32_t mapId)
+bool IsUnavailableMap(int32_t day, int32_t mapId)
 {
     static constexpr int32_t ids[] = {
         101, 1050, 1051, 201, 3052, 2062, 2066, 2020, 2019, 2006, 1023, 1024,
     };
-    return std::find(std::begin(ids), std::end(ids), mapId) != std::end(ids) ||
+    return (day == 6 && (mapId == 2008 || mapId == 6006)) ||
+           std::find(std::begin(ids), std::end(ids), mapId) != std::end(ids) ||
            mapId / 1000 == 5;
 }
 
@@ -111,6 +112,13 @@ void GameUiController::InstallHooks()
         return result;
     };
     hooks.synchronizeContent = [this] { SynchronizeContent(); };
+    hooks.resetGameLevelState = [this] {
+        const int32_t waitMode = scene.GetQteUiWaitMode();
+        scene.ShowQte(1, 0, 0);
+        scene.SetQteMode(waitMode);
+        scene.SetHideMask(0, false);
+        qteFailureFrame = 0;
+    };
     hooks.setGamePaused = [this](bool paused) { scene.GetUnitManager()->SetPaused(paused); };
     hooks.closeGameplayDocument = [this] {
         Player* player = scene.GetPlayer();
@@ -235,7 +243,6 @@ void GameUiController::SetChoiceString(int32_t index, int32_t textId)
 void GameUiController::ShowChoice(int32_t titleId, int32_t optionCount, bool portrait)
 {
     ui->ShowChoiceDialog(titleId, optionCount, portrait);
-    ui->ClearDialogResult();
 }
 
 int32_t GameUiController::GetDialogResult() const
@@ -279,8 +286,7 @@ void GameUiController::RenderHud()
     RenderGunHud();
     if (player->GetSelectedNoteSlot() >= 0) {
         ui->OpenDocument(player->GetSelectedNoteSlot());
-    } else if (player->GetSelectedItemSlot() >= 0 &&
-               player->GetInventoryItem(static_cast<std::size_t>(player->GetSelectedItemSlot())) > 0) {
+    } else if (player->GetSelectedItemSlot() >= 0) {
         ui->OpenItemDescription(player->GetSelectedItemSlot());
     }
     RenderSubtitle();
@@ -300,6 +306,24 @@ void GameUiController::RenderInteractionPrompt()
 
 void GameUiController::RenderQte()
 {
+    const int32_t waitMode = scene.GetQteUiWaitMode();
+    if (waitMode != 0) {
+        soft3d::TextureRes* resource = ui->GetGameplayTexture(UiQteHint1 + waitMode - 1);
+        if (resource != nullptr && resource->GetTexture() != nullptr) {
+            uint32_t blend = 0;
+            const int32_t counter = scene.GetPlayer()->GetStateCounter();
+            const int32_t duration = scene.GetPlayer()->GetQteDuration();
+            if (counter < 1 || duration - 1 < counter) blend = 3;
+            else if (counter < 2 || duration - 2 < counter) blend = 4;
+            else if (counter < 3 || duration - 3 < counter) blend = 5;
+            const soft3d::Texture* texture = resource->GetTexture();
+            engine.GetScreenBlitter().BlitUnscaled(texture,
+                (engine.GetWidth() - static_cast<int32_t>(texture->GetWidth())) / 2,
+                (engine.GetHeight() - static_cast<int32_t>(texture->GetHeight())) / 2 + 40,
+                FullImage(texture), blend);
+        }
+        return;
+    }
     if (scene.GetQteUiFailure() != 0) {
         const int32_t frame = qteFailureFrame++;
         if (frame < 8) {
@@ -344,23 +368,7 @@ void GameUiController::RenderQte()
                 }
             }
         }
-        return;
     }
-    const int32_t mode = scene.GetQteUiMode();
-    if (mode == 0) return;
-    soft3d::TextureRes* resource = ui->GetGameplayTexture(UiQteHint1 + mode - 1);
-    if (resource == nullptr || resource->GetTexture() == nullptr) return;
-    uint32_t blend = 0;
-    const int32_t counter = scene.GetPlayer()->GetStateCounter();
-    const int32_t duration = scene.GetPlayer()->GetQteDuration();
-    if (counter < 1 || duration - 1 < counter) blend = 3;
-    else if (counter < 2 || duration - 2 < counter) blend = 4;
-    else if (counter < 3 || duration - 3 < counter) blend = 5;
-    const soft3d::Texture* texture = resource->GetTexture();
-    engine.GetScreenBlitter().BlitUnscaled(texture,
-        (engine.GetWidth() - static_cast<int32_t>(texture->GetWidth())) / 2,
-        (engine.GetHeight() - static_cast<int32_t>(texture->GetHeight())) / 2 + 40,
-        FullImage(texture), blend);
 }
 
 void GameUiController::RenderHideMask()
@@ -379,7 +387,7 @@ void GameUiController::RenderDialog()
     if (!ui->IsDialogActive()) return;
     soft3d::StringManager* font = engine.GetBaseFont();
     const int32_t kind = ui->GetDialogKind();
-    if (kind == 0 || kind == 3 || kind == 4) {
+    if (kind == 0 || kind == 3 || (kind != 1 && kind != 2)) {
         soft3d::TextureRes* background = ui->GetGameplayTexture(UiStoryEvent);
         if (background != nullptr && background->GetTexture() != nullptr) {
             const soft3d::Texture* texture = background->GetTexture();
@@ -542,7 +550,7 @@ void GameUiController::RenderGunHud()
 
 void GameUiController::RenderSubtitle()
 {
-    if (!ui->IsSubtitleActive() || scene.GetTransitionStage() != 0) return;
+    if (!ui->IsSubtitleActive() || scene.IsDayTitleVisible()) return;
     engine.GetScreenBlitter().FillRect(0, {0, 0, engine.GetWidth(), 32});
     engine.GetScreenBlitter().FillRect(0, {0, engine.GetHeight() - 32,
                                            engine.GetWidth(), engine.GetHeight()});
@@ -553,7 +561,7 @@ void GameUiController::RenderSubtitle()
 void GameUiController::RenderUnavailableMap()
 {
     engine.SetPrepareEnabled(true);
-    engine.GetRenderer().Clear(0);
+    engine.GetScreenBlitter().FillRect(0, {0, 0, engine.GetWidth(), engine.GetHeight()}, 4);
     engine.GetSecondaryFont()->DrawString(29, 0xffff, 68,
                                           Point{engine.GetWidth() / 2, engine.GetHeight() / 2});
     soft3d::TextureRes* bar = ui->GetGameplayTexture(UiHintBar);
@@ -591,13 +599,11 @@ void GameUiController::LoadMapTexture(int32_t)
 void GameUiController::InitializeMapView(int32_t mapId)
 {
     if (!ui->ConsumeMapCentering()) return;
-    int32_t floor = mapId / 1000;
-    int32_t effectiveMap = mapId;
-    if ((mapId == 1030 || mapId == 1052) && scene.GetPlayer()->GetPosition().y > -0xa0000) {
-        floor = 2;
-    }
-    if (mapId == 1030) effectiveMap = 2030;
-    if (mapId == 1052) effectiveMap = 2048;
+    const bool remap = (mapId == 1030 || mapId == 1052) &&
+                       scene.GetPlayer()->GetPosition().y > -0xa0000;
+    int32_t floor = remap ? 2 : mapId / 1000;
+    const int32_t effectiveMap = remap && mapId == 1030 ? 2030 :
+                                 remap && mapId == 1052 ? 2048 : mapId;
     soft3d::Point point{0, 0};
     if (scene.GetDay() != 6) point = ProjectMapPosition(scene.GetPlayer()->GetPosition(), effectiveMap);
     else IsDay6FixedPosition(mapId, point);
@@ -605,8 +611,9 @@ void GameUiController::InitializeMapView(int32_t mapId)
 }
 
 soft3d::Point GameUiController::ProjectMapPosition(const soft3d::Vec3& position,
-                                                    int32_t mapId) const
+                                                    int32_t mapId)
 {
+    LoadMapTexture(mapId);
     if (scene.GetDay() == 6) {
         soft3d::Point result{};
         IsDay6FixedPosition(mapId, result);
@@ -653,7 +660,7 @@ void GameUiController::RenderMapMarkers()
     for (std::size_t index = 0; index < mapMarkerRecords.size(); ++index) {
         const MapMarkerRecord& marker = mapMarkerRecords[index];
         if ((marker.x == 0 && marker.y == 0) || marker.floor != ui->GetMapFloor() ||
-            (scene.GetDay() == 6 && marker.day != 5) || states[index] <= 0) {
+            (scene.GetDay() == 5 && marker.day != 5) || states[index] <= 0) {
             continue;
         }
         soft3d::TextureRes* resource = ui->GetGameplayTexture(UiDoorMarker1 + marker.icon);
@@ -688,10 +695,12 @@ void GameUiController::RenderMap(int32_t mapId)
     engine.GetScreenBlitter().BlitUnscaled(texture, -ui->GetMapOffsetX(), -ui->GetMapOffsetY(),
                                            FullImage(texture));
     RenderMapMarkers();
-    const int32_t currentFloor = mapId / 1000;
-    if (ui->GetMapFloor() == currentFloor ||
-        ((mapId == 1030 || mapId == 1052) && ui->GetMapFloor() == 2)) {
-        int32_t effectiveMap = mapId == 1030 ? 2030 : mapId == 1052 ? 2048 : mapId;
+    const bool remap = (mapId == 1030 || mapId == 1052) &&
+                       scene.GetPlayer()->GetPosition().y > -0xa0000;
+    const int32_t currentFloor = remap ? 2 : mapId / 1000;
+    const int32_t effectiveMap = remap && mapId == 1030 ? 2030 :
+                                 remap && mapId == 1052 ? 2048 : mapId;
+    if (ui->GetMapFloor() == currentFloor) {
         const soft3d::Point point = ProjectMapPosition(scene.GetPlayer()->GetPosition(), effectiveMap);
         const soft3d::Vec3 forward = scene.GetPlayer()->GetForward();
         const soft3d::Vec2 flat = scene.GetMapId() == 1061
@@ -750,19 +759,21 @@ void GameUiController::RenderMap(int32_t mapId)
     soft3d::ControlMap& controls = engine.GetControlMap();
     int32_t x = ui->GetMapOffsetX();
     int32_t y = ui->GetMapOffsetY();
-    if (controls.ActionDown(engine.GetInput(), 3, false)) x -= 10;
-    if (controls.ActionDown(engine.GetInput(), 4, false)) x += 10;
-    if (controls.ActionDown(engine.GetInput(), 1, false)) y -= 10;
-    if (controls.ActionDown(engine.GetInput(), 2, false)) y += 10;
+    if (controls.ActionDown(engine.GetInput(), 3, true, false)) x -= 10;
+    if (controls.ActionDown(engine.GetInput(), 4, true, false)) x += 10;
+    if (controls.ActionDown(engine.GetInput(), 1, true, false)) y -= 10;
+    if (controls.ActionDown(engine.GetInput(), 2, true, false)) y += 10;
     ui->SetMapView(ui->GetMapFloor(), std::clamp(x, 0, std::max(0, maximumX)),
                    std::clamp(y, 0, std::max(0, maximumY)));
     if (engine.GetInput().IsKeyClick(soft3d::Key::Accept) ||
         engine.GetInput().IsKeyClick(soft3d::Key::Number6)) {
         int32_t newFloor = ui->GetMapFloor() + 1;
+        if (mapTexture != nullptr) engine.GetResourceManager().ReleaseResource(mapTexture);
+        mapTexture = nullptr;
         if (newFloor > 3) newFloor = scene.GetDay() == 5 ? 0 : 1;
         ui->SetMapView(newFloor, ui->GetMapOffsetX(), ui->GetMapOffsetY());
         if (newFloor == currentFloor) {
-            const soft3d::Point point = ProjectMapPosition(scene.GetPlayer()->GetPosition(), mapId);
+            const soft3d::Point point = ProjectMapPosition(scene.GetPlayer()->GetPosition(), effectiveMap);
             ui->SetMapView(newFloor, point.x - engine.GetWidth() / 2,
                            point.y - engine.GetHeight() / 2);
         }

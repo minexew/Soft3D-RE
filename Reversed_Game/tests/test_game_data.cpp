@@ -94,7 +94,13 @@ void TestResourceNames()
     CHECK(Wide("r_bug_run") == data.GetAnimationName(191));
     CHECK(Wide("r_qiutu_walk_a") == data.GetAnimationName(199));
     CHECK(Wide("r_victor_leapattack_c") == data.GetAnimationName(212));
-    CHECK(Wide("ow_dianju_zhendi_a") == data.GetAnimationName(233));
+    CHECK(Wide("r_bullyx_zhendi_a") == data.GetAnimationName(219));
+    CHECK(Wide("r_bullyx_zhuang_a") == data.GetAnimationName(222));
+    CHECK(Wide("ow_dianju_zhendi_a") == data.GetAnimationName(229));
+    CHECK(Wide("ow_dianju_reng_a") == data.GetAnimationName(230));
+    CHECK(Wide("ow_dianju_jiandianju_a") == data.GetAnimationName(231));
+    CHECK(Wide("ow_dianju_reng_b") == data.GetAnimationName(232));
+    CHECK(Wide("ow_dianju_reng_c") == data.GetAnimationName(233));
     CHECK(Wide("r_sam_walk_a") == data.GetAnimationName(234));
     CHECK(Wide("r_kate_run_a") == data.GetAnimationName(237));
     CHECK(Wide("oscj_logo_aa") == data.GetAnimationName(238));

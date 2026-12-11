@@ -49,6 +49,7 @@ struct GameplayHooks {
     std::function<int(int, int)> useItem;
     std::function<bool(int, int)> combineItems;
     std::function<void()> synchronizeContent;
+    std::function<void()> resetGameLevelState;
     std::function<void(bool)> setGamePaused;
     std::function<bool()> closeGameplayDocument;
     std::function<bool()> closeGameplayItem;

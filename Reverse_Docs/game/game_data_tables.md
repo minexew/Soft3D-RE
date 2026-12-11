@@ -76,11 +76,15 @@ The loader also configures the embedded `Object`, enables culling-disabled mode,
 model-preview zoom field to fixed-point `0x3333`. `AboutDlg_PrepareModelRenderer` (`0x0004b78c`)
 indexes the same item array; a second model allocation must not be substituted for it.
 
-Each document/photo runtime record is 12 bytes: title string, body string, and unlock word. The
-original constructor clears the unlock words. `Player_AddItem` (`0x0003c230`) sets the item's model
-unlock for IDs below 1001, the document unlock for note IDs 1001–2000, and the photo unlock above
-2000. These correspond to the portable `GameConfiguration::unlocks` arrays. `GameContent` stores
-parsed content while `GameConfiguration` remains the sole owner of persistent unlock state.
+Each document/photo runtime record is 12 bytes: title string, body string, and unlock word at `+8`.
+The original constructor clears the unlock words. The loader's document and photo title bases are
+`0x217ac + 12*textId` and `0x1ed7c + 12*textId`; `Player_AddItem` (`0x0003c230`) uses the exactly
+8-byte-higher unlock bases `0x217b4` and `0x1ed84` at `0x0003c360` and `0x0003c328`. Thus notes use
+`documents[itemId - 1000]` and photos use `photos[itemId - 2000]`: IDs 1001 and 2001 unlock index 1,
+not index 0. Pickup titles use the same index mapping at `0x0003f250` and `0x0003f2a8`. Item IDs below
+1001 update model unlocks. These correspond to the portable `GameConfiguration::unlocks` arrays.
+`GameContent` stores parsed content while `GameConfiguration` remains the sole owner of persistent
+unlock state.
 
 `Player_HasItem` (`0x0003c4f4`) and `Player_RemoveItem` (`0x0003c624`) use nine ordinary inventory
 slots for IDs below 1001 and 128 note slots otherwise. `Player_CompactInventory` (`0x0003caf0`)
@@ -222,8 +226,13 @@ earlier. Slot 0 is therefore reserved and empty; indices 1–8 are `ui_select`, 
 `ui_confirm`, `ui_cancel`, `ui_item`, `ui_false`, `ui_paper`, and `t_lock_open`. The complete
 indexed table has **143 slots**, including `a_getitem` at index 141 and `a_gunlevelup` at index 142.
 Original duplicates and empty entries are preserved. The native initializer establishes the
-high-index order: Victor
-occupies 110–118, followed by the Day3 Bully encounter block at 119–127.
+high-index order: Victor occupies 110–118, followed by the Day3 Bully encounter block at 119–127.
+The full instruction/literal comparison also fixes six animation slots that were previously
+transcribed incorrectly: 219 is `r_bullyx_zhendi_a` (`0x0008a768`), 222 is `r_bullyx_zhuang_a`
+(`0x0008a72c`), and 229–233 are `ow_dianju_zhendi_a`, `ow_dianju_reng_a`,
+`ow_dianju_jiandianju_a`, `ow_dianju_reng_b`, and `ow_dianju_reng_c` at `0x0008a844`,
+`0x0008a7f4`, `0x0008a830`, `0x0008a808`, and `0x0008a81c`. All 260 animation and 142 named
+sound entries now match their native initializers.
 
 `Scene_InitializeDoorResources` (`0x0002b554`) independently initializes **22**, not 21, door
 records. Model entries match animation entries 238–259. Its two sound-index arrays are:

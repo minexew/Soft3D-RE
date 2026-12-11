@@ -40,7 +40,7 @@ Scoped completion is not whole-game parity or human closure. See `../validation_
 | [P15-B](P15.md) | `Lord.*`, `Boss.*`; crystals/equipment/corpse and generic action sequences | `game_enemy`, real Lord map 1051 | [40](P15.md#audit-rows) |
 | [P16-A](P16.md) | `Font.*`, `Dialog.*`, `ScreenBlitter.*`, `UiManager.*`; SBN/SDT parsing, interpolation, blits, text | `soft3d_font`, `soft3d_ui`, `soft3d_sdk_utility` | [66](P16.md#audit-rows) |
 | [P16-B](P16.md) | `MenuDialogs.*`, generic `GameUIDlg.*`, `GameConfig.*`, `GameContent.hpp`; menus/extras/config separation | `soft3d_menu`, `game_ui`, `game_save`, `game_license` | [66](P16.md#audit-rows) |
-| [P17](P17.md) | `GameUiController.*`, `GameData.*`, `ResourceNames.cpp`; `MyGameUnitMgr.*` content ownership; HUD/items/maps/stats/unlocks | `game_ui`, `game_data`, real pickup/item frames | [0](P17.md#audit-rows) |
+| [P17](P17.md) | `GameUiController.*`, `GameData.*`, `ResourceNames.cpp`; `MyGameUnitMgr.*` content ownership; HUD/items/maps/stats/unlocks | `game_ui`, `game_data`, real pickup/item frames | [30](P17.md#audit-rows) |
 | [P18](P18.md) | `SaveGame.cpp` plus every portable Save/Load/ArchiveState method in Units, scripts, Scene, player, triggers, map units and enemies | `game_save`, `game_integration`, `soft3d_stream`, all second-save fixtures | [0](P18.md#audit-rows) |
 | [P19-A](P19.md) | `Object.*`, `ObjectRes.*`, `Animation.*`; streams/bones/materials/transforms/bounds/SAI | `soft3d_engine`, `soft3d_effects`, exact animation boundaries | [2](P19.md#audit-rows) |
 | [P19-B](P19.md) | `Texture.*`, `TextureTarget.*`, `TextureRes.*`; loading, resize, tiling, ownership | `soft3d_sdk_resource`, `soft3d_effects` | [2](P19.md#audit-rows) |
@@ -71,7 +71,7 @@ Counts below describe exact row labels only. Compound and historical labels rema
 | [P14](P14.md) | 19 | 4 | 1 | 1 | 0 | 0 | 25 |
 | [P15](P15.md) | 20 | 13 | 3 | 1 | 2 | 1 | 40 |
 | [P16](P16.md) | 3 | 48 | 1 | 3 | 0 | 11 | 66 |
-| [P17](P17.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [P17](P17.md) | 12 | 13 | 1 | 4 | 0 | 0 | 30 |
 | [P18](P18.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [P19](P19.md) | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
 | [P20](P20.md) | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
@@ -113,7 +113,6 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P21-C](P21.md)
 - [P16-A](P16.md)
 - [P16-B](P16.md)
-- [P17](P17.md)
 - [P18](P18.md)
 - [P19-A](P19.md)
 - [P19-B](P19.md)

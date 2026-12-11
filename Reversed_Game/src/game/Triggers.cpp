@@ -320,9 +320,9 @@ void PickTrigger::Update()
                 if (itemId >= 0 && itemId < 1001) {
                     itemName = static_cast<int32_t>(content.items[static_cast<std::size_t>(itemId)].nameString);
                 } else if (itemId >= 1001 && itemId < 2001) {
-                    itemName = static_cast<int32_t>(content.documents[static_cast<std::size_t>(itemId - 1001)].titleString);
+                    itemName = static_cast<int32_t>(content.documents[static_cast<std::size_t>(itemId - 1000)].titleString);
                 } else if (itemId >= 2001 && itemId < 2101) {
-                    itemName = static_cast<int32_t>(content.photos[static_cast<std::size_t>(itemId - 2001)].titleString);
+                    itemName = static_cast<int32_t>(content.photos[static_cast<std::size_t>(itemId - 2000)].titleString);
                 }
                 ui->SetChoiceString(4, itemName);
                 ui->ShowChoice(dialogTitleId, 2, true);

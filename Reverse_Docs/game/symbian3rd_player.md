@@ -339,7 +339,9 @@ healing flag. Its explicit presentation-visible write is independent of generic 
 Nine ordinary slots hold IDs below 1001; 128 note slots hold larger IDs. Item 1 is special: it
 occupies slot zero, increments the manager's health-pack count, and recursively reinserts displaced
 slot-zero content. Other items use the first empty slot. Pickup sound is index 141. Adding items
-updates model/document/photo unlocks through the existing configuration owner.
+updates model/document/photo unlocks through the existing configuration owner. Native unlock words
+are at document/photo record `+8`: IDs 1001 and 2001 select indices 1, so the formulas are
+`itemId - 1000` and `itemId - 2000` (`0x0003c328` and `0x0003c360`).
 
 `Player_UseItem` (`0x0003c76c`) uses a health pack when health is not exactly max HP, increments
 its item-use statistic, and adds `maxHP ASR 1` with 32-bit wrapping. Only a signed result above max

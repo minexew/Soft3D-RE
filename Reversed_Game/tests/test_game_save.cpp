@@ -4,6 +4,7 @@
 #include "game/Scene.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/GameUIDlg.hpp"
+#include "soft3d/MenuDialogs.hpp"
 
 #include <algorithm>
 #include <array>
@@ -93,6 +94,13 @@ struct GameFixture {
     game::Scene* scene = nullptr;
     std::unique_ptr<game::GameSI> interface;
 };
+
+void Click(GameFixture& fixture, soft3d::Key key = soft3d::Key::Accept)
+{
+    fixture.engine.GetInput().KeyDown(key);
+    fixture.engine.GetInput().KeyUp(key);
+    fixture.RunFrames(1);
+}
 
 void PopulateUnits(game::MyGameUnitMgr& manager)
 {
@@ -240,6 +248,104 @@ void TestFullSceneRoundTripAndResume()
     CHECK(fixture.engine.RunFrame());
 }
 
+void TestProgressionFamilies()
+{
+    static constexpr std::array<std::array<int32_t, 3>, 6> combinations{{
+        {17, 18, 19}, {20, 21, 14}, {27, 34, 35},
+        {37, 39, 42}, {70, 75, 71}, {74, 76, 75},
+    }};
+    for (const auto& combination : combinations) {
+        TemporaryDirectory temporary;
+        GameFixture fixture(temporary.path);
+        fixture.engine.StartNewGame();
+        fixture.RunFrames(62);
+        auto* player = fixture.scene->GetPlayer();
+        player->AddItem(combination[0], false);
+        player->AddItem(combination[1], false);
+        CHECK(player->CombineItems(0, 1));
+        CHECK(player->HasItem(combination[2]));
+        CHECK(!player->HasItem(combination[0]) && !player->HasItem(combination[1]));
+        CHECK(fixture.engine.GetConfiguration().unlocks.models[combination[2]] == 1);
+        CHECK(fixture.scene->SaveSaveSlot(1));
+        fixture.engine.SaveGameState();
+
+        player->RemoveItem(combination[2]);
+        fixture.engine.GetConfiguration().unlocks.models[combination[2]] = 0;
+        fixture.engine.LoadGameState();
+        CHECK(fixture.engine.GetConfiguration().unlocks.models[combination[2]] == 1);
+        CHECK(fixture.engine.LoadSaveSlot(1));
+        CHECK(player->HasItem(combination[2]));
+
+        player->RemoveItem(combination[2]);
+        player->AddItem(combination[1], false);
+        player->AddItem(combination[0], false);
+        CHECK(player->CombineItems(0, 1));
+        CHECK(player->HasItem(combination[2]));
+        CHECK(!player->HasItem(combination[0]) && !player->HasItem(combination[1]));
+
+        fixture.engine.ShowMainMenu(2);
+        Click(fixture);
+        Click(fixture);
+        CHECK(fixture.engine.GetAboutDialog()->GetPage() == 1);
+        CHECK(fixture.engine.GetAboutDialog()->GetModelIndex() ==
+              std::min({combination[0], combination[1], combination[2]}));
+    }
+    {
+        TemporaryDirectory temporary;
+        GameFixture fixture(temporary.path);
+        fixture.engine.StartNewGame();
+        fixture.RunFrames(62);
+        auto* player = fixture.scene->GetPlayer();
+        player->AddItem(1, false);
+        player->AddItem(1, false);
+        player->SetHealth(50);
+        CHECK(player->UseItem(0) == 1);
+        CHECK(player->GetHealth() == 100 && player->GetHealthPackCount() == 1);
+        CHECK(fixture.engine.GetConfiguration().unlocks.models[1] == 1);
+        CHECK(fixture.scene->SaveSaveSlot(1));
+        fixture.engine.SaveGameState();
+        player->SetHealth(100);
+        fixture.engine.GetConfiguration().unlocks.models[1] = 0;
+        fixture.engine.LoadGameState();
+        CHECK(fixture.engine.LoadSaveSlot(1));
+        CHECK(player->GetHealth() == 100 && player->GetHealthPackCount() == 1);
+        CHECK(fixture.engine.GetConfiguration().unlocks.models[1] == 1);
+    }
+    {
+        TemporaryDirectory temporary;
+        GameFixture fixture(temporary.path);
+        fixture.engine.StartNewGame();
+        fixture.RunFrames(62);
+        auto* player = fixture.scene->GetPlayer();
+        player->AddItem(1001, false);
+        player->AddItem(2001, false);
+        CHECK(fixture.engine.GetConfiguration().unlocks.documents[1] == 1);
+        CHECK(fixture.engine.GetConfiguration().unlocks.photos[1] == 1);
+        CHECK(fixture.scene->SaveSaveSlot(1));
+        fixture.engine.SaveGameState();
+        fixture.engine.GetConfiguration().unlocks.documents[1] = 0;
+        fixture.engine.GetConfiguration().unlocks.photos[1] = 0;
+        fixture.engine.LoadGameState();
+        CHECK(fixture.engine.LoadSaveSlot(1));
+        CHECK(player->HasItem(1001) && player->HasItem(2001));
+        CHECK(fixture.engine.GetConfiguration().unlocks.documents[1] == 1);
+        CHECK(fixture.engine.GetConfiguration().unlocks.photos[1] == 1);
+
+        fixture.engine.ShowMainMenu(2);
+        Click(fixture);
+        Click(fixture);
+        Click(fixture, soft3d::Key::Number9);
+        Click(fixture, soft3d::Key::Right);
+        Click(fixture);
+        CHECK(fixture.engine.GetAboutDialog()->GetPage() == 3);
+        CHECK(!fixture.engine.GetAboutDialog()->IsPhotoMode());
+        CHECK(fixture.engine.GetAboutDialog()->GetTextIndex() == 1);
+        Click(fixture, soft3d::Key::Right);
+        CHECK(fixture.engine.GetAboutDialog()->IsPhotoMode());
+        CHECK(fixture.engine.GetAboutDialog()->GetTextIndex() == 1);
+    }
+}
+
 void TestMalformedInputs()
 {
     TemporaryDirectory temporary;
@@ -299,6 +405,7 @@ int main()
     try {
         TestManagerRoundTrip();
         TestFullSceneRoundTripAndResume();
+        TestProgressionFamilies();
         TestMalformedInputs();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

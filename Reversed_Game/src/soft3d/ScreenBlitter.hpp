@@ -55,7 +55,7 @@ public:
     void SetTexture(Texture* texture);
     Texture* GetTexture() const;
     void Clear(uint8_t red, uint8_t green, uint8_t blue);
-    void FillRect(uint16_t color, ScreenRect rectangle);
+    void FillRect(uint16_t color, ScreenRect rectangle, uint32_t mode = 0);
     void Blit(const Texture* source, ScreenRect destination, ScreenRect sourceRect,
               uint32_t mode = 0, const Texture* secondary = nullptr);
     void BlitUnscaled(const Texture* source, int32_t x, int32_t y, ScreenRect sourceRect,

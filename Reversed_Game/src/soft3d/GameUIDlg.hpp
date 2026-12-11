@@ -165,7 +165,7 @@ private:
     int32_t returnSelection = 0;
     int32_t optionSelection = 0;
     int32_t itemAction = 0;
-    int32_t combineSource = -1;
+    int32_t combineSource = 0;
     int32_t documentIndex = 0;
     int32_t documentLineCount = 0;
     int32_t scroll = 0;
@@ -185,8 +185,8 @@ private:
     int32_t dialogLineCount = 0;
     int32_t dialogTimer = 0;
     int32_t subtitleActive = 0;
-    int32_t subtitleTextId = -1;
-    int32_t hideMaskIndex = -1;
+    int32_t subtitleTextId = 0;
+    int32_t hideMaskIndex = 0;
     int32_t hideMaskActive = 0;
     int32_t gunHudEnabled = 0;
     int32_t portraitTextWidth = 0;

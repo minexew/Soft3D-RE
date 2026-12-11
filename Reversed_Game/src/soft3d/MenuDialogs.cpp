@@ -956,8 +956,8 @@ void HelpDlg::DrawStatistics()
     const int32_t x = GetKeyX(2, 4, 0);
     RenderNumber(stats.first, x, GetKeyY(2, 4, 0), 2, 1);
     RenderNumber(stats.second, x, GetKeyY(2, 4, 1), 2, 1);
-    RenderNumber(stats.fourth, x, GetKeyY(2, 4, 2), 2, 1);
-    RenderNumber(stats.filesFound, x, GetKeyY(2, 4, 3), 2, 1);
+    RenderNumber(stats.filesFound, x, GetKeyY(2, 4, 2), 2, 1);
+    RenderNumber(stats.fourth, x, GetKeyY(2, 4, 3), 2, 1);
     RenderNumber(stats.secretsFound, x, GetKeyY(2, 4, 4), 2, 1);
     const int32_t elapsed = static_cast<int32_t>(stats.elapsedSeconds);
     const int32_t hours = elapsed / 3600;
@@ -982,12 +982,12 @@ void HelpDlg::DrawStatistics()
     RenderElementAtTime(2, 5, 5);
     RenderElementAtTime(2, 5, 6);
     const int32_t overtime = elapsed > 18000 ? (elapsed - 18000) / 900 : 0;
-    int32_t score = AddFixed(static_cast<int32_t>(stats.fourth),
+    int32_t score = AddFixed(static_cast<int32_t>(stats.filesFound),
                              static_cast<int32_t>(stats.secretsFound));
     score = SubtractFixed(score, static_cast<int32_t>(stats.first) / 2);
     score = SubtractFixed(score, static_cast<int32_t>(stats.second) / 3);
     score = SubtractFixed(score, overtime);
-    score = SubtractFixed(score, static_cast<int32_t>(stats.filesFound));
+    score = SubtractFixed(score, static_cast<int32_t>(stats.fourth));
     score = AddFixed(score, 60);
     RenderElementAtTime(2, 3, score >= 90 ? 0 : score >= 80 ? 1 : score >= 70 ? 2 : 3);
 }

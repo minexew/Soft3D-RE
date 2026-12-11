@@ -375,7 +375,7 @@ void TestMenuFlow(const TemporaryDirectory& directory)
               visual->y == static_cast<int16_t>(key->y));
     };
     engine.GetContent().statistics = {4, 6, 0, 20, 5, 10};
-    checkScore(1);
+    checkScore(3);
     engine.GetContent().statistics = {0, 0, 18900, 0, 0, 30};
     checkScore(1);
     engine.GetContent().statistics = {0, 0, 18000, 0, 0, 30};

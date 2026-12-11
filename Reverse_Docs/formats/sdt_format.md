@@ -333,7 +333,9 @@ argument. Representative calls at `0x0005e470`–`0x0005e48c` and `0x0003045c`�
 `0x6fff0000`; fill mode 0 therefore writes `0x6fff0000 | color`, not `0x7fff0000 | color`. The
 function restores the blitter's high state to `0x7fff0000` at `0x000d53a8`–`0x000d53b4`. Portable
 exact-pixel coverage checks both the fill value and clipping. This distinct fill path does not
-change the `0x7fff0000` high word used by ordinary mode-0 blits.
+change the `0x7fff0000` high word used by ordinary mode-0 blits. Unavailable GameUI maps call the
+same fill with mode 4 (`0x0005b9c8` and `0x0005b028`), averaging each old RGB565 pixel with the fill
+color; portable `FillRect` accepts that mode explicitly while retaining mode 0 as the default.
 
 ### Secondary alpha textures
 
