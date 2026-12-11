@@ -548,11 +548,11 @@ void TestHideTrigger()
     CHECK(!trigger->IsPromptActive());
     auto* camera = fixture.scene->GetCameraController();
     CHECK(camera->GetMode() == game::CameraController::FirstPerson);
-    const soft3d::Vec3 originalView = camera->GetPosition();
+    const soft3d::Vec3 originalView = camera->GetTarget();
     fixture.engine.GetInput().ClearKey();
     fixture.engine.GetInput().KeyDown(soft3d::Key::Right);
     camera->Update();
-    CHECK(camera->GetPosition().x != originalView.x || camera->GetPosition().z != originalView.z);
+    CHECK(camera->GetTarget().x != originalView.x || camera->GetTarget().z != originalView.z);
     fixture.engine.GetInput().ClearKey();
     fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
     fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);

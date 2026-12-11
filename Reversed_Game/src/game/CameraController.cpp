@@ -949,9 +949,9 @@ void CameraController::Update(const Vec3* targetOverride, bool immediate)
         case OrbitFollow: UpdateOrbitFollow(immediate); break;
         case OffsetFollow: UpdateOffsetFollow(immediate); break;
         case Path: UpdatePath(immediate); break;
-        case FirstPerson: UpdateFirstPerson(immediate); break;
+        case FirstPerson: UpdateFreeLook(immediate); break;
         case SideFollow: UpdateSideFollow(immediate); break;
-        case FreeLook: UpdateFreeLook(immediate); break;
+        case FreeLook: UpdateFirstPerson(immediate); break;
         default: break;
         }
         if (mode != FirstPerson) {
@@ -969,9 +969,9 @@ void CameraController::Update(const Vec3* targetOverride, bool immediate)
         case OrbitFollow: UpdateOrbitFollow(immediate); break;
         case OffsetFollow: UpdateOffsetFollow(immediate); break;
         case Path: UpdatePath(immediate); break;
-        case FirstPerson: UpdateFirstPerson(immediate); break;
+        case FirstPerson: UpdateFreeLook(immediate); break;
         case SideFollow: UpdateSideFollow(immediate); break;
-        case FreeLook: UpdateFreeLook(immediate); break;
+        case FreeLook: UpdateFirstPerson(immediate); break;
         default: break;
         }
         const Vec3 positionDelta = soft3d::Subtract(desiredPosition, position);

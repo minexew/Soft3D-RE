@@ -456,15 +456,22 @@ void TestFirstPersonVentMovement()
     game::Player* player = fixture.scene->GetPlayer();
     CHECK(player->GetCurrentStateId() == game::PlayerFPS);
     CHECK(player->IsFpsActive() && !player->IsNavigationEnabled());
-    CHECK(fixture.scene->GetCameraController()->GetTargetDistance() > 0x10000);
+    CHECK(fixture.scene->GetCameraController()->GetTargetDistance() != 0);
     for (int action = 1; action <= 7; ++action) {
         fixture.engine.GetControlMap().SetActionEnabled(action, true);
     }
     fixture.engine.GetControlMap().SetEnabled(true);
     const soft3d::Vec3 initialPosition = player->GetPosition();
+    const auto* camera = fixture.scene->GetCameraController();
+    const soft3d::Vec3 initialForward = soft3d::Normalize(soft3d::Subtract(
+        camera->GetTarget(), camera->GetPosition()));
     fixture.engine.GetControlMap().ActionKeyDown(fixture.engine.GetInput(), 1);
     fixture.RunFrames(1);
     CHECK(player->GetVelocity().x != 0 || player->GetVelocity().z != 0);
+    const soft3d::Vec3 movedForward = soft3d::Normalize(soft3d::Subtract(
+        camera->GetTarget(), camera->GetPosition()));
+    CHECK(movedForward.x == initialForward.x && movedForward.y == initialForward.y &&
+          movedForward.z == initialForward.z);
     fixture.RunFrames(5);
     fixture.engine.GetControlMap().ActionKeyUp(fixture.engine.GetInput(), 1);
     CHECK(player->GetPosition().x != initialPosition.x ||

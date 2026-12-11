@@ -830,9 +830,9 @@ void TestTransitionFogGate()
     run(true);
 }
 
-void TestNonstandardDoorTransitions()
+void TestNonstandardAndModelLessDoorTransitions()
 {
-    for (int door : {-1, 0x10003}) {
+    for (int door : {-1, 9, 10, 0x10003}) {
         GameFixture fixture;
         fixture.engine.StartNewGame();
         fixture.RunFrames(57);
@@ -841,14 +841,13 @@ void TestNonstandardDoorTransitions()
         fixture.scene->SetLoadMapParams(door, {0x10000, 0x20000, 0x30000},
                                         {0, 0, soft3d::fixedOne}, 0);
         CHECK(fixture.scene->LoadMap(2008) == 0);
-        if (door < 0) {
-            CHECK(fixture.scene->GetSpecialDoorIndex() == -1);
-            CHECK(!fixture.scene->GetGameUi()->IsSubtitleActive());
-        } else {
+        if (door == 0x10003) {
             CHECK(fixture.scene->GetSpecialDoorIndex() == 3);
-            CHECK(!fixture.scene->GetGameUi()->IsSubtitleActive());
             CHECK(fixture.scene->GetGameUi()->GetSubtitleTextId() == -1);
+        } else {
+            CHECK(fixture.scene->GetSpecialDoorIndex() == -1);
         }
+        CHECK(!fixture.scene->GetGameUi()->IsSubtitleActive());
         fixture.RunFrames(8);
         CHECK(fixture.scene->GetTransitionStage() == 2);
         CHECK(fixture.scene->GetDoorModel()->GetObjectCount() == 0);
@@ -1138,7 +1137,7 @@ int main()
         TestMapResetAndDoorZero();
         TestNextLevelClearsFpsReturn();
         TestTransitionFogGate();
-        TestNonstandardDoorTransitions();
+        TestNonstandardAndModelLessDoorTransitions();
         TestAllDayResourceSelection();
         TestDoorTransitionFrames();
         TestDayTitlesAndGameOver();

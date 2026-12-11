@@ -143,69 +143,95 @@ void TestFixedAndFollowModes()
 
 void TestFirstPersonAndFreeLook()
 {
-    ControllerFixture fixture;
-    auto& controller = fixture.controller;
-    controller.SetMode(game::CameraController::FirstPerson, {}, {0, 0, soft3d::fixedOne},
-                       0, nullptr, 0, false, 0);
-    for (int frame = 0; frame < 8; ++frame) {
-        controller.Update();
-        CHECK(controller.GetTargetDistance() > 0x10000);
-    }
-    const soft3d::Vec3 originalPosition = controller.GetPosition();
-    const soft3d::Vec3 originalTarget = controller.GetTarget();
-    fixture.input.KeyDown(soft3d::Key::Right);
-    controller.Update();
-    CheckVec(controller.GetTarget(), originalTarget, __LINE__);
-    CHECK(controller.GetPosition().x != originalPosition.x ||
-          controller.GetPosition().z != originalPosition.z);
-    soft3d::Vec3 expectedForward = soft3d::Subtract(
-        controller.GetTarget(), controller.GetPosition());
-    expectedForward.y = 0;
-    expectedForward = soft3d::Normalize(expectedForward);
-    CheckVec(fixture.spot.GetForward(), expectedForward, __LINE__);
-    CheckVec(fixture.spot.GetRight(), soft3d::Cross(expectedForward, {0, soft3d::fixedOne, 0}),
-             __LINE__);
-    CHECK(fixture.spot.GetForward().y == 0);
-    fixture.input.ClearKey();
+    ControllerFixture left;
+    left.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, false,
+                                   soft3d::fixedOne, soft3d::fixedOne);
+    const soft3d::Vec3 leftPosition = left.controller.GetPosition();
+    const soft3d::Vec3 leftTarget = left.controller.GetTarget();
+    left.input.KeyDown(soft3d::Key::Left);
+    left.controller.Update();
+    CHECK(left.controller.GetTarget().x < leftTarget.x);
+    CHECK(left.controller.GetTarget().y == leftTarget.y);
+    CheckVec(left.controller.GetPosition(), leftPosition, __LINE__);
 
-    controller.SetMode(game::CameraController::FreeLook, {}, {}, 0, nullptr, 0, false, 0);
-    const soft3d::Vec3 freeOriginal = controller.GetTarget();
-    fixture.input.KeyDown(soft3d::Key::Left);
-    controller.Update();
-    CHECK(controller.GetTarget().x != freeOriginal.x || controller.GetTarget().z != freeOriginal.z);
+    ControllerFixture right;
+    right.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, false,
+                                    soft3d::fixedOne, soft3d::fixedOne);
+    const soft3d::Vec3 rightTarget = right.controller.GetTarget();
+    right.input.KeyDown(soft3d::Key::Right);
+    right.controller.Update();
+    CHECK(right.controller.GetTarget().x > rightTarget.x);
+
+    ControllerFixture moved;
+    CHECK(moved.controller.MoveCamera({0x80000, 0x80000, 0x80000},
+                                     {0x80000, 0x80000, 0x90000}, 0x1000000));
 
     ControllerFixture locked;
-    locked.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, true, 0, 0);
-    const soft3d::Vec3 lockedDesired = locked.controller.GetDesiredPosition();
-    CHECK(locked.controller.MoveCamera({0x80000, 0x80000, 0x80000},
-                                      {0x80000, 0x80000, 0x90000}, 0x1000000));
-    locked.controller.SetMode(game::CameraController::FreeLook, {}, {}, 0, nullptr, 0, false, 0);
-    locked.spot.SetPosition(lockedDesired);
+    locked.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, true,
+                                     0x9999, 0xcccc);
+    locked.controller.Update();
+    const soft3d::Vec3 lockedForward = soft3d::Normalize(soft3d::Subtract(
+        locked.controller.GetTarget(), locked.controller.GetPosition()));
+    locked.input.KeyDown(soft3d::Key::Up);
+    locked.controller.Update();
+    CheckVec(soft3d::Normalize(soft3d::Subtract(
+        locked.controller.GetTarget(), locked.controller.GetPosition())), lockedForward, __LINE__);
+    locked.input.ClearKey();
     locked.input.KeyDown(soft3d::Key::Right);
     locked.controller.Update();
-    CheckVec(locked.controller.GetPosition(), lockedDesired, __LINE__);
+    CHECK(locked.controller.GetTarget().x > locked.controller.GetPosition().x);
 
-    ControllerFixture verticalLimit;
-    verticalLimit.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, false,
-                                            soft3d::fixedOne, 0);
-    verticalLimit.controller.SetMode(game::CameraController::FreeLook, {}, {},
-                                     0, nullptr, 0, false, 0);
-    const soft3d::Vec3 verticalOriginal = verticalLimit.controller.GetTarget();
-    verticalLimit.input.KeyDown(soft3d::Key::Left);
-    verticalLimit.controller.Update();
-    CHECK(verticalLimit.controller.GetTarget().x != verticalOriginal.x ||
-          verticalLimit.controller.GetTarget().z != verticalOriginal.z);
+    ControllerFixture noVertical;
+    noVertical.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, false,
+                                         soft3d::fixedOne, 0);
+    const soft3d::Vec3 verticalTarget = noVertical.controller.GetTarget();
+    noVertical.input.KeyDown(soft3d::Key::Up);
+    noVertical.controller.Update();
+    CheckVec(noVertical.controller.GetTarget(), verticalTarget, __LINE__);
+
+    ControllerFixture vertical;
+    vertical.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, false,
+                                       soft3d::fixedOne, soft3d::fixedOne);
+    const soft3d::Vec3 enabledVerticalTarget = vertical.controller.GetTarget();
+    vertical.input.KeyDown(soft3d::Key::Up);
+    vertical.controller.Update();
+    CHECK(vertical.controller.GetTarget().y > enabledVerticalTarget.y);
+
+    ControllerFixture noHorizontal;
+    noHorizontal.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, false,
+                                           0, soft3d::fixedOne);
+    const soft3d::Vec3 horizontalTarget = noHorizontal.controller.GetTarget();
+    noHorizontal.input.KeyDown(soft3d::Key::Left);
+    noHorizontal.controller.Update();
+    CheckVec(noHorizontal.controller.GetTarget(), horizontalTarget, __LINE__);
 
     ControllerFixture horizontalLimit;
-    horizontalLimit.controller.SetFirstPerson({soft3d::fixedOne, 0, -soft3d::fixedOne}, false, false,
+    horizontalLimit.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, false,
                                               0x1000, soft3d::fixedOne);
-    horizontalLimit.controller.SetMode(game::CameraController::FreeLook, {}, {},
-                                       0, nullptr, 0, false, 0);
-    const soft3d::Vec3 horizontalOriginal = horizontalLimit.controller.GetTarget();
-    horizontalLimit.input.KeyDown(soft3d::Key::Down);
-    horizontalLimit.controller.Update();
-    CHECK(horizontalLimit.controller.GetTarget().x != horizontalOriginal.x ||
-          horizontalLimit.controller.GetTarget().z != horizontalOriginal.z);
+    horizontalLimit.input.KeyDown(soft3d::Key::Left);
+    for (int frame = 0; frame < 64; ++frame) {
+        horizontalLimit.controller.Update();
+    }
+    soft3d::Vec3 limitedFlat = soft3d::Subtract(
+        horizontalLimit.controller.GetTarget(), horizontalLimit.controller.GetPosition());
+    limitedFlat.y = 0;
+    limitedFlat = soft3d::Normalize(limitedFlat);
+    CHECK(limitedFlat.x >= -0x1000);
+
+    ControllerFixture orbit;
+    orbit.controller.SetFirstPerson({0, 0, soft3d::fixedOne}, false, false,
+                                    0x9999, 0xcccc);
+    orbit.controller.SetMode(game::CameraController::FreeLook, {}, {}, 0, nullptr, 0, false, 0);
+    const soft3d::Vec3 orbitPosition = orbit.controller.GetPosition();
+    orbit.input.KeyDown(soft3d::Key::Right);
+    orbit.controller.Update();
+    CheckVec(orbit.controller.GetTarget(), {0x10000, 0x40000, 0x30000}, __LINE__);
+    CHECK(orbit.controller.GetPosition().x > orbitPosition.x);
+    const soft3d::Vec3 spotForward = orbit.spot.GetForward();
+    CHECK(spotForward.x != 0 || spotForward.z != 0);
+    CheckVec(orbit.spot.GetRight(), soft3d::Cross(spotForward, {0, soft3d::fixedOne, 0}),
+             __LINE__);
+    CHECK(spotForward.y == 0);
 }
 
 void TestPathsAndShake()

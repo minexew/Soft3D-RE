@@ -139,6 +139,7 @@ result VisUnit::LoadObjects(const char16_t* name, const char16_t* directory, int
         objectGroup = std::make_unique<ObjectGroup>();
     } else {
         objectGroup->objects.clear();
+        primaryObject = nullptr;
     }
     objectGroup->objects.reserve(static_cast<std::size_t>(count));
     for (int index = 0; index < count; ++index) {

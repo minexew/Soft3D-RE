@@ -1052,7 +1052,7 @@ void RunMap1004Encounter(bool completeHiddenRoute, bool idleHide = false)
             CHECK(!fixture.engine.GetControlMap().ActionDown(input, action, false));
         }
         fixture.RunFrames(6);
-        CHECK(camera->GetTargetDistance() > 0x10000);
+        CHECK(camera->GetTargetDistance() != 0);
         CHECK(camera->GetPosition().x != camera->GetTarget().x ||
               camera->GetPosition().y != camera->GetTarget().y ||
               camera->GetPosition().z != camera->GetTarget().z);
@@ -1076,12 +1076,12 @@ void RunMap1004Encounter(bool completeHiddenRoute, bool idleHide = false)
               object->GetAxisLengthZ() == soft3d::fixedOne);
         return;
     }
-    const soft3d::Vec3 originalView = camera->GetPosition();
+    const soft3d::Vec3 originalView = camera->GetTarget();
     const uint32_t originalFrame = FrameHash(fixture.engine);
     input.ClearKey();
     input.KeyDown(soft3d::Key::Up);
     fixture.RunFrames(256);
-    CHECK(camera->GetPosition().x != originalView.x || camera->GetPosition().z != originalView.z);
+    CHECK(camera->GetTarget().y != originalView.y || camera->GetTarget().z != originalView.z);
     CHECK(FrameHash(fixture.engine) != originalFrame);
     input.KeyUp(soft3d::Key::Up);
     fixture.RunFrames(1);

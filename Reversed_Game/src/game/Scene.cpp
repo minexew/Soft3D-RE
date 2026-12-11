@@ -573,11 +573,16 @@ void Scene::UpdateTransition()
             if (standardDoor) {
                 const DoorResourceRecord& resource = unitManager->GetData().GetDoorResource(
                     static_cast<std::size_t>(doorResourceIndex));
-                RequireStatus(doorModel->LoadObjects(resource.modelName.data(), nullptr, 1),
-                              "Scene transition door model");
+                const soft3d::result modelStatus = doorModel->LoadObjects(
+                    resource.modelName.data(), nullptr, 1);
+                if (resource.modelName[0] != u'\0') {
+                    RequireStatus(modelStatus, "Scene transition door model");
+                }
                 doorModel->SetVisible(false);
                 RequireStatus(doorModel->LoadMaterials(), "Scene transition door materials");
-                doorModel->GetObject(0)->SetLightingEnabled(false);
+                if (doorModel->GetObject(0) != nullptr) {
+                    doorModel->GetObject(0)->SetLightingEnabled(false);
+                }
                 RequireStatus(doorModel->LoadAnimation(
                     unitManager->GetData().GetAnimationName(238 + doorResourceIndex), nullptr),
                     "Scene transition door animation");

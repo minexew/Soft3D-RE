@@ -309,12 +309,13 @@ actions 12–15 from names 21–24 and calls the sword's type-2 QTE loader for n
   the model, and clears slide while setting restore-X/Y/Z. Action 5 or 7 click clears input and
   returns to stand or FPS. Exit restores position and visibility, unfreezes the camera, and disables
   the mask. `HideTrigger_EnterHide`, not this callback, clears the trigger's dialog-active latch;
-  see `symbian3rd_triggers.md`. Exit does not restore right/forward object axes written by the
-  first-person camera, and CameraSpot setters retain their stored axis lengths. The portable
-  first-person stabilization described in `symbian3rd_camera.md` prevents those axes from becoming
-  zero, so Ken has nonzero model bounds immediately after an idle wardrobe exit.
-- `CFPS`: enters locked first-person mode with limits `0x9999`/`0xcccc`, hides the player, and
-  changes local Y bounds to `[-0x10000, +0x10000]`. Movement speed is multiplied by `0x4ccc`. Exit
+  see `symbian3rd_triggers.md`. Native hiding uses mode 6's free-look callback, which does not write
+  right/forward object axes; CameraSpot setters retain their stored axis lengths. The corrected
+  portable callback dispatch therefore leaves Ken with nonzero model bounds immediately after an idle
+  wardrobe exit. Exit itself does not restore object axes.
+- `CFPS`: enters locked first-person mode with limits `0x9999`/`0xcccc`, hides the player, disables
+  vertical camera panning, and changes local Y bounds to `[-0x10000, +0x10000]`. Up consequently
+  moves forward without pitching the vent camera. Movement speed is multiplied by `0x4ccc`. Exit
   restores the model's original primary bounds and presentation visibility. Its native store at
   `0x00036890` also clears `fpsActive`; therefore `StateMachine_Reset` can clear an actively running
   FPS state before `Scene_FinishMapLoad` tests the field.

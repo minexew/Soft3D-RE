@@ -81,9 +81,9 @@ except for path target mode 2.
 | 3 | `CameraController_SetOrbitFollowMode` `0x0007c06c` | `CameraController_UpdateOrbitFollow` `0x0007dd9c` | Third-person follow using follow distance, vertical delta, horizontal radius, and collision recovery. |
 | 4 | `CameraController_SetOffsetFollowMode` `0x0007c34c` | `CameraController_UpdateOffsetFollow` `0x0007e040` | Fixed offset position with bound target. |
 | 5 | `CameraController_StartPath` `0x0007cc44` | `CameraController_UpdatePath` `0x0007ec08` | SPL playback or zero-speed closest-point projection. |
-| 6 | `CameraController_SetFirstPersonMode` `0x0007c5c0` | `CameraController_UpdateFirstPerson` `0x0007e2f0` | Bound first-person view, input rotation, spot-axis updates, and pitch clamp. |
+| 6 | `CameraController_SetFirstPersonMode` `0x0007c5c0` | `CameraController_UpdateFreeLook` `0x0007e6c8` | Bound first-person view, target rotation, optional position/pitch lock, and angular limits. |
 | 7 | `CameraController_SetSideFollowMode` `0x0007c904` | `CameraController_UpdateSideFollow` `0x0007e144` | Side-follow using the spot right vector and follow distance. |
-| 8 | `CameraController_SetFreeLookMode` `0x0007cb84` | `CameraController_UpdateFreeLook` `0x0007e6c8` | Free-look rotation with optional lock and angular limits. |
+| 8 | `CameraController_SetFreeLookMode` `0x0007cb84` | `CameraController_UpdateFirstPerson` `0x0007e2f0` | Position orbit around the target, input rotation, spot-axis updates, and pitch clamp. |
 
 `CameraController_Update` (`0x0007a1ac`) refreshes the bound position before invoking the active
 callback. Modes 2, 3, 4, and 7, plus fixed/path modes with a bound target, use bound position +
@@ -196,28 +196,31 @@ closest-point projection. `0x00078b08` is a path-specific signed approximate mul
 `FixedMultiply`: both inputs first shift right arithmetically by two, and its split-product/overflow
 behavior is intentional.
 
-The native first-person update at `0x0007e2f0` rotates `position-target` and writes the new position as
-`target+rotatedDelta`; target itself is unchanged by the callback. Its post-clip forward is
-`target-position` (`0x7e594`–`0x7e5b0`), flattened in Y and normalized before the CameraSpot axis
-writes. The main update stores `previousDesiredTarget`, not `desiredTarget`, in `previousDirection`.
-Free-look uses `Normalize(Cross(worldUp,target-position))` and its horizontal dot reads the saved
-right vector at `+0x1c8`. Offset follow performs no clipping call, and side follow stores its clipping
-candidate in `previousDesiredTarget`. Trigger save/restore has no saved-path pointer: restoration uses
-the current collection and restores the saved current target and direction.
+The callback assignments are reversed relative to their descriptive function names. Mode-6 setup at
+`0x0007c5c0` installs `CameraController_UpdateFreeLook` (`0x0007e6c8`); mode-8 setup at `0x0007cb84`
+installs `CameraController_UpdateFirstPerson` (`0x0007e2f0`). Portable dispatch preserves that native
+assignment.
 
-The native main update copies `desiredTarget` to `target` before the callback when snap is zero. With
-map 1004's +Z hide direction, isolated native execution therefore produces view Z values
-`9350733, 9350732, 9350731, 9350730, 9350729, 9350729`, ending at `position == target`. The native
-CameraSpot setters then write zero right/forward axes and `CHide_Exit` does not restore them. This is
-an established property of the examined ARM bodies, not a claim that the retail audiovisual route was
-captured or that this unusable state is desirable.
+Mode 6 rotates `target-position` and writes `target=position+normalizedLook`. Its lateral is
+`Normalize(Cross(worldUp,target-position))`, and its horizontal dot reads the saved right vector at
+`+0x1c8`. The shared lock copies the bound position and disables both pitch input and angular-limit
+checks; hiding leaves it clear so the configured horizontal and vertical limits apply. Left subtracts
+no angle here: action 3 uses `+0x51` yaw and action 4 uses `-0x51`. Together with the native axis
+matrix this gives Left a negative-X view change and Right a positive-X change from an initial +Z view.
 
-The portable implementation makes an explicit **operability correction** here. First-person setup
-initializes `previousPosition`/`previousTarget`, and rotation uses their previous-pose delta rather
-than the newly overwritten current target. This preserves a nonzero view vector as the bound player
-moves. The correction restores hidden-view rotation, continuous world updates and vent movement, and
-leaves Ken with nonzero model bounds immediately after wardrobe exit. Real map-1004 and map-5001
-regressions cover those outcomes. It is not classified as an ARM match.
+Mode 8 rotates `position-target` and writes `position=target+rotatedDelta`; target itself is unchanged
+by the callback. Its post-clip forward is `target-position` (`0x7e594`–`0x7e5b0`), flattened in Y and
+normalized before the CameraSpot axis writes. The main update stores `previousDesiredTarget`, not
+`desiredTarget`, in `previousDirection`. Offset follow performs no clipping call, and side follow
+stores its clipping candidate in `previousDesiredTarget`. Trigger save/restore has no saved-path
+pointer: restoration uses the current collection and restores the saved current target and direction.
+
+The native main update copies `desiredTarget` to `target` before the mode-8 callback when snap is zero.
+The portable implementation retains an explicit **operability correction** for this mode only:
+first-person setup initializes `previousPosition`/`previousTarget`, and the mode-8 rotation uses their
+previous-pose delta rather than the newly overwritten current target. Mode 6 uses the native free-look
+body directly and needs no such stabilization. Real map-1004 and map-5001 regressions cover ordinary
+hiding rotation and Up-only vent movement without pitch.
 
 ## Map camera and light triggers
 
@@ -281,6 +284,13 @@ numbers:
 | 28 | Disable player navigation through vtable slot `0x5c` and rebind the player spot with preserve=false. Generic and presentation visibility are not hidden by this step. |
 | 31 | If fog is disabled, fade out over 8; if fog is enabled, skip that fade so it cannot replace the fog shader. Enter stage 4 and play a positive standard-door close sound in either case. |
 | 36 | Clear transition and restore-saved words and reset timer. |
+
+Native model-name entries 9 and 10 are intentionally empty and select model-less standard
+transitions; nearby shipped SOJ filenames must not be shifted into those slots. Native ignores the
+resulting object-load status and continues camera, sound, and map sequencing. Portable retains checked
+errors for nonempty names, ignores only these valid empty-name failures, and guards the object-zero
+lighting dereference. This guard is a host-safety boundary, not evidence that a native null dereference
+would be safe.
 
 Camera speed before stage 2 is `distance / 8`; after door creation it is `distance / 20`. Door model
 update occurs in stages 2–3 and post-update only before timer 29. Door submission is restricted to
