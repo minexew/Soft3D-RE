@@ -28,8 +28,8 @@ using soft3d::Texture;
 RasterVertex Vertex(int32_t x, int32_t y, Fixed depth = 0x1000)
 {
     RasterVertex result;
-    result.x = x << 16;
-    result.y = y << 16;
+    result.x = soft3d::ShiftLeftFixed(x, 16);
+    result.y = soft3d::ShiftLeftFixed(y, 16);
     result.inverseDepth = depth;
     return result;
 }
@@ -55,7 +55,8 @@ void Append32(std::vector<uint8_t>& bytes, uint32_t value)
     std::memcpy(bytes.data() + offset, &value, 4);
 }
 
-std::unique_ptr<Texture> MakeTexture(bool colorKey = false, bool detail = false)
+std::unique_ptr<Texture> MakeTexture(bool colorKey = false, bool detail = false,
+                                     int uniformValue = -1)
 {
     auto texture = std::make_unique<Texture>();
     std::vector<uint8_t> bytes;
@@ -65,12 +66,21 @@ std::unique_ptr<Texture> MakeTexture(bool colorKey = false, bool detail = false)
                     (static_cast<uint32_t>(static_cast<uint16_t>(transparent)) << 16));
     Append32(bytes, 2);
     Append32(bytes, 2);
-    const std::array<uint8_t, 4> pixels = detail
+    std::array<uint8_t, 4> pixels = detail
         ? std::array<uint8_t, 4>{0, 31, 2, 16}
         : std::array<uint8_t, 4>{0, 1, 1, 0};
+    if (uniformValue >= 0) {
+        pixels.fill(static_cast<uint8_t>(uniformValue));
+    }
     if (!detail) {
         const std::size_t palette = bytes.size();
         bytes.resize(palette + 128, 0);
+        for (uint8_t index = 0; index < 2; ++index) {
+            for (uint8_t intensity = 0; intensity < 32; ++intensity) {
+                const uint16_t color = static_cast<uint16_t>(0x1000 + index * 0x40 + intensity);
+                std::memcpy(bytes.data() + palette + (index * 32 + intensity) * 2, &color, 2);
+            }
+        }
         bytes.insert(bytes.end(), pixels.begin(), pixels.end());
         auto setColor = [&](uint8_t index, uint8_t intensity, uint16_t color) {
             std::memcpy(bytes.data() + palette + (index * 32 + intensity) * 2, &color, 2);
@@ -86,6 +96,39 @@ std::unique_ptr<Texture> MakeTexture(bool colorKey = false, bool detail = false)
     }
     CHECK(texture->ParseStx(bytes.data()) == soft3d::S3D_OK);
     return texture;
+}
+
+uint32_t RenderSelector(int selector, uint32_t old = 0x00004444, uint8_t index = 1,
+                        uint8_t alpha = 16, int32_t intensity = 0x0f00)
+{
+    const int group = selector / 25;
+    const int within = selector % 25;
+    const bool textured = within >= 5;
+    const int operation = within % 5;
+    const bool useDetail = operation == 4;
+    const bool colorKey = within >= 15;
+    const bool shading = (within >= 10 && within < 15) || within >= 20;
+    auto texture = MakeTexture(colorKey, false, index);
+    auto detail = MakeTexture(false, true, alpha);
+    Renderer renderer(6, 6);
+    uint32_t* pixels = reinterpret_cast<uint32_t*>(renderer.GetCurrentTexture()->GetPixels());
+    std::fill(pixels, pixels + 36, old);
+    auto& raster = renderer.GetRaster();
+    raster.SetDepthTestEnabled(group == 1 || group == 3);
+    raster.SetDepthWriteEnabled(group == 2 || group == 3);
+    raster.SetTexture(textured ? texture.get() : nullptr);
+    raster.SetTextureEnabled(textured);
+    raster.SetDetailTexture(useDetail ? detail.get() : nullptr);
+    raster.SetShadingEnabled(shading);
+    raster.SetBlendMode(operation < 4 ? operation : 0);
+    raster.SetFlatColor(0xf800);
+    RasterVertex first = Vertex(1, 1);
+    RasterVertex second = Vertex(1, 4);
+    RasterVertex third = Vertex(4, 4);
+    first.intensity = second.intensity = third.intensity =
+        static_cast<int32_t>(static_cast<uint32_t>(intensity) << 16);
+    raster.RasterizeTriangle(first, second, third);
+    return Pixel(renderer, 1, 2);
 }
 
 void TestCoverageAndDepth()
@@ -140,6 +183,7 @@ void TestTextureKeyLightingAndDetail()
     renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
     renderer.Clear(0x4444);
     renderer.GetRaster().SetTexture(texture.get());
+    renderer.GetRaster().SetTextureEnabled(true);
     Triangle(renderer);
     CHECK(Pixel(renderer, 1, 2) == 0x0010001f);
 
@@ -159,6 +203,7 @@ void TestTextureKeyLightingAndDetail()
     keyRenderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
     keyRenderer.Clear(0x4444);
     keyRenderer.GetRaster().SetTexture(keyed.get());
+    keyRenderer.GetRaster().SetTextureEnabled(true);
     Triangle(keyRenderer, 0, 0x1000);
     CHECK(Pixel(keyRenderer, 1, 2) == 0x4444);
     first.u = second.u = third.u = 0x10000;
@@ -170,6 +215,7 @@ void TestTextureKeyLightingAndDetail()
     lightRenderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
     lightRenderer.Clear(0);
     lightRenderer.GetRaster().SetTexture(texture.get());
+    lightRenderer.GetRaster().SetTextureEnabled(true);
     lightRenderer.GetRaster().SetShadingEnabled(true);
     first.intensity = second.intensity = third.intensity = 0;
     first.u = second.u = third.u = 0;
@@ -187,6 +233,7 @@ void TestTextureKeyLightingAndDetail()
     detailRenderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
     detailRenderer.Clear(0x4444);
     detailRenderer.GetRaster().SetTexture(texture.get());
+    detailRenderer.GetRaster().SetTextureEnabled(true);
     detailRenderer.GetRaster().SetDetailTexture(detail.get());
     detailRenderer.GetRaster().SetDepthWriteEnabled(false);
     Triangle(detailRenderer);
@@ -207,6 +254,7 @@ void TestSpecializedDepthComparison()
         pixels[index] = 0x80004444U;
     }
     renderer.GetRaster().SetTexture(texture.get());
+    renderer.GetRaster().SetTextureEnabled(true);
     Triangle(renderer);
     CHECK(Pixel(renderer, 1, 2) == 0x0010001f);
 }
@@ -483,6 +531,7 @@ void TestSelectedPathMatrix()
                                 renderer.GetRaster().SetDepthWriteEnabled(depthWrite);
                                 renderer.GetRaster().SetTexture(textured
                                     ? (colorKey ? keyed.get() : texture.get()) : nullptr);
+                                renderer.GetRaster().SetTextureEnabled(textured);
                                 renderer.GetRaster().SetDetailTexture(useDetail ? detail.get() : nullptr);
                                 renderer.GetRaster().SetShadingEnabled(shading);
                                 renderer.GetRaster().SetBlendMode(blend);
@@ -503,6 +552,86 @@ void TestSelectedPathMatrix()
                 }
             }
         }
+    }
+}
+
+void TestNativeSelectorPixels()
+{
+    constexpr std::array<uint32_t, 100> expected = {
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0000f800U, 0x00006b23U, 0x00009a22U, 0x0000c101U, 0x00009a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+        0x0010f800U, 0x00106b23U, 0x00109a22U, 0x0010c101U, 0x00109a22U,
+    };
+    for (int selector = 0; selector < 100; ++selector) {
+        const uint32_t actual = RenderSelector(selector);
+        if (actual != expected[selector]) {
+            std::cerr << "selector " << selector << " mismatch\n";
+        }
+        CHECK(actual == expected[selector]);
+    }
+
+    CHECK(RenderSelector(65, 0x12345678, 0) == 0x12345678U);
+    CHECK(RenderSelector(59, 0x00005678, 1, 0) == 0x00105678U);
+    CHECK(RenderSelector(84, 0x00005678, 1, 0) == 0x00105678U);
+    CHECK(RenderSelector(99, 0x00005678, 1, 0) == 0x00105678U);
+    CHECK(RenderSelector(90, 0x80004444) == 0x80004444U);
+    CHECK(RenderSelector(95, 0x80004444) == 0x80004444U);
+    CHECK(RenderSelector(80, 0x80004444) == 0x0010f800U);
+    CHECK(RenderSelector(85, 0x80004444) == 0x0010f800U);
+    CHECK(RenderSelector(85, 0x00004444, 1, 16, 0) == 0x00101001U);
+    CHECK(RenderSelector(85, 0x00004444, 1, 16, -0x100) == 0x00101001U);
+    CHECK(RenderSelector(59, 0x00004444, 1, 1) == 0x00104444U);
+    CHECK(RenderSelector(59, 0x00004444, 1, 2) == 0x00104be3U);
+    CHECK(RenderSelector(59, 0x00004444, 1, 30) == 0x0010e840U);
+    CHECK(RenderSelector(59, 0x00004444, 1, 31) == 0x0010f800U);
+}
+
+void TestTextureEnableGate()
+{
+    auto texture = MakeTexture();
+    Renderer direct(6, 6);
+    direct.GetRaster().SetTexture(texture.get());
+    direct.Clear(0x4444);
+    Triangle(direct, 0x07e0);
+    CHECK(Pixel(direct, 1, 2) == 0x001007e0U);
+    direct.GetRaster().SetTextureEnabled(true);
+    direct.Clear(0x4444);
+    Triangle(direct, 0x07e0);
+    CHECK(Pixel(direct, 1, 2) == 0x0010001fU);
+
+    for (uint32_t format : {1U, 5U}) {
+        Renderer renderer(6, 6);
+        renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+        renderer.SetCullMode(0);
+        renderer.SetDepthTestEnabled(false);
+        renderer.SetTexture(texture.get());
+        renderer.SetFlatColor(0x07e0);
+        soft3d::SojSurface surface;
+        FillSurface(surface, format);
+        renderer.DrawIndexed(surface.vertices, surface.indices, 4, 0, 1);
+        const uint32_t* pixels = reinterpret_cast<const uint32_t*>(
+            renderer.GetCurrentTexture()->GetPixels());
+        const uint16_t expected = format == 1 ? 0x07e0 : 0x001f;
+        CHECK(std::any_of(pixels, pixels + 36, [expected](uint32_t pixel) {
+            return static_cast<uint16_t>(pixel) == expected;
+        }));
     }
 }
 
@@ -578,6 +707,8 @@ int main()
         TestClippingAndCulling();
         TestVerticalScreenClipping();
         TestSelectedPathMatrix();
+        TestNativeSelectorPixels();
+        TestTextureEnableGate();
         TestGlobalLightDirectionSign();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

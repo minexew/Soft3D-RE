@@ -287,16 +287,22 @@ void TestInk()
     CHECK(nullHistoryShader.IsCompleted());
     CHECK(inPlace[1] == 0x00101010 && inPlace[8] == 0x00101010);
 
+    const std::array<uint32_t, 3> brightChannels = {0x00212020, 0x00202120, 0x00202021};
+    const std::array<int, 4> ignoredChannel = {-1, 0, 2, 1};
+    const std::array<uint32_t, 4> inkColors = {0, 0x00201010, 0x00101020, 0x00102010};
     for (int mode = 1; mode <= 3; ++mode) {
-        soft3d::InkShader thresholdShader(4, 3);
-        std::vector<uint32_t> thresholdPrevious(12, 0x00202020);
-        thresholdPrevious[4] = mode == 2 ? 0x00202120 : 0x00212020;
-        std::vector<uint32_t> thresholdCurrent(12, 0x00112233);
-        thresholdShader.StartInk(engine.get(), 0, thresholdPrevious.data(), mode);
-        thresholdShader.Render(nullptr, thresholdCurrent.data());
-        CHECK(!thresholdShader.IsCompleted());
-        CHECK(thresholdCurrent[5] == 0x00112233);
-        CHECK(thresholdCurrent[8] != 0x00112233);
+        for (int channel = 0; channel < 3; ++channel) {
+            soft3d::InkShader thresholdShader(4, 3);
+            std::vector<uint32_t> thresholdPrevious(12, 0x00202020);
+            thresholdPrevious[4] = brightChannels[channel];
+            std::vector<uint32_t> thresholdCurrent(12, 0x00112233);
+            thresholdShader.StartInk(engine.get(), 0, thresholdPrevious.data(), mode);
+            thresholdShader.Render(nullptr, thresholdCurrent.data());
+            const bool spreads = ignoredChannel[mode] == channel;
+            CHECK(thresholdShader.IsCompleted() == spreads);
+            CHECK(thresholdCurrent[5] == (spreads ? inkColors[mode] : 0x00112233));
+            CHECK(thresholdCurrent[8] == inkColors[mode]);
+        }
     }
 
     shader.Reset();

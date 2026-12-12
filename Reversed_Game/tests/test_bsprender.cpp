@@ -192,6 +192,16 @@ std::unique_ptr<soft3d::Texture> MakeBloodTexture()
     return texture;
 }
 
+uint32_t HashLightmap(const std::vector<uint16_t>& pixels)
+{
+    uint32_t hash = 2166136261U;
+    for (uint16_t pixel : pixels) {
+        hash ^= pixel;
+        hash *= 16777619U;
+    }
+    return hash;
+}
+
 Chunks OneFaceChunks()
 {
     Chunks chunks;
@@ -396,6 +406,85 @@ void TestLightmapAndPVS()
     CHECK(pixels[5 * 8 + 3] == 0);
 }
 
+void TestLightmapInterpolationAndMissingData()
+{
+    const auto generate = [](const std::vector<uint8_t>& samples, bool missing) {
+        Chunks chunks = OneFaceChunks();
+        chunks[soft3d::SbpLightmapData] = samples;
+        if (missing) {
+            Write32(chunks[soft3d::SbpFaces], 16, 0xffffffffU);
+        }
+        TempArchive archive({
+            {".\\common\\test.sbp", MakeSbp(chunks)},
+            {".\\common\\tex.stx", MakeStx()},
+        });
+        soft3d::s3dResManager manager;
+        CHECK(soft3d::OpenGameResourceArchive(&manager, archive.path.u16string().c_str()) ==
+              soft3d::S3D_OK);
+        soft3d::Renderer renderer(8, 8);
+        soft3d::Bsp bsp(&renderer, &manager);
+        CHECK(soft3d::LoadSbpMapChunks(&bsp, u".\\common\\", u"test.sbp", nullptr) == soft3d::S3D_OK);
+        bsp.PrepareRender(RenderState(8, 8));
+        return bsp.GetFaces()[0].lightmapPixels;
+    };
+
+    const auto decreasing = generate({0, 255, 128, 255}, false);
+    CHECK(HashLightmap(decreasing) == 0x94271669U);
+    CHECK(decreasing[0] == 0x001f && decreasing[1] == 0x001d);
+    CHECK(decreasing[15] == 0x0002 && decreasing[255] == 0x0001);
+    const auto mixed = generate({255, 0, 128, 64}, false);
+    CHECK(HashLightmap(mixed) == 0x998c39c0U);
+    CHECK(mixed[0] == 0x0000 && mixed[15] == 0x001d);
+    CHECK(mixed[128] == 0x0008 && mixed[255] == 0x0017);
+
+    const auto noGlobalLightmap = generate({}, true);
+    CHECK(noGlobalLightmap.size() == 256);
+    CHECK(HashLightmap(noGlobalLightmap) == 0xe6a1d1c5U);
+    CHECK(std::all_of(noGlobalLightmap.begin(), noGlobalLightmap.end(),
+                      [](uint16_t color) { return color == 0; }));
+    const auto noFaceLightmap = generate({0, 0, 0, 0}, true);
+    CHECK(noFaceLightmap.size() == 256);
+    CHECK(HashLightmap(noFaceLightmap) == 0x7f1ccac5U);
+    CHECK(std::all_of(noFaceLightmap.begin(), noFaceLightmap.end(),
+                      [](uint16_t color) { return color == 0x001f; }));
+}
+
+void TestLightmapStyleStopsAtZero()
+{
+    Chunks chunks = OneFaceChunks();
+    chunks[soft3d::SbpFaces][20] = 0;
+    chunks[soft3d::SbpFaces][21] = 1;
+    chunks[soft3d::SbpFaces][22] = 0;
+    chunks[soft3d::SbpFaces][23] = 3;
+    chunks[soft3d::SbpLightmapData] = {
+        0x06, 0x06, 0x06, 0x06,
+        0xff, 0xff, 0xff, 0xff,
+        0xff, 0xff, 0xff, 0xff,
+    };
+    std::vector<uint8_t> styleBytes;
+    for (int index = 0; index < 256; ++index) {
+        styleBytes.insert(styleBytes.end(), {1, 0, 0xff});
+    }
+    TempArchive archive({
+        {".\\common\\default.s3dsty", styleBytes},
+        {".\\common\\test.sbp", MakeSbp(chunks)},
+        {".\\common\\tex.stx", MakeStx()},
+    });
+    soft3d::s3dResManager manager;
+    CHECK(soft3d::OpenGameResourceArchive(&manager, archive.path.u16string().c_str()) == soft3d::S3D_OK);
+    soft3d::Renderer renderer(8, 8);
+    soft3d::Bsp bsp(&renderer, &manager);
+    const soft3d::result styleStatus = soft3d::LoadS3dStyleResource(
+        &bsp, u".\\common\\default.s3dsty", manager.GetFilePak());
+    CHECK(styleStatus == soft3d::S3D_OK);
+    CHECK(soft3d::LoadSbpMapChunks(&bsp, u".\\common\\", u"test.sbp", nullptr) == soft3d::S3D_OK);
+    bsp.AdvanceLightStyles();
+    bsp.PrepareRender(RenderState(8, 8));
+    const auto& lightmap = bsp.GetFaces()[0].lightmapPixels;
+    CHECK(lightmap.size() == 256);
+    CHECK(std::all_of(lightmap.begin(), lightmap.end(), [](uint16_t color) { return color == 31; }));
+}
+
 void TestPVSLeafMarks()
 {
     Chunks chunks = OneFaceChunks();
@@ -556,6 +645,35 @@ void TestNativeSpanEdges()
     }
 }
 
+void TestSingleAccumulationDepth()
+{
+    Chunks chunks = OneFaceChunks();
+    chunks[soft3d::SbpPlanes] = Plane(29316.0f / 65536.0f, -13828.0f / 65536.0f,
+                                      33746.0f / 65536.0f, -1.0f);
+    chunks[soft3d::SbpFaces][10] = 0x00;
+    chunks[soft3d::SbpFaces][11] = 0x08;
+    TempArchive archive({
+        {".\\common\\test.sbp", MakeSbp(chunks)},
+        {".\\common\\tex.stx", MakeStx()},
+    });
+    soft3d::s3dResManager manager;
+    CHECK(soft3d::OpenGameResourceArchive(&manager, archive.path.u16string().c_str()) == soft3d::S3D_OK);
+    soft3d::Renderer renderer(8, 8);
+    renderer.Clear(0);
+    soft3d::Bsp bsp(&renderer, &manager);
+    CHECK(soft3d::LoadSbpMapChunks(&bsp, u".\\common\\", u"test.sbp", nullptr) == soft3d::S3D_OK);
+    soft3d::BspRenderState state = RenderState(8, 8);
+    state.worldToCamera.values[0] = 65090;
+    state.worldToCamera.values[1] = 13489;
+    state.worldToCamera.values[4] = 10199;
+    state.worldToCamera.values[5] = 55725;
+    bsp.PrepareRender(state);
+    CHECK(bsp.GetVisibleFaces() == std::vector<uint32_t>({0}));
+    bsp.Render();
+    const uint32_t* pixels = reinterpret_cast<const uint32_t*>(renderer.GetCurrentTexture()->GetPixels());
+    CHECK((pixels[2 * 8 + 5] >> 16) == 0x92f9);
+}
+
 void TestRealStyleResource()
 {
 #ifndef SOFT3D_SPK_ENGLISH_LAYOUT
@@ -685,11 +803,14 @@ int main()
     try {
         TestBloodSplat();
         TestLightmapAndPVS();
+        TestLightmapInterpolationAndMissingData();
+        TestLightmapStyleStopsAtZero();
         TestPVSLeafMarks();
         TestLightIntensitySampling();
         TestReciprocalDepthOcclusion();
         TestFaceVisibility();
         TestNativeSpanEdges();
+        TestSingleAccumulationDepth();
         TestRealStyleResource();
         TestRealMenuRender();
         std::cout << "BSP render tests passed\n";

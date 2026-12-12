@@ -34,16 +34,17 @@ Fixed PlaneDistance(const BspPlane& plane, const Vec3& point)
 Vec3 RotateDirection(const Matrix4& matrix, const Vec3& value)
 {
     return {
-        static_cast<Fixed>(static_cast<uint32_t>(FixedMultiply(matrix.values[0], value.x)) +
-                           static_cast<uint32_t>(FixedMultiply(matrix.values[4], value.y)) +
-                           static_cast<uint32_t>(FixedMultiply(matrix.values[8], value.z))),
-        static_cast<Fixed>(static_cast<uint32_t>(FixedMultiply(matrix.values[1], value.x)) +
-                           static_cast<uint32_t>(FixedMultiply(matrix.values[5], value.y)) +
-                           static_cast<uint32_t>(FixedMultiply(matrix.values[9], value.z))),
-        static_cast<Fixed>(static_cast<uint32_t>(FixedMultiply(matrix.values[2], value.x)) +
-                           static_cast<uint32_t>(FixedMultiply(matrix.values[6], value.y)) +
-                           static_cast<uint32_t>(FixedMultiply(matrix.values[10], value.z)))
+        Dot({matrix.values[0], matrix.values[4], matrix.values[8]}, value),
+        Dot({matrix.values[1], matrix.values[5], matrix.values[9]}, value),
+        Dot({matrix.values[2], matrix.values[6], matrix.values[10]}, value)
     };
+}
+
+Fixed AccumulateProducts2(Fixed firstLeft, Fixed firstRight, Fixed secondLeft, Fixed secondRight)
+{
+    const uint64_t product = static_cast<uint64_t>(static_cast<int64_t>(firstLeft) * firstRight) +
+                             static_cast<uint64_t>(static_cast<int64_t>(secondLeft) * secondRight);
+    return static_cast<Fixed>(static_cast<uint32_t>(product >> 16));
 }
 
 uint32_t ReciprocalTable(uint32_t index)
@@ -488,8 +489,10 @@ void Bsp::TraverseVisibleNode(int32_t index, uint32_t planeMask)
                 (&negative.x)[axis] = node.mins[axis];
             }
         }
-        positive = {positive.x << 16, positive.y << 16, positive.z << 16};
-        negative = {negative.x << 16, negative.y << 16, negative.z << 16};
+        positive = {ShiftLeftFixed(positive.x, 16), ShiftLeftFixed(positive.y, 16),
+                    ShiftLeftFixed(positive.z, 16)};
+        negative = {ShiftLeftFixed(negative.x, 16), ShiftLeftFixed(negative.y, 16),
+                    ShiftLeftFixed(negative.z, 16)};
         if (PlaneDistance(plane, positive) <= 0) {
             return;
         }
@@ -590,49 +593,58 @@ Bsp::LightmapMapping Bsp::BuildLightmapMapping(const BspFace& face) const
 result Bsp::BuildLightmap(BspFace& face)
 {
     face.lightmapPixels.clear();
-    if (face.lightmapOffset < 0 || face.texInfoIndex < 0) {
+    if (face.texInfoIndex < 0) {
         return S3D_OK;
     }
     const std::size_t sampleCount = static_cast<std::size_t>(face.lightmapSampleCount);
+    const bool hasLightmapSamples = face.lightmapOffset >= 0;
     std::size_t blockCount = 1;
-    for (std::size_t index = 1; index < face.styles.size(); ++index) {
-        if (face.styles[index] != 0) {
+    if (hasLightmapSamples) {
+        for (std::size_t index = 1; index < face.styles.size(); ++index) {
+            if (face.styles[index] == 0) {
+                break;
+            }
             ++blockCount;
         }
     }
     const std::size_t lightmapOffset = static_cast<std::size_t>(face.lightmapOffset);
-    if (sampleCount == 0 || lightmapOffset > lightmapData.size() ||
-        sampleCount * blockCount > lightmapData.size() - lightmapOffset) {
+    if (sampleCount == 0 || (hasLightmapSamples &&
+        (lightmapOffset > lightmapData.size() ||
+         sampleCount * blockCount > lightmapData.size() - lightmapOffset))) {
         return S3D_FORMAT;
     }
     std::vector<int32_t> intensity(sampleCount, 0);
-    const uint8_t* samples = lightmapData.data() + lightmapOffset;
-    for (std::size_t index = 0; index < sampleCount; ++index) {
-        intensity[index] = samples[index] * 0x100;
-    }
-    std::size_t offset = sampleCount;
-    for (std::size_t styleIndex = 1; styleIndex < face.styles.size(); ++styleIndex) {
-        const uint8_t serializedStyle = face.styles[styleIndex];
-        if (serializedStyle == 0) {
-            continue;
-        }
-        const int shift = static_cast<int8_t>(lightStyles[serializedStyle].light);
+    if (hasLightmapSamples) {
+        const uint8_t* samples = lightmapData.data() + lightmapOffset;
         for (std::size_t index = 0; index < sampleCount; ++index) {
-            const int32_t value = shift >= 0 ? samples[offset + index] << shift
-                                             : samples[offset + index] >> -shift;
-            intensity[index] = static_cast<int32_t>(static_cast<uint32_t>(intensity[index]) +
-                                                    static_cast<uint32_t>(value));
+            intensity[index] = samples[index] * 0x100;
         }
-        offset += sampleCount;
+        std::size_t offset = sampleCount;
+        for (std::size_t styleIndex = 1; styleIndex < face.styles.size(); ++styleIndex) {
+            const uint8_t serializedStyle = face.styles[styleIndex];
+            if (serializedStyle == 0) {
+                break;
+            }
+            const int shift = lightStyles[serializedStyle].light;
+            for (std::size_t index = 0; index < sampleCount; ++index) {
+                const int32_t value = shift >= 32
+                    ? 0 : static_cast<int32_t>(static_cast<uint32_t>(samples[offset + index]) << shift);
+                intensity[index] = static_cast<int32_t>(static_cast<uint32_t>(intensity[index]) +
+                                                        static_cast<uint32_t>(value));
+            }
+            offset += sampleCount;
+        }
     }
-    for (int32_t& value : intensity) {
-        if (value < 0xff00) {
-            value = (0xff00 - value) >> 3;
-            if (value < 0x20) {
+    if (hasLightmapSamples || !lightmapData.empty()) {
+        for (int32_t& value : intensity) {
+            if (value < 0xff00) {
+                value = (0xff00 - value) >> 3;
+                if (value < 0x20) {
+                    value = 0x20;
+                }
+            } else {
                 value = 0x20;
             }
-        } else {
-            value = 0x20;
         }
     }
     const BspTexInfo& info = texInfo[static_cast<std::size_t>(face.texInfoIndex)];
@@ -809,8 +821,7 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
                 const Fixed sampleX = static_cast<Fixed>(x << 16);
                 const Fixed dx = sampleX - renderState.screenCenterX;
                 const Fixed dy = sampleY - renderState.screenCenterY;
-                const Fixed depth = AddFixed(depthBase, AddFixed(FixedMultiply(dx, depthX),
-                                                                  FixedMultiply(dy, depthY)));
+                const Fixed depth = AddFixed(AccumulateProducts2(dx, depthX, dy, depthY), depthBase);
                 if (depth <= 0) {
                     continue;
                 }
@@ -824,10 +835,10 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
                     pixel = 0x00010000;
                     continue;
                 }
-                const Fixed rayU = AddFixed(AddFixed(FixedMultiply(dx, mapping.rayUX),
-                    FixedMultiply(dy, mapping.rayUY)), mapping.rayUZ);
-                const Fixed rayV = AddFixed(AddFixed(FixedMultiply(dx, mapping.rayVX),
-                    FixedMultiply(dy, mapping.rayVY)), mapping.rayVZ);
+                const Fixed rayU = AddFixed(AccumulateProducts2(dx, mapping.rayUX, dy, mapping.rayUY),
+                                            mapping.rayUZ);
+                const Fixed rayV = AddFixed(AccumulateProducts2(dx, mapping.rayVX, dy, mapping.rayVY),
+                                            mapping.rayVZ);
                 const uint32_t perspective = ReciprocalTable(
                     (static_cast<uint32_t>(depth) >> 7) & 0xffff) << 3;
                 Fixed u = AddFixed(FixedMultiply(static_cast<Fixed>(perspective), rayU), mapping.baseU);

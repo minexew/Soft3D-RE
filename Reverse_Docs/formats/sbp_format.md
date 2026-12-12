@@ -286,10 +286,10 @@ compare cluster IDs. Portable `Bsp::IsLeafVisible` exposes that predicate for Th
 allowing visible leaves from different clusters. `Bsp_TraverseVisibleNodes` (`0x000ff15c`) rejects
 nodes whose mark differs, tests both frustum-facing bounding-box corners, and clears a plane-mask
 bit when the entire node is inside that plane. The default renderer state tests the four side planes
-extracted from the view-projection matrix by `Renderer_BuildClipPlanes` (`0x000cf310`); an optional
-renderer byte enables the fifth plane. Nonnegative node-plane distance traverses child 0 first, then
-node-owned faces, then child 1. The former portable render traversal selected the opposite near
-child.
+extracted from the view-projection matrix by `Renderer_BuildClipPlanes` (`0x000cf310`). Native
+`Bsp_PrepareRender` selects five planes when `Renderer_IsFogEnabled` (`0x00031c34`) is nonzero;
+portable fog traversal still tests four, and the fifth plane's exact integration remains unresolved
+in P20-B09. Nonnegative node-plane distance traverses child 0 first, then node-owned faces, then child 1.
 
 Leaf visible-face lists only set face frame marks. After the near child, a node-owned face is
 constructed only when its mark equals the current frame, using the node splitting plane for backface
@@ -372,10 +372,16 @@ samples:
 
 ```text
 value = baseLightmapByte * 0x100
-for each nonzero additional style:
+for each additional style before the first zero style:
     value += additionalLightmapByte << currentStyleLight
 intensity = value < 0xff00 ? max((0xff00 - value) >> 3, 0x20) : 0x20
 ```
+
+The additional-style loop terminates at the first zero entry rather than skipping it and processing
+later nonzero entries. If the global lightmap allocation is absent, native generation leaves zeroed
+intensities and emits palette level zero. If global data exists but a face has no lightmap pointer, it
+skips base/additional reads but still remaps zero to `0x1fe0`, emitting the brightest palette level.
+Portable now generates both caches instead of dropping the textured face.
 
 `Bsp_GenerateLightmapTexture` (`0x00104364`) and its block routine (`0x001046e4`) emit only complete
 16×16 blocks. Power-of-two width padding remains zero; generating that padding would read beyond the
@@ -395,8 +401,12 @@ directed test constructs a floor sample of 128 and expects intensity `0x8000`.
 
 `Bsp_BuildLightmapMapping` (`0x00104b08`) rotates the texinfo axes, computes reciprocal-screen-scale
 terms, and derives lightmap UV bases from the camera position and face minima.
-`Bsp_RasterizeLightmappedSpans` (`0x00104e14`) clamps UV to face dimensions, masks V by the
-rounded-width shift, and writes RGB565 in the low 16 bits with reciprocal depth in the high 16 bits.
+`FixedMat4_TransformVector` (`0x000b3778`) rotates normals/axes with `SMULL` plus two `SMLAL`
+operations and one final shift per component. `Bsp_RasterizeLightmappedSpans` (`0x00104e14`) likewise
+uses one signed 64-bit accumulation for the two X/Y depth products and each lightmap ray before adding
+its base term. Portable BSP rotation, depth and ray expressions retain this single-shift order.
+`Bsp_RasterizeLightmappedSpans` clamps UV to face dimensions, masks V by the rounded-width shift, and
+writes RGB565 in the low 16 bits with reciprocal depth in the high 16 bits.
 
 ### Enemy blood splats
 
@@ -435,6 +445,14 @@ previous/next topology through `AddDynamicLight`, `ClearDynamicLights`, `GetDyna
 verifies zero initialization, all links and traversal values at 0/1/32/33 records, repeated
 clear/free/reuse, and the `0x20000` radius producing `0x200` through an actually loaded synthetic
 BSP.
+
+Native `Bsp_PrepareRender` also calls `Bsp_UpdateDynamicLights` (`0x000fe68c`). Its recursive
+`Bsp_TestDynamicLightVisibility` (`0x000fe714`) assigns a zero-based light bit to node-owned faces;
+`Bsp_LightmapFace` (`0x00103d34`) then adds or subtracts per-sample light contributions for masked
+faces during cache generation. This is separate from `GetLightIntensity`. Portable currently lacks
+these per-face masks and cache contributions, and no portable production `AddDynamicLight` caller
+was found. P20-B08 keeps this uncalled rendering integration unresolved with a one-face/one-light
+native-harness plan.
 
 ## Map-model transforms
 

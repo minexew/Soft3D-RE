@@ -330,6 +330,12 @@ scenes identified during human smoke tests. Do not claim exhaustive pixel parity
 **Exit:** all scoped rendering functions are classified; every implemented selector/effect has a
 directed test and all known visual discrepancies have owners.
 
+**Status:** P20-A through P20-C are complete at grouped-function granularity; see [P20](parity/P20.md).
+Its 26 rows classify seven corrections, nine matches, seven intentional safety differences and three
+unresolved items. All 100 scanline selectors and all six presentation effects have directed native-
+derived coverage. P20-B08 dynamic-light caches, P20-B09 fog's fifth plane and P20-C08 zero-count fade
+remain open with native-harness actions; the frame-181 lamp discrepancy remains separately owned.
+
 ### Audio, license policy, and portable platform services
 
 Audit audio decode/mixing/voices/fades/positional behavior and music/environment integration, then

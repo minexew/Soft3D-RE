@@ -152,7 +152,9 @@ if fadeOut == 0: alpha = 32 - alpha
 blend = alpha & 0xff
 ```
 
-Thus ordinary nonnegative fades use final factors 31 and 1, not 32 and 0.
+Thus ordinary nonnegative fades use final factors 31 and 1, not 32 and 0. A zero `frameCount` still
+reaches the imported `__aeabi_idivmod` thunk at `0x00139ffc`; its Symbian divide-by-zero result is
+unresolved in P20-C08. No native zero-divisor pixel is inferred from the host C++ division behavior.
 
 ### Packed color arithmetic
 
@@ -227,8 +229,9 @@ Borders and center pixels are not directly written.
 Completed is set at the start of each active render. For each interior previous pixel, **any channel
 above its threshold clears completed and suppresses that pixel's neighbor writes**. Only pixels
 whose channels are all at or below their thresholds spread ink. Default thresholds are 32. Modes 1,
-2, and 3 set blue, red, and green respectively to 255, effectively ignoring that channel; the other
-thresholds remain 32.
+2, and 3 set red, blue, and green respectively to 255, effectively ignoring that channel; the other
+thresholds remain 32. At `0x000e3b68`, mode 1 writes the red-threshold byte used at `0x000e3ca8`;
+at `0x000e3b98`, mode 2 writes the blue-threshold byte used at `0x000e3cdc`.
 
 The ink colors are packed from 8-bit `(r,g,b)` values:
 

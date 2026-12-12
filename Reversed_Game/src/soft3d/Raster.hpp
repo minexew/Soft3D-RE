@@ -31,6 +31,7 @@ public:
     void SetOrientation(int orientation);
     void SetFogEnabled(bool enabled);
     void SetTexture(const Texture* texture);
+    void SetTextureEnabled(bool enabled);
     void SetDetailTexture(const Texture* texture);
     void SetBlendMode(uint32_t mode);
     void SetDepthTestEnabled(bool enabled);
@@ -101,6 +102,7 @@ private:
     bool depthTest = true;
     bool depthWrite = true;
     bool shading = false;
+    bool textureEnabled = false;
     bool fogEnabled = false;
     BasicShader basicShader;
     FogShader fogShader;

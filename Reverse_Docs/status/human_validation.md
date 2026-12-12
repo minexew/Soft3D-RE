@@ -29,7 +29,7 @@ a walkthrough item.
 
 | Field | Value |
 |---|---|
-| Source revision | `3c8ba105325b20515c726a846be1c82e45221d02` (`3c8ba1053`) plus the P19 working-tree corrections |
+| Source revision | `b20f8137fecdd6583c4888e16a91fe557adb96ec` (`b20f8137f`) plus the P20 working-tree corrections |
 | Build directory | `Reversed_Game/build` |
 | Build type / compiler | `Debug`; `/usr/bin/c++` |
 | CMake options | `SOFT3D_BUILD_APP=ON`, `BUILD_TESTING=ON`, `SOFT3D_LOG_BACKEND=NULL`, `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER=OFF`, `SOFT3D_SPK_ENGLISH_LAYOUT=OFF`, `SOFT3D_TRIG_USE_MATH=OFF` |
@@ -44,13 +44,19 @@ options, and test result.
 
 ### Latest recorded automated matrix
 
-The latest recorded full-matrix checkpoint used source baseline `3c8ba1053` plus the corrections
-recorded in `parity/P19.md`. Default, STDIO, host-math, WAR, and ASan/UBSan each passed **46/46**;
-SDL-independent core passed **38/38**. SDL-independent English layout passed **24/24** applicable
-tests, with the same 14 Chinese-archive-dependent suites explicitly excluded; no English-resource
-parity is claimed. Python passed **6/6 SOJ** and **8/8 S3DTEX**. No original-emulator or human
-closure is claimed by this matrix. Later sessions must replace this checkpoint only with a new
-complete result and source revision, not accumulate another status copy.
+The latest recorded full-matrix checkpoint used source baseline `b20f8137f` plus the corrections
+recorded in `parity/P20.md`. Default, STDIO, host-math, and WAR each passed **46/46**; SDL-independent
+core passed **38/38**. SDL-independent English layout passed **24/24** applicable tests, with the same
+14 Chinese-archive-dependent suites explicitly excluded; no English-resource parity is claimed.
+Python passed **6/6 SOJ** and **8/8 S3DTEX**.
+
+ASan/UBSan completed **43/46**. All P20-scoped sanitizer suites passed, including raster, BSP render,
+presentation shaders and real enemy frames. Three out-of-scope host-UB failures remain: `soft3d_spl`
+reports the negative-angle left shift at `Camera.cpp:71`; `soft3d_filepak` and `game_license` report
+misaligned `PakEntry` access at `s3dFilePak.cpp:128`. Their ordinary default/variant suites pass, but
+no green full-sanitizer claim is made. No original-emulator or human closure is claimed by this matrix.
+Later sessions must replace this checkpoint only with a new complete result and source revision, not
+accumulate another status copy.
 
 ### Validation limits
 

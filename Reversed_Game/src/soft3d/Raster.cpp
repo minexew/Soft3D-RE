@@ -180,6 +180,11 @@ void Raster::SetTexture(const Texture* newTexture)
     texture = newTexture;
 }
 
+void Raster::SetTextureEnabled(bool enabled)
+{
+    textureEnabled = enabled;
+}
+
 void Raster::SetDetailTexture(const Texture* newTexture)
 {
     detailTexture = newTexture;
@@ -313,10 +318,11 @@ void Raster::DrawSpan(int32_t y, const Edge& left, const Edge& right,
     int32_t intensity = WrapAdd(left.intensity, WrapMultiply(deltas.intensityX, skipped));
     for (int32_t offset = 0; offset < count; ++offset, ++output) {
         const uint32_t depthWord = ((static_cast<uint32_t>(depth) & 0xffffffU) >> 8) << 16;
+        const bool textured = texture != nullptr && textureEnabled;
         const unsigned selector = (depthWrite ? 50U : 0U) + (depthTest ? 25U : 0U) +
-            (texture != nullptr ? 5U : 0U) +
-            (texture != nullptr && texture->HasTransparentColor() ? 10U : 0U) +
-            (texture != nullptr && shading ? 5U : 0U) + (detailTexture != nullptr ? 4U : 0U);
+            (textured ? 5U : 0U) +
+            (textured && texture->HasTransparentColor() ? 10U : 0U) +
+            (textured && shading ? 5U : 0U) + (detailTexture != nullptr ? 4U : 0U);
         const bool signedDepthCompare = selector == 80 || selector == 85;
         const bool visible = !depthTest || (signedDepthCompare
             ? static_cast<int32_t>(*output) <= static_cast<int32_t>(depthWord)
@@ -324,7 +330,7 @@ void Raster::DrawSpan(int32_t y, const Edge& left, const Edge& right,
         if (visible) {
             uint16_t color = flatColor;
             bool transparent = false;
-            if (texture != nullptr) {
+            if (textured) {
                 const uint32_t maxU = (texture->GetWidth() - 1) << 16;
                 const uint32_t maxV = (texture->GetHeight() - 1) << 16;
                 const int32_t widthShift = texture->GetWidthLog2();
@@ -343,9 +349,11 @@ void Raster::DrawSpan(int32_t y, const Edge& left, const Edge& right,
                 transparent = texture->HasTransparentColor() &&
                               index == texture->GetTransparentColor();
                 if (!transparent) {
-                    const uint32_t paletteIndex = (static_cast<uint32_t>(index) << 5) |
-                        (shading && intensity > 0 ? static_cast<uint32_t>(intensity >> 8)
-                                                 : (shading ? 0U : 15U));
+                    const uint32_t paletteIndex = selector == 85 && shading && intensity <= 0
+                        ? static_cast<uint32_t>(index)
+                        : (static_cast<uint32_t>(index) << 5) |
+                          (shading && intensity > 0 ? static_cast<uint32_t>(intensity >> 8)
+                                                   : (shading ? 0U : 15U));
                     std::memcpy(&color, texture->GetPalette() + paletteIndex * 2, 2);
                     if (detailTexture != nullptr) {
                         const uint8_t alpha = detailTexture->GetPixels()[sourceOffset];
@@ -358,6 +366,8 @@ void Raster::DrawSpan(int32_t y, const Edge& left, const Edge& right,
                         color = Blend75Destination(static_cast<uint16_t>(*output), color);
                     }
                 }
+            } else if (detailTexture != nullptr) {
+                color = Blend50(static_cast<uint16_t>(*output), color);
             } else if (blendMode == 1) {
                 color = Blend25Destination(static_cast<uint16_t>(*output), color);
             } else if (blendMode == 2) {

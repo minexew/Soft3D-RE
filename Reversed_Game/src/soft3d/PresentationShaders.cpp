@@ -242,10 +242,10 @@ void InkShader::Render(const void*, uint32_t* destination)
     uint16_t ink = PackRgb565(16, 16, 16);
     if (mode == 1) {
         ink = PackRgb565(0, 16, 16);
-        blueThreshold = 255;
+        redThreshold = 255;
     } else if (mode == 2) {
         ink = PackRgb565(16, 16, 0);
-        redThreshold = 255;
+        blueThreshold = 255;
     } else if (mode == 3) {
         ink = PackRgb565(16, 0, 16);
         greenThreshold = 255;

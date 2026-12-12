@@ -331,8 +331,9 @@ state-machine implementation is required.
 
 ## Current SPL regression baselines
 
-The first menu frame has full 76,800-pixel depth coverage. Raw/presented hashes are
-`0x7b69898b`/`0xb30ab245` for frame 1, `0x87f97eef`/`0xc5fefa35` for frame 2, and
+The first menu frame has full 76,800-pixel depth coverage. With the native single-accumulation
+rotation in `FixedMat4_TransformVector` (`0x000b3778`; P20-B05), raw/presented hashes are
+`0xbd694c4b`/`0xca056875` for frame 1, `0xe73e0d4e`/`0xda6cc0cd` for frame 2, and
 `0x31944c79`/`0xe424a795` for frame 120. Frames 52 and 86 select 61 and 51 faces and submit three
 models; frame 484 selects 44 faces and submits two.
 ## Verification

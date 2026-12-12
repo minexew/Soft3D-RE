@@ -24,8 +24,9 @@ and `ObjectRes.*`. Exact directed tests are in `Reversed_Game/tests/test_raster.
 - Primitive types are 4 = list, 5 = strip, and 6 = fan. Strips swap the second and third vertex on
   odd triangles; fans retain the first vertex.
 - `Renderer_PrepareDrawState` (`0x000b5144`) computes model-view state and lighting flags. Lighting
-  requires a normal, no vertex color, and the object lighting flag. Texturing requires UVs and a
-  nonnull texture.
+  requires a normal, no vertex color, and the object lighting flag. Texturing has a native enable
+  flag independent of the texture pointer: it is set only with UVs and a nonnull texture. The Raster
+  constructor initializes this flag to zero, and `Raster_SetTexture` (`0x000ca194`) does not change it.
 - Matrix-indexed vertices select a 0x40-byte palette matrix. The normal `Renderer_TransformVertex`
   path uses the raw serialized index directly. The indexed-textured two-stream reader applies
   `>> 16` to both primary and secondary inputs; an out-of-range stream index marks clip flag `0x40`.
@@ -158,9 +159,13 @@ else:              intensity = 0
 ```
 
 This inverted value is interpolated as a palette selector. The raster edge setup converts intensity
-with `>> 16`, and the textured loop applies another `>> 8` only when the interpolated intensity is
-positive; zero and negative values select palette level 0. This double scaling and signed guard are
-original behavior. Unshaded textured paths instead use palette level 15.
+with `>> 16`. Generic lit loops then use an arithmetic `>> 8` without a signed guard; zero selects
+palette level 0, while a negative value can address before the palette and remains a portable safety
+boundary. Optimized selector 85 (`0x000c4a18`) is different: at `0x000c4b28`–`0x000c4b30`, both the
+shift and OR are conditional on intensity > 0. For zero or negative intensity it leaves the serialized
+texel byte unchanged and uses that byte as the halfword palette index. For positive intensity it uses
+`(index << 5) | (intensity >> 8)`, including a positive value whose shifted level is zero. Unshaded
+textured paths use palette level 15.
 
 Mode-3 coordinates use the model-transformed normal:
 
@@ -232,9 +237,11 @@ else if blendMode is 1..3: selector += blendMode
 ```
 
 Thus each five-entry texture group consists of copy, blend 1, blend 2, blend 3, and detail-alpha.
-Flat groups have no meaningful detail operation and their unused table slots contain aliases. The
-portable implementation evaluates the same state combinations without reproducing the original
-function-pointer dispatch overhead.
+Flat selector 4 in each depth group aliases the corresponding flat blend-2 body: selectors 4, 29, 54,
+and 79 dispatch to `0x000b5d98`, `0x000ba10c`, `0x000beb58`, and `0x000c36f4`. A nonnull detail
+pointer therefore makes untextured geometry blend 50/50 even though no detail sample occurs. The
+portable implementation evaluates the same state combinations without reproducing function-pointer
+dispatch overhead.
 
 Depth behavior is independent:
 

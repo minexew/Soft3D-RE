@@ -46,9 +46,9 @@ Session resumption and the latest completed scope are indexed in `../portable_pa
 | [P19-A](P19.md) | `Object.*`, `ObjectRes.*`, `Animation.*`; streams/bones/materials/transforms/bounds/SAI | `soft3d_engine`, `soft3d_effects`, exact animation boundaries | [16](P19.md#audit-rows) |
 | [P19-B](P19.md) | `Texture.*`, `TextureTarget.*`, `TextureRes.*`; loading, resize, tiling, ownership | `soft3d_sdk_resource`, `soft3d_effects` | [5](P19.md#audit-rows) |
 | [P19-C](P19.md) | `Renderer.*`, `Renderable.*`, `Effects.*`; queues/state, projection, Lensflare/BillboardGroup/FakeShadow/GunFire | `soft3d_effects`, `soft3d_raster`, real map 2009 | [16](P19.md#audit-rows) |
-| [P20-A](P20.md) | `Raster.*`, `BasicShader.*`; clipping, selectors, winding, lighting/depth/blending, presentation | `soft3d_raster`, `soft3d_shaders` | [1](P20.md#audit-rows) |
-| [P20-B](P20.md) | `BspRender.cpp`, `BspEffects.cpp`, `Bsp.*` rendering portions; PVS/lightmaps/styles/blood/dynamic lights | `soft3d_bsp_render`, exact blood/lightmap pixels | [1](P20.md#audit-rows) |
-| [P20-C](P20.md) | `PresentationShaders.*`; all six effects, orientation, history, terminal states | `soft3d_shaders`, scene ending/game-over frames | [1](P20.md#audit-rows) |
+| [P20-A](P20.md) | `Raster.*`, `BasicShader.*`; clipping, selectors, winding, lighting/depth/blending, presentation | `soft3d_raster`, `soft3d_shaders` | [8](P20.md#audit-rows) |
+| [P20-B](P20.md) | `BspRender.cpp`, `BspEffects.cpp`, `Bsp.*` rendering portions; PVS/lightmaps/styles/blood/dynamic lights | `soft3d_bsp_render`, exact blood/lightmap pixels | [10](P20.md#audit-rows) |
+| [P20-C](P20.md) | `PresentationShaders.*`; all six effects, orientation, history, terminal states | `soft3d_shaders`, scene ending/game-over frames | [8](P20.md#audit-rows) |
 | [P21-A](P21.md) | `AudioDevice.*`, `AudioManager.*`, `SoundInstance.*`, `AudioData.*`; dummy `DummyAudioBackend.*`; SDL `SdlAudioBackend.*` | `soft3d_audio`, `game_scene`, `seven_days_audio_smoke` | [0](P21.md#audit-rows) |
 | [P21-B](P21.md) | `License.*`, `PlatformServices.hpp`, Linux `LinuxServices.hpp`, dummy `DummyServices.hpp`, SDL `SdlVibrationBackend.*` | `game_license`, `game_scene`, app smoke | [0](P21.md#audit-rows) |
 
@@ -75,7 +75,7 @@ Counts below describe exact row labels only. Compound and historical labels rema
 | [P17](P17.md) | 12 | 13 | 1 | 4 | 0 | 0 | 30 |
 | [P18](P18.md) | 19 | 1 | 0 | 10 | 0 | 3 | 33 |
 | [P19](P19.md) | 10 | 15 | 0 | 12 | 0 | 0 | 37 |
-| [P20](P20.md) | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
+| [P20](P20.md) | 9 | 7 | 0 | 7 | 3 | 0 | 26 |
 | [P21](P21.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [PA](replay.md) | 1 | 0 | 0 | 0 | 0 | 1 | 2 |
 
@@ -106,6 +106,9 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P16-A19](P16.md#p16-a19)
 - [P16-B39](P16.md#p16-b39)
 - [P16-B44](P16.md#p16-b44)
+- [P20-B08](P20.md#p20-b08)
+- [P20-B09](P20.md#p20-b09)
+- [P20-C08](P20.md#p20-c08)
 - [Raster frame-181 lamp mismatch](../../engine/symbian3rd_raster.md#current-raster-regression-boundaries)
 - [P16 unlisted Main/GameUI dispatcher branches](P16.md#open-coverage-notes)
 
@@ -114,9 +117,6 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P21-C](P21.md)
 - [P16-A](P16.md)
 - [P16-B](P16.md)
-- [P20-A](P20.md)
-- [P20-B](P20.md)
-- [P20-C](P20.md)
 - [P21-A](P21.md)
 - [P21-B](P21.md)
 

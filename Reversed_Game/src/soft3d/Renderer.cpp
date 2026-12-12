@@ -378,6 +378,7 @@ BasicShader* Renderer::GetActiveShader() const
 void Renderer::PrepareDrawState(uint32_t vertexFormat)
 {
     modelViewMatrix = Multiply(modelMatrix, viewProjectionMatrix);
+    raster.SetTextureEnabled((vertexFormat & 4) != 0 && texture != nullptr);
     if ((vertexFormat & 2) != 0 && (vertexFormat & 8) == 0 && lightingEnabled) {
         if (ambientLightOnly) {
             lightDirection = {0, 0, -fixedOne};
@@ -484,8 +485,8 @@ void Renderer::RasterizePolygon(const std::vector<Vertex>& polygon)
         }
         auto copy = [](const Vertex& source) {
             RasterVertex result;
-            result.x = source.x << 16;
-            result.y = source.y << 16;
+            result.x = ShiftLeftFixed(source.x, 16);
+            result.y = ShiftLeftFixed(source.y, 16);
             result.inverseDepth = source.inverseDepth;
             result.u = source.u;
             result.v = source.v;
