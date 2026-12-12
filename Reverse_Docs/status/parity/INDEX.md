@@ -43,9 +43,9 @@ Session resumption and the latest completed scope are indexed in `../portable_pa
 | [P16-B](P16.md) | `MenuDialogs.*`, generic `GameUIDlg.*`, `GameConfig.*`, `GameContent.hpp`; menus/extras/config separation | `soft3d_menu`, `game_ui`, `game_save`, `game_license` | [66](P16.md#audit-rows) |
 | [P17](P17.md) | `GameUiController.*`, `GameData.*`, `ResourceNames.cpp`; `MyGameUnitMgr.*` content ownership; HUD/items/maps/stats/unlocks | `game_ui`, `game_data`, real pickup/item frames | [30](P17.md#audit-rows) |
 | [P18](P18.md) | `SaveGame.cpp` plus every portable Save/Load/ArchiveState method in Units, scripts, Scene, player, triggers, map units and enemies | `game_save`, `game_integration`, `soft3d_stream`, all second-save fixtures | [33](P18.md#audit-rows) |
-| [P19-A](P19.md) | `Object.*`, `ObjectRes.*`, `Animation.*`; streams/bones/materials/transforms/bounds/SAI | `soft3d_engine`, `soft3d_effects`, exact animation boundaries | [2](P19.md#audit-rows) |
-| [P19-B](P19.md) | `Texture.*`, `TextureTarget.*`, `TextureRes.*`; loading, resize, tiling, ownership | `soft3d_sdk_resource`, `soft3d_effects` | [2](P19.md#audit-rows) |
-| [P19-C](P19.md) | `Renderer.*`, `Renderable.*`, `Effects.*`; queues/state, projection, Lensflare/BillboardGroup/FakeShadow/GunFire | `soft3d_effects`, `soft3d_raster`, real map 2009 | [2](P19.md#audit-rows) |
+| [P19-A](P19.md) | `Object.*`, `ObjectRes.*`, `Animation.*`; streams/bones/materials/transforms/bounds/SAI | `soft3d_engine`, `soft3d_effects`, exact animation boundaries | [16](P19.md#audit-rows) |
+| [P19-B](P19.md) | `Texture.*`, `TextureTarget.*`, `TextureRes.*`; loading, resize, tiling, ownership | `soft3d_sdk_resource`, `soft3d_effects` | [5](P19.md#audit-rows) |
+| [P19-C](P19.md) | `Renderer.*`, `Renderable.*`, `Effects.*`; queues/state, projection, Lensflare/BillboardGroup/FakeShadow/GunFire | `soft3d_effects`, `soft3d_raster`, real map 2009 | [16](P19.md#audit-rows) |
 | [P20-A](P20.md) | `Raster.*`, `BasicShader.*`; clipping, selectors, winding, lighting/depth/blending, presentation | `soft3d_raster`, `soft3d_shaders` | [1](P20.md#audit-rows) |
 | [P20-B](P20.md) | `BspRender.cpp`, `BspEffects.cpp`, `Bsp.*` rendering portions; PVS/lightmaps/styles/blood/dynamic lights | `soft3d_bsp_render`, exact blood/lightmap pixels | [1](P20.md#audit-rows) |
 | [P20-C](P20.md) | `PresentationShaders.*`; all six effects, orientation, history, terminal states | `soft3d_shaders`, scene ending/game-over frames | [1](P20.md#audit-rows) |
@@ -74,7 +74,7 @@ Counts below describe exact row labels only. Compound and historical labels rema
 | [P16](P16.md) | 3 | 48 | 1 | 3 | 0 | 11 | 66 |
 | [P17](P17.md) | 12 | 13 | 1 | 4 | 0 | 0 | 30 |
 | [P18](P18.md) | 19 | 1 | 0 | 10 | 0 | 3 | 33 |
-| [P19](P19.md) | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
+| [P19](P19.md) | 10 | 15 | 0 | 12 | 0 | 0 | 37 |
 | [P20](P20.md) | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | [P21](P21.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [PA](replay.md) | 1 | 0 | 0 | 0 | 0 | 1 | 2 |
@@ -114,9 +114,6 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P21-C](P21.md)
 - [P16-A](P16.md)
 - [P16-B](P16.md)
-- [P19-A](P19.md)
-- [P19-B](P19.md)
-- [P19-C](P19.md)
 - [P20-A](P20.md)
 - [P20-B](P20.md)
 - [P20-C](P20.md)

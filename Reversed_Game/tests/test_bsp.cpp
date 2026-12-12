@@ -422,7 +422,7 @@ void TestRealMenu()
         CHECK(model.object != nullptr && model.object->GetModel() != nullptr);
         CHECK(model.animation != nullptr);
         if (model.vertexLights.dataByteSize != 0) {
-            CHECK(model.object->GetRenderMode() == soft3d::ObjectRenderMode::SecondaryStreams);
+            CHECK(model.object->GetRenderCallbackMode() == soft3d::ObjectRenderMode::SecondaryStreams);
         }
     }
     CHECK(bsp.GetModels()[0].transform[0].x == static_cast<soft3d::Fixed>(0xffc4c50b));

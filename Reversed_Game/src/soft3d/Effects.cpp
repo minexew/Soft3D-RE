@@ -106,7 +106,7 @@ void Lensflare::Render()
     const int32_t screenY = projected.y >> 16;
     if (screenX < 0 || screenX >= renderer->GetWidth() ||
         screenY < 0 || screenY >= renderer->GetHeight() ||
-        renderer->GetDepth(screenX, screenY) > projected.z + 100) {
+        renderer->GetDepth(screenX, screenY) > AddFixed(projected.z, 100)) {
         return;
     }
     const Fixed centerX = (renderer->GetWidth() >> 1) << 16;
@@ -149,6 +149,7 @@ bool BillboardGroup::AddBillboard(const Billboard& billboard)
 void BillboardGroup::ClearBillboards()
 {
     billboards.clear();
+    capacity = 0;
 }
 
 void BillboardGroup::SetTexture(const Texture* newTexture)

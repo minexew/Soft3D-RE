@@ -52,7 +52,7 @@ public:
     void SetAnimation(const Animation* animation);
     bool AdvanceAnimation();
     void SetAnimationTime(int32_t time);
-    void SetAnimationPlayback(int32_t direction, bool loop);
+    void SetAnimationPlayback(int32_t direction, int32_t loop);
     void SetAnimationSpeed(int32_t speed);
     void SetAnimationPaused(bool paused);
     void SetBoneTransform(int32_t track, const Matrix4& transform);
@@ -91,8 +91,11 @@ public:
     const ObjectRes* GetModel() const;
     const Animation* GetAnimation() const;
     int32_t GetAnimationTime() const;
+    int32_t GetStoredAnimationTime() const;
     int32_t GetAnimationDirection() const;
     int32_t GetAnimationSpeed() const;
+    int32_t GetAnimationLoopState() const;
+    int32_t GetAnimationPauseState() const;
     bool IsAnimationLooping() const;
     bool IsAnimationPaused() const;
     const Vec3& GetPosition() const;
@@ -117,6 +120,7 @@ public:
     const Texture* GetMaterialTexture(uint32_t material) const;
     std::array<Fixed, 4> GetMaterialTextureState(uint32_t material) const;
     ObjectRenderMode GetRenderMode() const;
+    ObjectRenderMode GetRenderCallbackMode() const;
 
 private:
     struct MaterialState {
@@ -164,11 +168,12 @@ private:
     std::vector<MaterialState> materialStates;
     const SojVertices* secondaryVertices = nullptr;
     ObjectRenderMode renderMode = ObjectRenderMode::Normal;
+    ObjectRenderMode renderCallbackMode = ObjectRenderMode::Normal;
     int32_t animationTime = 0;
     int32_t animationDirection = 1;
     int32_t animationSpeed = 300;
-    bool loopAnimation = true;
-    bool animationPaused = false;
+    int32_t loopAnimation = 1;
+    int32_t animationPaused = 0;
     bool lightingEnabled = true;
     bool ambientLightOnly = false;
     bool externalTransformEnabled = false;

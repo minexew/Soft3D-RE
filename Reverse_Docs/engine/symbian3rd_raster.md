@@ -27,7 +27,8 @@ and `ObjectRes.*`. Exact directed tests are in `Reversed_Game/tests/test_raster.
   requires a normal, no vertex color, and the object lighting flag. Texturing requires UVs and a
   nonnull texture.
 - Matrix-indexed vertices select a 0x40-byte palette matrix. The normal `Renderer_TransformVertex`
-  path uses the raw serialized index directly. Only the indexed-textured stream reader applies `>> 16`.
+  path uses the raw serialized index directly. The indexed-textured two-stream reader applies
+  `>> 16` to both primary and secondary inputs; an out-of-range stream index marks clip flag `0x40`.
 
 The renderer keeps view at `0x94`, projection at `0xd4`, combined view-projection at `0x114`, and
 model-view-projection at `0x154`. `Renderer_UpdateViewProjection` (`0x00050e4c`) copies the camera view and recomputes the combined matrix.
@@ -37,7 +38,16 @@ and camera Z uses the **entire row 3** `(m3,m7,m11,m15)`, which is homogeneous d
 projection. Non-palette vertices use row 2 `(m2,m6,m10,m14)`.
 
 ARM matrix multiplication and vector transformation accumulate each dot product in signed 64-bit
-form and shift once by 16. Portable `Multiply` and `Transform` use the same accumulation.
+form and shift once by 16 where those helpers are called. Portable `Multiply` and `Transform` use
+the same accumulation. `Renderer_ProjectPoint` and `Object_GetCameraDepth` are separate native
+multiply/add sequences and retain per-product truncation.
+
+`Renderer_ctor` (`0x000b0454`) establishes native initial state before Camera installation: identity
+model/view, `PerspectiveTanMatrix(0x400, descriptorAspect, 0x10000, 0x8c0000)` projection, cull mode
+2, lighting and ambient-only disabled, material directional scale `0x8000`, zero object/animated/
+minimum intensities, and reset light parameters with global direction `(0,0,1)` and scale 1. Portable
+construction now derives the same projection from width/height and applies those defaults. Synthetic
+tests that intentionally use identity projection or another cull/lighting mode set it explicitly.
 
 The transformed clip record is 0x34 bytes:
 
@@ -58,10 +68,11 @@ centers.
 
 ## Projection and clipping
 
-`Renderer_ClipAndRasterizeTriangle` (`0x000b2d54`) rejects triangles with a shared clip flag and
-rejects any vertex beyond the far plane. The normal near plane is Z=1.0 and the usual far limit is
-`0x8c0000` (140.0); the older non-stream transform contains a `0xa00000` comparison, but the stream
-path uses `0x8c0000`.
+`Renderer_ClipAndRasterizeTriangle` (`0x000b2d54`) rejects triangles with a shared clip flag, any
+invalid-stream-palette flag `0x40`, and any vertex beyond the far plane. The normal near plane is
+Z=1.0. Ordinary sequential/indexed transformation (`0x000b20d4`) uses far limit `0xa00000` (160.0);
+the indexed two-stream transform (`0x000b23e0`) uses `0x8c0000` (140.0). These limits are path-owned
+and must not be unified.
 
 Camera-space side tests are `x < -z`, `x > z`, `y < -z`, and `y > z`. Vertices are projected by
 `Viewport_ProjectVertex` (`0x000d77a8`), called through `Renderer_ProjectVertex` (`0x000b5988`). It
@@ -268,12 +279,15 @@ Texture `+0x54` is therefore the palette allocation, not an unidentified seconda
 ## Sprite and target-span APIs
 
 `Renderer_RenderSprite` (`0x000b446c`) is a distinct uncalled sprite submission routine, not the
-ordinary indexed-triangle entrypoint. A null source rectangle selects the full current texture. The
-routine transforms one position with separate fixed multiplies/adds, rejects `z <= 0x10000` and `z
->= 0x8c0000`, computes `0x1000000 / z`, and projects X/Y with the viewport's adjusted centers.
-Destination edges are the projected center plus/minus half the source width and height, converted
-with arithmetic `>> 16` and no rounding. It stores `(reciprocal >> 8) << 16` as packed depth and
-`color >> 8` as palette intensity before calling `Texture_PrepareScaledDraw` (`0x000cec48`).
+ordinary indexed-triangle entrypoint. A null source rectangle selects the full current texture. It
+uses **view-projection only**, without the current model matrix. Depth is homogeneous W from row 3,
+just as in `Renderer_ProjectPoint`; X/Y come from rows 0/1 with separate fixed multiplies/adds. It
+rejects `W <= 0x10000` and `W >= 0x8c0000`, computes `0x1000000 / W`, and projects X/Y with the
+viewport's adjusted centers. Consequently identity view-projection has W=1 and rejects every input,
+regardless of its Z coordinate. Destination edges are the projected center plus/minus half the
+source width and height, converted with arithmetic `>> 16` and no rounding. It stores
+`(reciprocal >> 8) << 16` as packed depth and `color >> 8` as palette intensity before calling
+`Texture_PrepareScaledDraw` (`0x000cec48`).
 
 Scaled preparation computes 16.16 source/destination ratios, clips left/right/top/bottom, and
 adjusts the corresponding source edges with fixed-point truncation. Portable
@@ -281,8 +295,8 @@ adjusts the corresponding source edges with fixed-point truncation. Portable
 nearest-neighbor sampling, extended-palette intensity, color keys, existing blend/detail/depth
 state, and four-byte RGB565/depth targets. Null textures, empty rectangles, and source-bound
 violations are guarded as portable safety differences. Exact tests cover full/custom source
-rectangles, palette intensity 0 and 15, `0x55550000`-based depth at Z=3, left clipping, and both
-depth rejection boundaries.
+rectangles, palette intensity 0 and 15, `0x55550000`-based depth at Z=3 under a W=Z projection,
+model independence, left clipping, both rejection boundaries, and identity-W rejection.
 
 `Texture_FillColor16` (`0x000ce6b8`) writes only the RGB565 low halfword of each four-byte target
 pixel, preserving depth/high data. `Texture_FillColor32` (`0x000ce804`) writes the complete word.

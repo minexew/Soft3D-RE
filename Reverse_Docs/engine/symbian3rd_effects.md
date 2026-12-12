@@ -59,16 +59,16 @@ element. Clearing only resets enabled flags; it does not release resources.
 
 `Renderer_ProjectPoint` (`0x000b3bb4`) uses the view-projection matrix at renderer `+0x114`
 **without multiplying by the current model matrix**. X/Y come from rows 0/1, while depth is
-homogeneous W from row 3 (`m3*x + m7*y + m11*z + m15`), not row-2 Z. It rejects W below 1.0,
+homogeneous W from row 3 (`m3*x + m7*y + m11*z + m15`), not row-2 Z. Each dot product uses three
+separate fixed multiplies and additions, including per-product truncation. It rejects W below 1.0,
 computes reciprocal depth with numerator `0x1000000` (256.0), applies viewport X/Y scales, and
 shifts reciprocal depth right by eight. Viewport centers include the original `-0x8000` half-pixel
-adjustment. including the last
-rendered object's model matrix made lens-flare visibility depend on queue history.
+adjustment.
 
 `Lensflare_Render` requires integer screen X/Y inside the target and:
 
 ```c
-storedDepth <= projectedDepth + 100;
+storedDepth <= low32(projectedDepth + 100);
 ```
 
 `Raster_GetDepth` (`0x000eeb08`) returns the high 16-bit half of the packed framebuffer word. When
@@ -100,8 +100,11 @@ Fixed halfHeight
 Vec3 position
 ```
 
-`BillboardGroup_Clear` (`0x00112c7c`) deletes each owned record and the pointer array. Portable code
-stores equivalent records in a vector and enforces the original fixed capacity.
+`BillboardGroup_Clear` (`0x00112c7c`) deletes each owned record **and the pointer array itself**,
+then sets count zero. Its only native callers are destructors; using the group for subsequent adds
+would access the released array. Portable code stores equivalent records in a vector, enforces the
+original fixed capacity, and treats `ClearBillboards` as terminal storage teardown: later adds fail
+safely instead of dereferencing native null storage. Use a new group for a new batch.
 
 ### Visibility and geometry
 

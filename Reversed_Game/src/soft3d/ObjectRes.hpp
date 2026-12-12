@@ -29,7 +29,7 @@ struct SojObject {
 struct SojVertices {
     uint32_t format;
     uint32_t strideBytes;
-    uint32_t vertexCount;
+    uint32_t vertexCount = 0;
     uint32_t dataByteSize;
     std::vector<uint8_t> data;
 };

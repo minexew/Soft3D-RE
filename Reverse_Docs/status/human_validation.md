@@ -29,7 +29,7 @@ a walkthrough item.
 
 | Field | Value |
 |---|---|
-| Source revision | `4bdf2c2f6442cbdfe35366c06e7eff9f36e783a1` (`4bdf2c2f6`) plus the P18 working-tree corrections |
+| Source revision | `3c8ba105325b20515c726a846be1c82e45221d02` (`3c8ba1053`) plus the P19 working-tree corrections |
 | Build directory | `Reversed_Game/build` |
 | Build type / compiler | `Debug`; `/usr/bin/c++` |
 | CMake options | `SOFT3D_BUILD_APP=ON`, `BUILD_TESTING=ON`, `SOFT3D_LOG_BACKEND=NULL`, `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER=OFF`, `SOFT3D_SPK_ENGLISH_LAYOUT=OFF`, `SOFT3D_TRIG_USE_MATH=OFF` |
@@ -44,13 +44,13 @@ options, and test result.
 
 ### Latest recorded automated matrix
 
-The latest recorded full-matrix checkpoint used source baseline `4bdf2c2f6` plus the corrections
-recorded in `parity/P18.md`. Default, STDIO, host-math, WAR, and ASan/UBSan each passed **46/46**;
-SDL-independent core passed **38/38**. English passed **24/24** applicable tests, with the same 14
-Chinese-archive-dependent suites explicitly excluded; no English-resource parity is claimed.
-Python passed **6/6 SOJ** and **8/8 S3DTEX**. No original-emulator or human closure is claimed by
-this matrix. Later sessions must replace this checkpoint only with a new complete result and source
-revision, not accumulate another status copy.
+The latest recorded full-matrix checkpoint used source baseline `3c8ba1053` plus the corrections
+recorded in `parity/P19.md`. Default, STDIO, host-math, WAR, and ASan/UBSan each passed **46/46**;
+SDL-independent core passed **38/38**. SDL-independent English layout passed **24/24** applicable
+tests, with the same 14 Chinese-archive-dependent suites explicitly excluded; no English-resource
+parity is claimed. Python passed **6/6 SOJ** and **8/8 S3DTEX**. No original-emulator or human
+closure is claimed by this matrix. Later sessions must replace this checkpoint only with a new
+complete result and source revision, not accumulate another status copy.
 
 ### Validation limits
 

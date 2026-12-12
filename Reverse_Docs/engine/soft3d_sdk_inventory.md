@@ -153,7 +153,7 @@ Detailed layouts and algorithms are in `resource_parsing_api.md`, `symbian3rd_ra
 | Native address(es) | Portable owner | Disposition | Doc/test link |
 |---|---|---|---|
 | `0x000d85d4`, `0x000e1a00`, `0x000e1aa0`, `0x000e1b40` | `Texture::LoadStxFile`, `TextureTarget` constructor/load/accessors | **matches**, with **intentional portable safety differences** | [Coverage] · [sdk-resource] |
-| `0x000b446c`, `0x000cec48` | `Renderer::RenderSprite`, `Raster::DrawScaled` | **matches** for projection/setup/scaled consumption, with guarded invalid inputs | [Coverage] · [sdk-resource] |
+| `0x000b446c`, `0x000cec48` | `Renderer::RenderSprite`, `Raster::DrawScaled` | **corrected in P19** for view-projection-only homogeneous-W projection and model independence, with guarded invalid inputs | [Coverage] · [sdk-resource] |
 | `0x000ce6b8`, `0x000ce804` | `Raster::FillColor16`, `FillColor32` | **matches** for valid spans; **intentional portable safety difference** for clipping and nonpositive counts | [Coverage] · [sdk-resource] |
 | `0x000fe03c`, `0x000fe248`, `0x000fe2cc` | `BspDynamicLight`, `AddDynamicLight`, `ClearDynamicLights`, list accessors, and dynamic contribution in `GetLightIntensity` | **matches / corrected** | [Coverage] · [sdk-resource] |
 | `0x000ce8a4`, `0x00102e50`, `0x00102fdc` | Internal clipped setup and scanline-specific BSP routines | **intentionally omitted** | [Coverage] · [sdk-resource] |

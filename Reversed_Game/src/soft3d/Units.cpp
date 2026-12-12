@@ -398,10 +398,10 @@ void VisUnit::SaveState(OutputStream& stream) const
             stream.WriteByte(object->IsLightingEnabled() ? 1 : 0);
             stream.WriteByte(object->IsAmbientLightOnly() ? 1 : 0);
             stream.WriteByte(object->IsExternalTransformEnabled() ? 1 : 0);
-            stream.WriteInt32(object->IsAnimationPaused() ? 1 : 0);
-            stream.WriteInt32(object->GetAnimationTime());
+            stream.WriteInt32(object->GetAnimationPauseState());
+            stream.WriteInt32(object->GetStoredAnimationTime());
             stream.WriteInt32(object->GetAnimationDirection());
-            stream.WriteInt32(object->IsAnimationLooping() ? 1 : 0);
+            stream.WriteInt32(object->GetAnimationLoopState());
             stream.WriteInt32(object->GetAnimationSpeed());
             const auto intensity = object->GetMaterialIntensityState(0);
             for (Fixed value : intensity) {

@@ -219,6 +219,9 @@ Renderer::Renderer(int rendererWidth, int rendererHeight)
     , raster(rendererWidth, rendererHeight)
 {
     viewport.SetBounds(0, 0, static_cast<uint32_t>(width), static_cast<uint32_t>(height));
+    const Fixed aspectRatio = FixedDivide(ShiftLeftFixed(width, 16), ShiftLeftFixed(height, 16));
+    projectionMatrix = PerspectiveTanMatrix(0x400, aspectRatio, fixedOne, 0x8c0000);
+    viewProjectionMatrix = Multiply(viewMatrix, projectionMatrix);
     frameTexture.Resize(static_cast<uint32_t>(width), static_cast<uint32_t>(height), 2);
     raster.SetCurrentTexture(&frameTexture);
 }
@@ -394,7 +397,7 @@ Renderer::Vertex Renderer::TransformVertex(const SojVertices& vertices, uint32_t
                                            const std::vector<Matrix4>& matrixPalette,
                                            const SojVertices* secondaryVertices)
 {
-    SourceVertex source = ReadVertex(vertices, index);
+    SourceVertex source = ReadVertex(vertices, index, secondaryVertices != nullptr);
     uint32_t format = vertices.format;
     if (secondaryVertices != nullptr) {
         source = ReadSecondaryVertex(*secondaryVertices, index, source);
@@ -404,6 +407,11 @@ Renderer::Vertex Renderer::TransformVertex(const SojVertices& vertices, uint32_t
         format &= ~2U;
     }
     Vertex result;
+    if (secondaryVertices != nullptr && (format & 0x10) != 0 &&
+        !matrixPalette.empty() && source.matrixIndex >= matrixPalette.size()) {
+        result.clipFlags = 0x40;
+        return result;
+    }
     const bool usePalette = (format & 0x10) != 0 && source.matrixIndex < matrixPalette.size();
     const Matrix4& transform = usePalette ? matrixPalette[source.matrixIndex] : modelViewMatrix;
     result.camera = Transform(transform, source.position);
@@ -416,7 +424,8 @@ Renderer::Vertex Renderer::TransformVertex(const SojVertices& vertices, uint32_t
     if (result.camera.y < NegateFixed(result.camera.z)) result.clipFlags |= 8;
     else if (result.camera.y > result.camera.z) result.clipFlags |= 4;
     if (result.camera.z < fixedOne) result.clipFlags |= 0x10;
-    if (result.camera.z > 0x8c0000) result.clipFlags |= 0x20;
+    const Fixed farClip = secondaryVertices != nullptr ? 0x8c0000 : 0xa00000;
+    if (result.camera.z > farClip) result.clipFlags |= 0x20;
 
     if ((format & 4) != 0) {
         if (textureCoordinateMode == 3 && texture != nullptr) {
@@ -491,7 +500,7 @@ void Renderer::ClipAndRasterizeTriangle(const Vertex& first, const Vertex& secon
                                         const Vertex& third)
 {
     const uint16_t flags = first.clipFlags | second.clipFlags | third.clipFlags;
-    if ((first.clipFlags & second.clipFlags & third.clipFlags) != 0 || (flags & 0x20) != 0) {
+    if ((first.clipFlags & second.clipFlags & third.clipFlags) != 0 || (flags & 0x60) != 0) {
         return;
     }
     std::vector<Vertex> polygon = {first, second, third};
@@ -731,20 +740,24 @@ void Renderer::RenderSprite(const Vec3& position, const ScreenRect* sourceRect, 
         ? *sourceRect
         : ScreenRect{0, 0, static_cast<int32_t>(texture->GetWidth()),
                      static_cast<int32_t>(texture->GetHeight())};
-    const Matrix4 transform = Multiply(modelMatrix, viewProjectionMatrix);
+    const Matrix4& transform = viewProjectionMatrix;
     const auto transformRow = [&transform, &position](std::size_t row) {
         return AddFixed(AddFixed(AddFixed(
             FixedMultiply(transform.values[row], position.x),
             FixedMultiply(transform.values[row + 4], position.y)),
             FixedMultiply(transform.values[row + 8], position.z)), transform.values[row + 12]);
     };
-    const Vec3 camera = {transformRow(0), transformRow(1), transformRow(2)};
-    if (camera.z <= fixedOne || camera.z >= 0x8c0000) {
+    const Fixed depth = AddFixed(AddFixed(AddFixed(
+        FixedMultiply(transform.values[3], position.x),
+        FixedMultiply(transform.values[7], position.y)),
+        FixedMultiply(transform.values[11], position.z)), transform.values[15]);
+    if (depth <= fixedOne || depth >= 0x8c0000) {
         return;
     }
 
     Vec3 projected;
-    const Fixed reciprocal = FixedDivide(0x1000000, camera.z);
+    const Fixed reciprocal = FixedDivide(0x1000000, depth);
+    const Vec3 camera = {transformRow(0), transformRow(1), 0};
     projected.x = AddFixed(viewport.centerXFixed,
         FixedMultiply(FixedMultiply(camera.x, reciprocal) >> 8, viewport.halfWidthFixed));
     projected.y = SubtractFixed(viewport.centerYFixed,
@@ -781,7 +794,14 @@ void Renderer::Present()
 
 bool Renderer::ProjectPoint(const Vec3& point, Vec3& projected) const
 {
-    Vec3 camera = Transform(viewProjectionMatrix, point);
+    const auto transformRow = [this, &point](std::size_t row) {
+        return AddFixed(AddFixed(AddFixed(
+            FixedMultiply(viewProjectionMatrix.values[row], point.x),
+            FixedMultiply(viewProjectionMatrix.values[row + 4], point.y)),
+            FixedMultiply(viewProjectionMatrix.values[row + 8], point.z)),
+            viewProjectionMatrix.values[row + 12]);
+    };
+    Vec3 camera = {transformRow(0), transformRow(1), 0};
     camera.z = AddFixed(AddFixed(AddFixed(
         FixedMultiply(viewProjectionMatrix.values[3], point.x),
         FixedMultiply(viewProjectionMatrix.values[7], point.y)),

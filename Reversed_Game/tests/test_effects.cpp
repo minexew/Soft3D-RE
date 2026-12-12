@@ -147,6 +147,52 @@ void TestStxPaletteAlignment()
     CHECK(texture.HasTransparentColor() && texture.GetTransparentColor() == 2);
 }
 
+void TestStxPixelDepths()
+{
+    for (const uint32_t type : {0x00U, 0x10U, 0x20U, 0x30U}) {
+        const uint32_t bytesPerPixel = (type & 0x30U) >> 4;
+        const uint32_t expectedBytes = bytesPerPixel == 0 ? 4 : bytesPerPixel;
+        std::vector<uint8_t> bytes;
+        Append32(bytes, 0xffff0000U | (type << 8));
+        Append32(bytes, 2);
+        Append32(bytes, 1);
+        for (uint32_t index = 0; index < 2 * expectedBytes; ++index) {
+            bytes.push_back(static_cast<uint8_t>(index + 1));
+        }
+        soft3d::Texture texture;
+        CHECK(texture.ParseStx(bytes.data()) == soft3d::S3D_OK);
+        CHECK(texture.GetType() == type && texture.GetPixelSize() == 2 * expectedBytes);
+        CHECK(texture.GetFixedWidth() == 0x20000 && texture.GetFixedHeight() == 0x10000);
+        CHECK(texture.GetWidthLog2() == 1 && texture.GetPalette() == nullptr);
+        CHECK(!texture.HasTransparentColor());
+        for (uint32_t index = 0; index < 2 * expectedBytes; ++index) {
+            CHECK(texture.GetPixels()[index] == index + 1);
+        }
+    }
+
+    std::vector<uint8_t> palette64;
+    Append32(palette64, 1U | (0x60U << 8) | (0xffffU << 16));
+    Append32(palette64, 1);
+    Append32(palette64, 1);
+    for (uint32_t index = 0; index < 64; ++index) palette64.push_back(static_cast<uint8_t>(index));
+    palette64.insert(palette64.end(), {0xaa, 0xbb});
+    soft3d::Texture twoByteIndexed;
+    CHECK(twoByteIndexed.ParseStx(palette64.data()) == soft3d::S3D_OK);
+    CHECK(twoByteIndexed.GetPaletteSize() == 1 && twoByteIndexed.GetPixelSize() == 2);
+    CHECK(twoByteIndexed.GetPixels()[0] == 0xaa && twoByteIndexed.GetPixels()[1] == 0xbb);
+
+    std::vector<uint8_t> implicitPalette;
+    Append32(implicitPalette, 0x80U << 8);
+    Append32(implicitPalette, 1);
+    Append32(implicitPalette, 1);
+    implicitPalette.resize(12 + 512, 0x5a);
+    implicitPalette.insert(implicitPalette.end(), {1, 2, 3, 4});
+    soft3d::Texture fourByteIndexed;
+    CHECK(fourByteIndexed.ParseStx(implicitPalette.data()) == soft3d::S3D_OK);
+    CHECK(fourByteIndexed.GetPaletteSize() == 256 && fourByteIndexed.GetPixelSize() == 4);
+    CHECK(fourByteIndexed.GetPixels()[0] == 1 && fourByteIndexed.GetPixels()[3] == 4);
+}
+
 void TestLensflare()
 {
     soft3d::Renderer renderer(16, 16);
@@ -192,15 +238,19 @@ void TestBillboardGroup()
 
     group.ClearBillboards();
     CHECK(group.GetBillboardCount() == 0);
-    CHECK(group.AddBillboard({soft3d::fixedOne, soft3d::fixedOne, {0, 0, -0x40000}}));
+    CHECK(!group.AddBillboard({soft3d::fixedOne, soft3d::fixedOne, {0, 0, -0x40000}}));
+    soft3d::BillboardGroup behind(&renderer, &camera, 1);
+    behind.SetTexture(texture.get());
+    CHECK(behind.AddBillboard({soft3d::fixedOne, soft3d::fixedOne, {0, 0, -0x40000}}));
     renderer.Clear(0x1111);
-    group.Render();
+    behind.Render();
     CHECK(Pixel(renderer, 8, 8) == 0x1111);
 }
 
 void TestFakeShadow()
 {
     soft3d::Renderer renderer(16, 16);
+    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
     soft3d::FakeShadow shadow(&renderer);
     shadow.Initialize(soft3d::fixedOne);
     CHECK(shadow.GetVertices().vertexCount == 12);
@@ -287,6 +337,7 @@ void TestObjectApi()
 
     soft3d::Matrix4 view = soft3d::Matrix4::Identity();
     view.values[14] = 0x40000;
+    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
     renderer.SetViewMatrix(view);
     object.SetAnimationTime(0);
     object.RenderNormal();
@@ -331,6 +382,7 @@ void TestObjectApi()
 void TestMatrixPaletteIndex()
 {
     soft3d::Renderer renderer(16, 16);
+    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
     renderer.Clear(0);
     renderer.SetCullMode(0);
     renderer.SetDepthTestEnabled(false);
@@ -371,6 +423,128 @@ void TestMatrixPaletteIndex()
     renderer.DrawIndexedSurface(surface, nullptr, nullptr, nullptr, {offscreen, perspective});
     CHECK(std::any_of(pixels, pixels + 16 * 16,
                       [](uint32_t pixel) { return (pixel & 0xffff) == 0xf800; }));
+}
+
+void TestProjectionAccumulationOrder()
+{
+    soft3d::Matrix4 projection{};
+    projection.values[0] = 0x12345;
+    projection.values[4] = 0x23456;
+    projection.values[8] = 0x34567;
+    projection.values[15] = soft3d::fixedOne;
+    soft3d::Renderer renderer(8, 8);
+    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    renderer.SetViewMatrix(projection);
+    soft3d::Vec3 projected;
+    CHECK(renderer.ProjectPoint({0x1111, 0x2222, 0x3333}, projected));
+    CHECK(projected.x == 0x79888 && projected.y == 0x38000 && projected.z == 0x10000);
+
+    std::vector<uint8_t> bytes;
+    for (uint32_t value : {0U, 0U, 0U, 0U, 0x1111U, 0x2222U, 0x3333U,
+                           0x1111U, 0x2222U, 0x3333U}) {
+        Append32(bytes, value);
+    }
+    soft3d::ObjectRes model;
+    CHECK(model.ParseSoj(bytes.data()) == soft3d::S3D_OK);
+    soft3d::Object object(&renderer);
+    object.SetModel(&model);
+    soft3d::Matrix4 view{};
+    view.values[2] = 0x12345;
+    view.values[6] = 0x23456;
+    view.values[10] = 0x34567;
+    view.values[14] = 0x789a;
+    renderer.SetViewMatrix(view);
+    CHECK(object.GetCameraDepth() == 0x17ebc);
+}
+
+void TestFarClipOwnership()
+{
+    soft3d::SojVertices vertices;
+    vertices.format = 1;
+    vertices.strideBytes = 12;
+    vertices.vertexCount = 3;
+    vertices.dataByteSize = 36;
+    const soft3d::Fixed depth = 0x960000;
+    const soft3d::Vec3 positions[] = {{-depth, -depth, depth}, {depth, -depth, depth},
+                                      {-depth, depth, depth}};
+    for (const soft3d::Vec3& position : positions) {
+        Append32(vertices.data, static_cast<uint32_t>(position.x));
+        Append32(vertices.data, static_cast<uint32_t>(position.y));
+        Append32(vertices.data, static_cast<uint32_t>(position.z));
+    }
+    soft3d::SojIndices indices;
+    indices.data = {0, 0, 1, 0, 2, 0};
+
+    soft3d::Renderer renderer(16, 16);
+    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    renderer.SetCullMode(0);
+    renderer.SetDepthTestEnabled(false);
+    renderer.SetFlatColor(0xf800);
+    renderer.Clear(0);
+    renderer.DrawSequential(vertices, 4, 0, 1);
+    const uint32_t* pixels = reinterpret_cast<const uint32_t*>(
+        renderer.GetCurrentTexture()->GetPixels());
+    CHECK(std::any_of(pixels, pixels + 16 * 16,
+                      [](uint32_t pixel) { return (pixel & 0xffff) == 0xf800; }));
+
+    const soft3d::SojVertices secondary = vertices;
+    renderer.Clear(0);
+    renderer.DrawIndexedTextured(vertices, secondary, indices, 4, 0, 1);
+    CHECK(std::none_of(pixels, pixels + 16 * 16,
+                       [](uint32_t pixel) { return (pixel & 0xffff) == 0xf800; }));
+}
+
+void TestSecondaryMatrixPaletteIndex()
+{
+    const soft3d::Vec3 positions[] = {{0, 0, 0x30000}, {0x10000, 0, 0x30000},
+                                      {0, 0x10000, 0x30000}};
+    soft3d::SojVertices primary;
+    primary.format = 0x11;
+    primary.strideBytes = 16;
+    primary.vertexCount = 3;
+    primary.dataByteSize = 48;
+    soft3d::SojVertices secondary;
+    secondary.format = 1;
+    secondary.strideBytes = 12;
+    secondary.vertexCount = 3;
+    secondary.dataByteSize = 36;
+    for (const soft3d::Vec3& position : positions) {
+        Append32(primary.data, 0x10000);
+        Append32(primary.data, static_cast<uint32_t>(position.x));
+        Append32(primary.data, static_cast<uint32_t>(position.y));
+        Append32(primary.data, static_cast<uint32_t>(position.z));
+        Append32(secondary.data, static_cast<uint32_t>(position.x));
+        Append32(secondary.data, static_cast<uint32_t>(position.y));
+        Append32(secondary.data, static_cast<uint32_t>(position.z));
+    }
+    soft3d::SojIndices indices;
+    indices.data = {0, 0, 1, 0, 2, 0};
+    soft3d::Matrix4 offscreen = soft3d::Matrix4::Identity();
+    offscreen.values[12] = -0x40000;
+    const std::vector<soft3d::Matrix4> palette = {offscreen, soft3d::Matrix4::Identity()};
+
+    soft3d::Renderer renderer(16, 16);
+    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    renderer.SetCullMode(0);
+    renderer.SetDepthTestEnabled(false);
+    renderer.SetFlatColor(0xf800);
+    renderer.SetModelMatrix(offscreen);
+    renderer.Clear(0);
+    renderer.DrawIndexedTextured(primary, secondary, indices, 4, 0, 1, 0, palette);
+    const uint32_t* pixels = reinterpret_cast<const uint32_t*>(
+        renderer.GetCurrentTexture()->GetPixels());
+    CHECK(std::any_of(pixels, pixels + 16 * 16,
+                      [](uint32_t pixel) { return (pixel & 0xffff) == 0xf800; }));
+
+    for (uint32_t index = 0; index < 3; ++index) {
+        const uint32_t invalid = 0x20000;
+        std::memcpy(primary.data.data() + index * 16, &invalid, 4);
+    }
+    renderer.SetModelMatrix(soft3d::Matrix4::Identity());
+    renderer.Clear(0);
+    renderer.DrawIndexedTextured(primary, secondary, indices, 4, 0, 1, 0, palette);
+    CHECK(std::none_of(pixels, pixels + 16 * 16,
+                       [](uint32_t pixel) { return (pixel & 0xffff) == 0xf800; }));
 }
 
 void TestRealLamp()
@@ -468,14 +642,21 @@ void TestRealObject()
     }
     CHECK(fadeFrames[0] != fadeFrames[1] && fadeFrames[1] != fadeFrames[2] &&
           fadeFrames[0] != fadeFrames[2]);
+    CHECK(!renderer.GetRaster().IsDepthWriteEnabled());
+    object.SetRenderMode(soft3d::ObjectRenderMode::SecondaryStreams);
+    CHECK(object.GetRenderMode() == soft3d::ObjectRenderMode::SecondaryStreams);
+    CHECK(object.GetRenderCallbackMode() == soft3d::ObjectRenderMode::Normal);
+    object.SetRenderMode(soft3d::ObjectRenderMode::Normal);
     for (std::size_t index = 0; index < object.GetModel()->GetObjects().size(); ++index) {
         object.SetMaterialBlendMode(static_cast<uint32_t>(index),
                                     object.GetModel()->GetObjects()[index].blendMode);
     }
     object.SetTransformMode(1);
-    CHECK(object.GetRenderMode() == soft3d::ObjectRenderMode::SecondaryStreams);
+    CHECK(object.GetRenderCallbackMode() == soft3d::ObjectRenderMode::SecondaryStreams);
+    CHECK(object.GetRenderMode() == soft3d::ObjectRenderMode::Normal);
     object.SetTransformMode(2);
-    CHECK(object.GetRenderMode() == soft3d::ObjectRenderMode::Wireframe);
+    CHECK(object.GetRenderCallbackMode() == soft3d::ObjectRenderMode::Wireframe);
+    CHECK(object.GetRenderMode() == soft3d::ObjectRenderMode::Normal);
     object.SetTransformMode(1);
     renderer.Clear(0x1111);
     object.Render();
@@ -483,6 +664,60 @@ void TestRealObject()
     const int32_t time = object.GetAnimationTime();
     object.AdvanceAnimation();
     CHECK(object.GetAnimationTime() != time);
+#endif
+}
+
+void TestObjectReloadState()
+{
+#ifndef SOFT3D_SPK_ENGLISH_LAYOUT
+    soft3d::s3dResManager manager;
+    const std::filesystem::path archive = SOFT3D_TEST_ARCHIVE;
+    CHECK(soft3d::OpenGameResourceArchive(&manager, archive.u16string().c_str()) == soft3d::S3D_OK);
+    soft3d::Renderer renderer(32, 32);
+    soft3d::Object object(&renderer);
+    CHECK(object.Load(&manager, u"cg_bully_tuomao_a", 0) == soft3d::S3D_OK);
+    CHECK(object.LoadMaterials(0) == soft3d::S3D_OK);
+    const soft3d::ObjectBounds initialSecondary = object.GetSecondaryBounds();
+    CHECK(initialSecondary.minimum.x == 0 && initialSecondary.minimum.y == 0 &&
+          initialSecondary.minimum.z == 0 && initialSecondary.maximum.x == 0 &&
+          initialSecondary.maximum.y == 0 && initialSecondary.maximum.z == 0);
+
+    const std::array<soft3d::Fixed, 4> intensity = {0x1111, 0x8888, 0x4444, 0x101};
+    object.SetMaterialIntensityState(0, intensity[0], intensity[1], intensity[2], intensity[3]);
+    object.SetMaterialTextureOffset(0, 0x1234, 0x5678);
+    object.SetMaterialTextureScroll(0, 0x111, 0x222);
+    object.SetMaterialBlendMode(0, 2);
+    object.SetAnimationPaused(true);
+    const soft3d::Texture* texture = object.GetMaterialTexture(0);
+    CHECK(object.Load(&manager, u"cg_bully_tuomao_a", 0) == soft3d::S3D_OK);
+    CHECK(object.GetAnimation() == nullptr && object.IsAnimationPaused());
+    CHECK(object.GetMaterialIntensityState(0) == intensity);
+    const std::array<soft3d::Fixed, 4> textureState = {0x1234, 0x5678, 0x111, 0x222};
+    CHECK(object.GetMaterialTextureState(0) == textureState);
+    CHECK(object.GetMaterialBlendMode(0) == object.GetModel()->GetObjects()[0].blendMode);
+    CHECK(object.GetMaterialTexture(0) == texture);
+    const soft3d::ObjectBounds reloadedSecondary = object.GetSecondaryBounds();
+    CHECK(reloadedSecondary.minimum.x == initialSecondary.minimum.x &&
+          reloadedSecondary.minimum.y == initialSecondary.minimum.y &&
+          reloadedSecondary.minimum.z == initialSecondary.minimum.z &&
+          reloadedSecondary.maximum.x == initialSecondary.maximum.x &&
+          reloadedSecondary.maximum.y == initialSecondary.maximum.y &&
+          reloadedSecondary.maximum.z == initialSecondary.maximum.z);
+
+    auto* animation = dynamic_cast<soft3d::Animation*>(manager.GetResource(
+        soft3d::ResourceAnimation, 0, u"cg_bully_cc_aa"));
+    CHECK(animation != nullptr);
+    object.SetAnimation(animation);
+    CHECK(object.Load(&manager, u"p19_missing_model", 0) == soft3d::S3D_FILE);
+    CHECK(object.GetModel() == nullptr);
+    CHECK(object.GetAnimation() == animation);
+    CHECK(object.GetMaterialTexture(0) == texture);
+    renderer.Clear(0x1111);
+    object.Render();
+    const uint32_t* pixels = reinterpret_cast<const uint32_t*>(
+        renderer.GetCurrentTexture()->GetPixels());
+    CHECK(std::all_of(pixels, pixels + 32 * 32,
+                      [](uint32_t pixel) { return pixel == 0x1111; }));
 #endif
 }
 
@@ -494,14 +729,19 @@ int main()
         TestFixedMath();
         TestTextureResize();
         TestStxPaletteAlignment();
+        TestStxPixelDepths();
         TestLensflare();
         TestBillboardGroup();
         TestFakeShadow();
         TestGunFire();
         TestObjectApi();
         TestMatrixPaletteIndex();
+        TestProjectionAccumulationOrder();
+        TestFarClipOwnership();
+        TestSecondaryMatrixPaletteIndex();
         TestRealLamp();
         TestRealObject();
+        TestObjectReloadState();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

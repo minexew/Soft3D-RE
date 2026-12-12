@@ -26,6 +26,7 @@ result Object::Load(s3dResManager* manager, const char16_t* entryName, int cache
     auto* resource = dynamic_cast<const ObjectRes*>(manager->GetResource(
         ResourceObject, cacheLevel, entryName, directory));
     if (resource == nullptr) {
+        model = nullptr;
         return S3D_FILE;
     }
     SetModel(resource);
@@ -34,25 +35,30 @@ result Object::Load(s3dResManager* manager, const char16_t* entryName, int cache
 
 void Object::SetModel(const ObjectRes* resource)
 {
+    const ObjectRes* previousModel = model;
+    const std::size_t previousCount = materialStates.size();
+    const std::size_t count = resource != nullptr ? resource->GetObjects().size() : 0;
+    const bool reuseMaterials = count == previousCount;
     model = resource;
     animation = nullptr;
-    animationPaused = false;
     boneTrack = -1;
     matrixPalette.clear();
-    const std::size_t count = model != nullptr ? model->GetObjects().size() : 0;
-    textures.assign(count, nullptr);
-    textureResources.assign(count, nullptr);
-    detailTextures.assign(count, nullptr);
-    detailTextureResources.assign(count, nullptr);
-    materialStates.assign(count, MaterialState{});
+    if (!reuseMaterials) {
+        textures.assign(count, nullptr);
+        textureResources.assign(count, nullptr);
+        detailTextures.assign(count, nullptr);
+        detailTextureResources.assign(count, nullptr);
+        materialStates.assign(count, MaterialState{});
+    }
     for (std::size_t index = 0; index < count; ++index) {
-        materialStates[index].blendMode = model->GetObjects()[index].blendMode;
-        materialStates[index].textureScrollU = model->GetObjects()[index].textureScrollU;
-        materialStates[index].textureScrollV = model->GetObjects()[index].textureScrollV;
+        materialStates[index].blendMode = resource->GetObjects()[index].blendMode;
+        if (!reuseMaterials || previousModel != resource) {
+            materialStates[index].textureScrollU = resource->GetObjects()[index].textureScrollU;
+            materialStates[index].textureScrollV = resource->GetObjects()[index].textureScrollV;
+        }
     }
     if (model != nullptr) {
         primaryBounds = ToBounds(model->GetTrailer());
-        secondaryBounds = primaryBounds;
         worldBounds = primaryBounds;
         RebuildLocalCorners();
     }
@@ -138,11 +144,11 @@ void Object::SetTransformMode(int mode)
 {
     transformMode = mode;
     if (mode == 0) {
-        renderMode = ObjectRenderMode::Normal;
+        renderCallbackMode = ObjectRenderMode::Normal;
     } else if (mode == 1) {
-        renderMode = ObjectRenderMode::SecondaryStreams;
+        renderCallbackMode = ObjectRenderMode::SecondaryStreams;
     } else if (mode == 2) {
-        renderMode = ObjectRenderMode::Wireframe;
+        renderCallbackMode = ObjectRenderMode::Wireframe;
     }
 }
 
@@ -359,7 +365,9 @@ bool Object::AdvanceAnimation()
     if (model == nullptr || animation == nullptr || animationPaused) {
         return false;
     }
-    animationTime += animationSpeed * animationDirection;
+    const int32_t delta = static_cast<int32_t>(static_cast<uint32_t>(animationSpeed) *
+                                               static_cast<uint32_t>(animationDirection));
+    animationTime = AddFixed(animationTime, delta);
     bool completed = false;
     if (animationDirection == 1 && animationTime >= animation->GetEndTime()) {
         completed = true;
@@ -368,13 +376,14 @@ bool Object::AdvanceAnimation()
         completed = true;
     }
     if (animationTime >= animation->GetEndTime()) {
-        animationTime = loopAnimation
-            ? animation->GetStartTime() + (animationTime - animation->GetEndTime())
+        animationTime = loopAnimation == 1
+            ? AddFixed(animation->GetStartTime(), SubtractFixed(animationTime, animation->GetEndTime()))
             : animation->GetEndTime();
     }
     if (animationTime < animation->GetStartTime()) {
-        animationTime = loopAnimation
-            ? animation->GetEndTime() - (animation->GetStartTime() - animationTime)
+        animationTime = loopAnimation == 1
+            ? SubtractFixed(animation->GetEndTime(),
+                            SubtractFixed(animation->GetStartTime(), animationTime))
             : animation->GetStartTime();
     }
     return completed;
@@ -394,7 +403,7 @@ void Object::SetAnimationTime(int32_t time)
     }
 }
 
-void Object::SetAnimationPlayback(int32_t direction, bool loop)
+void Object::SetAnimationPlayback(int32_t direction, int32_t loop)
 {
     if (animation == nullptr) {
         return;
@@ -411,7 +420,7 @@ void Object::SetAnimationSpeed(int32_t speed)
 
 void Object::SetAnimationPaused(bool paused)
 {
-    animationPaused = paused;
+    animationPaused = paused ? 1 : 0;
 }
 
 void Object::SetBoneTransform(int32_t track, const Matrix4& transform)
@@ -447,7 +456,10 @@ void Object::SetExternalTransformEnabled(bool enabled) { externalTransformEnable
 void Object::SetObjectIntensity(Fixed intensity) { objectIntensity = intensity; }
 void Object::SetDepthBias(Fixed bias) { depthBias = bias; }
 void Object::SetSecondaryVertices(const SojVertices* vertices) { secondaryVertices = vertices; }
-void Object::SetRenderMode(ObjectRenderMode mode) { renderMode = mode; }
+void Object::SetRenderMode(ObjectRenderMode mode)
+{
+    renderMode = static_cast<ObjectRenderMode>(static_cast<uint8_t>(mode));
+}
 
 void Object::SetMaterialIntensityBounce(uint32_t material, Fixed minimum, Fixed maximum,
                                         int32_t period)
@@ -460,7 +472,7 @@ void Object::SetMaterialIntensityBounce(uint32_t material, Fixed minimum, Fixed 
     state.maximumIntensity = maximum;
     state.intensity = 0x1999;
     state.intensitySpeed = period == 0 ? 0 : FixedMultiply(
-        SubtractFixed(maximum, minimum), FixedDivide(fixedOne, period << 16));
+        SubtractFixed(maximum, minimum), FixedDivide(fixedOne, ShiftLeftFixed(period, 16)));
 }
 
 void Object::SetMaterialIntensityState(uint32_t material, Fixed minimum, Fixed maximum,
@@ -478,10 +490,10 @@ void Object::SetMaterialIntensityState(uint32_t material, Fixed minimum, Fixed m
 void Object::RestoreAnimationState(int32_t paused, int32_t time, int32_t direction,
                                    int32_t loop, int32_t speed)
 {
-    animationPaused = paused != 0;
+    animationPaused = paused;
     animationTime = time;
     animationDirection = direction;
-    loopAnimation = loop != 0;
+    loopAnimation = loop;
     animationSpeed = speed;
 }
 
@@ -574,7 +586,7 @@ void Object::UpdateMaterial(MaterialState& state, const SojObject&,
 
 void Object::Render()
 {
-    switch (renderMode) {
+    switch (renderCallbackMode) {
     case ObjectRenderMode::Normal:
         RenderNormal();
         break;
@@ -629,7 +641,6 @@ void Object::RenderNormal()
     renderer->SetDepthBias(0);
     renderer->SetLightingEnabled(true);
     renderer->SetAmbientLightOnly(false);
-    renderer->SetDepthWriteEnabled(true);
     renderer->SetMinimumIntensity(previousMinimum);
     renderer->SetObjectIntensity(previousObject);
 }
@@ -764,7 +775,10 @@ uint32_t Object::GetTriangleCount() const
 Fixed Object::GetCameraDepth() const
 {
     const Vec3 center = ShiftRight(Add(worldBounds.minimum, worldBounds.maximum), 1);
-    return Transform(renderer->GetViewMatrix(), center).z;
+    const Matrix4& view = renderer->GetViewMatrix();
+    return AddFixed(AddFixed(AddFixed(FixedMultiply(view.values[2], center.x),
+        FixedMultiply(view.values[6], center.y)), FixedMultiply(view.values[10], center.z)),
+        view.values[14]);
 }
 
 const ObjectBounds& Object::GetPrimaryBounds() const { return primaryBounds; }
@@ -773,11 +787,14 @@ const ObjectBounds& Object::GetWorldBounds() const { return worldBounds; }
 const std::vector<Matrix4>& Object::GetMatrixPalette() const { return matrixPalette; }
 const ObjectRes* Object::GetModel() const { return model; }
 const Animation* Object::GetAnimation() const { return animation; }
-int32_t Object::GetAnimationTime() const { return animationTime; }
+int32_t Object::GetAnimationTime() const { return animation != nullptr ? animationTime : 0; }
+int32_t Object::GetStoredAnimationTime() const { return animationTime; }
 int32_t Object::GetAnimationDirection() const { return animationDirection; }
 int32_t Object::GetAnimationSpeed() const { return animationSpeed; }
-bool Object::IsAnimationLooping() const { return loopAnimation; }
-bool Object::IsAnimationPaused() const { return animationPaused; }
+int32_t Object::GetAnimationLoopState() const { return loopAnimation; }
+int32_t Object::GetAnimationPauseState() const { return animationPaused; }
+bool Object::IsAnimationLooping() const { return loopAnimation != 0; }
+bool Object::IsAnimationPaused() const { return animationPaused != 0; }
 const Vec3& Object::GetPosition() const { return position; }
 const Vec3& Object::GetAxisX() const { return axisX; }
 const Vec3& Object::GetAxisY() const { return axisY; }
@@ -813,5 +830,6 @@ std::array<Fixed, 4> Object::GetMaterialTextureState(uint32_t material) const
     return {state.textureU, state.textureV, state.textureScrollU, state.textureScrollV};
 }
 ObjectRenderMode Object::GetRenderMode() const { return renderMode; }
+ObjectRenderMode Object::GetRenderCallbackMode() const { return renderCallbackMode; }
 
 } // namespace soft3d

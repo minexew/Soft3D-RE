@@ -181,6 +181,7 @@ void TestEnginePresentation()
 void TestRasterAndSoj()
 {
     soft3d::Renderer renderer(8, 8);
+    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
     renderer.Clear(0);
     soft3d::SojSurface surface;
     surface.primitiveType = 4;
@@ -267,6 +268,33 @@ void TestPackedNameAndObjectTiming()
     object.SetAnimationTime(90);
     CHECK(object.AdvanceAnimation());
     CHECK(object.GetAnimationTime() == 290);
+
+    object.SetAnimationPlayback(1, 2);
+    object.SetAnimationTime(90);
+    CHECK(object.AdvanceAnimation());
+    CHECK(object.GetAnimationTime() == 100 && object.GetAnimationLoopState() == 2);
+    object.SetAnimationPlayback(-1, 2);
+    object.SetAnimationSpeed(-300);
+    object.SetAnimationTime(10);
+    CHECK(!object.AdvanceAnimation());
+    CHECK(object.GetAnimationTime() == 100);
+
+    object.RestoreAnimationState(0, 0x7ffffff0, 1, 0, 300);
+    CHECK(!object.AdvanceAnimation() && object.GetAnimationTime() == 0);
+    object.RestoreAnimationState(0, 0x7ffffff0, 1, 1, 300);
+    CHECK(!object.AdvanceAnimation());
+    CHECK(object.GetAnimationTime() == static_cast<int32_t>(0x80000180U));
+    object.RestoreAnimationState(0, -0x7ffffff0, -1, 1, 300);
+    CHECK(!object.AdvanceAnimation());
+    CHECK(object.GetAnimationTime() == 0x7ffffe80);
+
+    soft3d::Object withoutAnimation(&renderer);
+    withoutAnimation.SetModel(&model);
+    withoutAnimation.RestoreAnimationState(2, 123, -1, 2, 450);
+    CHECK(withoutAnimation.GetAnimationTime() == 0);
+    CHECK(withoutAnimation.GetStoredAnimationTime() == 123);
+    CHECK(withoutAnimation.GetAnimationPauseState() == 2);
+    CHECK(withoutAnimation.GetAnimationLoopState() == 2);
 }
 
 } // namespace

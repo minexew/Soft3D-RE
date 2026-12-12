@@ -93,7 +93,7 @@ Recovered Texture fields:
 | Offset | Type | Meaning |
 |---:|---|---|
 | `+0x28`, `+0x2c` | `uint32_t` | Width and height. |
-| `+0x30`, `+0x34` | fixed `int32_t` | Width and height shifted left by 16. |
+| `+0x30`, `+0x34` | fixed `int32_t` | Width and height shifted left by 16; native getters `0x000b57ac` and `0x000b577c`. |
 | `+0x38` | `int32_t` | Exact base-2 logarithm of width, or `-1` if width is not a power of two. |
 | `+0x3c` | `uint16_t` | STX type byte. |
 | `+0x40` | `uint32_t` | Pixel byte count: width × height × bytes per pixel. |
@@ -116,15 +116,26 @@ a four-byte boundary. Palette presence does **not** force one-byte pixels: bits 
 select 1/2/3 bytes, and zero still selects 4. Pixel storage is copied directly and remains
 palette/index data, not converted RGBA.
 
-`Texture_Reset` (`0x000d8744`) frees pixel and palette allocations and resets selected dimension
-fields. It does not clear every field.
+`Texture_Reset` (`0x000d8744`) frees the pixel-allocation base and palette, nulls those two base
+pointers, and clears width, height, bytes per pixel, and fixed width/height. Native retains the
+aligned pixel pointer, pixel byte count, width logarithm, type, palette count, and transparency
+fields. Portable reset additionally clears the aligned pointer and pixel byte count to prevent stale
+host access. Both native constructors leave the width logarithm, type, and transparency fields
+uninitialized until parsing; portable zero-initialization makes fresh-object queries deterministic.
+These are intentional safety differences.
+
+`Texture_Resize` (`0x000d7ff8`) calls reset, then uses `newType` only to select bytes per pixel. It
+preserves the existing STX type byte and computes the width logarithm with `GetPow2`. Portable and
+native retain the original nonterminating power-of-two search above `0x80000000`; valid resource
+sizes match exactly.
 
 ### Standalone STX and `TextureTarget`
 
 `Texture_LoadStxFile` (`0x000d85d4`) is the standalone-file counterpart of the archive loader. It
 resets the texture, opens a wide path in binary-read mode, reads the complete file, and shares
-`ParseStxTexture`. The portable `Texture::LoadStxFile` exposes the same operation and closes the
-host file on every return path.
+`ParseStxTexture`. Native closes the file only on the success path before parsing; its open/tell/
+allocation early returns leave the file open. Portable `Texture::LoadStxFile` closes every return
+path to avoid leaking host descriptors.
 
 The uncalled RTTI-less `TextureTarget` is 0x74 bytes. Its duplicate constructors at `0x000e1a00` and
 `0x000e1aa0` establish:
@@ -156,7 +167,10 @@ errors rather than reproducing native null dereferences or out-of-bounds reads. 
 additionally clears the aligned pixel pointer and pixel size, avoiding stale native pointers. These
 are intentional portable safety differences. `test_sdk_resource.cpp` covers exact synthetic
 sequences, matching/different stride, repeated success, failure preserving the old tiled store,
-insufficient source data, teardown, and real `aj_zhiwu_a.stx` pixels.
+insufficient source data, teardown, and real `aj_zhiwu_a.stx` pixels. That real file is 20,492 bytes:
+header `0x00005240`, width/height 128, 4,096 palette bytes (64 entries × 64), and 16,384 one-byte
+pixels. Persistent checks cover fixed dimensions `0x800000`, width log2 7, transparency color zero,
+palette/pixel sizes, and both direct and paletted 1/2/3/4-byte pixel variants.
 
 ## SOJ: `ObjectRes`
 

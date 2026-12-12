@@ -52,6 +52,7 @@ public:
     FogShader& GetFogShader();
     BasicShader* GetActiveShader() const;
     bool IsFogEnabled() const { return fogEnabled; }
+    bool IsDepthWriteEnabled() const { return depthWrite; }
 
 private:
     struct Vertex {

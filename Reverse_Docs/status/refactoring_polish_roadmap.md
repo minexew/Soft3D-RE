@@ -313,6 +313,11 @@ Use real animated SOJ/SAI/STX resources and exact frames at native animation bou
 **Exit:** all object/effect/render-state functions are classified, with no unexplained visual hash
 changes or stale cache ownership.
 
+**Status:** P19-A through P19-C are complete at grouped-function granularity; see [P19](parity/P19.md).
+Its 37 rows classify 15 corrections, 10 matches and 12 explicit portable safety differences. The
+shifted-zero-divisor dependency remains at canonical [P04-S15](parity/P04.md#p04-s15); concrete human
+graphics differences and P20 scanline/BSP/presentation coverage remain separately owned.
+
 ### Rasterizer, BSP rendering, and presentation shaders
 
 Audit `Raster.*`, `BspRender.cpp`, `BspEffects.cpp`, `BasicShader.*`, and `PresentationShaders.*`:

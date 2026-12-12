@@ -106,6 +106,12 @@ u8 vertexData[dataByteSize]
 The original parser internally changes `strideBytes` to `strideBytes / 4`, then multiplies it by
 four when addressing a vertex. This does not change the serialized meaning.
 
+`VertexBuffer_Ctor` (`0x0003e104`) clears only vertex count and the data pointer; format, stride, and
+serialized byte size remain indeterminate until supplied by a parser or factory. Portable
+`SojVertices` therefore initializes `vertexCount` to zero and uses an empty vector for the data
+pointer, which keeps `FakeShadow::Initialize` deterministic without inventing initialized header
+fields.
+
 A real `cg_bully_tuomao_a.soj` surface confirms this directly: stride 36, vertex count 379, and data
 size 13644 = 36 × 379.
 
@@ -130,9 +136,10 @@ another width in this binary.
 | `0x08` | Color: one 32-bit value; the raster path uses its RGB565 value. |
 | `0x10` | Leading matrix-palette index, before all other streams. |
 
-Bit `0x10` selects a 0x40-byte matrix for skinned transformation. The normal indexed path uses the
+Bit `0x10` selects a 0x40-byte matrix for skinned transformation. The ordinary indexed path uses the
 serialized index directly: `Renderer_TransformVertex` (`0x000b20d4`) multiplies it by `0x40` without
-a shift. Only the separate indexed-textured stream reader applies `>> 16`. Without a matrix index,
+a shift. In the indexed-textured two-stream path, `VertexBuffer_ReadVertexStreams` (`0x000b5610`) is
+called for **both** primary and secondary buffers and applies `>> 16` on both. Without a matrix index,
 vertices use the object/world transform. Position is transformed as:
 
 ```text
@@ -271,7 +278,7 @@ The original `Object` is 0x20c bytes. Important recovered fields are:
 | `+0x24`, `+0x30`, `+0x3c` | Local Z, X, Y axis vectors respectively; independent lengths are at `+0x48`..`+0x50`. |
 | `+0x54`, `+0x58` | Material count and 0x48-byte `ObjectMaterial` array. |
 | `+0x5c`, `+0x60` | Object intensity and depth bias. |
-| `+0x64` | Render mode: normal, secondary streams, or wireframe. |
+| `+0x64` | Visibility/queue mode: nonzero bypasses frustum testing and Things' leaf rejection. This does not select the render callback. |
 | `+0x68`..`+0x6a` | Frustum-culled, lighting-enabled, and ambient-only flags. |
 | `+0x6b`, `+0x6c` | External-transform enable byte (also disables material culling) and external matrix pointer. There is no separate native culling byte. |
 | `+0x70`, `+0x88` | Primary and secondary bounds, each minimum and maximum vectors. |
@@ -285,26 +292,37 @@ The original `Object` is 0x20c bytes. Important recovered fields are:
 | `+0x1c4` | Matrix palette allocation. |
 | `+0x1c8`, `+0x1cc` | Bone-override track and matrix. |
 
-`Object_Load` (`0x000e964c`) resolves an `ObjectRes`, creates or reuses the material runtime array,
-and computes center/extent corners in this order:
+`Object_Load` (`0x000e964c`) stores the resolved `ObjectRes` pointer before checking it. A missing model
+therefore clears the model pointer and returns 3, while retaining the previous animation, materials,
+and bounds. On success it creates the material runtime array only when the material count changes.
+Same-count reloads retain textures, texture offsets, and intensity state; binding each descriptor
+resets only its runtime blend mode and packed name. Loading preserves pause and secondary bounds. It
+copies the model trailer to primary and world bounds and computes center/extent corners in this order:
 
 ```text
 ---  --+  +-+  +--  -+-  -++  +++  ++-
 ```
 
 Here each sign is X/Y/Z. It also initializes world bounds from primary bounds, clears animation, and
-sets the bone track to -1. A missing model returns 3. `Object_LoadMaterials` (`0x000e9fb8`) resolves
-every primary and optional `_alp` texture and stops at the first error.
+sets the bone track to -1. `Object_LoadMaterials` (`0x000e9fb8`) resolves every primary and optional
+`_alp` texture and stops at the first error.
 
 `Object_SetAnimation` grows the palette only when the new track count is larger, resets time to
 start and speed to 300, and copies animation bounds when present. Clearing animation restores model
-primary bounds and clears the pause field. `Object_AdvanceAnimation` also checks pause; direction +1
-completes at end and -1 at start. `Object_SetAnimationPlayback` selects the corresponding initial
-endpoint. Bone override is applied before the model/view matrix.
+primary bounds and sets time zero, but leaves pause, direction, raw loop word, speed, secondary
+bounds, and the native palette allocation untouched. `Object_AdvanceAnimation` uses wrapping 32-bit
+multiplication/addition and checks pause. Direction +1 completes at end and -1 at start. Only raw
+loop word 1 wraps; other nonzero values clamp. Both endpoint fixups execute in order, and wrapping
+occurs once rather than by repeated modulo. `Object_SetAnimationPlayback` selects the corresponding
+initial endpoint. `Object_GetAnimationTime` (`0x00011708`) returns zero without an animation, while
+`VisUnit_SaveState` reads the raw time word directly. Bone override is applied before the model/view
+matrix.
 
 The three render entries are now named by behavior:
 
-- `Object_RenderNormal` (`0x000eaf94`): ordinary indexed materials and optional animation palette;
+- `Object_RenderNormal` (`0x000eaf94`): ordinary indexed materials and optional animation palette.
+  It restores intensity, texture, depth-bias, lighting, and ambient state, but deliberately leaves
+  depth-write enabled or disabled according to the final rendered material;
 - `Object_RenderSecondaryStreams` (`0x000eb4cc`): primary plus secondary vertex streams; if no
   secondary stream is installed, the portable fallback still submits the animation palette rather
   than drawing raw bone-local geometry.
@@ -313,14 +331,18 @@ The three render entries are now named by behavior:
 `Object_GetSurface`, `GetVertexCount`, and `GetTriangleCount` are at `0x000ec158`, `0x000ec1dc`, and
 `0x000ec290`. `Object_SetTransformMode` (`0x000220a8`) installs the native render callback as well
 as the matrix mode: mode 0 selects normal rendering, mode 1 secondary streams, and mode 2 the shadow
-transform plus `Object_RenderWireframe`. Portable `SetTransformMode` mirrors all three render
-selections, preventing weapon shadow objects from being drawn as a second textured weapon.
-`Object_GetCameraDepth` (`0x000ebfc8`) transforms world-bounds center by the view matrix.
-`Object_HasTransparency` checks runtime blend and detail texture state. Rotation and scaling APIs
-are at `0x000ea240`..`0x000ea700`, `Object_ResetTransform` is `0x000ea7a0`, and
-`Object_UpdateTransform` is `0x000ea96c`. The reset restores identity position/axes and unit axis
-lengths; portable `Object::ResetTransform` implements it and Worm uses it before randomized X/Z
-scaling.
+transform plus `Object_RenderWireframe`. Other values leave the previous callback installed. This is
+independent of `Object_SetRenderMode` (`0x00014650`), which truncates its argument to eight bits and
+writes only visibility/queue mode `+0x64`. Portable `SetTransformMode` and `SetRenderMode` preserve
+that separation. `Object_GetCameraDepth` (`0x000ebfc8`) transforms world-bounds center by the view
+matrix. Its Z expression uses three separate fixed multiplies and additions, including per-product
+truncation, rather than the single-accumulation `Transform` helper. `Object_HasTransparency` checks
+runtime blend and detail texture state. Rotation and scaling
+APIs are at `0x000ea240`..`0x000ea700`; their native angle parameters are signed 16-bit values, with
+all 16-bit patterns producing the same table indices as the portable bit-preserving implementation.
+`Object_ResetTransform` is `0x000ea7a0`, and `Object_UpdateTransform` is `0x000ea96c`. The reset
+restores identity position/axes and unit axis lengths; portable `Object::ResetTransform` implements
+it and Worm uses it before randomized X/Z scaling.
 
 Each `ObjectMaterial` is 0x48 bytes: descriptor, packed name, primary/detail texture and resource
 pointers, blend selector, U/V scroll, intensity minimum/maximum/current/speed, and resource manager.
@@ -338,8 +360,10 @@ original ARM call order and the renderer's combined view-projection matrix; queu
 still uses view only. The native `Multiply` operand order is described in
 `../engine/symbian3rd_effects.md`; with that order, an identity model and a
 `0xffff` sampled transform preserve view translation `0x40000` rather than incorrectly scaling it to
-`0x3fffc`. Palette transformation uses the fourth matrix row for camera depth, and matrix/vector dot
-products retain ARM's signed 64-bit accumulation with one final shift.
+`0x3fffc`. Palette transformation uses the fourth matrix row for camera depth. The matrix and vector
+`Multiply`/`Transform` helpers retain ARM's signed 64-bit accumulation with one final shift where the
+native helper does so; `Object_GetCameraDepth` and `Renderer_ProjectPoint` instead use their native
+separate multiply/add sequence.
 
 ## Converter and animation-frame export
 

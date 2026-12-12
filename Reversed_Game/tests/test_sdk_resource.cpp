@@ -143,6 +143,15 @@ void TestTextureTargetRealResource()
     CHECK(!matching.HasTiledBuffer());
     CHECK(matching.GetTexture()->GetWidth() == 128);
     CHECK(matching.GetTexture()->GetHeight() == 128);
+    CHECK(matching.GetTexture()->GetFixedWidth() == 0x800000);
+    CHECK(matching.GetTexture()->GetFixedHeight() == 0x800000);
+    CHECK(matching.GetTexture()->GetWidthLog2() == 7);
+    CHECK(matching.GetTexture()->GetType() == 0x52);
+    CHECK(matching.GetTexture()->GetPixelSize() == 16384);
+    CHECK(matching.GetTexture()->GetPaletteSize() == 64);
+    CHECK(matching.GetTexture()->GetPalette() != nullptr);
+    CHECK(matching.GetTexture()->HasTransparentColor());
+    CHECK(matching.GetTexture()->GetTransparentColor() == 0);
 
     soft3d::TextureTarget tiled(31, 24);
     CHECK(tiled.LoadStx(realFile.path.u16string().c_str()) == soft3d::S3D_OK);
@@ -219,6 +228,10 @@ void TestSpriteSubmission()
 {
     auto texture = MakeSpriteTexture();
     soft3d::Renderer renderer(8, 8);
+    soft3d::Matrix4 perspective = soft3d::Matrix4::Identity();
+    perspective.values[11] = soft3d::fixedOne;
+    perspective.values[15] = 0;
+    renderer.SetProjectionMatrix(perspective);
     renderer.SetTexture(texture.get());
     renderer.Clear(0x4444);
     renderer.RenderSprite({0, 0, 0x30000}, nullptr, 0x0f00);
@@ -227,6 +240,17 @@ void TestSpriteSubmission()
     CHECK(Pixel(renderer, 2, 3) == 0x5555f800U);
     CHECK(Pixel(renderer, 3, 3) == 0x5555001fU);
     CHECK(Pixel(renderer, 1, 2) == 0x4444 && Pixel(renderer, 4, 4) == 0x4444);
+
+    const uint32_t* framePixels = reinterpret_cast<const uint32_t*>(
+        renderer.GetCurrentTexture()->GetPixels());
+    const std::vector<uint32_t> expectedFrame(framePixels, framePixels + 64);
+    soft3d::Matrix4 ignoredModel = soft3d::Matrix4::Identity();
+    ignoredModel.values[12] = 0x1000000;
+    renderer.SetModelMatrix(ignoredModel);
+    renderer.Clear(0x4444);
+    renderer.RenderSprite({0, 0, 0x30000}, nullptr, 0x0f00);
+    CHECK(std::equal(expectedFrame.begin(), expectedFrame.end(), framePixels));
+    renderer.SetModelMatrix(soft3d::Matrix4::Identity());
 
     renderer.Clear(0x4444);
     const soft3d::ScreenRect source = {1, 0, 2, 2};
@@ -250,6 +274,16 @@ void TestSpriteSubmission()
             }
         }
     }
+
+    soft3d::Renderer identityProjection(8, 8);
+    identityProjection.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    identityProjection.SetTexture(texture.get());
+    identityProjection.SetDepthTestEnabled(false);
+    identityProjection.Clear(0x4444);
+    identityProjection.RenderSprite({0, 0, 0x30000}, nullptr, 0x0f00);
+    CHECK(Pixel(identityProjection, 2, 2) == 0x4444);
+    CHECK(Pixel(identityProjection, 3, 2) == 0x4444);
+    CHECK(Pixel(identityProjection, 1, 2) == 0x4444);
 }
 
 void TestDynamicLights()

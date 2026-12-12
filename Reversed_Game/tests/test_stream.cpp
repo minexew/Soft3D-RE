@@ -257,8 +257,8 @@ void TestRealVisUnitState()
     object->SetFrustumCulled(true);
     object->SetExternalTransformEnabled(false);
     object->SetMaterialIntensityState(0, 0x1000, 0x9000, 0x5000, -0x100);
-    object->RestoreAnimationState(1, 123, -1, 0, 450);
-    source.GetObject(1)->RestoreAnimationState(1, 123, -1, 0, 450);
+    object->RestoreAnimationState(2, 123, -1, 2, 450);
+    source.GetObject(1)->RestoreAnimationState(2, 123, -1, 2, 450);
 
     soft3d::OutputDataStream output;
     source.SaveState(output);
@@ -279,8 +279,10 @@ void TestRealVisUnitState()
     CHECK(restored->IsFrustumCulled() && !restored->IsExternalTransformEnabled());
     const std::array<soft3d::Fixed, 4> expectedIntensity = {0x1000, 0x9000, 0x5000, -0x100};
     CHECK(restored->GetMaterialIntensityState(0) == expectedIntensity);
-    CHECK(restored->IsAnimationPaused() && restored->GetAnimationTime() == 123);
-    CHECK(restored->GetAnimationDirection() == -1 && !restored->IsAnimationLooping());
+    CHECK(restored->IsAnimationPaused() && restored->GetAnimationPauseState() == 2);
+    CHECK(restored->GetAnimationTime() == 123 && restored->GetStoredAnimationTime() == 123);
+    CHECK(restored->GetAnimationDirection() == -1 && restored->IsAnimationLooping());
+    CHECK(restored->GetAnimationLoopState() == 2);
     CHECK(restored->GetAnimationSpeed() == 450);
     CHECK(restored->GetAxisX().x == object->GetAxisX().x &&
           restored->GetAxisZ().z == object->GetAxisZ().z);
