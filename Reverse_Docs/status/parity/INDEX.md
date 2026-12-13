@@ -4,9 +4,9 @@
 **Read when:** choosing an audit scope or locating an unresolved item; read `../../conventions.md` once first.
 **Read instead:** one scope file for row evidence; `../human_validation.md` for human issue details.
 
-Native API ownership and source-surface coverage are assigned; broad behavioral revalidation is not complete.
-Scoped completion is not whole-game parity or human closure. See `../validation_limits.md`.
-Session resumption and the latest completed scope are indexed in `../portable_parity_ledger.md`.
+The scoped automated ARM revalidation pass is complete. Remaining unresolved rows and coverage notes
+are indexed below; this is not whole-game parity or human closure. See `../validation_limits.md`.
+Current parity and validation routing is indexed in `../portable_parity_ledger.md`.
 
 ## Coverage matrix
 
@@ -112,11 +112,6 @@ Each link identifies the single canonical row containing the address, exact disp
 - [Raster frame-181 lamp mismatch](../../engine/symbian3rd_raster.md#current-raster-regression-boundaries)
 - [P16 unlisted Main/GameUI dispatcher branches](P16.md#open-coverage-notes)
 
-### Pending source scopes
-
-- [P16-A](P16.md)
-- [P16-B](P16.md)
-
 ## Human-observed issue routing
 
 The canonical observations, dispositions, native addresses, tests, and close conditions are in
@@ -143,6 +138,7 @@ The canonical observations, dispositions, native addresses, tests, and close con
 
 ## Historical session material
 
-The pre-refactor ledger, including session handoffs, censuses, historical matrices, and Ghidra
-writeback logs, is archived at `../../Archive/sessions/portable_parity_ledger_pre_refactor.md`.
-It is not current guidance and no active fact depends on it.
+The pre-refactor ledger and final automated-revalidation handoffs are archived at
+`../../Archive/sessions/portable_parity_ledger_pre_refactor.md` and
+`../../Archive/sessions/portable_parity_ledger_revalidation_closeout.md`. They are not current
+guidance and no active fact depends on them.

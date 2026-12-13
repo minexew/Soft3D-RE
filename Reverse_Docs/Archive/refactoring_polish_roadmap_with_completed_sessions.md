@@ -750,3 +750,58 @@ runtime differentials and human UI closure are not claimed. Day-2+ registration 
 because the two external phone-identity buffers and real record are unavailable; Play's unproduced
 `+0x278` gate and unlisted large-dispatcher branches also remain open. Exact entries, saved Ghidra
 readback, and residual actions are in `parity/INDEX.md`.
+
+
+---
+
+# Final Phase B active-roadmap snapshot
+
+Phase B is complete. The original tasks and exits are preserved above; these status paragraphs capture
+the active roadmap immediately before the completed phase was removed and were not already represented
+in the earlier status snapshot. Current rows and unresolved items remain in
+`../status/parity/INDEX.md`.
+
+## Concrete GameUI, items, maps, statistics, and unlock progression
+
+**Status:** P17 is complete at scoped function/table granularity; see
+[P17](../status/parity/P17.md). Corrections cover QTE/reset state, direct HUD entry, document/photo
+indices, animation slots, map availability, projection/marker/floor behavior, and statistics. All six
+combination families have bidirectional save/reload/unlock coverage. The full matrix passes, with no
+unresolved P0/P1 row in this scope.
+
+## Full save/load and deterministic continuation
+
+**Status:** P18 is complete at scoped persistence granularity; see
+[P18](../status/parity/P18.md). The live health-pack/item-runtime alias correction, all 17 enemy
+reconstruction types, section-derived scene and sidecar truncation, fresh-process continuation,
+all-day deterministic post-frame second saves, and load-then-new-game reset pass. Native writer/reader
+asymmetries and portable completion choices remain explicit; human original-save interchange and
+continuous completion are still separate gates.
+
+## Objects, models, animation, effects, and render-state ownership
+
+**Status:** P19-A through P19-C are complete at grouped-function granularity; see
+[P19](../status/parity/P19.md). Its 37 rows classify 15 corrections, 10 matches and 12 explicit
+portable safety differences. The shifted-zero-divisor dependency remains at canonical
+[P04-S15](../status/parity/P04.md#p04-s15); concrete human graphics differences and P20
+scanline/BSP/presentation coverage remain separately owned.
+
+## Rasterizer, BSP rendering, and presentation shaders
+
+**Status:** P20-A through P20-C are complete at grouped-function granularity; see
+[P20](../status/parity/P20.md). Its 26 rows classify seven corrections, nine matches, seven
+intentional safety differences and three unresolved items. All 100 scanline selectors and all six
+presentation effects have directed native-derived coverage. P20-B08 dynamic-light caches, P20-B09
+fog's fifth plane and P20-C08 zero-count fade remain open with native-harness actions; the frame-181
+lamp discrepancy remains separately owned.
+
+## Audio, license policy, and portable platform services
+
+**Status:** P21-A through P21-C are complete at grouped-function granularity; see
+[P21](../status/parity/P21.md). Its 32 rows classify seven corrections, 16 matches, seven intentional
+host/safety differences and two unresolved items. The full matrix passes. P21-A13 extreme-distance
+normalization and P21-B11 original-device registration interchange remain open; P16-A/P16-B and
+earlier-scope open rows remain separate, so this does not close the overall automated parity gate.
+
+The final Session 19–21 handoffs are preserved in
+`sessions/portable_parity_ledger_revalidation_closeout.md`.

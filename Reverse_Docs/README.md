@@ -81,8 +81,8 @@ is not current technical guidance; active documents do not depend on it for curr
 | Document | Approx. size | Read when |
 |---|---:|---|
 | [`conventions.md`](conventions.md) | ~7.3 KiB | Shared evidence, address, disposition, safety, closure, and documentation rules. |
-| [`status/portable_parity_ledger.md`](status/portable_parity_ledger.md) | ~1.5 KiB | Resuming the latest completed parity session and locating canonical findings. |
-| [`status/refactoring_polish_roadmap.md`](status/refactoring_polish_roadmap.md) | ~36 KiB | Remaining tasks, exits, gates, and execution order. |
+| [`status/portable_parity_ledger.md`](status/portable_parity_ledger.md) | ~0.8 KiB | Current parity, validation, and historical-handoff routing. |
+| [`status/refactoring_polish_roadmap.md`](status/refactoring_polish_roadmap.md) | ~23 KiB | Remaining tasks, exits, gates, and execution order. |
 | [`status/parity/INDEX.md`](status/parity/INDEX.md) | ~12 KiB | Parity coverage, disposition roll-up, and open-item routing. |
 | [`status/human_validation.md`](status/human_validation.md) | ~18 KiB | Human protocol, reproduction/test baseline, and current issue states. |
 | [`status/walkthrough_checklist.md`](status/walkthrough_checklist.md) | ~42 KiB | Human-only walkthrough, extras, branches, and regression checklist. |
