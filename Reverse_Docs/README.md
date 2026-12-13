@@ -71,7 +71,8 @@ is not current technical guidance; active documents do not depend on it for curr
 
 | Document | Approx. size | Read when |
 |---|---:|---|
-| [`analysis/entry_point_analysis.md`](analysis/entry_point_analysis.md) | ~3.8 KiB | Symbian entry point, startup chain, and application objects. |
+| [`analysis/a320_entry_point_analysis.md`](analysis/a320_entry_point_analysis.md) | ~7.0 KiB | Dingoo CCDL extraction, MIPS image layout, imports, and startup chain. |
+| [`analysis/symbian3rd_entry_point_analysis.md`](analysis/symbian3rd_entry_point_analysis.md) | ~3.8 KiB | Symbian entry point, startup chain, and application objects. |
 | [`analysis/s2dsdk_correlation.md`](analysis/s2dsdk_correlation.md) | ~21 KiB | Confirmed Soft2D lineage and important differences. |
 | [`analysis/symbian3rd_relocations.md`](analysis/symbian3rd_relocations.md) | ~5.2 KiB | E32 relocation encoding and address mapping. |
 | [`analysis/symbian3rd_rtti.md`](analysis/symbian3rd_rtti.md) | ~24 KiB | RTTI layouts and class inventory. |
