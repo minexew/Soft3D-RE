@@ -21,7 +21,7 @@ constexpr uint8_t recordInput = 1;
 constexpr uint8_t recordSeed = 2;
 constexpr uint8_t recordEnd = 0xff;
 constexpr uint32_t knownSyncFlags = 15;
-constexpr std::size_t maximumEmbeddedFiles = 7;
+constexpr std::size_t maximumEmbeddedFiles = 8;
 constexpr uint64_t maximumEmbeddedFileSize = 64 * 1024 * 1024;
 constexpr uint64_t maximumEmbeddedTotalSize = 128 * 1024 * 1024;
 
@@ -71,7 +71,7 @@ void AppendLe32(std::vector<uint8_t>& output, uint32_t value)
 
 bool IsEmbeddedName(const std::string& name)
 {
-    if (name == "config.sdt") {
+    if (name == "config.sdt" || name == "7days.bin") {
         return true;
     }
     for (int slot = 1; slot <= 3; ++slot) {

@@ -79,7 +79,9 @@ The original overlapping 32-bit reload can request four bytes with fewer than fo
 in the compressed allocation. The portable decoder copies the remaining bytes into a
 zero-initialized word instead of reading past the buffer; the bits consumed by the final samples are
 unchanged. `ui_selectitem.sau` (1,010 bytes) exercises this boundary in the real menu path, and a
-one-byte synthetic case covers it directly.
+one-byte synthetic case covers it directly. Native execution over the shipped bytes gives whole-PCM
+FNV-1a `900e2604` for `ui_selectitem.sau` (2,020 samples, final sample 10) and `25cab805` for
+`7DaysPiano03.sau` (1,884,578 samples); the archive-backed portable test checks both hashes.
 
 Menu sound indices use a separate table, not the three names in `str.sdt`: index 0 is reserved and
 empty, while indices 1–8 are `ui_select`, `ui_selectitem`, `ui_confirm`, `ui_cancel`, `ui_item`,
@@ -183,9 +185,14 @@ value. Fade-in starts at zero and uses:
 fadeStep = FixedDivide(0x00ff0000, fadeFrames << 16)
 ```
 
-Fade-out starts at `0x00ff0000` and deliberately uses `0xff010000` (65281 in 16.16) as its
-numerator. Each update adds the positive step, sends `fadeCurrent >> 16` to voice 0, and decrements
-`fadeRemaining` when nonzero. The voice-volume conversion described below quantizes these levels.
+Fade-out starts at `0x00ff0000` and deliberately uses the 32-bit bit pattern `0xff010000` as its
+numerator. As signed fixed point this is `-0x00ff0000` (-255 in 16.16), so `FixedDivide` produces a
+negative step; it is not an unsigned +65281 numerator. Each update adds the signed step with 32-bit
+wrapping, sends `fadeCurrent >> 16` to voice 0, and decrements `fadeRemaining` when nonzero. The
+voice-volume conversion described below quantizes these levels. Both fade denominators use the
+native 32-bit `fadeRemaining << 16` before `FixedDivide`. A two-frame fade-out produces voice-volume
+readings 256, 224, 0, 256, 256 over its initial state and four updates; the last two values are the
+native wrap/continuation quirk after the countdown has reached zero.
 
 When a fade-in has exhausted its countdown on a non-looping song, the manager computes:
 
@@ -284,8 +291,11 @@ zero. Direct mode clamps to `0..255`; shift mode clamps to `0..8`.
 2. For each active voice, accumulate mono signed 16-bit samples using either `sample * directVolume`
    or `sample << voiceShift`.
 3. After reading the sample at the end of a source, either wrap to position zero or clear the
-   source/count, mark finished, reset position and volume mode, and stop mixing that voice for the
-   rest of the block.
+   source/count, mark finished, clear position and volume mode, and stop mixing that voice for the
+   rest of the block. On non-looping completion, the native then unconditionally stores the local
+   post-increment position back into the position field. The observable completed position is
+   therefore `sampleCount`, not zero. A nonnull zero-count source reads one sample and finishes at
+   position 1. `StopAudioVoice` is separate: it leaves position zero and preserves the loop flag.
 4. Release the state mutex and convert each accumulator using the original arithmetic-shift
    sequence:
 
@@ -420,13 +430,22 @@ logical positions. This output policy does not change the S3DM version 2 format.
 `replay_diagnostics.md`; version 1 movies are incompatible because they lack frame-driven audio.
 
 `tests/test_audio.cpp` checks exact direct and shift arithmetic, negative rounding, saturation,
-looping and completion, mode reset, voice allocation, real `7DaysPiano03.sau` and
-`ui_selectitem.sau` playback, the one-byte/final-word decoder boundary, fade quantization,
+looping and completion, mode reset, voice allocation, the two native PCM hashes above, the
+one-byte/final-word decoder boundary, fade-in/out quantization and wrap continuation,
 global-volume gating, fixed-point distances, positional muting, threaded pause/resume, frame-driven
-sample counts/completion/pause/resume, output suppression with exact resumed tails and voice
-completion, threaded suppression, and backend start failure. The audio suite also passes under
-AddressSanitizer and UndefinedBehaviorSanitizer. CTest runs the SDL app with dummy video and audio
-drivers so the actual SDL stream lifecycle is exercised headlessly.
+sample counts/completion/pause/resume, output suppression with exact resumed tails, backend start
+failure, and the complete 90/45/0 recovery cycle. A native mixer differential checks first samples
+889, -499, 16385, -16382 and FNV-1a `03c55681`, plus completed positions 4/4/0/1 for direct, shift,
+zero-volume, and zero-count voices. A near/far scheduler case verifies closer activation on voice 2
+while the displaced active instance remains on voice 1, followed by zero-volume schedule rebuild
+and stop. The audio suite also passes under AddressSanitizer and
+UndefinedBehaviorSanitizer. CTest runs the SDL app with dummy video and audio drivers so the actual
+SDL stream lifecycle is exercised headlessly.
+
+Extreme distance normalization has one unresolved boundary: a first-component delta of
+`INT32_MAX` leaves native `CalculateFixedPointDistance` in its threshold-doubling loop after one
+million emulated instructions, so no return value is claimed. Ordinary, negative, normalization-
+threshold, and `INT32_MIN` cases return and match; the native UNVERIFIED bookmark is at `0x129938`.
 
 ## Parity native behavior
 

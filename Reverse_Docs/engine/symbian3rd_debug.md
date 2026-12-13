@@ -98,11 +98,13 @@ returns one. The command grammar is:
 | four decimal digits, greater than 100 and less than 7000 | Read that map's SBP header and start the corresponding map/episode transition with its spawn position/direction. |
 
 `DebugConsole_LoadMapSpawn` (`0x0009639c`) reads the 0xf8-byte SBP
-header from the current day and falls back to `day1`. It converts header floats 0–5 to 16.16 fixed
-point. Native file selection/read/version failures are unchecked and its return type is void. The
-portable implementation returns false for those failures rather than proceeding with invalid data.
-The one-space health command also performs the native `AddItem(0)` call; portable code preserves
-that call rather than special-casing it away.
+header from the current day and falls back to `day1`. It converts the six float words at header
+`+0x08` through `+0x1c` to 16.16 fixed point by multiplying by 65536 and truncating toward zero.
+Native file selection/read/version failures are unchecked and its return type is void; the native
+update proceeds to the map transition regardless. The portable implementation returns false and
+suppresses the transition for those failures rather than proceeding with invalid data. The
+one-space health command also performs the native `AddItem(0)` call because an empty digit suffix
+is valid and parses as zero; portable code preserves that call rather than special-casing it away.
 
 `DebugConsole_Render` (`0x00096030`) draws a black strip, red entered text plus the current choice,
 and a five-pixel-wide, two-pixel-high white cursor on alternating render calls. The portable
@@ -110,8 +112,11 @@ and a five-pixel-wide, two-pixel-high white cursor on alternating render calls. 
 `Scene::SetDebugConsoleEnabled`; no normal application path enables it. When enabled, its update
 return pauses the scene and `SceneHost::PostRender` draws it after the UI overlay.
 `ResetTransitionForDebugJump` clears any active door transition before a debug map jump, preventing
-stale door resources after cache teardown without changing normal transitions. This host integration
-makes the recovered body usable without pretending the original binary called it.
+stale door resources after cache teardown without changing normal transitions. Portable construction
+also zero-initializes selection/count/frameCounter, while native leaves them uninitialized until
+Reset; this is a deterministic host safety boundary. The two constructor bodies and two destructor
+bodies were rechecked independently and have matching semantics within each pair.
 `test_game_scene.cpp` exercises real key input and engine frames for navigation, reopen/reset, the
 seven-character limit, every cheat family, map/day transitions (including a mid-transition jump
-under ASan), event preservation, rendering, and the default-disabled state.
+under ASan), event preservation, rendering, failed map selection, 100/7000 bounds, and the
+default-disabled state.

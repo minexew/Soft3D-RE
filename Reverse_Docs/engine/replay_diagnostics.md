@@ -69,8 +69,10 @@ cleared on that transition so a held movie key cannot remain stuck.
 
 ## Initial state and persistence isolation
 
-Every recording embeds the current serialized `config.sdt` and every existing `slot1.sav` through
-`slot3.sav`, with their `spt/slotN.sav` script sidecars when present. Embedding all slots, rather
+Every recording embeds the current serialized `config.sdt`, an existing `7days.bin` registration
+record, and every existing `slot1.sav` through `slot3.sav`, with their `spt/slotN.sav` script
+sidecars when present. This keeps later Day-2+ license gates and replay persistence isolated from
+the host profile. Embedding all slots, rather
 than only the starting slot, preserves later menu/header reads, save-number selection, and a load
 performed later in the recording. A save-anchored movie must contain its starting scene save and
 sidecar.
@@ -183,9 +185,10 @@ u64le   byteCount
 u8      bytes[byteCount]
 ```
 
-Version 2 accepts only `config.sdt`, `slotN.sav`, and `spt/slotN.sav` for N=1..3. This allowlist
-prevents traversal and unrelated host-file replacement. `config.sdt` is required. There can be at
-most seven files, each at most 64 MiB and totaling at most 128 MiB. The recorder writes the current
+Version 2 accepts only `config.sdt`, `7days.bin`, `slotN.sav`, and `spt/slotN.sav` for N=1..3. This
+allowlist prevents traversal and unrelated host-file replacement. `config.sdt` is required;
+`7days.bin` is embedded when present. There can be at most eight files, each at most 64 MiB and
+totaling at most 128 MiB. The recorder writes the current
 1,252-byte configuration serialization rather than trusting a concurrently changing source file.
 
 ### Records

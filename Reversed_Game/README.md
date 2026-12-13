@@ -184,8 +184,9 @@ real-FPS field in this frame path; it should not be interpreted as a new FPS cou
 ./build/seven_days --load-slot 2 --record from-save.s3m
 ```
 
-A movie embeds configuration and existing save/sidecar files, the initial RNG state, later seed
-checkpoints, and exact per-frame Soft3D input snapshots. Recording refuses to overwrite an existing
+A movie embeds configuration, an existing `7days.bin` registration record, and existing
+save/sidecar files, the initial RNG state, later seed checkpoints, and exact per-frame Soft3D input
+snapshots. Recording refuses to overwrite an existing
 file and writes input before running its frame with buffering disabled. Playback uses a unique
 isolated persistence directory, which is retained after completion or F8 takeover so later saves do
 not overwrite normal player files. `--replay-directory` selects an explicit empty location.
@@ -217,10 +218,13 @@ slot progression. In-game saves write `slot%d.sav` plus `spt\\slot%d.sav`; loadi
 full scene, concrete units, player, content, and script task/local state rather than only reading
 the display header.
 
-License checks default to the recovered cracked-binary behavior. The application uses the explicit
-test IMEI `001001000000007` and deterministic host SMS completion on both Linux and Windows, while
-network access is unsupported unless a host injects a transport. Menu authorization can be skipped
-through its native back path. `OfflineAuthorized` is a separate test/host policy, not the default.
+License checks default to the recovered cracked-binary behavior. Authorization writes the native
+248-byte `7days.bin` registration record beside the other persistence files and restores it on
+startup, so a successful activation survives later save loads and process restarts. The application
+uses the explicit test IMEI `001001000000007` and deterministic host SMS completion on both Linux
+and Windows, while network access is unsupported unless a host injects a transport. Menu
+authorization can be skipped through its native back path. `OfflineAuthorized` is a separate
+test/host policy, not the default.
 SDL haptic rumble is used when available; unsupported vibration returns false.
 
 The recovered debug console has no caller in the original build and is disabled by default here as

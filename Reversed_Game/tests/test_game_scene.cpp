@@ -1092,6 +1092,19 @@ void TestDebugConsole()
         fixture.engine.StartNewGame();
         fixture.RunFrames(83);
         fixture.scene->SetDebugConsoleEnabled(true);
+        game::DebugConsole* console = fixture.scene->GetDebugConsole();
+        CHECK(!console->LoadMapSpawn(6999));
+        EnterDebugText(fixture, "0100");
+        CHECK(fixture.scene->GetNextMapId() == 0);
+        EnterDebugText(fixture, "7000");
+        CHECK(fixture.scene->GetNextMapId() == 0);
+        CHECK(!fixture.scene->IsNextLevelPending());
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
+        fixture.RunFrames(83);
+        fixture.scene->SetDebugConsoleEnabled(true);
         fixture.scene->SetEventFlag(42);
         fixture.scene->SetEventFlag(1000);
         fixture.scene->SetEventFlag(1001);

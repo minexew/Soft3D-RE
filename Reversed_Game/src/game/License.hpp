@@ -48,6 +48,8 @@ public:
     int CheckVerification(int requestedSlot) const;
     void SetVerification(int slot);
     void ClearVerification();
+    bool LoadRegistrationData(const char16_t* path);
+    bool SaveRegistrationData(const char16_t* path, const std::array<uint8_t, 24>& payload);
     const std::array<int32_t, 16>& GetVerificationWords() const { return verification; }
     bool HasSessionKey() const { return sessionKeyReceived; }
     int GetAuthorizationAttempts() const { return authorizationAttempts; }
@@ -67,12 +69,13 @@ public:
 
 private:
     bool SendPlain(std::vector<uint8_t> plain, bool initialKey);
+    bool RefreshRegistrationIdentity();
     std::u16string DecodeMessage(int index) const;
 
     std::shared_ptr<soft3d::platform::DeviceIdentityProvider> identityProvider;
     std::shared_ptr<soft3d::platform::NetworkSession> network;
     std::shared_ptr<soft3d::platform::SmsSession> sms;
-    std::array<uint8_t, 256> identity{};
+    std::array<std::array<uint8_t, 256>, 2> registrationIdentity{};
     std::array<std::array<uint8_t, 256>, 2> messages{};
     std::array<uint8_t, 128> initialKeySchedule{};
     std::array<uint8_t, 128> sessionKeySchedule{};
@@ -81,6 +84,7 @@ private:
     std::string serverHost;
     uint16_t serverPort = 0;
     bool sessionKeyReceived = false;
+    bool registrationPayloadPresent = false;
     bool menuRegistered = false;
     int authorizationAttempts = 0;
     int authorizationElapsed = 0;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -10,6 +12,20 @@ class DeviceIdentityProvider {
 public:
     virtual ~DeviceIdentityProvider() = default;
     virtual bool GetDeviceIdentity(std::string& identity) = 0;
+    virtual bool GetDeviceIdentityBuffers(std::array<uint8_t, 256>& first,
+                                          std::array<uint8_t, 256>& second)
+    {
+        std::string identity;
+        if (!GetDeviceIdentity(identity) || identity.size() >= first.size()) {
+            return false;
+        }
+        first.fill(0);
+        second.fill(0);
+        for (size_t index = 0; index < identity.size(); ++index) {
+            first[index] = second[index] = static_cast<uint8_t>(identity[index]);
+        }
+        return true;
+    }
 };
 
 class NetworkSession {

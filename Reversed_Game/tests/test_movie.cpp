@@ -78,6 +78,7 @@ MovieHeader MakeHeader(const ResourceIdentity& resource)
     header.files.push_back({"config.sdt", std::move(config)});
     header.files.push_back({"slot2.sav", {1, 2, 3, 4}});
     header.files.push_back({"spt/slot2.sav", {5, 6, 7}});
+    header.files.push_back({"7days.bin", {8, 9, 10}});
     return header;
 }
 
@@ -138,8 +139,10 @@ void TestFormatAndInput(const TemporaryDirectory& temporary, const ResourceIdent
     CHECK(reader.GetHeader().newGameOptions.weapon == 2);
     CHECK(reader.GetHeader().newGameOptions.outfit == 1);
     CHECK(reader.GetHeader().initialRandomState == 0x12345678);
-    CHECK(reader.GetHeader().files.size() == 3);
+    CHECK(reader.GetHeader().files.size() == 4);
     CHECK(reader.GetHeader().files[1].bytes == std::vector<uint8_t>({1, 2, 3, 4}));
+    CHECK(reader.GetHeader().files[3].name == "7days.bin");
+    CHECK(reader.GetHeader().files[3].bytes == std::vector<uint8_t>({8, 9, 10}));
     CHECK(reader.PrepareFrame(0));
     CHECK(reader.TakeSeed(0) == 0x11223344);
     CHECK(reader.PrepareFrame(0));

@@ -179,6 +179,7 @@ private:
     void RestartAfterGameOver();
     bool AllowsScenePhase(int slot);
     void DrawAuthorization();
+    void SaveRegistrationData(const std::vector<uint8_t>* payload = nullptr);
 
     soft3d::GameEngine& engine;
     std::unique_ptr<License> license = std::make_unique<License>();

@@ -23,7 +23,7 @@ Session resumption and the latest completed scope are indexed in `../portable_pa
 | [P06-B](P06.md) | `Input.*`, `EngineClock.hpp`; shared-host `SystemClock.*`; SDL `SdlInput.*`, `SdlClock.*` | `soft3d_input`, `soft3d_sdl_input`, QTE real frames | [36](P06.md#audit-rows) |
 | [P06-C](P06.md) | `VID_impl.*`, `Renderable.*` presentation-facing portions; dummy `DummyVideoBackend.*`; SDL `SdlVideoBackend.*` | `soft3d_vidimpl`, `soft3d_sdl_video`, exact engine frames | [36](P06.md#audit-rows) |
 | [P06-D](P06.md) | `src/app/Application.*`, `main.cpp`; resource/setup/orientation/frame-loop host contracts | Five `seven_days_*` smoke tests | [36](P06.md#audit-rows) |
-| [P21-C](P21.md) | `DebugConsole.*` and its opt-in SceneHost integration | `game_scene` real-key tests | [0](P21.md#audit-rows) |
+| [P21-C](P21.md) | `DebugConsole.*` and its opt-in SceneHost integration | `game_scene` real-key tests | [6](P21.md#p21-c) |
 | [P07-A](P07.md) | `SimpleScript.*`, generic `ScriptInterface`; parser, opcodes, references, continuations, tasks, calls, timers/state archives | `soft3d_script`, `game_integration` | [25](P07.md#audit-rows) |
 | [P07-B](P07.md) | `GameSI.*`; all 218 records, context pointers, argument/return conversions, unknown-command behavior | `game_scene`, `game_integration`, every game fixture | [25](P07.md#audit-rows) |
 | [P08-A](P08.md) | `Scene.*`; day/episode/map lifecycle, doors, fades, titles, environment/listener, authorization integration | `game_scene`, `game_integration`, app new-game smoke | [40](P08.md#audit-rows) |
@@ -49,8 +49,8 @@ Session resumption and the latest completed scope are indexed in `../portable_pa
 | [P20-A](P20.md) | `Raster.*`, `BasicShader.*`; clipping, selectors, winding, lighting/depth/blending, presentation | `soft3d_raster`, `soft3d_shaders` | [8](P20.md#audit-rows) |
 | [P20-B](P20.md) | `BspRender.cpp`, `BspEffects.cpp`, `Bsp.*` rendering portions; PVS/lightmaps/styles/blood/dynamic lights | `soft3d_bsp_render`, exact blood/lightmap pixels | [10](P20.md#audit-rows) |
 | [P20-C](P20.md) | `PresentationShaders.*`; all six effects, orientation, history, terminal states | `soft3d_shaders`, scene ending/game-over frames | [8](P20.md#audit-rows) |
-| [P21-A](P21.md) | `AudioDevice.*`, `AudioManager.*`, `SoundInstance.*`, `AudioData.*`; dummy `DummyAudioBackend.*`; SDL `SdlAudioBackend.*` | `soft3d_audio`, `game_scene`, `seven_days_audio_smoke` | [0](P21.md#audit-rows) |
-| [P21-B](P21.md) | `License.*`, `PlatformServices.hpp`, Linux `LinuxServices.hpp`, dummy `DummyServices.hpp`, SDL `SdlVibrationBackend.*` | `game_license`, `game_scene`, app smoke | [0](P21.md#audit-rows) |
+| [P21-A](P21.md) | `AudioDevice.*`, `AudioManager.*`, `SoundInstance.*`, `AudioData.*`; dummy `DummyAudioBackend.*`; SDL `SdlAudioBackend.*` | `soft3d_audio`, `game_scene`, `seven_days_audio_smoke` | [13](P21.md#p21-a) |
+| [P21-B](P21.md) | `License.*`, `PlatformServices.hpp`, dummy/Test services, SDL `SdlVibrationBackend.*` | `game_license`, `game_scene`, `seven_days_movie`, app smoke | [13](P21.md#audit-rows) |
 
 ## Disposition roll-up
 
@@ -76,7 +76,7 @@ Counts below describe exact row labels only. Compound and historical labels rema
 | [P18](P18.md) | 19 | 1 | 0 | 10 | 0 | 3 | 33 |
 | [P19](P19.md) | 10 | 15 | 0 | 12 | 0 | 0 | 37 |
 | [P20](P20.md) | 9 | 7 | 0 | 7 | 3 | 0 | 26 |
-| [P21](P21.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [P21](P21.md) | 16 | 7 | 0 | 7 | 2 | 0 | 32 |
 | [PA](replay.md) | 1 | 0 | 0 | 0 | 0 | 1 | 2 |
 
 Replay diagnostics rows are in [replay.md](replay.md); they do not constitute an additional native SDK scope.
@@ -102,23 +102,20 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P15-B04](P15.md#p15-b04)
 - [P16-A11](P16.md#p16-a11)
 - [P16-B21](P16.md#p16-b21)
-- [P16-B27](P16.md#p16-b27)
 - [P16-A19](P16.md#p16-a19)
-- [P16-B39](P16.md#p16-b39)
 - [P16-B44](P16.md#p16-b44)
 - [P20-B08](P20.md#p20-b08)
 - [P20-B09](P20.md#p20-b09)
 - [P20-C08](P20.md#p20-c08)
+- [P21-A13](P21.md#p21-a13)
+- [P21-B11](P21.md#p21-b11)
 - [Raster frame-181 lamp mismatch](../../engine/symbian3rd_raster.md#current-raster-regression-boundaries)
 - [P16 unlisted Main/GameUI dispatcher branches](P16.md#open-coverage-notes)
 
 ### Pending source scopes
 
-- [P21-C](P21.md)
 - [P16-A](P16.md)
 - [P16-B](P16.md)
-- [P21-A](P21.md)
-- [P21-B](P21.md)
 
 ## Human-observed issue routing
 

@@ -47,7 +47,7 @@ void AudioManager::Update()
     }
     if (fadeRemaining == 0 && !device.GetVoiceLooping(0) && fadeIn != 0) {
         const int32_t fadeStart = static_cast<int32_t>(musicData->GetPcmSampleCount() -
-            static_cast<uint32_t>(fadeDuration * s3dAudioDevice::sampleRate));
+            (static_cast<uint32_t>(fadeDuration) * static_cast<uint32_t>(s3dAudioDevice::sampleRate)));
         if (fadeStart < 1) {
             return;
         }
@@ -215,16 +215,15 @@ void AudioManager::StartMusicFade(int fadeFrames, bool direction)
         return;
     }
     fadeIn = direction;
+    const Fixed denominator = static_cast<Fixed>(static_cast<uint32_t>(fadeRemaining) << 16);
     if (!direction) {
         device.SetVoiceVolume(0, 255);
         fadeCurrent = 0xff0000;
-        fadeStep = static_cast<Fixed>((int64_t{0xff010000} << 16) /
-                                      (static_cast<int64_t>(fadeRemaining) << 16));
+        fadeStep = FixedDivide(static_cast<Fixed>(0xff010000), denominator);
     } else {
         device.SetVoiceVolume(0, 0);
         fadeCurrent = 0;
-        fadeStep = static_cast<Fixed>((int64_t{0xff0000} << 16) /
-                                      (static_cast<int64_t>(fadeRemaining) << 16));
+        fadeStep = FixedDivide(0xff0000, denominator);
     }
 }
 

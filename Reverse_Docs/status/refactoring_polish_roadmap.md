@@ -349,6 +349,12 @@ Do not require live Symbian services for parity claims.
 **Exit:** all remaining reachable portable functions are classified; the full validation matrix
 passes and the automated parity gate is reviewed for omissions.
 
+**Status:** P21-A through P21-C are complete at grouped-function granularity; see [P21](parity/P21.md).
+Its 32 rows classify seven corrections, 16 matches, seven intentional host/safety differences and two
+unresolved items. The full matrix passes. P21-A13 extreme-distance normalization and P21-B11 original-
+device registration interchange remain open; P16-A/P16-B and earlier-scope open rows remain separate,
+so this does not close the overall automated parity gate.
+
 ---
 
 ## Phase C — Human completability and content validation

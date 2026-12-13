@@ -9,6 +9,7 @@
 #include "soft3d/GameUIDlg.hpp"
 #include "soft3d/TextureRes.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 
 namespace game {
@@ -92,6 +93,9 @@ Scene::Scene(soft3d::GameEngine& owner)
 {
     ResetEnvironmentAudio();
     license->SetSceneResultHandler([this](int result) { authorizationStage = result; });
+    license->SetPayloadHandler([this](const std::vector<uint8_t>& payload) {
+        SaveRegistrationData(&payload);
+    });
 }
 
 Scene::~Scene()
@@ -160,8 +164,24 @@ soft3d::result Scene::Initialize()
         return soft3d::S3D_FILE;
     }
     license->SetMessageData(messageData.data(), messageData.size());
+    license->LoadRegistrationData(engine.PersistencePath(u"7days.bin").c_str());
     initialized = true;
     return soft3d::S3D_OK;
+}
+
+void Scene::SaveRegistrationData(const std::vector<uint8_t>* payload)
+{
+    std::array<uint8_t, 24> recordPayload = {
+        0x01, 0x91, 0xff, 0xff, 0x01, 0x00, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    };
+    if (payload != nullptr) {
+        recordPayload.fill(0x7f);
+        std::copy_n(payload->begin(), std::min(payload->size(), recordPayload.size()),
+                    recordPayload.begin());
+    }
+    license->SaveRegistrationData(engine.PersistencePath(u"7days.bin").c_str(), recordPayload);
 }
 
 void Scene::StartNewGame(const soft3d::NewGameOptions& options)
@@ -948,12 +968,14 @@ void Scene::DrawAuthorization()
                                               soft3d::Point{center.x + 8, center.y});
         authorizationStage = license->UpdateSceneAuthorization();
         if (authorizationStage == 4) {
+            SaveRegistrationData();
             authorizationActive = 0;
         }
     } else if (authorizationStage == 5) {
         engine.GetScreenBlitter().FillRect(0xffff, full);
         engine.GetSecondaryFont()->DrawString(414, 0, 4, textRect);
         if (back()) {
+            SaveRegistrationData();
             authorizationActive = 0;
             engine.ReturnToMainMenu();
         }

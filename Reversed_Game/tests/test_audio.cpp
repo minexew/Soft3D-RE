@@ -29,6 +29,19 @@ void Check(bool condition, int line)
 
 #define CHECK(condition) Check((condition), __LINE__)
 
+#ifndef SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER
+uint32_t HashPcm(const soft3d::AudioData& data)
+{
+    uint32_t hash = 2166136261U;
+    for (uint32_t index = 0; index < data.GetPcmSampleCount(); ++index) {
+        const uint16_t sample = static_cast<uint16_t>(data.GetPcmBuffer()[index]);
+        hash = (hash ^ static_cast<uint8_t>(sample)) * 16777619U;
+        hash = (hash ^ static_cast<uint8_t>(sample >> 8)) * 16777619U;
+    }
+    return hash;
+}
+#endif
+
 void TestDirectMixingAndCompletion()
 {
     soft3d::s3dAudioDevice device(nullptr);
@@ -48,12 +61,45 @@ void TestDirectMixingAndCompletion()
         return sample == 0;
     }));
     CHECK(device.IsVoiceFinished(0));
-    CHECK(device.GetVoicePosition(0) == 0);
+    CHECK(device.GetVoicePosition(0) == 4);
     CHECK(device.GetVoiceVolume(0) == 4096);
 
     device.StartVoice(pcm.data(), pcm.size(), 0, 255, false);
     CHECK(device.GetVoiceVolume(0) == 256);
     CHECK(device.MixBlock()[0] == 1000);
+}
+
+void TestNativeMixerDifferential()
+{
+    soft3d::s3dAudioDevice device(nullptr);
+    device.SetMasterVolume(255);
+    const std::array<int16_t, 4> directPcm = {1000, -1000, 32767, -32768};
+    const std::array<int16_t, 4> shiftPcm = {1, 2, 3, 4};
+    const std::array<int16_t, 1> skippedPcm = {999};
+    const std::array<int16_t, 1> emptyPcm = {777};
+    device.SetVoiceVolumeMode(0, true);
+    device.StartVoice(directPcm.data(), directPcm.size(), 0, 128, false);
+    device.StartVoice(shiftPcm.data(), shiftPcm.size(), 1, 127, false);
+    device.SetVoiceVolumeMode(2, true);
+    device.StartVoice(skippedPcm.data(), skippedPcm.size(), 2, 0, false);
+    device.SetVoiceVolumeMode(3, true);
+    device.StartVoice(emptyPcm.data(), 0, 3, 128, false);
+    const auto& mixed = device.MixBlock();
+    const std::array<int16_t, 4> expected = {889, -499, 16385, -16382};
+    CHECK(std::equal(expected.begin(), expected.end(), mixed.begin()));
+    CHECK(std::all_of(mixed.begin() + 4, mixed.end(), [](int16_t sample) { return sample == 0; }));
+    uint32_t hash = 2166136261U;
+    for (int16_t value : mixed) {
+        const uint16_t sample = static_cast<uint16_t>(value);
+        hash = (hash ^ static_cast<uint8_t>(sample)) * 16777619U;
+        hash = (hash ^ static_cast<uint8_t>(sample >> 8)) * 16777619U;
+    }
+    CHECK(hash == 0x03c55681U);
+    CHECK(device.GetVoicePosition(0) == 4);
+    CHECK(device.GetVoicePosition(1) == 4);
+    CHECK(device.GetVoicePosition(2) == 0);
+    CHECK(device.GetVoicePosition(3) == 1);
+    CHECK(device.IsVoiceFinished(3));
 }
 
 void TestShiftMixingLoopingAndSaturation()
@@ -81,6 +127,9 @@ void TestShiftMixingLoopingAndSaturation()
     device.StopVoice(0);
     CHECK(device.IsVoiceFinished(0));
     CHECK(!device.GetVoiceLooping(0));
+    device.StartVoice(loopingPcm.data(), loopingPcm.size(), 1, 255, true);
+    device.StopVoice(1);
+    CHECK(device.GetVoiceLooping(1));
 
     std::array<int16_t, 400> loud{};
     loud.fill(32767);
@@ -120,6 +169,11 @@ void TestFixedPointDistance()
     CHECK(soft3d::CalculateFixedPointDistance(origin, {3 << 16, 4 << 16, 0}) == 5 << 16);
     CHECK(soft3d::CalculateFixedPointDistance(origin, {10 << 16, 0, 0}) == 10 << 16);
     CHECK(soft3d::CalculateFixedPointDistance(origin, {1000 << 16, 0, 0}) == 1000 << 16);
+    CHECK(soft3d::CalculateFixedPointDistance({-(3 << 16), -(4 << 16), 0}, origin) == 5 << 16);
+    CHECK(soft3d::CalculateFixedPointDistance(origin, {0xb50000, 0, 0}) == 0xb50000);
+    CHECK(soft3d::CalculateFixedPointDistance(origin, {0xb50001, 0, 0}) == 0xb50000);
+    CHECK(soft3d::CalculateFixedPointDistance(origin, {0x16a0000, 0, 0}) == 0x16a0000);
+    CHECK(soft3d::CalculateFixedPointDistance(origin, {INT32_MIN, 0, 0}) == 0);
 }
 
 void TestManagerWithRealAudio()
@@ -149,6 +203,9 @@ void TestManagerWithRealAudio()
     auto* data = static_cast<soft3d::AudioData*>(resources.GetResource(
         soft3d::ResourceAudio, 3, u"7DaysPiano03", u".\\audio\\"));
     CHECK(data != nullptr);
+#ifndef SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER
+    CHECK(HashPcm(*data) == 0x25cab805U);
+#endif
     for (int voice = 1; voice < 16; ++voice) {
         CHECK(manager.PlaySound(data) == voice);
     }
@@ -162,6 +219,10 @@ void TestManagerWithRealAudio()
     auto* uiData = static_cast<soft3d::AudioData*>(resources.GetResource(
         soft3d::ResourceAudio, 3, u"ui_selectitem", u".\\audio\\"));
     CHECK(uiData != nullptr);
+#ifndef SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER
+    CHECK(HashPcm(*uiData) == 0x900e2604U);
+    CHECK(uiData->GetPcmBuffer()[uiData->GetPcmSampleCount() - 1] == 10);
+#endif
     CHECK(manager.PlaySound(uiData) == 1);
     manager.StopAllSounds();
 
@@ -173,8 +234,11 @@ void TestManagerWithRealAudio()
         CHECK(manager.GetDevice().GetVoiceVolume(0) == fadeVolumes[index]);
     }
     manager.StopMusic(2);
-    for (int update = 0; update < 4; ++update) {
+    const std::array<int, 5> fadeOutVolumes = {256, 224, 0, 256, 256};
+    CHECK(manager.GetDevice().GetVoiceVolume(0) == fadeOutVolumes[0]);
+    for (std::size_t index = 1; index < fadeOutVolumes.size(); ++index) {
         manager.Update();
+        CHECK(manager.GetDevice().GetVoiceVolume(0) == fadeOutVolumes[index]);
     }
     CHECK(!manager.IsVoiceFinished(0));
     manager.StopMusic();
@@ -223,6 +287,44 @@ void TestPositionalSoundWithRealAudio()
     CHECK(external.IsActive());
     manager.ClearSoundInstances();
     CHECK(!external.IsActive());
+#endif
+}
+
+void TestPositionalDisplacementWithRealAudio()
+{
+#ifndef SOFT3D_SPK_ENGLISH_LAYOUT
+    soft3d::s3dResManager resources;
+    const std::filesystem::path archive = SOFT3D_TEST_ARCHIVE;
+    CHECK(soft3d::OpenGameResourceArchive(&resources, archive.u16string().c_str()) == soft3d::S3D_OK);
+    auto* data = static_cast<soft3d::AudioData*>(resources.GetResource(
+        soft3d::ResourceAudio, 3, u"7DaysPiano03", u".\\audio\\"));
+    CHECK(data != nullptr);
+    soft3d::AudioManager manager(&resources, nullptr);
+    soft3d::SoundInstance distant;
+    soft3d::SoundInstance closer;
+    distant.Initialize(&manager, data, false, false);
+    closer.Initialize(&manager, data, false, false);
+    distant.SetPosition({10 << 16, 0, 0});
+    closer.SetPosition({});
+    distant.CalculateSpatialVolume();
+    closer.CalculateSpatialVolume();
+    CHECK(manager.AddSoundInstance(&distant) == 0);
+    CHECK(manager.AddSoundInstance(&closer) == 1);
+    manager.ScheduleSoundInstance(&distant);
+    CHECK(distant.GetVoice() == 1);
+    manager.ScheduleSoundInstance(&closer);
+    CHECK(closer.GetVoice() == 2);
+    CHECK(distant.GetVoice() == 1);
+    CHECK(distant.IsActive() && closer.IsActive());
+    manager.ScheduleSoundInstance(&closer);
+    CHECK(closer.GetVoice() == 2 && distant.GetVoice() == 1);
+    closer.SetPosition({200 << 16, 0, 0});
+    closer.CalculateSpatialVolume();
+    manager.Update();
+    CHECK(!closer.IsActive());
+    CHECK(closer.GetVoice() == -1 && closer.GetListIndex() == -1);
+    CHECK(distant.GetVoice() == 1);
+    manager.ClearSoundInstances();
 #endif
 }
 
@@ -368,6 +470,22 @@ void TestThreadedBackendLifecycle()
     CHECK(!dummy->IsRunning());
 }
 
+void TestErrorRecoveryCycle()
+{
+    auto backend = std::make_unique<soft3d::platform::DummyAudioBackend>();
+    auto* dummy = backend.get();
+    soft3d::s3dAudioDevice device(std::move(backend), true);
+    dummy->SetSubmitResult(false);
+    device.Update();
+    for (int update = 0; update < 45; ++update) device.Update();
+    CHECK(dummy->GetStopCount() == 1);
+    CHECK(!device.IsRunning());
+    dummy->SetSubmitResult(true);
+    for (int update = 0; update < 45; ++update) device.Update();
+    CHECK(dummy->GetStartCount() == 2);
+    CHECK(device.IsRunning());
+}
+
 void TestBackendStartFailure()
 {
     auto backend = std::make_unique<soft3d::platform::DummyAudioBackend>();
@@ -387,13 +505,16 @@ int main()
 {
     try {
         TestDirectMixingAndCompletion();
+        TestNativeMixerDifferential();
         TestShiftMixingLoopingAndSaturation();
         TestFixedPointDistance();
         TestManagerWithRealAudio();
         TestPositionalSoundWithRealAudio();
+        TestPositionalDisplacementWithRealAudio();
         TestFrameDrivenBackend();
         TestOutputSuppression();
         TestThreadedBackendLifecycle();
+        TestErrorRecoveryCycle();
         TestBackendStartFailure();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

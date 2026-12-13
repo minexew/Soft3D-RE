@@ -2,6 +2,7 @@
 
 #include "platform/TestServices.hpp"
 #include "soft3d/Endian.hpp"
+#include "soft3d/s3dIO.hpp"
 
 #include <algorithm>
 #include <cstring>
@@ -157,6 +158,20 @@ void Md5Transform(uint32_t state[4], const uint8_t block[64])
     state[3] += d;
 }
 
+std::array<uint8_t, 16> RegistrationIdentityDigest(
+    const std::array<std::array<uint8_t, 256>, 2>& identity)
+{
+    std::array<uint8_t, 1024> source{};
+    std::copy(identity[0].begin(), identity[0].end(), source.begin());
+    std::copy(identity[1].begin(), identity[1].end(), source.begin() + 0x200);
+    static constexpr char16_t domain[] = u"DingooGames2006 7days";
+    for (size_t index = 0; index < sizeof(domain) / sizeof(domain[0]); ++index) {
+        source[0x320 + index * 2] = static_cast<uint8_t>(domain[index]);
+        source[0x321 + index * 2] = static_cast<uint8_t>(domain[index] >> 8);
+    }
+    return License::Md5(source.data(), source.size());
+}
+
 } // namespace
 
 License::License()
@@ -199,7 +214,6 @@ void License::ResetSession()
 {
     network->Cancel();
     sessionKeyReceived = false;
-    sessionKeySchedule.fill(0);
     initialKeySchedule.fill(0);
     static constexpr char initial[16] = {'d','i','n','g','o','o','g','a','m','e',15,'7','d','a','y','s'};
     std::copy(std::begin(initial), std::end(initial), initialKeySchedule.begin());
@@ -207,14 +221,13 @@ void License::ResetSession()
 
 bool License::ConnectSession()
 {
-    ResetSession();
-    std::string identityText;
-    if (!identityProvider->GetDeviceIdentity(identityText) || identityText.size() >= identity.size() ||
-        !network->Connect(serverHost, serverPort)) {
+    sessionKeyReceived = false;
+    initialKeySchedule.fill(0);
+    static constexpr char initial[16] = {'d','i','n','g','o','o','g','a','m','e',15,'7','d','a','y','s'};
+    std::copy(std::begin(initial), std::end(initial), initialKeySchedule.begin());
+    if (!RefreshRegistrationIdentity() || !network->Connect(serverHost, serverPort)) {
         return false;
     }
-    identity.fill(0);
-    std::copy(identityText.begin(), identityText.end(), identity.begin());
     std::vector<uint8_t> plain(2 + 64 + 1 + 64, 0);
     std::memcpy(plain.data() + 2, serviceName, sizeof(serviceName) - 1);
     std::memcpy(plain.data() + 67, serviceName, sizeof(serviceName) - 1);
@@ -244,7 +257,7 @@ bool License::SendVerification(uint16_t operation, const std::string& text)
         return false;
     }
     const auto textDigest = Md5(text.data(), text.size());
-    const auto identityDigest = Md5(identity.data(), identity.size());
+    const auto identityDigest = Md5(registrationIdentity[0].data(), registrationIdentity[0].size());
     std::vector<uint8_t> plain;
     Append16BE(plain, 2);
     Append16BE(plain, operation);
@@ -351,6 +364,103 @@ void License::ClearVerification()
     verification.fill(0);
 }
 
+bool License::RefreshRegistrationIdentity()
+{
+    return identityProvider->GetDeviceIdentityBuffers(registrationIdentity[0],
+                                                      registrationIdentity[1]);
+}
+
+bool License::LoadRegistrationData(const char16_t* path)
+{
+    if (!RefreshRegistrationIdentity()) {
+        return false;
+    }
+    soft3d::s3dIO file;
+    if (!file.Open(path, u"rb")) {
+        return false;
+    }
+    std::array<uint8_t, 128> schedule{};
+    std::array<uint8_t, 16> storedScheduleDigest{};
+    std::array<uint8_t, 16> encryptedIdentityDigest{};
+    const auto read = [&](void* destination, uint32_t bytes) {
+        return file.Read(destination, bytes) == bytes;
+    };
+    if (!read(schedule.data(), schedule.size()) ||
+        !read(storedScheduleDigest.data(), storedScheduleDigest.size()) ||
+        !read(encryptedIdentityDigest.data(), encryptedIdentityDigest.size())) {
+        file.Close();
+        return false;
+    }
+    const auto scheduleDigest = Md5(schedule.data(), schedule.size());
+    const auto identityDigest = EncryptBlocks(encryptedIdentityDigest.data(),
+                                               encryptedIdentityDigest.size(), schedule, true);
+    const auto currentIdentityDigest = RegistrationIdentityDigest(registrationIdentity);
+    if (identityDigest.size() != currentIdentityDigest.size() ||
+        !std::equal(identityDigest.begin(), identityDigest.end(), currentIdentityDigest.begin()) ||
+        scheduleDigest != storedScheduleDigest) {
+        file.Close();
+        return false;
+    }
+    std::array<uint8_t, 24> encryptedPayload{};
+    std::array<uint8_t, 64> encryptedVerification{};
+    if (!read(encryptedPayload.data(), encryptedPayload.size()) ||
+        !read(encryptedVerification.data(), encryptedVerification.size())) {
+        file.Close();
+        return false;
+    }
+    file.Close();
+    const auto payload = EncryptBlocks(encryptedPayload.data(), encryptedPayload.size(), schedule, true);
+    const auto restored = EncryptBlocks(encryptedVerification.data(), encryptedVerification.size(),
+                                        schedule, true);
+    if (payload.size() != encryptedPayload.size() || restored.size() != encryptedVerification.size()) {
+        return false;
+    }
+    for (size_t index = 0; index < verification.size(); ++index) {
+        verification[index] = static_cast<int32_t>(Read32LE(restored.data() + index * 4));
+    }
+    registrationPayloadPresent = true;
+    return true;
+}
+
+bool License::SaveRegistrationData(const char16_t* path, const std::array<uint8_t, 24>& payload)
+{
+    if (!RefreshRegistrationIdentity()) {
+        return false;
+    }
+    const auto scheduleDigest = Md5(sessionKeySchedule.data(), sessionKeySchedule.size());
+    const auto identityDigest = RegistrationIdentityDigest(registrationIdentity);
+    const auto encryptedIdentity = EncryptBlocks(identityDigest.data(), identityDigest.size(),
+                                                  sessionKeySchedule, false);
+    const auto encryptedPayload = EncryptBlocks(payload.data(), payload.size(),
+                                                 sessionKeySchedule, false);
+    std::array<uint8_t, 64> plainVerification{};
+    for (size_t index = 0; index < verification.size(); ++index) {
+        const uint32_t word = static_cast<uint32_t>(verification[index]);
+        for (size_t byte = 0; byte < 4; ++byte) {
+            plainVerification[index * 4 + byte] = static_cast<uint8_t>(word >> (byte * 8));
+        }
+    }
+    const auto encryptedVerification = EncryptBlocks(plainVerification.data(), plainVerification.size(),
+                                                      sessionKeySchedule, false);
+    registrationPayloadPresent = true;
+    soft3d::s3dIO file;
+    if (!file.Open(path, u"wb+")) {
+        return false;
+    }
+    bool written = true;
+    const auto write = [&](const void* source, int bytes) {
+        written = file.Write(source, bytes, 1) == 0 && written;
+    };
+    write(sessionKeySchedule.data(), sessionKeySchedule.size());
+    write(scheduleDigest.data(), scheduleDigest.size());
+    write(encryptedIdentity.data(), encryptedIdentity.size());
+    write(encryptedPayload.data(), encryptedPayload.size());
+    write(encryptedVerification.data(), encryptedVerification.size());
+    file.Close();
+    return written && encryptedIdentity.size() == identityDigest.size() &&
+        encryptedPayload.size() == payload.size() && encryptedVerification.size() == plainVerification.size();
+}
+
 bool License::HandleResponse(const void* data, size_t size)
 {
     if (data == nullptr || size < 10 || ((size - 2) & 7) != 0) {
@@ -372,7 +482,7 @@ bool License::HandleResponse(const void* data, size_t size)
         std::vector<uint8_t> request;
         Append16BE(request, 1);
         Append16BE(request, 1);
-        const auto digest = Md5(identity.data(), identity.size());
+        const auto digest = Md5(registrationIdentity[0].data(), registrationIdentity[0].size());
         request.insert(request.end(), digest.begin(), digest.end());
         return SendPlain(std::move(request), false);
     }
@@ -395,8 +505,11 @@ bool License::HandleResponse(const void* data, size_t size)
     } else {
         return false;
     }
-    if (check != 0 && plain.size() > 8 && payloadHandler) {
-        payloadHandler(std::vector<uint8_t>(plain.begin() + 8, plain.end()));
+    if (check != 0 && !registrationPayloadPresent) {
+        registrationPayloadPresent = true;
+        if (payloadHandler) {
+            payloadHandler(std::vector<uint8_t>(plain.begin() + 8, plain.end()));
+        }
     }
     return true;
 }

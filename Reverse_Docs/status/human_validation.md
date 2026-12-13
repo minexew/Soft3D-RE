@@ -29,7 +29,7 @@ a walkthrough item.
 
 | Field | Value |
 |---|---|
-| Source revision | `b20f8137fecdd6583c4888e16a91fe557adb96ec` (`b20f8137f`) plus the P20 working-tree corrections |
+| Source revision | `33809c8bf26c747476f142f456f969edb1910317` (`33809c8bf`) plus the P21 working-tree corrections |
 | Build directory | `Reversed_Game/build` |
 | Build type / compiler | `Debug`; `/usr/bin/c++` |
 | CMake options | `SOFT3D_BUILD_APP=ON`, `BUILD_TESTING=ON`, `SOFT3D_LOG_BACKEND=NULL`, `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER=OFF`, `SOFT3D_SPK_ENGLISH_LAYOUT=OFF`, `SOFT3D_TRIG_USE_MATH=OFF` |
@@ -44,19 +44,16 @@ options, and test result.
 
 ### Latest recorded automated matrix
 
-The latest recorded full-matrix checkpoint used source baseline `b20f8137f` plus the corrections
-recorded in `parity/P20.md`. Default, STDIO, host-math, and WAR each passed **46/46**; SDL-independent
-core passed **38/38**. SDL-independent English layout passed **24/24** applicable tests, with the same
-14 Chinese-archive-dependent suites explicitly excluded; no English-resource parity is claimed.
-Python passed **6/6 SOJ** and **8/8 S3DTEX**.
+The latest recorded full-matrix checkpoint used source baseline `33809c8bf` plus the corrections
+recorded in `parity/P21.md`. Default, STDIO, host-math, WAR, and ASan/UBSan each passed **46/46**;
+SDL-independent core passed **38/38**. SDL-independent English layout passed **24/24** applicable
+tests, with the same 14 Chinese-archive-dependent suites explicitly excluded; no English-resource
+parity is claimed. Python passed **6/6 SOJ** and **8/8 S3DTEX**.
 
-ASan/UBSan completed **43/46**. All P20-scoped sanitizer suites passed, including raster, BSP render,
-presentation shaders and real enemy frames. Three out-of-scope host-UB failures remain: `soft3d_spl`
-reports the negative-angle left shift at `Camera.cpp:71`; `soft3d_filepak` and `game_license` report
-misaligned `PakEntry` access at `s3dFilePak.cpp:128`. Their ordinary default/variant suites pass, but
-no green full-sanitizer claim is made. No original-emulator or human closure is claimed by this matrix.
-Later sessions must replace this checkpoint only with a new complete result and source revision, not
-accumulate another status copy.
+The final default rerun also passed **46/46** after adding the positional-displacement regression;
+that regression independently passed in core, STDIO, host-math, WAR, and ASan/UBSan. No original-
+emulator or human closure is claimed by this matrix. Later sessions must replace this checkpoint
+only with a new complete result and source revision, not accumulate another status copy.
 
 ### Validation limits
 
@@ -136,7 +133,7 @@ awaiting retest. Continuous completion and unchecked content rows still require 
 | <a id="h-ui-pickup-001"></a>**H-UI-PICKUP-001** | P2 pending impact | Files or items opened directly by pickup did not consistently close to gameplay with one soft-right; ordinary inventory/menu-stack return was not equivalent. Portable cleared `selectedItem` on entry, losing the native direct-close branch. | **Code corrected; human retest pending.** ARM establishes final mode/menu/sentinel stores at `0x00058acc`–`0x00058b68`; real idle-frame item close passes. Map-2008 document close also passes. Retest the originally failing file/photo IDs to close the broader report. |
 | <a id="h-ui-quantity-001"></a>**H-UI-QUANTITY-001** | P1/P2 pending impact | After the pickup-close correction, quantity-bearing items reportedly displayed 0, including a four-pack save, and one use discarded the entry. Native digit input is manager live count `+0x15c3c`, loaded at `0x0005aee4` before `0x0005aef0`. | **Maintainer retest confirms the visible regression is resolved.** Current `game_ui` verifies digit-1/2 pixels and `game_save` preserves four packs through full-scene load, leaving three/item after one use. P18-S23 separately proved that `+0x15c3c` is serialized item runtime word 1 and corrected fresh-process persistence; whether that defect was the originally reported trigger remains unverified. |
 | <a id="h-ui-map-001"></a>**H-UI-MAP-001** | P2 | The player-map marker appeared rotated and inconsistent with room movement. ARM proves portable swapped ordinary X/Z output ratios and omitted map 1061's deliberate position/forward swaps. | **Code corrected; human retest pending.** All 2,800 calibration fields, 42 axis fields and 1,280 marker fields match native bytes. Real map-1061 direction, ordinary off-diagonal and special-map coordinates pass; map hashes are `52acd2f5`/`a8606f15`. |
-| <a id="h-license-load-001"></a>**H-LICENSE-LOAD-001** | P1/P2 pending impact | Loading a Day-2+ save appears to open authorization, unlike the remembered original behavior. Native `Scene_Update` does contain the Day>1 gate at `0x0002d138`–`0x0002d174`; portable omits the native `7days.bin` registration-record load at `0x4f4bc`. | **UNVERIFIED; no policy suppression.** The native gate/reader are established; required captures and the record layout are in [P16-B27/B39](parity/P16.md#p16-b39). Do not force `OfflineAuthorized` or infer a fix from the recollection alone. |
+| <a id="h-license-load-001"></a>**H-LICENSE-LOAD-001** | P1/P2 pending impact | Loading a Day-2+ save opened authorization repeatedly, unlike the original's one-time activation. Native saves `7days.bin` after local success/failure exit at `0x30bf0`/`0x30da8` and reloads it at `0x6f9fc`; portable omitted both sides of that persistence. | **Code corrected; maintainer retest pending.** Native writer/reader differential and fresh-engine Day-2 save/load pass without OfflineAuthorized. Original-device record interchange remains [P21-B11](parity/P21.md#p21-b11). |
 | <a id="h-ui-completion-001"></a>**H-UI-COMPLETION-001** | P1 progression | Portable completion returned directly to the ordinary menu, omitting native post-game credits/statistics and their fade. | **Code corrected through real scene frames; human ending retest pending.** `TestCompletionFlow` covers unlock/save order, counters, Help activation, fade boundary, statistics and New Game selection. No original-emulator ending comparison is claimed. |
 
 A deterministic save round trip can preserve the same wrong format, and fixed script frame budgets

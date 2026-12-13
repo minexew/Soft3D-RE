@@ -71,9 +71,13 @@ phases otherwise continue normally. Scene `0x6b04` is the authorization-active f
 the registration state.
 
 `MainUIDlg_Update` calls `GameEngine_LoadPlayerAndLicenseData` at `0x0004f4bc` during the logo
-transition; that helper calls `GameEngine_LoadRegistrationData`. The native branch is unambiguous, but the Day-2+ load symptom and missing registration-record adapter
-remain [P16-B27/B39 UNVERIFIED](../status/parity/P16.md#p16-b39). Do not force `OfflineAuthorized`
-or delete the native gate.
+transition; that helper calls `GameEngine_LoadRegistrationData` at `0x0006f9fc`. Local SMS success
+also saves the record at `0x00030bf0`, and leaving the failure screen saves partial state at
+`0x00030da8`. Portable scene initialization now performs the corresponding load, and both local
+exit paths save through `License::SaveRegistrationData`. A fresh-engine Day-2 save/load therefore
+retains the nine filled verification words and suppresses subsequent gates through the original
+check, without `OfflineAuthorized`; see [P21-B07 through P21-B09](../status/parity/P21.md#p21-b07).
+Original-device record interchange remains separately unresolved at P21-B11.
 
 `OfflineAuthorized` is deliberately different from the recovered protocol: it returns 1 for every
 query. It is used by existing later-day combat/map tests so they can test their intended subsystem
@@ -153,29 +157,53 @@ DES-encrypted with the initial schedule before code 100 and the session schedule
 
 - Code 100: at least 128 plaintext bytes, copied as the new session schedule, followed by the
   code-100 follow-up request.
-- Code 101: `int32 operation`, `int32 verificationIndex`, then optional opaque payload. The native
-  payload consumer treats it as an STX texture and persists a registration record. Portable code
-  exposes the payload to a handler instead of pretending that parsing succeeded.
+- Code 101: `int32 operation`, `int32 verificationIndex`, then optional opaque payload. When the
+  registration texture is absent, every nonzero-check operation path creates and persists that
+  texture even for a zero-length payload; the native receive buffer starts as `0x7f`. An existing
+  texture suppresses later payload creation and record writes. Portable exposes the first payload
+  to a handler, pads/truncates it to the native 24-byte record field with `0x7f`, and applies the
+  same one-time guard instead of pretending that STX parsing succeeded.
 
 Operation 1 updates the initial menu result when `menuRegistered` is false; otherwise it updates
 scene registration. Operation 2 updates scene registration. Native result states are 2 and 4, with
 state 6 on the special operation-2 path. The random anti-cheat result branches that compare against
-zero are unreachable with the recovered helper, as noted above.
+zero are unreachable with the recovered helper, as noted above. `MyClientSession_ResetSession`
+(`0x0000e874`) clears the session-key-received flag and rewrites the initial schedule, but leaves
+the 128-byte session schedule intact; portable preserves that native retention quirk.
+
+### Registration record
 
 `GameEngine_LoadRegistrationData` (`0x0006fe50`) and `GameEngine_SaveRegistrationData`
 (`0x0006fa28`) use a 248-byte record: a 128-byte schedule, plaintext MD5 of that schedule (16 bytes),
-encrypted identity MD5 (16 bytes), encrypted STX payload (24 bytes), and encrypted verification
-state (64 bytes). The encrypted filename decrypts with the initial schedule to `7days.bin` plus NUL
-padding. The reader opens that name in `rb` mode and consumes exactly 248 bytes. After both MD5
-checks it decrypts the record fields and copies the final 64 bytes to the verification pointer at
-GameEngine `+0x10e48`; a digest mismatch leaves the destination unchanged.
+schedule-encrypted identity MD5 (16 bytes), schedule-encrypted STX header (24 bytes), and
+schedule-encrypted verification state (64 bytes). The encrypted filename decrypts with the initial
+schedule to `7days.bin` plus NUL padding. The writer uses `wb+`; the reader uses `rb` and consumes
+exactly 248 bytes on the valid path. It reads the first 160 bytes, compares identity MD5 first and
+schedule MD5 second, then decrypts the remaining fields and copies the final 64 bytes to the
+verification pointer at GameEngine `+0x10e48`. A digest mismatch leaves the destination unchanged.
+The loaded session schedule is used for decryption but is not installed as a live network session.
+`MyClientSession_Ctor` (`0x0000d860`) does not clear the session schedule at `+0x2c8`, and
+`MyClientSession_ResetSession` does not clear it either. Portable zero-initializes it once at
+construction and thereafter preserves the native reset behavior. This makes host-created records
+deterministic; the initial schedule in a native local-SMS record remains an original-device capture
+question rather than a claimed constant.
 
-The identity digest covers 1,024 bytes: two 256-byte phone-identity buffers followed by the
-UTF-16LE string `DingooGames2006 7days` and its NUL. Native sources are GameEngine `+0x10748` and
-`+0x10848`; the literal begins 256 bytes into the second source. `CIMEI_RunL` (`0x000a3110`) copies
-two distinct external `TDesC16` descriptors into those buffers. Their contents and encoding are not
-proven by the executable. The portable `DeviceIdentityProvider` exposes only one string, so record
-loading remains unintegrated rather than guessing the second input or forcing authorization.
+The identity digest covers 1,024 zero-initialized bytes: the first 256-byte phone descriptor at
+offset 0, a 256-byte zero gap, the second descriptor at `0x200`, and UTF-16LE
+`DingooGames2006 7days` plus NUL at `0x320`. Native descriptor sources are GameEngine `+0x10748`
+and `+0x10848`; `CIMEI_RunL` (`0x000a3110`) fills them from two external `TDesC16` values.
+`DeviceIdentityProvider::GetDeviceIdentityBuffers` now accepts both raw buffers for captured-data
+and interoperability tests. Its default host fallback places the explicit test identity bytes in
+both slots; this is deterministic host policy, not a claim about a real phone's descriptors.
+Original-device record interchange remains UNVERIFIED until those native buffers and a real record
+are captured. Portable short-read/write failures are checked host safety boundaries.
+
+A Unicorn harness executed the native writer's ARM/DES path and produced a 248-byte fixture with
+FNV-1a `bd86df91` for a zero schedule, deterministic host buffers, the local synthetic STX header,
+and verification words 0–8 set. The native reader restored those words exactly; corrupting the
+stored schedule digest stopped after 160 bytes without changing the destination. `game_license`
+checks the same hash, both digest rejection paths, truncation, identity mismatch, and a real
+fresh-engine Day-2 authorization/save/load continuation.
 
 ## Main-menu authorization
 
@@ -209,6 +237,9 @@ scene checks slot 0. A negative result increments the attempt count and sets the
 if the next check returns 1, state 4 is selected and active is cleared. Otherwise another SMS is
 sent. SMS failure or timeout selects state 5, which draws string 414 and returns to the menu on
 back. A server-driven state 4 does not by itself clear the active flag; local state-2 success does.
+Local success saves `7days.bin` before clearing active. Backing out of state 5 also saves the
+current, possibly partial, verification bitmap before returning to the menu; both native payloads
+are the same 24-byte synthetic STX header `01 91 ff ff 01 00 00 00 01` followed by 15 zero bytes.
 
 The portable host SMS stub completes sends deterministically on Linux and Windows without claiming
 to use a modem. With the default cracked helper, successful completion takes nine state-2 updates
@@ -218,10 +249,11 @@ initially empty bitmap completes on the first update.
 ## Device identity and vibration policy
 
 The default host test identity provider returns the explicit test IMEI `001001000000007`, which
-passes the Luhn test. It is not read from the host or presented as a real phone identity. The
-default network backend remains unsupported. Tests inject deterministic identity, network, and SMS
-backends for success, malformed response, failure, pending, cancellation, and missing-capability
-cases.
+passes the Luhn test. It is not read from the host or presented as a real phone identity. Protocol
+MD5 requests hash the first raw 256-byte identity buffer at native `+0x48`; portable uses the same
+buffer supplied to registration persistence. The default network backend remains unsupported.
+Tests inject deterministic identity, network, and SMS backends for success, malformed response,
+failure, pending, cancellation, missing-capability cases, and distinct raw descriptor contents.
 
 Native `GameEngine_SetVibrationEnabled` and `GameEngine_IsVibrationEnabled` write/read the
 configuration word at manager `0x2d4`; no native vibration call or HWRM import was found in this
@@ -241,7 +273,7 @@ disabled. Deterministic dummy pulses are recorded only when supported and enable
 Scene prompt/progress hash is `0xd893fa55` (both screens currently produce the same dummy-presented
 output), scene failure is `0xbc523725`, and menu failure is `0x4f70a5fd`. The direct menu test clears
 the framebuffer before mode 4 because that mode preserves the previous startup background. The native
-registration-reader harness is diagnostic only; no real `7days.bin` or original phone identity is available.
+registration-writer/reader differential fixture is covered by `game_license`; no real device-created `7days.bin` or original phone identity is available.
 ## Verification
 
 Verification: [`test_game_license.cpp`](../../Reversed_Game/tests/test_game_license.cpp); native evidence and dispositions: [P21](../status/parity/P21.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).

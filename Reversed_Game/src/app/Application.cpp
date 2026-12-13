@@ -109,6 +109,18 @@ std::vector<EmbeddedMovieFile> CapturePersistence(soft3d::GameEngine& engine)
     std::vector<EmbeddedMovieFile> files;
     const auto configuration = soft3d::SerializeGameConfiguration(engine.GetConfiguration());
     files.push_back({"config.sdt", {configuration.begin(), configuration.end()}});
+    const std::filesystem::path registration =
+        PersistenceHostPath(engine.PersistencePath(u"7days.bin"));
+    std::error_code registrationError;
+    if (std::filesystem::exists(registration, registrationError)) {
+        if (!std::filesystem::is_regular_file(registration, registrationError) || registrationError) {
+            throw std::runtime_error("Movie registration input is not a regular file: " +
+                                     registration.string());
+        }
+        files.push_back({"7days.bin", ReadPersistenceFile(registration)});
+    } else if (registrationError) {
+        throw std::runtime_error("Cannot inspect registration file: " + registration.string());
+    }
     for (int slot = 1; slot <= 3; ++slot) {
         const std::string stem = "slot" + std::to_string(slot) + ".sav";
         const std::string names[] = {stem, "spt/" + stem};

@@ -264,7 +264,6 @@ const std::array<int16_t, s3dAudioDevice::mixSampleCount>& s3dAudioDevice::MixBl
                     pcmSampleCounts[voice] = 0;
                     finished[voice] = 1;
                     directVolume[voice] = 0;
-                    position = 0;
                     break;
                 }
             }

@@ -5,17 +5,62 @@
 
 ## Current position
 
-- **Phase B / Session 20 (P20): scoped audit complete.** Twenty-six rows classify seven corrections,
-  nine matched groups, seven intentional portable safety differences and three unresolved native
-  integration/runtime items. All 100 scanline selectors and all six presentation effects have directed
-  native-derived coverage.
+- **Phase B / Session 21 (P21): scoped audit and validation complete.** Thirty-two rows classify
+  seven corrections, sixteen matched groups, seven intentional host/safety differences and two
+  unresolved extreme/original-device items. P21-A through P21-C are complete.
 - Canonical entries, native instruction evidence, root causes and safety boundaries:
-  [`parity/P20.md`](parity/P20.md).
-- All-scope routing and open items: [`parity/INDEX.md`](parity/INDEX.md).
+  [`parity/P21.md`](parity/P21.md). Earlier completed scopes remain indexed in
+  [`parity/INDEX.md`](parity/INDEX.md).
 - Fresh validation matrix: [`human_validation.md`](human_validation.md#recorded-reproduction-baseline).
-- Next roadmap scope: **Phase B / Session 21 (P21)** — audio, license policy and platform services.
-  P20-B08/B09, P20-C08 and the frame-181 lamp capture remain indexed as open rendering work; P16's
+  Default/STDIO/host-math/WAR/ASan-UBSan pass 46/46, core 38/38, applicable English 24/24, and Python
+  6/6 SOJ plus 8/8 S3DTEX. P16-A/P16-B and earlier open rows remain separate from P21 closure.
+- P20-B08/B09, P20-C08 and the frame-181 lamp capture remain indexed as open rendering work; P16's
   independently pending scopes also remain separate.
+
+## Session 21 P21-C verified state
+
+- Both native debug-console constructor/destructor pairs were independently audited and match within
+  each pair despite having no callers. Update grammar, empty-suffix AddItem(0), day/event behavior,
+  map bounds/conversion, and black/cursor/red render order match the portable body.
+- Failed map selection remains an intentional host guard: native ignores it and proceeds, while
+  portable returns false and suppresses the transition. IDs 100/7000 and nonexistent 6999 have
+  directed coverage, alongside every cheat family and the default-disabled state.
+- Opt-in SceneHost integration, deterministic initial fields and debug-transition cleanup remain
+  explicit host additions. Native prototypes, duplicate plates, comments and tags are saved/read back.
+
+## Session 21 P21-A verified state
+
+- Native fade-out uses signed Fixed `0xff010000` (-255), not a positive 64-bit numerator. Portable
+  now uses native `FixedDivide` for both fade directions and preserves the wrapped duration product;
+  exact fade-out volumes 256,224,0,256,256 pass, including continuation after countdown zero.
+- Native non-looping mixer completion writes back the local post-increment position after clearing
+  the field. Completed voices report sampleCount and zero-count reports 1, not zero. Portable and
+  the former incorrect expectation are corrected; the 400-sample native differential has FNV-1a
+  `03c55681` and completed positions 4/4/0/1.
+- Native whole-PCM hashes `900e2604` (`ui_selectitem`) and `25cab805` (`7DaysPiano03`) match the
+  archive-backed decoder. Direct/shift/zero-volume/zero-count mixing, scheduler displacement,
+  distance thresholds, explicit-stop loop retention, environment order and the 90/45/0 recovery
+  cycle are classified. No additional completion-zero consumer survived the systemic sweep.
+- Ghidra's false 8-byte `UpdateSoundInstanceVolume` and offcut fragment were replaced by one full
+  80-byte body with 20 instructions, prototype, comments and tags, all read back and saved.
+- P21-A13 remains UNVERIFIED for INT32_MAX distance normalization: native stays in its threshold
+  loop after one million instructions. Ordinary/threshold/INT32_MIN cases match; no result is claimed.
+
+## Session 21 P21-B verified state
+
+- Native writes a 248-byte `7days.bin` record after local authorization success and failure-screen
+  exit, then reloads it during startup. Portable omitted all three save triggers and the reader;
+  fresh-engine Day-2 authorization/save/load now passes without OfflineAuthorized.
+- Native ARM/DES writer output has FNV-1a `bd86df91` for the directed fixture. Native reader restores
+  words 0–8 and rejects a corrupted schedule digest without mutation. Portable matches the fixture,
+  digest order, truncation/identity rejection and real continuation.
+- Session reset retains the session schedule; request MD5 uses the first raw 256-byte identity
+  buffer. Code-101 registration payload creation accepts zero-length data once and is suppressed by
+  an existing payload. Portable corrected all three behaviors; 14 native MD5 boundary vectors pass.
+- Replay now captures/restores `7days.bin` with an eight-file allowlist. Systemic sweep found no
+  additional session-schedule resets, payload handlers, identity adapters, or persistence allowlists.
+- Ghidra corrections were saved/read back with no unsaved changes. Original-phone descriptors and a
+  real record remain UNVERIFIED at P21-B11; the maintainer's original-profile retest remains pending.
 
 ## Session 20 P20-C verified state
 
