@@ -242,6 +242,10 @@ struct BspRenderState {
     Fixed inverseScreenScaleX = 0;
     Fixed inverseScreenScaleY = 0;
     std::vector<BspPlane> clipPlanes;
+    // PC high-resolution path (see Camera::GetPreciseInverseScreenScaleX).
+    bool highPrecision = false;
+    int64_t preciseInverseScreenScaleX = 0;
+    int64_t preciseInverseScreenScaleY = 0;
 };
 
 class Bsp : public Renderable, public s3dBase {
@@ -375,6 +379,11 @@ private:
         Fixed baseV = 0;
         Fixed maxU = 0;
         Fixed maxV = 0;
+        // High-precision screen gradients (extra Camera::InverseScaleExtraBits fraction bits).
+        int64_t preciseRayUX = 0;
+        int64_t preciseRayUY = 0;
+        int64_t preciseRayVX = 0;
+        int64_t preciseRayVY = 0;
     };
 
     std::vector<uint8_t> DecompressPVS(int32_t cluster) const;

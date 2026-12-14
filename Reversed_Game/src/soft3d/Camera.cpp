@@ -80,6 +80,10 @@ void Camera::ApplyProjection(bool multiplyAspect)
     screenScaleY = FixedDivide(height << 16, doubleTangentY);
     inverseScreenScaleX = FixedDivide(doubleTangentX, width << 16);
     inverseScreenScaleY = FixedDivide(doubleTangentY, height << 16);
+    preciseInverseScreenScaleX = (static_cast<int64_t>(doubleTangentX) << InverseScaleExtraBits) /
+                                 std::max(1, width);
+    preciseInverseScreenScaleY = (static_cast<int64_t>(doubleTangentY) << InverseScaleExtraBits) /
+                                 std::max(1, height);
 
     projection = PerspectiveTanMatrixPositiveDepth(angle, projectionAspectRatio,
                                                    nearDistance, farDistance);

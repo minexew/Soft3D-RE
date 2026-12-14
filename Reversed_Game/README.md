@@ -165,8 +165,40 @@ Useful options:
 --fast-forward-to N            Unlimit replay until N frames have completed
 --fast-forward-to-end          Unlimit replay until its end or crash tail
 --replay-directory DIR         Use an absent/empty isolated replay save directory
+--fullscreen | --windowed      Borderless fullscreen or a window
+--exclusive                    Exclusive fullscreen at --resolution
+--resolution WxH               Window (or exclusive fullscreen) size
+--render original|screen|WxH   3D render resolution (HD/widescreen); default: original
+--keep-4-3                     Keep the 4:3 frame when rendering above 320x240
+--integer-scale | --smooth     Integer letterboxing / linear filtering of the final image
+--no-vsync                     Disable renderer VSync
+--speed 25..400                Game speed in percent of the original 17 FPS; default: 100
+--no-settings                  Ignore settings.ini beside the executable
+--debug-day N                  Developer: with --new-game, jump to day N after startup
 --help                         Print command-line help
 ```
+
+### PC extensions
+
+These are deliberate non-parity conveniences; with defaults (no `settings.ini`, no options) the
+original presentation and timing are unchanged and the exact-frame tests still apply.
+
+- **High resolution and widescreen.** `--render` separates the 3D framebuffer from the 2D UI. The
+  original 320x240 UI canvas is scaled uniformly and centered (`UiTransform` in `ScreenBlitter`,
+  also used by `StringManager` text); UI images are clipped to that canvas while full-width fills
+  extend to the frame edges. Above 320x240 the rasterizer, renderer clipping/projection and BSP span
+  walker use 64-bit/extra-precision paths, because the original 32-bit fixed-point math overflows
+  at large screen coordinates.
+- **`settings.ini` and launcher.** `SevenDays_Launcher.exe` (Windows only, Win32, no SDL) edits
+  `settings.ini` beside the game (resolution, window mode, 3D quality, 4:3, orientation, filters,
+  VSync, sound, speed) and starts `seven_days.exe` from its folder.
+- **Controls.** Escape/Backspace map to the right soft key (pause menu / back) instead of quitting;
+  F11 or Alt+Enter toggles fullscreen.
+- **Audio pacing.** When the backend reports its queue (`AudioBackend::QueuedSamples`), the mixer keeps
+  about 75 ms queued instead of sleeping a fixed 25 ms per block, which underran on desktop systems.
+- **Diagnostics.** Besides `--trace`, `S3D_TRACE_SCRIPT=<file>` logs every game-script command with
+  its arguments and the first/last frame of each script wait (useful to locate a hanging cutscene),
+  and `S3D_AUDIO_DEBUG=1` reports audio queue starvation on exit.
 
 Automatic orientation presents handedness selection in portrait with direct phone-style directions,
 then switches to landscape and compensates for the selected handedness so controls remain
@@ -210,7 +242,9 @@ voice state continues advancing; active sounds resume at their current positions
 - Hold Tab: temporarily fast-forward without changing simulation frames; audible output is muted.
 - F6: toggle paused frame-advance mode; F7: run one frame while paused.
 - F8: stop recording or interrupt replay and take control without stopping the engine.
-- Escape: quit the application shell.
+- Escape or Backspace: right soft key (opens the pause menu in game, goes back in menus). Quit with
+  the game's own Exit option or by closing the window.
+- F11 or Alt+Enter: toggle fullscreen.
 
 Choosing **Exit Game** and confirming writes `config.sdt` in the process working directory. The
 configuration contains sound, vibration, control, and unlock-related state and remains separate from

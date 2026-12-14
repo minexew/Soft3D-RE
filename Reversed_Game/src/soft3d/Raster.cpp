@@ -7,6 +7,8 @@
 namespace soft3d {
 namespace {
 
+__extension__ typedef __int128 WideProduct;   // GCC/Clang 128-bit integer (HD gradient math)
+
 int32_t WrapAdd(int32_t left, int32_t right)
 {
     return static_cast<int32_t>(static_cast<uint32_t>(left) + static_cast<uint32_t>(right));
@@ -133,6 +135,7 @@ void Raster::Edge::Advance(const AttributeDeltas& deltas)
 Raster::Raster(int rasterWidth, int rasterHeight)
     : width(rasterWidth)
     , height(rasterHeight)
+    , extendedPrecision(rasterWidth > 320 || rasterHeight > 240)
     , basicShader(rasterWidth, rasterHeight)
     , fogShader(rasterWidth, rasterHeight)
     , activeShader(&basicShader)
@@ -241,6 +244,36 @@ Raster::AttributeDeltas Raster::ComputeAttributeDeltas(const Vertex& first,
     const int32_t y02 = WrapSubtract(first.y, third.y);
     const int32_t x12 = WrapSubtract(second.x, third.x);
     const int32_t y12 = WrapSubtract(second.y, third.y);
+
+    if (extendedPrecision) {
+        // PC high-resolution path: the 32-bit products below overflow once screen distances
+        // grow past the original 320x240, which smears textures. Same formula, wide math.
+        const auto gradient = [reciprocal](int32_t a, int64_t factorA, int32_t b, int64_t factorB,
+                                           int shift) {
+            const WideProduct sum = static_cast<WideProduct>(static_cast<int64_t>(a) * factorA +
+                                                             static_cast<int64_t>(b) * factorB);
+            return static_cast<int32_t>((sum * reciprocal) >> (16 + shift));
+        };
+        const int32_t depth20 = WrapSubtract(third.inverseDepth, first.inverseDepth) >> 6;
+        const int32_t depth12 = WrapSubtract(second.inverseDepth, third.inverseDepth) >> 6;
+        result.depthX = gradient(depth20, y12, depth12, y02, 6);
+        result.depthY = gradient(depth20, -static_cast<int64_t>(x12), depth12,
+                                 -static_cast<int64_t>(x02), 6);
+        const int32_t u20 = WrapNegate(WrapSubtract(first.u, third.u) >> 6);
+        const int32_t u12 = WrapSubtract(second.u, third.u) >> 6;
+        result.uX = gradient(u20, y12, u12, y02, 6);
+        result.uY = gradient(u20, -static_cast<int64_t>(x12), u12, -static_cast<int64_t>(x02), 6);
+        const int32_t v20 = WrapSubtract(third.v, first.v) >> 6;
+        const int32_t v12 = WrapSubtract(second.v, third.v) >> 6;
+        result.vX = gradient(v20, y12, v12, y02, 6);
+        result.vY = gradient(v20, -static_cast<int64_t>(x12), v12, -static_cast<int64_t>(x02), 6);
+        const int32_t intensity20 = WrapSubtract(third.intensity, first.intensity) >> 4;
+        const int32_t intensity12 = WrapSubtract(second.intensity, third.intensity) >> 4;
+        result.intensityX = gradient(intensity20, y12, intensity12, y02, 8);
+        result.intensityY = gradient(intensity20, -static_cast<int64_t>(x12), intensity12,
+                                     -static_cast<int64_t>(x02), 8);
+        return result;
+    }
 
     const int32_t depth20 = WrapSubtract(third.inverseDepth, first.inverseDepth) >> 6;
     const int32_t depth12 = WrapSubtract(second.inverseDepth, third.inverseDepth) >> 6;

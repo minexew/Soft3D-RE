@@ -19,16 +19,31 @@ struct SdlDrawTextRequest {
 void RestoreLandscapeFrame(const uint32_t* source, int width, int height,
                            int controlOrientation, uint32_t* destination);
 
+// PC display options. Zero width/height keep the original scale-based window size.
+struct SdlDisplaySettings {
+    bool fullscreen = false;
+    // Exclusive fullscreen switches the monitor to width x height; otherwise fullscreen
+    // uses a borderless window at desktop resolution.
+    bool exclusiveFullscreen = false;
+    int width = 0;
+    int height = 0;
+    bool integerScale = false;
+    bool smoothFilter = false;
+    bool vsync = true;
+};
+
 class SdlVideoBackend final : public VideoBackend {
 public:
     using ControlOrientationSource = std::function<int()>;
     using LandscapeSource = std::function<bool()>;
 
-    SdlVideoBackend(int scale, std::string renderer, bool landscape = false);
+    SdlVideoBackend(int scale, std::string renderer, bool landscape = false,
+                    SdlDisplaySettings display = {});
     ~SdlVideoBackend() override;
 
     void SetControlOrientationSource(ControlOrientationSource source);
     void SetLandscapeSource(LandscapeSource source);
+    void ToggleFullscreen();
     bool Start(int width, int height) override;
     void Stop() override;
     int BeginUpdate(VideoBufferInfo& buffer) override;
@@ -38,8 +53,13 @@ public:
 
 private:
     bool ConfigureDisplay(bool landscapeDisplay);
+    bool ApplyFullscreen(bool enable);
+    bool HasFixedWindowSize() const;
+    void DefaultWindowSize(int displayWidth, int displayHeight, int& width, int& height) const;
 
     int scale;
+    SdlDisplaySettings displaySettings;
+    bool isFullscreen = false;
     int presentationWidth = 0;
     int sourceWidth = 0;
     int sourceHeight = 0;

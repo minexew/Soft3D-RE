@@ -138,8 +138,22 @@ int32_t TriangleArea(const Renderer::Vertex& first, const Renderer::Vertex& seco
         WrapSubtract(first.y, third.y)));
 }
 
+// PC high-resolution helpers: 64-bit versions of the screen-space math whose 32-bit products
+// overflow once coordinates exceed the original 320x240 range.
+int64_t TriangleArea64(const Renderer::Vertex& first, const Renderer::Vertex& second,
+                       const Renderer::Vertex& third)
+{
+    return static_cast<int64_t>(first.y - second.y) * (first.x - third.x) -
+           static_cast<int64_t>(first.x - second.x) * (first.y - third.y);
+}
+
+int32_t AreaSign(int64_t area)
+{
+    return area > 0 ? 1 : (area < 0 ? -1 : 0);
+}
+
 Renderer::Vertex InterpolateScreenEdge(const Renderer::Vertex& from,
-    const Renderer::Vertex& to, int32_t boundary, bool horizontal)
+    const Renderer::Vertex& to, int32_t boundary, bool horizontal, bool extended)
 {
     const int32_t fromCoordinate = horizontal ? from.y : from.x;
     const int32_t toCoordinate = horizontal ? to.y : to.x;
@@ -149,14 +163,28 @@ Renderer::Vertex InterpolateScreenEdge(const Renderer::Vertex& from,
         numerator = NegateFixed(numerator);
         denominator = NegateFixed(denominator);
     }
-    const Fixed factor = static_cast<Fixed>((static_cast<uint32_t>(
+    Fixed factor = static_cast<Fixed>((static_cast<uint32_t>(
         ReciprocalTable(static_cast<uint32_t>(denominator)) >> 6) *
         static_cast<uint32_t>(numerator)) >> 8);
     Renderer::Vertex result;
-    result.x = WrapAdd(from.x, WrapAdd(WrapMultiply(factor,
-        WrapSubtract(to.x, from.x)), 0x8000) >> 16);
-    result.y = WrapAdd(from.y, WrapAdd(WrapMultiply(factor,
-        WrapSubtract(to.y, from.y)), 0x8000) >> 16);
+    if (extended) {
+        factor = denominator == 0 ? 0 : static_cast<Fixed>(
+            (static_cast<int64_t>(numerator) << 16) / denominator);
+        result.x = from.x + static_cast<int32_t>(
+            (static_cast<int64_t>(factor) * (static_cast<int64_t>(to.x) - from.x) + 0x8000) >> 16);
+        result.y = from.y + static_cast<int32_t>(
+            (static_cast<int64_t>(factor) * (static_cast<int64_t>(to.y) - from.y) + 0x8000) >> 16);
+        if (horizontal) {
+            result.y = boundary;
+        } else {
+            result.x = boundary;
+        }
+    } else {
+        result.x = WrapAdd(from.x, WrapAdd(WrapMultiply(factor,
+            WrapSubtract(to.x, from.x)), 0x8000) >> 16);
+        result.y = WrapAdd(from.y, WrapAdd(WrapMultiply(factor,
+            WrapSubtract(to.y, from.y)), 0x8000) >> 16);
+    }
     result.inverseDepth = AddFixed(from.inverseDepth,
         FixedMultiply(SubtractFixed(to.inverseDepth, from.inverseDepth), factor));
     result.u = AddFixed(from.u, FixedMultiply(SubtractFixed(to.u, from.u), factor));
@@ -167,7 +195,7 @@ Renderer::Vertex InterpolateScreenEdge(const Renderer::Vertex& from,
 }
 
 std::vector<Renderer::Vertex> ClipScreenEdge(const std::vector<Renderer::Vertex>& input,
-    uint32_t flag, int32_t boundary, bool horizontal, bool keepLess)
+    uint32_t flag, int32_t boundary, bool horizontal, bool keepLess, bool extended)
 {
     std::vector<Renderer::Vertex> output;
     if (input.empty()) {
@@ -180,7 +208,8 @@ std::vector<Renderer::Vertex> ClipScreenEdge(const std::vector<Renderer::Vertex>
         const bool currentInside = keepLess ? (horizontal ? current.y : current.x) <= boundary
                                             : (horizontal ? current.y : current.x) >= boundary;
         if (currentInside != previousInside) {
-            output.push_back(InterpolateScreenEdge(previous, current, boundary, horizontal));
+            output.push_back(InterpolateScreenEdge(previous, current, boundary, horizontal,
+                                                   extended));
         }
         if (currentInside) {
             output.push_back(current);
@@ -211,6 +240,7 @@ void Viewport::SetBounds(int32_t newLeft, int32_t newTop, uint32_t newWidth, uin
 Renderer::Renderer(int rendererWidth, int rendererHeight)
     : width(rendererWidth)
     , height(rendererHeight)
+    , extendedPrecision(rendererWidth > 320 || rendererHeight > 240)
     , modelMatrix(Matrix4::Identity())
     , viewMatrix(Matrix4::Identity())
     , projectionMatrix(Matrix4::Identity())
@@ -461,6 +491,21 @@ Renderer::Vertex Renderer::TransformVertex(const SojVertices& vertices, uint32_t
 void Renderer::ProjectVertex(Vertex& vertex) const
 {
     const Fixed reciprocal = PerspectiveReciprocal(vertex.camera.z);
+    if (extendedPrecision) {
+        // Off-screen vertices project far outside a high-resolution viewport; keep the
+        // products in 64 bits and clamp to a range the clipper handles safely.
+        constexpr int64_t limit = int64_t{1} << 24;
+        const int64_t scaleX = static_cast<int64_t>(viewport.halfWidth) * (reciprocal >> 8);
+        const int64_t scaleY = static_cast<int64_t>(viewport.halfHeight) * (reciprocal >> 8);
+        const int64_t x = ((static_cast<int64_t>(vertex.camera.x) * scaleX) >> 16) +
+                          viewport.halfWidthFixed;
+        const int64_t y = ((-static_cast<int64_t>(vertex.camera.y) * scaleY) >> 16) +
+                          viewport.halfHeightFixed;
+        vertex.x = static_cast<int32_t>(std::clamp((x + 0xffff) >> 16, -limit, limit));
+        vertex.y = static_cast<int32_t>(std::clamp((y + 0xffff) >> 16, -limit, limit));
+        vertex.inverseDepth = reciprocal;
+        return;
+    }
     const Fixed scaleX = WrapMultiply(viewport.halfWidth, reciprocal >> 8);
     const Fixed scaleY = WrapMultiply(viewport.halfHeight, reciprocal >> 8);
     vertex.x = RoundFixed(AddFixed(FixedMultiply(vertex.camera.x, scaleX),
@@ -479,7 +524,8 @@ void Renderer::RasterizePolygon(const std::vector<Vertex>& polygon)
         const Vertex& first = polygon[0];
         const Vertex& second = polygon[index];
         const Vertex& third = polygon[index + 1];
-        const int32_t area = TriangleArea(first, second, third);
+        const int32_t area = extendedPrecision ? AreaSign(TriangleArea64(first, second, third))
+                                               : TriangleArea(first, second, third);
         if (area == 0) {
             continue;
         }
@@ -527,10 +573,20 @@ void Renderer::ClipAndRasterizeTriangle(const Vertex& first, const Vertex& secon
                 intersection.intensity = AddFixed(previous.intensity,
                     FixedMultiply(SubtractFixed(current.intensity, previous.intensity), factor));
                 intersection.inverseDepth = 0x1000000;
-                intersection.x = RoundFixed(AddFixed(FixedMultiply(intersection.camera.x,
-                    viewport.halfWidthFixed), viewport.centerXFixed));
-                intersection.y = RoundFixed(AddFixed(FixedMultiply(NegateFixed(intersection.camera.y),
-                    viewport.halfHeightFixed), viewport.centerYFixed));
+                if (extendedPrecision) {
+                    constexpr int64_t limit = int64_t{1} << 24;
+                    const int64_t x = ((static_cast<int64_t>(intersection.camera.x) *
+                                        viewport.halfWidthFixed) >> 16) + viewport.centerXFixed;
+                    const int64_t y = ((-static_cast<int64_t>(intersection.camera.y) *
+                                        viewport.halfHeightFixed) >> 16) + viewport.centerYFixed;
+                    intersection.x = static_cast<int32_t>(std::clamp((x + 0xffff) >> 16, -limit, limit));
+                    intersection.y = static_cast<int32_t>(std::clamp((y + 0xffff) >> 16, -limit, limit));
+                } else {
+                    intersection.x = RoundFixed(AddFixed(FixedMultiply(intersection.camera.x,
+                        viewport.halfWidthFixed), viewport.centerXFixed));
+                    intersection.y = RoundFixed(AddFixed(FixedMultiply(NegateFixed(intersection.camera.y),
+                        viewport.halfHeightFixed), viewport.centerYFixed));
+                }
                 clipped.push_back(intersection);
             }
             if (currentInside) {
@@ -549,14 +605,17 @@ void Renderer::ClipAndRasterizeTriangle(const Vertex& first, const Vertex& secon
     if (polygon.size() < 3) {
         return;
     }
-    const int32_t area = TriangleArea(polygon[0], polygon[1], polygon[2]);
+    const int32_t area = extendedPrecision
+        ? AreaSign(TriangleArea64(polygon[0], polygon[1], polygon[2]))
+        : TriangleArea(polygon[0], polygon[1], polygon[2]);
     if (area == 0 || (cullMode == 1 && area < 0) || (cullMode == 2 && area > 0)) {
         return;
     }
-    if ((flags & 1) != 0) polygon = ClipScreenEdge(polygon, 1, viewport.left, false, false);
-    if ((flags & 2) != 0) polygon = ClipScreenEdge(polygon, 2, viewport.right, false, true);
-    if ((flags & 4) != 0) polygon = ClipScreenEdge(polygon, 4, viewport.top, true, false);
-    if ((flags & 8) != 0) polygon = ClipScreenEdge(polygon, 8, viewport.bottom, true, true);
+    const bool extended = extendedPrecision;
+    if ((flags & 1) != 0) polygon = ClipScreenEdge(polygon, 1, viewport.left, false, false, extended);
+    if ((flags & 2) != 0) polygon = ClipScreenEdge(polygon, 2, viewport.right, false, true, extended);
+    if ((flags & 4) != 0) polygon = ClipScreenEdge(polygon, 4, viewport.top, true, false, extended);
+    if ((flags & 8) != 0) polygon = ClipScreenEdge(polygon, 8, viewport.bottom, true, true, extended);
     RasterizePolygon(polygon);
 }
 

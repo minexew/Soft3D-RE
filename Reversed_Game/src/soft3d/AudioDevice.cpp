@@ -311,10 +311,20 @@ void s3dAudioDevice::Run()
         }
 
         lock.unlock();
-        SubmitBlock();
+        int queued = backend->QueuedSamples();
+        if (queued < 0) {
+            SubmitBlock();   // original pacing: one 25 ms block per wake-up
+        } else {
+            // Keep ~75 ms (three blocks) queued; top up whenever playback drains below that.
+            constexpr int targetQueuedSamples = mixSampleCount * 3;
+            while (queued < targetQueuedSamples && streamOpen) {
+                SubmitBlock();
+                queued += mixSampleCount;
+            }
+        }
         lock.lock();
         if (command == 0) {
-            commandChanged.wait_for(lock, std::chrono::milliseconds(25));
+            commandChanged.wait_for(lock, std::chrono::milliseconds(queued < 0 ? 25 : 5));
         }
     }
 }

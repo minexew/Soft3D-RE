@@ -83,12 +83,12 @@ Scene::Scene(soft3d::GameEngine& owner)
     : engine(owner)
     , bsp(std::make_unique<soft3d::Bsp>(&owner))
     , cameraPaths(std::make_unique<soft3d::CameraPathCollection>(64))
-    , inkShader(owner.GetWidth(), owner.GetHeight())
-    , fadeShader(owner.GetWidth(), owner.GetHeight(), &owner.GetRenderer())
-    , grayShader(owner.GetWidth(), owner.GetHeight())
-    , blindShader(owner.GetWidth(), owner.GetHeight())
-    , twistShader(owner.GetWidth(), owner.GetHeight())
-    , motionBlurShader(owner.GetWidth(), owner.GetHeight())
+    , inkShader(owner.GetRenderWidth(), owner.GetRenderHeight())
+    , fadeShader(owner.GetRenderWidth(), owner.GetRenderHeight(), &owner.GetRenderer())
+    , grayShader(owner.GetRenderWidth(), owner.GetRenderHeight())
+    , blindShader(owner.GetRenderWidth(), owner.GetRenderHeight())
+    , twistShader(owner.GetRenderWidth(), owner.GetRenderHeight())
+    , motionBlurShader(owner.GetRenderWidth(), owner.GetRenderHeight())
     , debugConsole(std::make_unique<DebugConsole>(*this))
 {
     ResetEnvironmentAudio();
@@ -858,6 +858,9 @@ void Scene::PrepareRender()
     state.screenCenterY = camera.GetHeight() << 15;
     state.inverseScreenScaleX = camera.GetInverseScreenScaleX();
     state.inverseScreenScaleY = camera.GetInverseScreenScaleY();
+    state.highPrecision = camera.IsHighResolution();
+    state.preciseInverseScreenScaleX = camera.GetPreciseInverseScreenScaleX();
+    state.preciseInverseScreenScaleY = camera.GetPreciseInverseScreenScaleY();
     bsp->PrepareRender(state);
     bsp->Render();
     bsp->SubmitVisibleEntities(engine.GetRenderQueues());

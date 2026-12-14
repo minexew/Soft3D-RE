@@ -51,7 +51,9 @@ int main()
         CHECK(TranslateSdlKey(SDLK_RETURN) == Key::Accept);
         CHECK(TranslateSdlKey(SDLK_KP_ENTER) == Key::Accept);
         CHECK(TranslateSdlKey(SDLK_SPACE) == Key::Accept);
-        CHECK(TranslateSdlKey(SDLK_ESCAPE) == Key::None);
+        CHECK(TranslateSdlKey(SDLK_ESCAPE) == Key::SoftRight);
+        CHECK(TranslateSdlKey(SDLK_BACKSPACE) == Key::SoftRight);
+        CHECK(TranslateSdlKey(SDLK_F11) == Key::None);
 
         CHECK(TranslateSdlKey(SDLK_UP, 1) == Key::Left);
         CHECK(TranslateSdlKey(SDLK_RIGHT, 1) == Key::Up);
@@ -105,7 +107,7 @@ int main()
         CHECK(input.IsKeyClick(Key::Left));
         CHECK(input.IsKeyUp(Key::Right));
 
-        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_ESCAPE);
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_F11);
         sdlInput.ProcessEvent(input, event);
         CHECK(!input.IsKeyDown(Key::Accept));
         CHECK(input.IsKeyDown(Key::Number1));

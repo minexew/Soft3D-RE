@@ -261,8 +261,10 @@ void ApplySecondary(uint32_t& destination, uint16_t source, uint8_t alpha)
 }
 
 bool PrepareScaled(const Texture* target, ScreenRect destination, ScreenRect source,
-                   BlitRegion& region)
+                   BlitRegion& region, const ScreenRect* clip = nullptr)
 {
+    const int32_t clipLeft = clip != nullptr ? std::max(0, clip->left) : 0;
+    const int32_t clipTop = clip != nullptr ? std::max(0, clip->top) : 0;
     const int32_t destinationWidth = destination.right - destination.left;
     const int32_t destinationHeight = destination.bottom - destination.top;
     const int32_t sourceWidth = source.right - source.left;
@@ -275,8 +277,12 @@ bool PrepareScaled(const Texture* target, ScreenRect destination, ScreenRect sou
     region.source = source;
     region.scaleX = static_cast<int32_t>((static_cast<int64_t>(sourceWidth) << 16) / destinationWidth);
     region.scaleY = static_cast<int32_t>((static_cast<int64_t>(sourceHeight) << 16) / destinationHeight);
-    const int32_t targetWidth = static_cast<int32_t>(target->GetWidth());
-    const int32_t targetHeight = static_cast<int32_t>(target->GetHeight());
+    int32_t targetWidth = static_cast<int32_t>(target->GetWidth());
+    int32_t targetHeight = static_cast<int32_t>(target->GetHeight());
+    if (clip != nullptr) {
+        targetWidth = std::min(targetWidth, clip->right);
+        targetHeight = std::min(targetHeight, clip->bottom);
+    }
     if (region.destination.right > targetWidth) {
         region.source.right -= static_cast<int32_t>(
             (static_cast<int64_t>(region.destination.right - targetWidth) * region.scaleX) >> 16);
@@ -285,10 +291,10 @@ bool PrepareScaled(const Texture* target, ScreenRect destination, ScreenRect sou
     if (region.destination.left >= targetWidth) {
         return false;
     }
-    if (region.destination.left < 0) {
+    if (region.destination.left < clipLeft) {
         region.source.left += static_cast<int32_t>(
-            (static_cast<int64_t>(-region.destination.left) * region.scaleX) >> 16);
-        region.destination.left = 0;
+            (static_cast<int64_t>(clipLeft - region.destination.left) * region.scaleX) >> 16);
+        region.destination.left = clipLeft;
     }
     if (region.destination.bottom > targetHeight) {
         region.source.bottom -= static_cast<int32_t>(
@@ -298,10 +304,10 @@ bool PrepareScaled(const Texture* target, ScreenRect destination, ScreenRect sou
     if (region.destination.top >= targetHeight) {
         return false;
     }
-    if (region.destination.top < 0) {
+    if (region.destination.top < clipTop) {
         region.source.top += static_cast<int32_t>(
-            (static_cast<int64_t>(-region.destination.top) * region.scaleY) >> 16);
-        region.destination.top = 0;
+            (static_cast<int64_t>(clipTop - region.destination.top) * region.scaleY) >> 16);
+        region.destination.top = clipTop;
     }
     return region.destination.right > region.destination.left &&
            region.destination.bottom > region.destination.top;
@@ -352,7 +358,72 @@ const Texture* ValidSecondary(const Texture* source, const Texture* secondary)
     return secondary;
 }
 
+int32_t ScaleFloor(int32_t value, int32_t scale)
+{
+    return static_cast<int32_t>((static_cast<int64_t>(value) * scale) >> 16);
+}
+
 } // namespace
+
+UiTransform UiTransform::Fit(int32_t virtualWidth, int32_t virtualHeight,
+                             int32_t targetWidth, int32_t targetHeight)
+{
+    UiTransform transform;
+    transform.virtualWidth = virtualWidth;
+    transform.virtualHeight = virtualHeight;
+    transform.targetWidth = targetWidth;
+    transform.targetHeight = targetHeight;
+    if (virtualWidth <= 0 || virtualHeight <= 0) {
+        return transform;
+    }
+    const int64_t scaleX = (static_cast<int64_t>(targetWidth) << 16) / virtualWidth;
+    const int64_t scaleY = (static_cast<int64_t>(targetHeight) << 16) / virtualHeight;
+    transform.scale = static_cast<int32_t>(std::max<int64_t>(1, std::min(scaleX, scaleY)));
+    transform.offsetX = (targetWidth - ScaleFloor(virtualWidth, transform.scale)) / 2;
+    transform.offsetY = (targetHeight - ScaleFloor(virtualHeight, transform.scale)) / 2;
+    return transform;
+}
+
+bool UiTransform::IsIdentity() const
+{
+    return scale == 0x10000 && offsetX == 0 && offsetY == 0;
+}
+
+int32_t UiTransform::MapX(int32_t x) const
+{
+    return offsetX + ScaleFloor(x, scale);
+}
+
+int32_t UiTransform::MapY(int32_t y) const
+{
+    return offsetY + ScaleFloor(y, scale);
+}
+
+int32_t UiTransform::MapLeft(int32_t x) const
+{
+    return x <= 0 ? std::min(0, MapX(x)) : MapX(x);
+}
+
+int32_t UiTransform::MapTop(int32_t y) const
+{
+    return y <= 0 ? std::min(0, MapY(y)) : MapY(y);
+}
+
+int32_t UiTransform::MapRight(int32_t x) const
+{
+    return x >= virtualWidth ? std::max(targetWidth, MapX(x)) : MapX(x);
+}
+
+int32_t UiTransform::MapBottom(int32_t y) const
+{
+    return y >= virtualHeight ? std::max(targetHeight, MapY(y)) : MapY(y);
+}
+
+int32_t UiTransform::ScaleLength(int32_t length) const
+{
+    const int32_t scaled = ScaleFloor(length, scale);
+    return length > 0 ? std::max(1, scaled) : scaled;
+}
 
 void ScreenBlitter::SetTexture(Texture* texture)
 {
@@ -362,6 +433,16 @@ void ScreenBlitter::SetTexture(Texture* texture)
 Texture* ScreenBlitter::GetTexture() const
 {
     return target;
+}
+
+void ScreenBlitter::SetUiTransform(const UiTransform& transform)
+{
+    uiTransform = transform;
+}
+
+const UiTransform& ScreenBlitter::GetUiTransform() const
+{
+    return uiTransform;
 }
 
 void ScreenBlitter::Clear(uint8_t red, uint8_t green, uint8_t blue)
@@ -382,6 +463,10 @@ void ScreenBlitter::Clear(uint8_t red, uint8_t green, uint8_t blue)
 void ScreenBlitter::FillRect(uint16_t color, ScreenRect rectangle, uint32_t mode)
 {
     if (target == nullptr || target->GetPixels() == nullptr || mode > 5) return;
+    if (!uiTransform.IsIdentity()) {
+        rectangle = {uiTransform.MapLeft(rectangle.left), uiTransform.MapTop(rectangle.top),
+                     uiTransform.MapRight(rectangle.right), uiTransform.MapBottom(rectangle.bottom)};
+    }
     const int32_t left = std::max(0, rectangle.left);
     const int32_t top = std::max(0, rectangle.top);
     const int32_t right = std::min(static_cast<int32_t>(target->GetWidth()), rectangle.right);
@@ -397,12 +482,40 @@ void ScreenBlitter::FillRect(uint16_t color, ScreenRect rectangle, uint32_t mode
 void ScreenBlitter::Blit(const Texture* source, ScreenRect destination, ScreenRect sourceRect,
                          uint32_t mode, const Texture* secondary)
 {
+    if (uiTransform.IsIdentity()) {
+        BlitScaledRaw(source, destination, sourceRect, mode, secondary, nullptr);
+        return;
+    }
+    destination = {uiTransform.MapX(destination.left), uiTransform.MapY(destination.top),
+                   uiTransform.MapX(destination.right), uiTransform.MapY(destination.bottom)};
+    const ScreenRect clip = CanvasRect();
+    BlitScaledRaw(source, destination, sourceRect, mode, secondary, &clip);
+}
+
+void ScreenBlitter::BlitNative(const Texture* source, ScreenRect destination,
+                               ScreenRect sourceRect, uint32_t mode)
+{
+    BlitScaledRaw(source, destination, sourceRect, mode, nullptr, nullptr);
+}
+
+// The original screen area inside the render target; UI images are clipped to it like they were
+// clipped to the phone screen.
+ScreenRect ScreenBlitter::CanvasRect() const
+{
+    return {uiTransform.MapX(0), uiTransform.MapY(0),
+            uiTransform.MapX(uiTransform.virtualWidth), uiTransform.MapY(uiTransform.virtualHeight)};
+}
+
+void ScreenBlitter::BlitScaledRaw(const Texture* source, ScreenRect destination,
+                                  ScreenRect sourceRect, uint32_t mode, const Texture* secondary,
+                                  const ScreenRect* clip)
+{
     if (target == nullptr || source == nullptr || target->GetPixels() == nullptr ||
         source->GetPixels() == nullptr || source->GetPalette() == nullptr || mode > 5) {
         return;
     }
     BlitRegion region;
-    if (!PrepareScaled(target, destination, sourceRect, region)) {
+    if (!PrepareScaled(target, destination, sourceRect, region, clip)) {
         return;
     }
     secondary = ValidSecondary(source, secondary);
@@ -449,6 +562,10 @@ void ScreenBlitter::BlitUnscaled(const Texture* source, int32_t x, int32_t y,
         source->GetPixels() == nullptr || source->GetPalette() == nullptr || mode > 5) {
         return;
     }
+    if (!uiTransform.IsIdentity()) {
+        BlitUnscaledTransformed(source, x, y, sourceRect, mode, secondary);
+        return;
+    }
     BlitRegion region;
     if (!PrepareUnscaled(target, x, y, sourceRect, region)) {
         return;
@@ -467,6 +584,68 @@ void ScreenBlitter::BlitUnscaled(const Texture* source, int32_t x, int32_t y,
             const int32_t destinationX = region.destination.left + sourceX - region.source.left;
             const int32_t destinationY = region.destination.top + sourceY - region.source.top;
             uint32_t& pixel = targetPixels[static_cast<size_t>(destinationY) * targetWidth + destinationX];
+            if (secondary != nullptr) {
+                const uint8_t alpha = secondary->GetPixels()[offset];
+                if (alpha > 1) {
+                    pixel |= PixelHigh;
+                    ApplySecondary(pixel, PaletteColor(source, source->GetPixels()[offset]), alpha);
+                }
+            } else {
+                const uint8_t index = source->GetPixels()[offset];
+                if (!source->HasTransparentColor() || index != source->GetTransparentColor()) {
+                    ApplyMode(pixel, PaletteColor(source, index), mode);
+                }
+            }
+        }
+    }
+}
+
+// Same per-pixel semantics as the unscaled path, but every source pixel covers a scaled block of
+// the render target (nearest-neighbor).
+void ScreenBlitter::BlitUnscaledTransformed(const Texture* source, int32_t x, int32_t y,
+                                            ScreenRect sourceRect, uint32_t mode,
+                                            const Texture* secondary)
+{
+    const int32_t width = sourceRect.right - sourceRect.left;
+    const int32_t height = sourceRect.bottom - sourceRect.top;
+    if (width <= 0 || height <= 0) {
+        return;
+    }
+    const int32_t left = uiTransform.MapX(x);
+    const int32_t top = uiTransform.MapY(y);
+    const int32_t right = uiTransform.MapX(x + width);
+    const int32_t bottom = uiTransform.MapY(y + height);
+    const int32_t destinationWidth = right - left;
+    const int32_t destinationHeight = bottom - top;
+    if (destinationWidth <= 0 || destinationHeight <= 0) {
+        return;
+    }
+    const int32_t targetWidth = static_cast<int32_t>(target->GetWidth());
+    const int32_t targetHeight = static_cast<int32_t>(target->GetHeight());
+    const ScreenRect canvas = CanvasRect();
+    const int32_t startX = std::max({0, left, canvas.left});
+    const int32_t endX = std::min({targetWidth, right, canvas.right});
+    const int32_t startY = std::max({0, top, canvas.top});
+    const int32_t endY = std::min({targetHeight, bottom, canvas.bottom});
+    secondary = ValidSecondary(source, secondary);
+    uint32_t* targetPixels = reinterpret_cast<uint32_t*>(target->GetPixels());
+    const int32_t sourceWidth = static_cast<int32_t>(source->GetWidth());
+    const int32_t sourceHeight = static_cast<int32_t>(source->GetHeight());
+    for (int32_t destinationY = startY; destinationY < endY; ++destinationY) {
+        const int32_t sourceY = sourceRect.top + static_cast<int32_t>(
+            static_cast<int64_t>(destinationY - top) * height / destinationHeight);
+        if (sourceY < 0 || sourceY >= sourceHeight) {
+            continue;
+        }
+        uint32_t* row = targetPixels + static_cast<size_t>(destinationY) * targetWidth;
+        for (int32_t destinationX = startX; destinationX < endX; ++destinationX) {
+            const int32_t sourceX = sourceRect.left + static_cast<int32_t>(
+                static_cast<int64_t>(destinationX - left) * width / destinationWidth);
+            if (sourceX < 0 || sourceX >= sourceWidth) {
+                continue;
+            }
+            const size_t offset = static_cast<size_t>(sourceY) * sourceWidth + sourceX;
+            uint32_t& pixel = row[destinationX];
             if (secondary != nullptr) {
                 const uint8_t alpha = secondary->GetPixels()[offset];
                 if (alpha > 1) {

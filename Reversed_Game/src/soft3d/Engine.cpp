@@ -9,10 +9,12 @@ Engine::Engine(EngineConfig config)
     : clock(std::move(config.clock))
     , width(config.width)
     , height(config.height)
+    , renderWidth(config.renderWidth > 0 ? config.renderWidth : config.width)
+    , renderHeight(config.renderHeight > 0 ? config.renderHeight : config.height)
     , audioManager(&resourceManager, std::move(config.audioBackend), config.frameDrivenAudio)
-    , renderer(config.width, config.height)
-    , camera(config.width, config.height, &renderer)
-    , video(config.width, config.height, std::move(config.videoBackend))
+    , renderer(renderWidth, renderHeight)
+    , camera(renderWidth, renderHeight, &renderer)
+    , video(renderWidth, renderHeight, std::move(config.videoBackend))
     , vibration(config.vibrationBackend ? std::move(config.vibrationBackend)
                                        : std::make_unique<platform::UnsupportedVibrationBackend>())
 {
@@ -20,6 +22,7 @@ Engine::Engine(EngineConfig config)
         clock = std::make_unique<platform::SystemClock>();
     }
     screenBlitter.SetTexture(renderer.GetCurrentTexture());
+    screenBlitter.SetUiTransform(UiTransform::Fit(width, height, renderWidth, renderHeight));
     memInfo.SetEngine(this);
     exitState.SetEngine(this);
     frameStart = clock->NowMicroseconds();
@@ -135,6 +138,18 @@ void Engine::StartGameEngineTimer(uint32_t fps)
 {
     targetFps = fps;
     frameIntervalMicroseconds = 1000000 / fps;
+    if (speedPercent != 100) {
+        frameIntervalMicroseconds = static_cast<uint32_t>(
+            static_cast<uint64_t>(frameIntervalMicroseconds) * 100 / speedPercent);
+    }
+}
+
+void Engine::SetSpeedPercent(uint32_t percent)
+{
+    speedPercent = percent < 25 ? 25 : (percent > 400 ? 400 : percent);
+    if (targetFps != 0) {
+        StartGameEngineTimer(targetFps);
+    }
 }
 
 void Engine::SetPreUpdateEnabled(bool enabled)
@@ -181,7 +196,7 @@ void Engine::DrawFPS()
 {
     char16_t text[10];
     WideSprintf(text, u"%d", realFps);
-    video.DrawText(text, width - 20, 10);
+    video.DrawText(text, renderWidth - 20, 10);
 }
 
 RenderQueues& Engine::GetRenderQueues()
