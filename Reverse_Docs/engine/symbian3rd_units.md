@@ -81,7 +81,8 @@ visibility, position, and both bounds; collision-enabled is omitted. `GameUnit_L
 (`0x00026334`) expects the manager to consume type before constructing the unit, then restores id
 and the remaining base state. `VisUnit_SaveState`/`LoadState` (`0x000263b8`/`0x00025eac`) add visual
 resources and object/material/animation state; `PhysicUnit`, `Things`, and `Creature` reuse those
-slots. See `symbian3rd_streams.md` for the exact records, last-object playback rule, and tests.
+slots. ARM writes these records big-endian with wide names; A320 uses little-endian fields and narrow
+names. See `symbian3rd_streams.md` for the exact records, last-object playback rule, and tests.
 
 `GameUnitManager` has eight `{count, first}` buckets at `0x38`, a result count at `0x78`, 64 result
 pointers at `0x7c`, and six host context pointers at `0x17c`–`0x190`.
@@ -131,7 +132,8 @@ and leaves direction, looping and pause unchanged; the group pause clear still f
 clears its logical matrix-palette container on null rather than retaining the native stale allocation.
 Primary and secondary bounds refresh from object zero at `0x000d987c` and `0x000e787c`.
 `VisUnit_SetDepthBias` and `VisUnit_SetLightingEnabled` (`0x000d9fdc`/`0x000dc07c`) each process
-object slots 0 and 1; portable null/range checks prevent native invalid accesses on shorter groups.
+object slots 0 and 1 on ARM, but iterate three object slots on A320. Portable null/range checks prevent
+native invalid accesses on shorter groups.
 
 Direct one-shot sounds return voice -1. Positional sound uses `SoundInstance` and removal by its
 list index, not its mixer voice. `VisUnit_StopSound` (`0x000da37c`) preserves that distinction.
@@ -189,11 +191,11 @@ Ground checks trace down `0x8000`. Native has two distinct trace members: portab
 `Creature_SnapToGround`; portable `groundTrace` is written by `PhysicUnit_CheckGround` and read by
 `IsOnGround` and ground projection.
 `PhysicUnit_UpdateShadow` uses only a stack trace; it does not overwrite either member.
-Step-down uses X/Z bounds shrunk by `0x28f`. Shadow tracing runs from +`0x20000` to -`0x140000` in
-Y. Its matrix is `I - direction * plane`, where direction is `(0,1,0)` for `FakeShadow`; for a
-shadow object it is the **negated renderer global/fog direction**, with X/Z halved and the full XYZ
-vector normalized. Dropping Y or using SBP header words produces oversized, incorrectly oriented
-shadows.
+Step-down uses X/Z bounds shrunk by `0x28f`. ARM shadow tracing starts at +`0x20000` and ends at
+`-0x140000` in Y; A320 instead starts at the current Y with no added offset and uses the same end.
+Its matrix is `I - direction * plane`, where direction is `(0,1,0)` for `FakeShadow`; for a shadow
+object it is the **negated renderer global/fog direction**, with X/Z halved and the full XYZ vector
+normalized. Dropping Y or using SBP header words produces oversized, incorrectly oriented shadows.
 
 After movement, `GameUnit.collisionBounds = localBounds + position`, while `secondaryCollisionBounds
 = secondaryLocalBounds + position`. These are separate assignments.
@@ -243,9 +245,10 @@ and the optional shadow as recovered from their ARM consumers.
 4. Otherwise finds visible nearest start/target path nodes, tracks previous/current nodes, and
    follows a path-pair link.
 
-The nearest-node calls use a second bounds copy whose X/Z minima and maxima are overwritten with
+The target-node nearest query uses a second bounds copy whose X/Z minima and maxima are overwritten with
 **absolute** `-0x11999` and `+0x11999` (`0x00076fe8`–`0x00077088`); they are not offsets added to
-the actor bounds. The later next-node trace uses the original Y-shrunk path bounds. On real map 1004,
+the actor bounds. The start-node nearest query at `0x000770b0` instead uses the original Y-shrunk path
+bounds, and the later next-node trace retains those path bounds. On real map 1004,
 these native queries select start node 1 and target node 0, and the corrected Bully route reaches
 its destination and despawns; see [D2-B003](../status/human_validation.md#d2-b003). Reaching the current node requires a nonnegative squared
 distance strictly below `0x10000`.

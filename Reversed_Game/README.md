@@ -252,7 +252,7 @@ incompatible variants.
 | `SOFT3D_BUILD_ID` | Auto-detected Git description | Identifier stored in movies; set explicitly for standalone/reproducible builds. |
 | `SOFT3D_LOG_BACKEND` | `NULL` | `NULL` preserves release-like disabled logging; `STDIO` writes UTF-16LE `log.log` output. |
 | `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER` | `OFF` | Decode high-nibble-first WAR instead of the default low-nibble-first SAU stream order. Select this only for matching resources. |
-| `SOFT3D_SPK_ENGLISH_LAYOUT` | `OFF` | Use English archives with 32-byte path entries instead of the bundled Chinese archive's 64-byte entries. |
+| `SOFT3D_SPK_ENGLISH_LAYOUT` | `OFF` | Use the alternate SPK layout with 32-byte path entries and 36-byte records instead of the default 64-byte-path/68-byte-record layout. |
 | `SOFT3D_TRIG_USE_MATH` | `OFF` | Use host trigonometry instead of the original 2049-entry sine and tangent lookup tables. This is an explicit compatibility/accuracy tradeoff, not the faithful default. |
 
 Examples:
@@ -266,7 +266,9 @@ cmake --build build-math --parallel
 ```
 
 The bundled archive uses the Chinese SPK layout and SAU audio. Do not enable the English-layout or
-WAR-decoder options for it unless converting or replacing the corresponding resources.
+WAR-decoder options for it unless converting or replacing the corresponding resources. The canonical
+`a320_res_en.spk` archive also uses the default 64-byte-path/68-byte-record SPK layout despite its
+English label; `SOFT3D_SPK_ENGLISH_LAYOUT` must remain `OFF` for it.
 
 ## Test
 
@@ -319,8 +321,9 @@ ctest --test-dir build-log --output-on-failure --parallel
 ctest --test-dir build-math --output-on-failure --parallel
 ```
 
-The English-layout option requires a matching English resource archive for real-archive tests; those
-tests cannot use the bundled Chinese fixture.
+The optional 32/36 SPK layout requires a matching archive with 32-byte path entries for real-archive
+tests. Neither the bundled Chinese 64/68 fixture nor the canonical A320 English-labeled 64/68 archive
+qualifies for that option.
 
 Validation limits, including fixed frame budgets, Chinese-fixture exclusions, live-platform gaps,
 and the distinction between automated and human completion, are maintained in

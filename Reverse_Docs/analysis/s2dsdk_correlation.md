@@ -210,14 +210,18 @@ Existing Soft3D names accurately describe the observed behavior and are retained
 
 The tables were checked directly in the MIPS `.rodata` and ARM image and are identical.
 
-The MIPS decoder consumes the **high nibble first**, then the low nibble, while the examined Soft3D
-SAU build consumes the **low nibble first**. WAR is not a separate audio encoding: it is the same
-ADPCM stream with high-nibble-first order. Early Dingoo A320, Symbian 9.1/S60v1 English, and Windows
-English builds use that ordering. Since the runtimes contain a fixed order and no runtime nibble
-swap, the engine most likely selected it with a compile-time switch, potentially for
-architecture-specific optimization. This should not be characterized as a Soft2D-to-Soft3D format
-change. The reconstruction exposes `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER` for this purpose and defaults
-to SAU.
+The examined S2D SDK MIPS decoder consumes the **high nibble first**, then the low nibble, while the
+examined Symbian 9.3 Soft3D SAU build consumes the **low nibble first**. The canonical Soft3D Dingoo
+A320 decoder at `0x80a4af20` also consumes low then high, matching ARM `0x00114ce0`; both instruction
+sequences begin with shift zero and continue with shift four. This A320 build therefore does not share
+the earlier SDK object's ordering.
+
+WAR is not a separate audio encoding: it is the same ADPCM stream with high-nibble-first order.
+Symbian 9.1/S60v1 English and Windows English builds use that ordering. Since the runtimes contain a
+fixed order and no runtime nibble swap, the engine most likely selected it with a compile-time switch,
+potentially for architecture-specific optimization. This should not be characterized as a
+Soft2D-to-Soft3D format change. The reconstruction exposes `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER` for
+this purpose and defaults to SAU.
 
 S2D `AudioPlayer` exposes `Play`, `Stop`, `StopAll`, `Pause`, `Resume`, channel repeat/volume, and
 master volume, with `MaxChannels = 8`. Soft3D expands its mixer to 16 voices, reserves voice 0 for

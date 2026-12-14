@@ -493,8 +493,32 @@ void Renderer::RasterizePolygon(const std::vector<Vertex>& polygon)
             result.intensity = source.intensity;
             return result;
         };
-        raster.RasterizeTriangle(copy(first), copy(second), copy(third));
+        raster.RasterizeTriangle(copy(first), copy(second), copy(third), polygon.size() == 3);
     }
+}
+
+std::vector<Renderer::Vertex> Renderer::ClipScreenEdges(const std::vector<Vertex>& polygon,
+                                                        uint16_t flags,
+                                                        std::vector<uint32_t>* stageOrder)
+{
+    std::vector<Vertex> clipped = polygon;
+    if ((flags & 1) != 0) {
+        if (stageOrder != nullptr) stageOrder->push_back(1);
+        clipped = ClipScreenEdge(clipped, 1, viewport.left, false, false);
+    }
+    if ((flags & 2) != 0) {
+        if (stageOrder != nullptr) stageOrder->push_back(2);
+        clipped = ClipScreenEdge(clipped, 2, viewport.right, false, true);
+    }
+    if ((flags & 8) != 0) {
+        if (stageOrder != nullptr) stageOrder->push_back(8);
+        clipped = ClipScreenEdge(clipped, 8, viewport.bottom, true, true);
+    }
+    if ((flags & 4) != 0) {
+        if (stageOrder != nullptr) stageOrder->push_back(4);
+        clipped = ClipScreenEdge(clipped, 4, viewport.top, true, false);
+    }
+    return clipped;
 }
 
 void Renderer::ClipAndRasterizeTriangle(const Vertex& first, const Vertex& second,
@@ -553,10 +577,7 @@ void Renderer::ClipAndRasterizeTriangle(const Vertex& first, const Vertex& secon
     if (area == 0 || (cullMode == 1 && area < 0) || (cullMode == 2 && area > 0)) {
         return;
     }
-    if ((flags & 1) != 0) polygon = ClipScreenEdge(polygon, 1, viewport.left, false, false);
-    if ((flags & 2) != 0) polygon = ClipScreenEdge(polygon, 2, viewport.right, false, true);
-    if ((flags & 4) != 0) polygon = ClipScreenEdge(polygon, 4, viewport.top, true, false);
-    if ((flags & 8) != 0) polygon = ClipScreenEdge(polygon, 8, viewport.bottom, true, true);
+    polygon = ClipScreenEdges(polygon, flags);
     RasterizePolygon(polygon);
 }
 

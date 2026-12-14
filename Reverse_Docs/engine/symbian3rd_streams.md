@@ -78,9 +78,12 @@ append a terminator as part of the serialized representation. The original fails
 payload copy; the portable implementation returns `S3D_ACCESS` instead of reading beyond the buffer.
 
 `InputFileStream_Ctor` (`0x0011851c`, duplicate `0x001183ac`) opens `rb`, obtains the length,
-allocates that many bytes, reads the file, and closes it immediately. A tell failure closes the file
-and leaves an empty stream. Open failure also leaves an empty stream, which `IsValid` reports as
-valid; `GetSize` is then `-1` and reads fail.
+allocates that many bytes, reads the file, and closes it immediately. Both bodies store a tell failure
+of `-1` into the stored size before closing, so `GetSize` returns `-2`. Open failure retains size zero,
+so `IsValid` is true and `GetSize` is `-1`. The ARM base constructor chain does not initialize the
+buffer or cursor in either failure state; their concrete values and subsequent reads/seeks are
+stack-state dependent. A320 also stores tell `-1`, but its base explicitly zeroes buffer and cursor,
+which is a confirmed implementation delta.
 
 ## Output methods
 
@@ -104,17 +107,20 @@ valid; `GetSize` is then `-1` and reads fail.
 
 Null wide-string input returns `S3D_PARAM`. The byte count is narrowed to signed 16 bits by the
 original; portable code rejects overlong strings instead of turning that into a negative block copy.
-Allocation growth is checked before replacing the old buffer, avoiding the original
+After a successful header write, native discards the payload `OutputStream_Write` result and returns
+zero. A320 propagates payload reserve errors instead, in addition to using little-endian lengths and
+narrow strings. Allocation growth is checked before replacing the old buffer, avoiding the original
 null-copy/leak-on-failure behavior.
 
 `OutputFileStream_Ctor` (`0x001197c8`, duplicate `0x00119654`) opens `wb`, truncating an existing
-file. `OutputFileStream_Flush` (`0x00119cc4`) writes the buffer at its **stored size**, including
-the trailing sentinel, ignores the underlying write result, and otherwise returns zero. Native tests
-only the allocated IO pointer at `+0x14`, not the open flag at `+0x18`; because construction allocates
-that pointer even when open fails, a failed-open native flush still attempts the write. Portable code
-checks the open flag and returns `S3D_FILE` instead. Destruction closes the owner but does not
-implicitly flush. The original sentinel contents are uninitialized; portable buffers are
-zero-initialized for deterministic output.
+file. It allocates the IO owner before opening, but open failure invokes its deleting destructor and
+nulls the pointer at `+0x14`; A320 does the same. `OutputFileStream_Flush` (`0x00119cc4`) tests only
+that pointer, not the open flag at `+0x18`. Failed-open Flush therefore returns 3 without attempting
+a write. Non-null Flush writes the buffer at its **stored size**, including the trailing sentinel,
+ignores the underlying write result, and returns zero. Portable code checks the open flag and also
+returns `S3D_FILE` (3), so its failed-open status matches native while its deterministic cleanup is a
+safety boundary. Destruction closes the owner but does not implicitly flush. The original sentinel
+contents are uninitialized; portable buffers are zero-initialized for deterministic output.
 
 ## `GameUnit` state
 
@@ -238,10 +244,10 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 |---|---|
 | <a id="p05-b01"></a>**P05-B01** | Default zeroes buffer/size/cursor; sized/from-memory constructors allocate only for positive size. Sized native construction clears four bytes, not the whole allocation; from-memory leaves cursor uninitialized. |
 | <a id="p05-b02"></a>**P05-B02** | GetSize=size-1; IsEnd uses signed position>=size-1; valid means buffer!=null OR size==0. Seek origins 0/1/2 and strict destination<size. Raw read requires position+bytes<size; SetData stores bytes+1. |
-| <a id="p05-b03"></a>**P05-B03** | Big-endian integers, raw little-endian UTF-16 payload, first-error propagation, output sentinel maintenance. Native WriteBool writes its incoming byte directly. |
+| <a id="p05-b03"></a>**P05-B03** | Big-endian integers, raw little-endian UTF-16 payload, first-error propagation, output sentinel maintenance. Native WriteBool writes its incoming byte directly. WriteWideString discards payload-write errors after header success; A320 propagates them and uses LE/narrow strings. |
 | <a id="p05-b04"></a>**P05-B04** | Signed byte count compared directly with character capacity; destination zeroed by capacity*2; zero count succeeds; payload copied without a serialized terminator. |
-| <a id="p05-b05"></a>**P05-B05** | Both bodies resolve/open rb, seek end, store file length as stored size, allocate/read whole file and close immediately; last file byte is sentinel. Missing file remains valid with size zero/GetSize -1. |
+| <a id="p05-b05"></a>**P05-B05** | Both bodies resolve/open rb, seek end, store file length as stored size, allocate/read whole file and close immediately; last file byte is sentinel. Open failure has size zero/GetSize -1/IsValid true but uninitialized ARM buffer/cursor; Tell failure retains size -1/GetSize -2. A320 zeroes buffer/cursor. |
 | <a id="p05-b06"></a>**P05-B06** | Grow while position+bytes>=capacity; new capacity=old+2*bytes, or +1 when unchanged; after write size=max(size,position+1). Clear retains allocation. |
 | <a id="p05-b07"></a>**P05-B07** | Assign clears then writes other's **stored** size. Append sets cursor=size-1 before that write. Empty+empty Append leaves size=0, cursor=-1, capacity=0; nonempty append to empty underflows native destination by one byte. |
-| <a id="p05-b08"></a>**P05-B08** | Constructors allocate the IO member even when wb open fails; open flag is +0x18. Flush checks only IO pointer +0x14, writes stored size including sentinel, ignores write result, and returns 0; null IO pointer returns 3. Destructor does not flush. |
+| <a id="p05-b08"></a>**P05-B08** | Constructors allocate IO before wb open, then delete/null it on open failure; open flag is +0x18. Flush checks only IO pointer +0x14, so failed-open returns 3 without writing. Non-null Flush writes stored size including sentinel, ignores write result, and returns 0. Destructor does not flush. |
 | <a id="p05-b09"></a>**P05-B09** | Native standalone queries return signed 32-bit total/free physical memory or -1; no methods are added to the empty shells. |

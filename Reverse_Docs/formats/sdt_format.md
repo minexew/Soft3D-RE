@@ -49,10 +49,46 @@ The byte-swapped length is intentional: the ARM parser combines the first two by
 reading a native little-endian `u16`. Text is ASCII and converted to UTF-16 by the original loader.
 The real resource names are at most 22 bytes.
 
+After the texture records, `ParseStrSdtTable` reads `soundNameCount` and allocates `soundNameCount << 7`
+bytes at `DialogManager +0x2c`. Each sound name occupies one 0x80-byte wide-character slot. The indexed
+wrapper at `0x000f5460` can pass those names to `AudioManager_PlaySoundByName`, but has no native callers.
+The loader/parser is void and performs no input-length, status, count, or trailing-byte validation; the
+portable checked statuses must not be projected onto it.
+
 `DialogManager_InternTextureName` (`0x000f6838`) scans existing names backward and returns the last
 matching index when possible. Otherwise it appends a name and obtains a type-3 `TextureRes` at cache
 level 1 through `ResManager_GetResource`. The directory is language-dependent (`ui` or `uien`).
 State-table visual records refer to these resources by their zero-based texture-name index.
+
+### A320 compact `str.sdt` variant
+
+The canonical A320 build uses a different texture-only grammar, confirmed in loader `0x80a634c0` and its
+inlined parser at `0x80a63590`:
+
+```text
+u32le textureNameCount
+TextureName textureNames[textureNameCount]   // first record starts at input+4
+// No sound count or sound-record trailer is consumed by this parser.
+```
+
+Records retain the 0x18-byte layout and big-endian length, but temporary names are narrow (`length+1`
+bytes with a trailing NUL) rather than UTF-16. The standalone-file parser at `0x80a636ac` repeats the
+compact form. There is no reserved-word read, post-texture sound-count read, sound-table allocation, or
+DialogManager sound-table store. There is also no explicit `soundCount = 0` store: absence of the parsed
+trailer does not establish a numeric zero count. The shipped A320 entry is 3,076 bytes, exactly
+`4 + 128 * 24`, with no trailing sound records. A320 selection failure falls through to seek/read/parse,
+whereas ARM logs and returns from its selection-failure branch; both loaders are void.
+
+A320 `DialogManager +0x2c` is initialized to screen height (240 through the startup descriptor chain),
+not an ARM-style sound pointer. Its intern record is 0x24 bytes with narrow storage; the ARM length-30
+and null-resource guards are absent. Ordinary indexed sounds instead use the GameState table described
+in `../engine/symbian3rd_audio.md`. No DialogManager-specific indexed wrapper has been established on
+A320; the alternate-table wrapper is a different consumer and must not be reused for that role.
+
+The current portable checked parser implements the Symbian grammar. It does not auto-detect this compact
+variant, so its `S3D_FORMAT` rejection of the A320 resource is a host compatibility result, not a native
+A320 status. A versioned compact parser requires an explicit compatibility decision and native-derived
+regression; the default ARM/Symbian grammar remains unchanged.
 
 ## `state.sdt`
 

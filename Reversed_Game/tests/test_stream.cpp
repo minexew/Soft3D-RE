@@ -15,6 +15,10 @@
 #include <string>
 #include <vector>
 
+#ifndef _WIN32
+#include <unistd.h>
+#endif
+
 namespace {
 
 void Check(bool condition, int line)
@@ -27,6 +31,43 @@ void Check(bool condition, int line)
 #define CHECK(condition) Check((condition), __LINE__)
 
 using TempFile = soft3d_test::TemporaryFile;
+
+#ifndef _WIN32
+class PipeReadEnd {
+public:
+    PipeReadEnd()
+    {
+        int descriptors[2] = {-1, -1};
+        if (::pipe(descriptors) != 0) {
+            throw std::runtime_error("pipe creation failed");
+        }
+        readDescriptor = descriptors[0];
+        writeDescriptor = descriptors[1];
+    }
+
+    ~PipeReadEnd()
+    {
+        if (readDescriptor >= 0) {
+            ::close(readDescriptor);
+        }
+        if (writeDescriptor >= 0) {
+            ::close(writeDescriptor);
+        }
+    }
+
+    PipeReadEnd(const PipeReadEnd&) = delete;
+    PipeReadEnd& operator=(const PipeReadEnd&) = delete;
+
+    std::string GetPath() const
+    {
+        return "/proc/self/fd/" + std::to_string(readDescriptor);
+    }
+
+private:
+    int readDescriptor = -1;
+    int writeDescriptor = -1;
+};
+#endif
 
 std::vector<uint8_t> ReadFile(const std::filesystem::path& path)
 {
@@ -150,11 +191,23 @@ void TestFileStreamsAndNarrowIo()
     }
     CHECK(ReadFile(temporary.path) == std::vector<uint8_t>({0xaa, 0x00}));
     {
-        soft3d::InputFileStream missing(u".\\path-that-does-not-exist\\missing.sav");
-        CHECK(missing.IsValid() && missing.GetSize() == -1);
+        // XBB-041 open failure: size remains zero and GetSize returns -1.
+        soft3d::InputFileStream openFailure(u".\\path-that-does-not-exist\\missing.sav");
+        CHECK(openFailure.IsValid() && openFailure.GetSize() == -1);
         uint8_t byte = 0;
-        CHECK(missing.ReadByte(byte) == soft3d::S3D_ACCESS);
+        // Null/zero fields and this deterministic read result are portable safety behavior.
+        CHECK(openFailure.ReadByte(byte) == soft3d::S3D_ACCESS);
     }
+#ifndef _WIN32
+    {
+        // XBB-041 Tell failure: ARM 0x001185b4..d4 and duplicate 0x00118444..64,
+        // plus A320 0x80a5e5ac..f4, store -1 so GetSize returns -2.
+        PipeReadEnd pipe;
+        const std::u16string tellPath = std::filesystem::path(pipe.GetPath()).u16string();
+        soft3d::InputFileStream tellFailure(tellPath.c_str());
+        CHECK(tellFailure.GetSize() == -2);
+    }
+#endif
     {
         soft3d::OutputFileStream output(u".\\path-that-does-not-exist\\missing.sav");
         CHECK(!output.IsOpen() && output.Flush() == soft3d::S3D_FILE);

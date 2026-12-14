@@ -183,6 +183,28 @@ Empty `GetPlane`, `Optimize`, and clipping return a zero plane/no-op/empty cloud
 instead of reproducing native out-of-bounds access or modulo-by-zero behavior. These guards affect
 only newly exposed unused APIs; reachable gameplay call sites were not rerouted.
 
+## A320 arithmetic differences
+
+Cross-binary instruction review found a coherent alternate arithmetic implementation on A320. These are
+version differences with unknown direction, not reasons to change the ARM-faithful portable baseline.
+
+- `FixedMultiply` uses absolute-limb products and a different post-fold mask. `FixedDivide` uses
+  soft-float conversion/multiply/divide/result conversion at `0x80a43634` instead of ARM's restoring
+  Fixed64 divider. Consequences include float32 rounding, signed-saturation on nonzero/zero, different
+  high-quotient folding, and different overflow results. For example ARM folds
+  `0x40000000 / 0x4000` to 1 while A320 returns `0x10000`; `0x12345678 / 1` returns
+  `0x56781234` on ARM versus `0x12345680` on A320. Zero divided by zero returns zero on both.
+- A320's `DotVec3` completes and masks each product before addition instead of extracting once from a
+  signed 64-bit sum. Matrix multiplication, affine transforms, LookAt translations, Plane distance,
+  Slide, and Project/Unproject inherit that per-product truncation. Three products `0x94 * 0x94`
+  therefore produce 1 on ARM and 0 on A320.
+- Variable shifts use the MIPS five-bit register-count mask. ARM's low-eight-bit behavior returns zero
+  for left shifts and sign-fills for right shifts at counts 32–255, while A320 masks those counts to
+  five bits. Counts 0–31 and 256 agree.
+
+Portable retains ARM's direct product-bit extraction, restoring divider, single-accumulation dot rows,
+and low-eight-bit shift counts, with existing host-UB guards and native-derived regressions.
+
 ## Verification
 
 Verification: [`test_math.cpp`](../../Reversed_Game/tests/test_math.cpp), [`test_geometry.cpp`](../../Reversed_Game/tests/test_geometry.cpp); native evidence and dispositions: [P04](../status/parity/P04.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).

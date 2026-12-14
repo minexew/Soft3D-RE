@@ -25,19 +25,18 @@ Each cache contains a 32-bit bucket count and a pointer to `bucketCount` 0x108-b
 The manager constructs four caches with **256 buckets** each. Only the bucket record's `next` field
 at `+0x104` is needed for a bucket head.
 
-A cache node is also 0x108 bytes:
+A cache node also occupies 0x108 bytes. Native Find/Remove/Insert instructions establish these fields:
 
-```c
-struct ResourceCacheNode {
-    uint32_t hash;             // +0x000
-    char16_t key[64];          // +0x004, full path including extension
-    Resource *resource;        // +0x100
-    ResourceCacheNode *next;   // +0x104
-};
-```
+| Offset | Meaning |
+|---:|---|
+| `+0x000` | Key base: UTF-16 on Symbian ARM and narrow bytes on A320. Exact capacity is unverified. |
+| `+0x100` | `Resource *resource`. |
+| `+0x104` | `ResourceCacheNode *next`. |
 
-The four caches are retention/cache levels, **not** resource-type arrays. Type and cache level are
-independent arguments.
+Insertion transiently stores the bucket number at node `+0x00`, then overwrites it by copying the key to
+the same address. No persistent hash survives in the node. The purpose of bytes `+0x80..+0xff` and the
+exact key capacity remain unverified. The four caches are retention/cache levels, **not** resource-type
+arrays. Type and cache level are independent arguments.
 
 ## Manager entry points
 
@@ -96,17 +95,26 @@ for each UTF-16 code unit c before NUL:
 bucket = hash % bucketCount;
 ```
 
+A320 uses the same multiply-by-33 and unsigned remainder but adds signed narrow bytes rather than
+unsigned UTF-16 code units, so high-byte inputs can select different buckets. The computed hash selects
+the bucket but is not retained in the inserted node.
+
 Nodes are appended to the bucket chain. Native insertion has a duplicate-checking defect: it first
 compares against the bucket record's uninitialized key area and never compares the last actual node,
 so inserting an already-present key can succeed and link a duplicate. Native execution confirms two
-successful insertions of the same key. The portable helper rejects duplicates deterministically as an
-ownership-safety difference, avoiding ambiguous nodes and double resource deletion during cache
-clearing. `GetResource` searches before inserting, so this helper edge is not reachable through its
-normal miss path; it still returns the resource pointer without checking insertion success.
+successful insertions of the same key. Both architectures then store the bucket at node `+0x00` and
+overwrite it with the key copied to that same address. The portable helper rejects duplicates
+deterministically as an ownership-safety difference, avoiding ambiguous nodes and double resource
+deletion during cache clearing. `GetResource` searches before inserting, so this helper edge is not
+reachable through its normal miss path; it still returns the resource pointer without checking
+insertion success.
 
 On a miss, the manager constructs the requested class, sets its engine, initializes its paths, and
 invokes the virtual loader through the embedded FilePak. Loader success returns zero; the resource
-is then cached. A loader error deletes the resource and returns null. Invalid types return null.
+is then cached. A loader error deletes the resource and returns null. For an invalid type, both
+binaries skip extension initialization, construct a key using indeterminate stack contents, and search
+all caches before reaching the default-null construction miss path. The concrete invalid-type result
+is therefore stack-state dependent rather than an unconditional immediate null.
 
 ## Cache implementation helpers
 
@@ -151,6 +159,6 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | ID | Scoped native behavior and branches |
 |---|---|
 | <a id="p05-c03"></a>**P05-C03** | Zeroes path[64], name[32], directory[32], unknown; initialization copies directory/name/path then strips four extension characters and invokes virtual Load(path,filePak). Engine order IO, log, base. |
-| <a id="p05-c04"></a>**P05-C04** | Types 0–3 map sau/soj/sai/stx and allocation sizes; null/empty names fail. Directory normalization, ascending cache search, type-agnostic hit, lower-level promotion, load/delete-on-error match. |
-| <a id="p05-c05"></a>**P05-C05** | Four caches of 256 native 0x108-byte bucket records; hash=(hash*33+UTF16)%count. Find/remove chain behavior and distinct-key tail insertion match. Native Insert compares bucket-record garbage and skips the last actual node's key, accepting duplicate keys. |
+| <a id="p05-c04"></a>**P05-C04** | Types 0–3 map sau/soj/sai/stx and allocation sizes; null/empty names fail. Directory normalization, ascending cache search, type-agnostic hit, lower-level promotion, load/delete-on-error match. Invalid types use an indeterminate extension for key construction/cache search before the later default-null miss; their concrete result is unverified. |
+| <a id="p05-c05"></a>**P05-C05** | Four caches of 256 native 0x108-byte bucket records; hash=(hash*33+UTF16)%count. Find/remove compare from node `+0x00`; resource/next are `+0x100/+0x104`. Insert transiently stores the bucket at `+0x00`, then overwrites it with the key; no persistent hash survives. Native Insert compares bucket-record garbage and skips the last actual node's key, accepting duplicate keys. |
 | <a id="p05-c06"></a>**P05-C06** | Destructor clears levels 0–3, closes FilePak, destroys caches/base. Clear gathers resource pointers, deletes resources then nodes; release removes first matching path then deletes even if no node was found. |

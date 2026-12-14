@@ -88,6 +88,12 @@ empty, while indices 1–8 are `ui_select`, `ui_selectitem`, `ui_confirm`, `ui_c
 `ui_false`, `ui_paper`, and `t_lock_open`. `GameEngine` binds this table before constructing the
 menu dialogs. The full game table has 143 slots: 142 named entries plus the reserved slot.
 
+A320 replaces the representation and ordered content. Its initializer at `0x80a7d3a0` uses 0x40-byte
+narrow slots and 145 name copies versus 142 on ARM: it inserts `e_wind01` before `ui_select`, adds
+`c_ken_heart01..03` after `ui_paper`, and omits ARM's empty slot immediately after `c_sam_fade`.
+Consequently `ui_select` is index 2 and `t_lock_open` index 12 on A320. Slot zero remains reserved,
+and the indexed consumer at `0x80a4b5c0` scales by `0x40` instead of ARM's `0x80`.
+
 `GetAudioDataPcmSampleCount` (`0x001145c8`) returns `+0x12c`; `GetAudioDataPcmBuffer` (`0x001145f0`)
 returns `+0x130`.
 
@@ -154,6 +160,11 @@ writes the first name at `+0x8328`. `AudioManager_PlaySoundByIndex` then uses `t
 All named sound loads use directory `.\audio\`, resource type 0, and cache level 3. Music uses the
 music enable/level field; effects and positional instances use the effects field. A full 16-voice
 device therefore leaves no free effect voice, but voice 0 remains reserved for music.
+
+ARM `AudioManager_PlaySoundByName` (`0x00113950`) tests effects volume at `0x00113974..0x00113988`
+and returns -1 before resource loading when it is zero. A320 `0x80a4b694` omits that pre-load guard:
+it still loads the resource and can return a voice with zero volume. This is a confirmed caller-visible
+guard delta, not evidence that the volume field is unused.
 
 ### Scene environment channels and listener
 

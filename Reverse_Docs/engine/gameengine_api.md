@@ -59,7 +59,7 @@ below. Previously undefined vtable-target functions have been created and named 
 | `+0x30` | PrepareRender | `0x00070958` → `Scene_PrepareRender` |
 | `+0x34` | SubmitRenderables | `0x000709e4` → `Scene_SubmitRenderables`, UI submission |
 | `+0x38` | PostRender | `0x00070a70`, empty in this game build |
-| `+0x44` | DrawFPS | `0x00070ab0`, empty in this game build |
+| `+0x3c` | DrawFPS | `0x00070ab0`, empty in this game build |
 
 The reusable `Engine` declares the initialization, state, update, submission, and rendering hooks as
 pure virtual. `Suspend` and `Resume` are concrete virtual methods. `UpdateFrame` and `RenderFrame`
@@ -69,8 +69,9 @@ have direct setters: `Engine_SetPreUpdateEnabled` (`0x000f2ffc`), `Engine_SetPos
 (`0x000f308c`). Ink uses them to suppress and later restore game processing; see
 `symbian3rd_shaders.md`. The final `DrawFPS` implementation at `Engine_DrawFPS` (`0x000f2c30`)
 formats the real-FPS field with `"%d"` and draws it through `s3dVideo`; `GameEngine` overrides it
-with an empty method. No `DrawFPS` caller exists in the recovered frame path, and the field is not
-initialized or updated in this build. See `symbian3rd_debug.md`.
+with an empty method. ARM's recovered frame path does not call it. A320 `Engine_RenderFrame` instead
+dispatches the slot after presentation, but the override is still empty, so there is no visible output.
+The field is not initialized or updated in this build. See `symbian3rd_debug.md`.
 
 ### Game-specific ownership points
 
@@ -112,6 +113,10 @@ the significant early work in this order:
    dialogs.
 8. Load `state.sdt` and `message.sdt`, bind scene subsystems, and enter the non-game initial state.
    Configuration is loaded separately through the virtual `GameEngine_LoadConfigSdt` operation.
+
+ARM stores status 3 on the common message-file failure path at `0x0006f2c4`. A320 `GameEngine_Init`
+(`0x80a9eed4`) instead has a single normal zero return at `0x80a9f234` and no corresponding status-3
+assignment, a confirmed startup-status delta.
 
 The initial `MainUIDlg` update selects state index 7 with time/selection zero. This is the
 handedness screen documented in `../formats/sdt_format.md`; it needs neither a BSP map nor the 3D
@@ -159,8 +164,9 @@ ControlMap suppression. It does not reset the post-update or submit enables. The
 wrappers reproduce these generic resets; concrete scene and UI work remains behind their hosts.
 
 The final `DrawFPS` implementation at `Engine_DrawFPS` (`0x000f2c30`) formats the real-FPS field with
-`"%d"` and draws it through `s3dVideo`; `GameEngine_DrawFPS` (`0x00070ab0`) is empty. No native FPS
-caller exists in this frame path, and the native field is not initialized or updated. The portable
+`"%d"` and draws it through `s3dVideo`; `GameEngine_DrawFPS` (`0x00070ab0`) is empty. ARM does not call
+it in the recovered frame path, while A320 calls the empty override after presentation, producing no
+visible output. The native field is not initialized or updated. The portable
 `--show-fps` path is an opt-in application extension that directly invokes the reusable base helper;
 default frames and the derived no-op remain faithful. See `symbian3rd_debug.md`.
 
@@ -264,7 +270,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p06-a03"></a>**P06-A03** | Back buffer, pre-update, clear+Update, submit, prepare, sort/render, post-render, conditional present, post-update, nonnull audio, video, input, limiter. No native null/status early exits or FPS call. |
 | <a id="p06-a04"></a>**P06-A04** | Positive target FPS stores target and unsigned `1000000/fps`; 17 gives 58823. Limiter wraps 32-bit subtraction, signed-negative skip, unsigned interval compare, sleep remainder, fresh +0xc tick. |
 | <a id="p06-a05"></a>**P06-A05** | Native target FPS zero reaches the imported unsigned-division runtime; the result/exception is not in `out.bin`. |
-| <a id="p06-a06"></a>**P06-A06** | Base formats stale +0x18 at (width-20,10); derived native override is empty and native RenderFrame never calls either body. |
+| <a id="p06-a06"></a>**P06-A06** | Base formats stale +0x18 at (width-20,10); derived native override is empty. ARM RenderFrame does not call it; A320 calls the empty override after presentation, producing no visible output. |
 | <a id="p06-a07"></a>**P06-A07** | Opens archive, initializes script/UI/fonts/state, reads two 0x100-byte message chunks, binds scene, calls `InitializeGameState(0,0)`. Shutdown unloads level and deletes owned scene/UI objects. |
 | <a id="p06-a08"></a>**P06-A08** | Menu camera update precedes in-game script+Scene update or non-game UI input. PostUpdate/PostRender are in-game gated; scene submission precedes overlay UI; native Update and PostRender callees are empty. PrepareRender selects in-game or active-menu scene work and always prepares About model. |
 | <a id="p06-a09"></a>**P06-A09** | Shared transition reset enables actions 5,6,7,1,2,3,4, restores 17 FPS, pre-update, prepare and presentation, then clears global ControlMap suppression; it does not reset post-update/submit. |

@@ -9,6 +9,59 @@
 #include <stdexcept>
 #include <vector>
 
+namespace soft3d {
+
+struct RasterTestAccess {
+    static void DrawPixel(Raster& raster, int32_t y, int32_t leftX, int32_t rightX,
+                          Fixed depth, int32_t intensity)
+    {
+        Raster::Edge left;
+        left.x = leftX;
+        left.inverseDepth = depth;
+        left.intensity = intensity;
+        Raster::Edge right;
+        right.x = rightX;
+        right.inverseDepth = depth;
+        right.intensity = intensity;
+        const Raster::AttributeDeltas deltas{};
+        raster.DrawSpan(y, left, right, deltas);
+    }
+
+    static std::array<int32_t, 8> AdvanceFour()
+    {
+        Raster::Edge edge;
+        edge.x = 4;
+        edge.error = -1;
+        edge.step = 2;
+        edge.errorStep = 1;
+        edge.height = 3;
+        const Raster::AttributeDeltas deltas{};
+        std::array<int32_t, 8> result{};
+        for (std::size_t index = 0; index < 4; ++index) {
+            edge.Advance(deltas);
+            result[index * 2] = edge.x;
+            result[index * 2 + 1] = edge.error;
+        }
+        return result;
+    }
+};
+
+struct RendererTestAccess {
+    static std::vector<Renderer::Vertex> ClipScreenEdges(
+        Renderer& renderer, const std::vector<Renderer::Vertex>& polygon, uint16_t flags,
+        std::vector<uint32_t>& stageOrder)
+    {
+        return renderer.ClipScreenEdges(polygon, flags, &stageOrder);
+    }
+
+    static void RasterizePolygon(Renderer& renderer, const std::vector<Renderer::Vertex>& polygon)
+    {
+        renderer.RasterizePolygon(polygon);
+    }
+};
+
+} // namespace soft3d
+
 namespace {
 
 void Check(bool condition, int line)
@@ -99,7 +152,7 @@ std::unique_ptr<Texture> MakeTexture(bool colorKey = false, bool detail = false,
 }
 
 uint32_t RenderSelector(int selector, uint32_t old = 0x00004444, uint8_t index = 1,
-                        uint8_t alpha = 16, int32_t intensity = 0x0f00)
+                        uint8_t alpha = 16, int32_t intensity = 0x0f00, Fixed depth = 0x1000)
 {
     const int group = selector / 25;
     const int within = selector % 25;
@@ -122,12 +175,7 @@ uint32_t RenderSelector(int selector, uint32_t old = 0x00004444, uint8_t index =
     raster.SetShadingEnabled(shading);
     raster.SetBlendMode(operation < 4 ? operation : 0);
     raster.SetFlatColor(0xf800);
-    RasterVertex first = Vertex(1, 1);
-    RasterVertex second = Vertex(1, 4);
-    RasterVertex third = Vertex(4, 4);
-    first.intensity = second.intensity = third.intensity =
-        static_cast<int32_t>(static_cast<uint32_t>(intensity) << 16);
-    raster.RasterizeTriangle(first, second, third);
+    soft3d::RasterTestAccess::DrawPixel(raster, 2, 1, 2, depth, intensity);
     return Pixel(renderer, 1, 2);
 }
 
@@ -220,11 +268,14 @@ void TestTextureKeyLightingAndDetail()
     first.intensity = second.intensity = third.intensity = 0;
     first.u = second.u = third.u = 0;
     lightRenderer.GetRaster().RasterizeTriangle(first, second, third);
-    CHECK(Pixel(lightRenderer, 1, 2) == 0x001007e0);
+    CHECK(Pixel(lightRenderer, 1, 2) == 0x00101002);
     lightRenderer.GetRaster().SetDepthTestEnabled(false);
     first.intensity = second.intensity = third.intensity = -0x1000000;
     lightRenderer.GetRaster().RasterizeTriangle(first, second, third);
-    CHECK(Pixel(lightRenderer, 1, 2) == 0x001007e0);
+    CHECK(Pixel(lightRenderer, 1, 2) == 0x00101002);
+    first.intensity = second.intensity = third.intensity = 0x8000;
+    lightRenderer.GetRaster().RasterizeTriangle(first, second, third);
+    CHECK(Pixel(lightRenderer, 1, 2) == 0x00101002);
     first.intensity = second.intensity = third.intensity = 0x1f000000;
     lightRenderer.GetRaster().RasterizeTriangle(first, second, third);
     CHECK(Pixel(lightRenderer, 1, 2) == 0x0010ffff);
@@ -597,10 +648,87 @@ void TestNativeSelectorPixels()
     CHECK(RenderSelector(85, 0x80004444) == 0x0010f800U);
     CHECK(RenderSelector(85, 0x00004444, 1, 16, 0) == 0x00101001U);
     CHECK(RenderSelector(85, 0x00004444, 1, 16, -0x100) == 0x00101001U);
+    CHECK(RenderSelector(27, 0x00100080, 1, 16, 0x0f00, 0x1001) == 0x00107840U);
+    CHECK(RenderSelector(29, 0x00100080, 1, 16, 0x0f00, 0x1001) == 0x00107840U);
+    CHECK(RenderSelector(77, 0x00100080, 1, 16, 0x0f00, 0x1001) == 0x00100080U);
+    // Intentional portable safety fallback; native malformed memory behavior is UNVERIFIED.
+    CHECK(RenderSelector(60, 0x00004444, 1, 16, -0x100) == 0x00102104U);
     CHECK(RenderSelector(59, 0x00004444, 1, 1) == 0x00104444U);
     CHECK(RenderSelector(59, 0x00004444, 1, 2) == 0x00104be3U);
     CHECK(RenderSelector(59, 0x00004444, 1, 30) == 0x0010e840U);
     CHECK(RenderSelector(59, 0x00004444, 1, 31) == 0x0010f800U);
+}
+
+void TestDepthClampField()
+{
+    Renderer renderer(6, 6);
+    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    renderer.Clear(0);
+    // XBB-395: reciprocal depth receives bias without a 0x200 clamp.
+    Triangle(renderer, 0xf800, 0x0100);
+    CHECK(Pixel(renderer, 1, 2) == 0x0001f800U);
+}
+
+void TestClippedPolygonIntensityClamp()
+{
+    auto texture = MakeTexture();
+    Renderer original(6, 6);
+    original.Clear(0);
+    original.GetRaster().SetTexture(texture.get());
+    original.GetRaster().SetTextureEnabled(true);
+    original.GetRaster().SetShadingEnabled(true);
+    std::vector<soft3d::Renderer::Vertex> polygon(3);
+    polygon[0].x = 1;
+    polygon[0].y = 1;
+    polygon[1].x = 1;
+    polygon[1].y = 4;
+    polygon[2].x = 4;
+    polygon[2].y = 4;
+    for (auto& vertex : polygon) {
+        vertex.inverseDepth = 0x1000;
+        vertex.intensity = 0x8000;
+    }
+    // XBB-397: fixed 0x8000 survives the original clamp, then converts to level 0.
+    soft3d::RendererTestAccess::RasterizePolygon(original, polygon);
+    CHECK(Pixel(original, 1, 2) == 0x001007e0U);
+
+    Renderer fan(6, 6);
+    fan.Clear(0);
+    fan.GetRaster().SetTexture(texture.get());
+    fan.GetRaster().SetTextureEnabled(true);
+    fan.GetRaster().SetShadingEnabled(true);
+    polygon.push_back({});
+    polygon.back().x = 4;
+    polygon.back().y = 1;
+    polygon.back().inverseDepth = 0x1000;
+    polygon.back().intensity = 0x8000;
+    // XBB-395: a larger near-clipped fan instead clamps integer intensity to 0x200.
+    soft3d::RendererTestAccess::RasterizePolygon(fan, polygon);
+    CHECK(Pixel(fan, 1, 2) == 0x00101002U);
+}
+
+void TestEdgeAdvanceSequence()
+{
+    // XBB-403: nonnegative uses step+1/subtract height; negative uses base step.
+    const std::array<int32_t, 8> expected = {7, -3, 9, -2, 11, -1, 14, -3};
+    CHECK(soft3d::RasterTestAccess::AdvanceFour() == expected);
+}
+
+void TestClipStageOrder()
+{
+    Renderer renderer(8, 8);
+    std::vector<soft3d::Renderer::Vertex> polygon(3);
+    polygon[0].x = -2;
+    polygon[0].y = -2;
+    polygon[1].x = -2;
+    polygon[1].y = 0;
+    polygon[2].x = 0;
+    polygon[2].y = 6;
+    std::vector<uint32_t> order;
+    // XBB-390: left, right, bottom, top (near is handled by the caller first).
+    soft3d::RendererTestAccess::ClipScreenEdges(renderer, polygon, 0x0f, order);
+    const std::vector<uint32_t> expected = {1, 2, 8, 4};
+    CHECK(order == expected);
 }
 
 void TestTextureEnableGate()
@@ -697,15 +825,19 @@ int main()
 {
     try {
         TestCoverageAndDepth();
+        TestDepthClampField();
         TestOffscreenSpanClipping();
         TestEdgeOrderAfterSorting();
+        TestEdgeAdvanceSequence();
         TestFlatBlends();
         TestTextureKeyLightingAndDetail();
+        TestClippedPolygonIntensityClamp();
         TestSpecializedDepthComparison();
         TestNativeRendererDefaults();
         TestRendererStatesAndEntryPoints();
         TestClippingAndCulling();
         TestVerticalScreenClipping();
+        TestClipStageOrder();
         TestSelectedPathMatrix();
         TestNativeSelectorPixels();
         TestTextureEnableGate();

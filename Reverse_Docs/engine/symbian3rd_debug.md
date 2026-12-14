@@ -44,7 +44,8 @@ API uses 64-bit values to avoid overflow on modern hosts and remains separate fr
 
 `Engine_DrawFPS` (`0x000f2c30`) formats the signed 32-bit value at `Engine + 0x18` with `"%d"` into
 a ten-character UTF-16 buffer and calls `S3dVideo_DrawText(text, width - 20, 10)`.
-`GameEngine_DrawFPS` (`0x00070ab0`) is empty.
+`GameEngine_DrawFPS` (`0x00070ab0`) is empty. ARM does not call it in the recovered frame path;
+A320 calls the same empty override after presentation, also producing no visible output.
 
 The examined constructor does not initialize `Engine + 0x18`, and neither `Engine_LimitFrameRate`
 nor any other identified engine routine updates it. `Engine_RenderFrame` has no `DrawFPS` call. Thus

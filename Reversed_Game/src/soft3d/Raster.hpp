@@ -42,7 +42,7 @@ public:
     void Clear(uint16_t color);
 
     void RasterizeTriangle(const RasterVertex& first, const RasterVertex& second,
-                           const RasterVertex& third);
+                           const RasterVertex& third, bool originalClippedPolygon = false);
     void DrawScaled(ScreenRect destination, ScreenRect source, Fixed inverseDepth,
                     uint32_t paletteIntensity);
     void FillColor16(int32_t x, int32_t y, int32_t count, uint16_t color);
@@ -56,6 +56,8 @@ public:
     bool IsDepthWriteEnabled() const { return depthWrite; }
 
 private:
+    friend struct RasterTestAccess;
+
     struct Vertex {
         int32_t x = 0;
         int32_t y = 0;

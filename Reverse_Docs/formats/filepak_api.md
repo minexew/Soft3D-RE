@@ -53,29 +53,40 @@ Validation of `SymbianBin/res.spk` confirms:
 
 The entry paths in this archive look like `.\audio\7DaysPiano03.sau`.
 
-## English and Chinese entry layouts
+## 64-byte and 32-byte entry layouts
 
-`Tools/extractspk.py` documents a second, smaller record layout used for English archives:
+`Tools/extractspk.py` documents a second, smaller record layout selected by its English mode. The tool
+and build-option labels are not reliable indicators of an archive's record layout:
 
 | Variant | Path area | Offset | Record size | C++ constants |
 |---|---:|---:|---:|---|
-| Chinese (default) | 64 bytes | 4 bytes | `0x44` (68) | `pakPathBytes = 64`, `pakEntryBytes = 68` |
-| English | 32 bytes | 4 bytes | `0x24` (36) | `pakPathBytes = 32`, `pakEntryBytes = 36` |
+| Default 64-byte | 64 bytes | 4 bytes | `0x44` (68) | `pakPathBytes = 64`, `pakEntryBytes = 68` |
+| Alternate 32-byte | 32 bytes | 4 bytes | `0x24` (36) | `pakPathBytes = 32`, `pakEntryBytes = 36` |
 
 The entry count, little-endian absolute payload offsets, binary-search lookup, and payload-size
-derivation are shared. There is no runtime format marker or auto-detection in the original parser.
+derivation are shared. The examined Symbian parser implements only the 68-byte layout and has no
+runtime format marker or auto-detection.
 
 The Python code's extra `fo.read(1)` for Chinese archives is not evidence of a separate binary
 prefix field. In the real archive the first path byte is `'.'`; skipping it removes the root marker
 before the C-string read. The subsequent padding calculations (`31 - length` for English and `62 -
 length` for Chinese) produce the 32- and 64-byte path areas respectively.
 
-No English archive is currently available for direct comparison. The layout difference may reflect
-packaging-tool versions or a need for longer paths, but a language/encoding-specific reason is **not
-established** by the code. The examined Symbian 3rd binary only implements the 68-byte Chinese
-layout.
+Both available original archives use the 64-byte layout: the Symbian Chinese archive described above
+and the canonical English-labeled Dingoo A320 archive
+`Reversed_Game/src/resources/a320_res_en.spk`. The latter has SHA-256
+`5266e08db5325151c1b5b8f06d727a90814ad2ac0e64302b35b2e1df0f1340f3`, 3,216 entries, and table
+end/first payload offset 218,690 (`0x35642`). Its sorted names and nondecreasing in-range payload
+offsets have been validated. A320 `S3dFilePak_Open` (`0x80a006c8`) and `S3dFilePak_Select`
+(`0x80a00890`) independently use the same `0x44` record stride as ARM `0x0009fbd8`/`0x0009fe60`.
+A320 Open/Read adjust file positions for the CCDL-appended SPK base `0x150000`, and Select consumes
+narrow entry names directly; these are platform/version differences, not a different SPK record size.
 
-The reconstruction retains Chinese layout by default. English support is selected at configure time:
+No original 32-byte-layout archive is currently available; that variant's portable coverage is
+synthetic. See `../analysis/a320_entry_point_analysis.md` for the A320 CCDL/SPK packaging.
+
+The reconstruction retains the 64-byte layout by default. The alternate 32-byte layout is selected at
+configure time:
 
 ```sh
 cmake -S Reversed_Game -B Reversed_Game/build/eng-spk \
@@ -84,11 +95,12 @@ cmake --build Reversed_Game/build/eng-spk --parallel
 ctest --test-dir Reversed_Game/build/eng-spk --output-on-failure
 ```
 
-`SOFT3D_SPK_ENGLISH_LAYOUT` is a public compile definition for the `soft3d` target and its tests.
-The reader uses the shared constants for table allocation, record traversal, offset access, and name
+`SOFT3D_SPK_ENGLISH_LAYOUT` is a legacy-named public compile definition for the `soft3d` target and
+its tests. Leave it off for both the bundled Chinese archive and the canonical A320 English archive.
+The reader uses shared constants for table allocation, record traversal, offset access, and name
 conversion instead of hardcoded `0x44`/`64` values. Tests generate the active layout and verify both
-streaming and memory-resident reads. Real Chinese archive tests are explicitly skipped in the
-English configuration.
+streaming and memory-resident reads. Real 64-byte archive tests are explicitly skipped in the 32-byte
+configuration.
 
 ## Class layout
 

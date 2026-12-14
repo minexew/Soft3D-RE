@@ -306,6 +306,31 @@ Depth is ignored. After the frame, persistent offset advances by velocity, and v
 when offset reaches either amplitude boundary. With defaults, the first three frames use row-offset
 pairs `(1,2)`, `(2,1)`, and `(3,2)`; clamping handles the out-of-range third offset.
 
+## A320 presentation differences
+
+A320 replaces the oriented 0x00RRGGBB presentation with linear 16-bit RGB565 output. `BasicShader_Render`
+(`0x80a21848`) loads each 32-bit source and stores only its low RGB565 halfword, with no orientation test
+or channel expansion. Fog, Gray, Fade, Ink, Blind, and Twist similarly write linear RGB565, although their
+state machines and arithmetic retain several role-specific forms.
+
+Other confirmed differences include:
+
+- A320 BasicShader constructors set `enabled = 0` instead of ARM's 1, and `BasicShader_SetEnabled`
+  (`0x80a21840`) ignores its argument and stores zero. Selector and fog/shader setters still dispatch and
+  reload persistent orientation but reach that different setter behavior.
+- `Engine_Resume` (`0x80a66140`) starts video unconditionally instead of testing ARM's running flag.
+- MotionBlur retains its `current/4 + previous*7/8` blend and linear destination but never reads the
+  reset-history flag to perform ARM's reset-copy. Ink reads the current destination instead of swapping
+  previous-buffer history; `StartInk` also omits ARM's initial-history store at `+0x38`.
+- Fade preserves frame/alpha transitions and normal final factors 31/1, using endpoint branches for its
+  linear output. Blind attenuates only by Y. Twist preserves local row step +1 and persistent bounce while
+  storing linear RGB565.
+- `Engine_RenderFrame` calls the empty GameEngine DrawFPS override at `0x80a9fa8c` after presentation.
+  ARM's recovered frame path does not make that call, so there is still no visible FPS output.
+
+These are version differences with unknown direction. They do not change the reconstruction's ARM-derived
+0x00RRGGBB output, orientation traversal, shader state behavior, or original lookup tables.
+
 ## Verification
 
 Verification: [`test_shaders.cpp`](../../Reversed_Game/tests/test_shaders.cpp); native evidence and dispositions: [P20](../status/parity/P20.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).

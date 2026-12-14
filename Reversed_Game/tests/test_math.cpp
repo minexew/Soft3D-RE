@@ -69,8 +69,12 @@ void TestScalars()
     CHECK(soft3d::FixedMultiply(0x18000, 0x18000) == 0x24000);
     CHECK(soft3d::FixedMultiply(-0x18000, 0x18000) == -0x24000);
     CHECK(soft3d::FixedMultiply(0x12345678, 0x01020304) == 0x58f60ac4);
+    // XBB-285: ARM SMULL/LSR/OR selects product bits 16..47, including wrapped extremes.
     CHECK(soft3d::FixedMultiply(std::numeric_limits<int32_t>::max(),
                                 std::numeric_limits<int32_t>::max()) == -one);
+    CHECK(soft3d::FixedMultiply(std::numeric_limits<int32_t>::min(), one) ==
+          static_cast<soft3d::Fixed>(0x80000000U));
+    CHECK(soft3d::FixedMultiply(46341, 46341) == 0x8000);
     CHECK(soft3d::FixedMultiply(std::numeric_limits<int32_t>::min(),
                                 std::numeric_limits<int32_t>::min()) == 0);
     CHECK(soft3d::FixedMultiply(std::numeric_limits<int32_t>::min(), -1) == 0x8000);

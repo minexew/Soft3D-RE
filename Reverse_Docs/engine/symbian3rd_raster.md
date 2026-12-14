@@ -96,10 +96,11 @@ clipper has its own scale/center layout and does use adjusted centers. Projected
 
 Near clipping (`Renderer_ClipNearEdge`, `0x000d5f2c`) interpolates camera positions, UVs, and
 intensity at Z=1.0. Its reciprocal-depth output is the original constant `0x1000000`, not a
-recomputed ideal value. Screen clipping (`Renderer_ClipPolygonEdge`, `0x000d5504`) runs in left,
-right, top, bottom order and uses reciprocal-table interpolation. Clip bit 1 is left, bit 2 right,
-bit 4 top (`screenY < top`), and bit 8 bottom (`screenY > bottom`); Screen X/Y interpolation rounds with `0x8000`; reciprocal
-depth, UVs, and intensity use fixed-point multiplication without that rounding.
+recomputed ideal value. The clipping pipeline executes near, left, right, **bottom, top** in that order;
+`Renderer_ClipPolygonEdge` (`0x000d5504`) supplies the four screen-edge callbacks and uses
+reciprocal-table interpolation. Clip bit 1 is left, bit 2 right, bit 4 top (`screenY < top`), and bit 8
+bottom (`screenY > bottom`). Screen X/Y interpolation rounds with `0x8000`; reciprocal depth, UVs, and
+intensity use fixed-point multiplication without that rounding.
 
 `Renderer_CheckTriangleWinding` (`0x000b4a6c`) computes a signed 32-bit area, rejects zero area,
 culls negative area in mode 1, and culls positive area in mode 2. Mode 0 renders both windings.
@@ -159,11 +160,12 @@ else:              intensity = 0
 ```
 
 This inverted value is interpolated as a palette selector. The raster edge setup converts intensity
-with `>> 16`. Generic lit loops then use an arithmetic `>> 8` without a signed guard; zero selects
-palette level 0, while a negative value can address before the palette and remains a portable safety
-boundary. Optimized selector 85 (`0x000c4a18`) is different: at `0x000c4b28`–`0x000c4b30`, both the
-shift and OR are conditional on intensity > 0. For zero or negative intensity it leaves the serialized
-texel byte unchanged and uses that byte as the halfword palette index. For positive intensity it uses
+with `>> 16`. Generic lit loops then use an arithmetic `>> 8` without a signed guard. The ordinary
+emitter first clamps negative scan-record intensity to zero; a malformed direct-selector call can
+still compute an out-of-range palette address, whose memory behavior remains UNVERIFIED. Optimized
+selector 85 (`0x000c4a18`) is different: at `0x000c4b28`–`0x000c4b30`, both the shift and OR are
+conditional on intensity > 0. For zero or negative intensity it leaves the serialized texel byte
+unchanged and uses that byte as the halfword palette index. For positive intensity it uses
 `(index << 5) | (intensity >> 8)`, including a positive value whose shifted level is zero. Unshaded
 textured paths use palette level 15.
 
@@ -176,11 +178,12 @@ v = fixedMultiply((normalY >> 1) + 0x8000, textureFixedHeight)
 
 ## Fixed-point triangle and span walking
 
-`Raster_PrepareTriangle` (`0x000ca29c`) adds the depth bias (`input bias >> 8`) to reciprocal depth
-and clamps each value to at least `0x200`. `Raster_SelectEdgeOrder` (`0x000ca600`) chooses the edge
-ordering from signed area and Y ordering. The clipped-polygon path uses
-`Raster_PrepareClippedPolygon` (`0x000cba40`), `Raster_SelectPolygonExtrema` (`0x000cbd38`), and
-`Raster_RasterizePolygon` (`0x000cc24c`).
+`Raster_PrepareTriangle` (`0x000ca29c`) adds the depth bias (`input bias >> 8`) to the reciprocal-depth
+fields, then clamps the integer palette-intensity fields at `+0x1c/+0x34/+0x4c` to at least `0x200`.
+The clipped-polygon path instead clamps fixed intensity at record `+0x30` before conversion.
+`Raster_SelectEdgeOrder` (`0x000ca600`) chooses the edge ordering from signed area and Y ordering. The
+clipped-polygon path uses `Raster_PrepareClippedPolygon` (`0x000cba40`),
+`Raster_SelectPolygonExtrema` (`0x000cbd38`), and `Raster_RasterizePolygon` (`0x000cc24c`).
 
 `Raster_ComputeAttributeDeltas` (`0x000cdcb8`) computes affine X/Y deltas for reciprocal depth, U,
 V, and palette intensity. It uses the reciprocal table and fixed shifts/wrapping; there is no
@@ -190,9 +193,10 @@ implementation.
 `Raster_SetupEdge` (`0x000ce170`) and `Raster_ComputeEdgeStep` (`0x000c93ac`) calculate an integer X
 step and a nonnegative remainder using floor division. Each emitted span starts at the current
 integer edge positions. `Raster_EmitScanline` (`0x000ce27c`) advances X and all attributes after
-emitting the row. A nonnegative error uses X step + 1 and subtracts the edge height from the error.
-The inner-loop pixel count is `rightX - leftX`; zero and negative counts emit nothing, and the right
-edge is excluded.
+emitting the row. After adding `errorStep`, a negative error uses the base X step; a nonnegative error
+uses X step + 1 and subtracts the edge height from the error. The inner-loop pixel count is
+`rightX - leftX`; zero and negative counts emit nothing, and the right edge is excluded. The ordinary
+emitter clamps negative scan-record intensity to zero before selector calls.
 
 ARM selects edge tables using both the original signed area and the Y-order swaps, including
 dedicated flat-top/flat-bottom cases. The portable sorter must therefore determine left/right span
@@ -247,14 +251,16 @@ Depth behavior is independent:
 
 - No test/no write: replace or blend RGB and preserve the old high halfword.
 - Test only: compare the entire old 32-bit pixel with the new depth word, then alter only RGB. The
-  old depth is preserved.
+  old depth is preserved. Flat selectors 27/29 are a special threshold form: they compare unsigned
+  `oldPixel <= reciprocalDepth << 8` without applying the usual 24-bit packed-depth mask.
 - Write only: replace or blend RGB and write the new depth without a comparison.
 - Test and write: compare, then replace/blend RGB and write depth.
 
 Most comparisons are unsigned full-word `oldPixel <= depthWord`. Since the low RGB half
-participates, equal-depth pixels with different colors need not compare equal. The optimized
-textured-copy selectors 80 (`0x000c3b24`) and 85 (`0x000c4a18`) instead use a signed comparison;
-this distinction is covered by a directed test.
+participates, equal-depth pixels with different colors need not compare equal. Generic write and
+test/write paths construct the masked packed-depth word. The optimized textured-copy selectors 80
+(`0x000c3b24`) and 85 (`0x000c4a18`) instead use a signed comparison against that masked word;
+these distinctions are covered by directed tests.
 
 Color-key paths compare the serialized texture index with STX's transparent index before palette
 lookup. Detail paths sample the secondary texture at the same computed offset and use its byte as

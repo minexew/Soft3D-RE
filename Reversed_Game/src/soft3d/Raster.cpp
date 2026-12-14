@@ -120,6 +120,8 @@ void Raster::Edge::Advance(const AttributeDeltas& deltas)
     if (error >= 0) {
         stepX = WrapAdd(step, 1);
         error = WrapSubtract(error, height);
+    } else {
+        stepX = step;
     }
     x = WrapAdd(x, stepX);
     inverseDepth = WrapAdd(inverseDepth,
@@ -322,11 +324,14 @@ void Raster::DrawSpan(int32_t y, const Edge& left, const Edge& right,
         const unsigned selector = (depthWrite ? 50U : 0U) + (depthTest ? 25U : 0U) +
             (textured ? 5U : 0U) +
             (textured && texture->HasTransparentColor() ? 10U : 0U) +
-            (textured && shading ? 5U : 0U) + (detailTexture != nullptr ? 4U : 0U);
+            (textured && shading ? 5U : 0U) + (detailTexture != nullptr ? 4U : blendMode);
         const bool signedDepthCompare = selector == 80 || selector == 85;
+        const bool unmaskedDepthCompare = selector == 27 || selector == 29;
+        const uint32_t comparisonDepth = unmaskedDepthCompare
+            ? static_cast<uint32_t>(depth) << 8 : depthWord;
         const bool visible = !depthTest || (signedDepthCompare
             ? static_cast<int32_t>(*output) <= static_cast<int32_t>(depthWord)
-            : *output <= depthWord);
+            : *output <= comparisonDepth);
         if (visible) {
             uint16_t color = flatColor;
             bool transparent = false;
@@ -388,7 +393,7 @@ void Raster::DrawSpan(int32_t y, const Edge& left, const Edge& right,
 }
 
 void Raster::RasterizeTriangle(const RasterVertex& first, const RasterVertex& second,
-                               const RasterVertex& third)
+                               const RasterVertex& third, bool originalClippedPolygon)
 {
     if (currentTexture == nullptr || currentTexture->GetPixels() == nullptr) {
         return;
@@ -398,11 +403,12 @@ void Raster::RasterizeTriangle(const RasterVertex& first, const RasterVertex& se
     for (std::size_t index = 0; index < vertices.size(); ++index) {
         vertices[index].x = source[index]->x >> 16;
         vertices[index].y = source[index]->y >> 16;
-        vertices[index].inverseDepth = std::max(
-            WrapAdd(source[index]->inverseDepth, depthBias), 0x200);
+        vertices[index].inverseDepth = WrapAdd(source[index]->inverseDepth, depthBias);
         vertices[index].u = source[index]->u;
         vertices[index].v = source[index]->v;
-        vertices[index].intensity = source[index]->intensity >> 16;
+        vertices[index].intensity = originalClippedPolygon
+            ? std::max(source[index]->intensity, 0x200) >> 16
+            : std::max(source[index]->intensity >> 16, 0x200);
     }
     const int32_t area = WrapSubtract(
         WrapMultiply(WrapSubtract(vertices[0].y, vertices[1].y),

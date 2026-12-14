@@ -218,6 +218,7 @@ InputFileStream::InputFileStream(const char16_t* path, Engine* engine)
     file.Seek(0, SEEK_END);
     const int32_t fileSize = static_cast<int32_t>(file.Tell());
     if (fileSize == -1) {
+        size = fileSize;
         file.Close();
         return;
     }

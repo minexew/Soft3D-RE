@@ -4,6 +4,7 @@
 #include "soft3d/s3dBase.hpp"
 
 #include <array>
+#include <vector>
 
 namespace soft3d {
 
@@ -107,6 +108,8 @@ public:
     };
 
 private:
+    friend struct RendererTestAccess;
+
     int width;
     int height;
     Matrix4 modelMatrix;
@@ -143,6 +146,8 @@ private:
                            const std::vector<Matrix4>& matrixPalette,
                            const SojVertices* secondaryVertices = nullptr);
     void ProjectVertex(Vertex& vertex) const;
+    std::vector<Vertex> ClipScreenEdges(const std::vector<Vertex>& polygon, uint16_t flags,
+                                        std::vector<uint32_t>* stageOrder = nullptr);
     void ClipAndRasterizeTriangle(const Vertex& first, const Vertex& second,
                                   const Vertex& third);
     void RasterizePolygon(const std::vector<Vertex>& polygon);
