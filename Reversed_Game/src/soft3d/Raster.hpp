@@ -91,6 +91,7 @@ private:
 
     int width;
     int height;
+    bool extendedPrecision;   // PC high-resolution render: overflow-safe gradient math
     Texture* previousTexture = nullptr;
     Texture* currentTexture = nullptr;
     const Texture* texture = nullptr;

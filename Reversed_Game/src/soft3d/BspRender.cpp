@@ -1,5 +1,6 @@
 #include "soft3d/Bsp.hpp"
 
+#include "soft3d/Camera.hpp"
 #include "soft3d/Renderer.hpp"
 #include "soft3d/Texture.hpp"
 #include "soft3d/s3dFilePak.hpp"
@@ -587,6 +588,16 @@ Bsp::LightmapMapping Bsp::BuildLightmapMapping(const BspFace& face) const
                                            face.lightmapMin[1] * 0x10000), info.textureMapping[7]);
     mapping.maxU = (face.lightmapSize[0] << 16) - 1;
     mapping.maxV = (face.lightmapSize[1] << 16) - 1;
+    if (renderState.highPrecision) {
+        mapping.preciseRayUX = (static_cast<int64_t>(rotatedU.x) *
+                                renderState.preciseInverseScreenScaleX) >> 16;
+        mapping.preciseRayUY = (-static_cast<int64_t>(rotatedU.y) *
+                                renderState.preciseInverseScreenScaleY) >> 16;
+        mapping.preciseRayVX = (static_cast<int64_t>(rotatedV.x) *
+                                renderState.preciseInverseScreenScaleX) >> 16;
+        mapping.preciseRayVY = (-static_cast<int64_t>(rotatedV.y) *
+                                renderState.preciseInverseScreenScaleY) >> 16;
+    }
     return mapping;
 }
 
@@ -772,6 +783,16 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
     const Fixed depthY = -FixedMultiply(FixedMultiply(rotatedNormal.y, reciprocal),
                                         renderState.inverseScreenScaleY);
     const Fixed depthBase = FixedMultiply(rotatedNormal.z, reciprocal);
+    // PC high-resolution path: screen-space gradients with Camera::InverseScaleExtraBits more
+    // fractional bits; per-pixel sums use 64-bit math.
+    const bool precise = renderState.highPrecision;
+    constexpr int preciseShift = 16 + Camera::InverseScaleExtraBits;
+    const int64_t preciseDepthX = precise
+        ? (static_cast<int64_t>(FixedMultiply(rotatedNormal.x, reciprocal)) *
+           renderState.preciseInverseScreenScaleX) >> 16 : 0;
+    const int64_t preciseDepthY = precise
+        ? (-static_cast<int64_t>(FixedMultiply(rotatedNormal.y, reciprocal)) *
+           renderState.preciseInverseScreenScaleY) >> 16 : 0;
     struct WalkEdge {
         int firstY;
         int lastY;
@@ -790,8 +811,17 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
         }
         const ProjectedVertex& top = first.y < second.y ? first : second;
         const ProjectedVertex& bottom = first.y < second.y ? second : first;
-        const Fixed reciprocal = FixedReciprocalUnsigned17(SubtractFixed(bottom.y, top.y));
-        const Fixed step = FixedMultiply(SubtractFixed(bottom.x, top.x), reciprocal);
+        Fixed step = 0;
+        if (precise) {
+            // The table reciprocal below only covers edges up to 512 pixels tall (the original
+            // screen was 240); use an exact division for high-resolution frames.
+            const int64_t edgeHeight = static_cast<int64_t>(bottom.y) - top.y;
+            step = edgeHeight == 0 ? 0 : static_cast<Fixed>(
+                ((static_cast<int64_t>(bottom.x) - top.x) << 16) / edgeHeight);
+        } else {
+            const Fixed reciprocal = FixedReciprocalUnsigned17(SubtractFixed(bottom.y, top.y));
+            step = FixedMultiply(SubtractFixed(bottom.x, top.x), reciprocal);
+        }
         const int firstY = std::min(firstCeil, secondCeil);
         const int lastY = std::max(firstCeil, secondCeil) - 1;
         const Fixed y = ShiftLeftFixed(firstY, 16);
@@ -821,7 +851,11 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
                 const Fixed sampleX = static_cast<Fixed>(x << 16);
                 const Fixed dx = sampleX - renderState.screenCenterX;
                 const Fixed dy = sampleY - renderState.screenCenterY;
-                const Fixed depth = AddFixed(AccumulateProducts2(dx, depthX, dy, depthY), depthBase);
+                const Fixed depth = precise
+                    ? static_cast<Fixed>(depthBase + ((static_cast<int64_t>(dx) * preciseDepthX +
+                                                       static_cast<int64_t>(dy) * preciseDepthY) >>
+                                                      preciseShift))
+                    : AddFixed(AccumulateProducts2(dx, depthX, dy, depthY), depthBase);
                 if (depth <= 0) {
                     continue;
                 }
@@ -835,10 +869,14 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
                     pixel = 0x00010000;
                     continue;
                 }
-                const Fixed rayU = AddFixed(AccumulateProducts2(dx, mapping.rayUX, dy, mapping.rayUY),
-                                            mapping.rayUZ);
-                const Fixed rayV = AddFixed(AccumulateProducts2(dx, mapping.rayVX, dy, mapping.rayVY),
-                                            mapping.rayVZ);
+                const Fixed rayU = precise
+                    ? static_cast<Fixed>(mapping.rayUZ + ((static_cast<int64_t>(dx) * mapping.preciseRayUX +
+                          static_cast<int64_t>(dy) * mapping.preciseRayUY) >> preciseShift))
+                    : AddFixed(AccumulateProducts2(dx, mapping.rayUX, dy, mapping.rayUY), mapping.rayUZ);
+                const Fixed rayV = precise
+                    ? static_cast<Fixed>(mapping.rayVZ + ((static_cast<int64_t>(dx) * mapping.preciseRayVX +
+                          static_cast<int64_t>(dy) * mapping.preciseRayVY) >> preciseShift))
+                    : AddFixed(AccumulateProducts2(dx, mapping.rayVX, dy, mapping.rayVY), mapping.rayVZ);
                 const uint32_t perspective = ReciprocalTable(
                     (static_cast<uint32_t>(depth) >> 7) & 0xffff) << 3;
                 Fixed u = AddFixed(FixedMultiply(static_cast<Fixed>(perspective), rayU), mapping.baseU);

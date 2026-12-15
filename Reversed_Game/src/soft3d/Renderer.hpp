@@ -109,6 +109,7 @@ public:
 private:
     int width;
     int height;
+    bool extendedPrecision;   // PC high-resolution render: overflow-safe screen-space math
     Matrix4 modelMatrix;
     Matrix4 viewMatrix;
     Matrix4 projectionMatrix;

@@ -19,6 +19,10 @@ public:
     virtual void Stop() = 0;
     virtual bool Submit(const int16_t* samples, std::size_t sampleCount) = 0;
     virtual bool ClearQueuedAudio() = 0;
+    // PC extension: samples submitted but not yet played, or -1 when the backend cannot tell.
+    // When known, the mixer keeps this queue topped up instead of relying on a fixed sleep,
+    // which on desktop systems drifts and starves the device (audible dropouts).
+    virtual int QueuedSamples() const { return -1; }
 };
 
 class s3dAudioDevice {

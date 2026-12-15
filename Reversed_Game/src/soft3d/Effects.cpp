@@ -114,17 +114,30 @@ void Lensflare::Render()
     const Fixed deltaX = SubtractFixed(centerX, projected.x);
     const Fixed deltaY = SubtractFixed(centerY, projected.y);
     blitter->SetTexture(renderer->GetCurrentTexture());
+    const UiTransform& transform = blitter->GetUiTransform();
     for (const Element& element : elements) {
         if (!element.enabled) {
             continue;
         }
-        const int32_t x = (AddFixed(projected.x, FixedMultiply(deltaX, element.offset)) >> 16) -
-                          static_cast<int32_t>(element.texture->GetWidth() >> 1);
-        const int32_t y = (AddFixed(projected.y, FixedMultiply(deltaY, element.offset)) >> 16) -
-                          static_cast<int32_t>(element.texture->GetHeight() >> 1);
         const ScreenRect sourceRect = {0, 0, static_cast<int32_t>(element.texture->GetWidth()),
                                       static_cast<int32_t>(element.texture->GetHeight())};
-        blitter->BlitUnscaled(element.texture, x, y, sourceRect, 1);
+        if (transform.IsIdentity()) {
+            const int32_t x = (AddFixed(projected.x, FixedMultiply(deltaX, element.offset)) >> 16) -
+                              static_cast<int32_t>(element.texture->GetWidth() >> 1);
+            const int32_t y = (AddFixed(projected.y, FixedMultiply(deltaY, element.offset)) >> 16) -
+                              static_cast<int32_t>(element.texture->GetHeight() >> 1);
+            blitter->BlitUnscaled(element.texture, x, y, sourceRect, 1);
+            continue;
+        }
+        // High-resolution render: positions are already in render pixels; scale the sprite so it
+        // keeps its original on-screen size.
+        const int32_t width = transform.ScaleLength(static_cast<int32_t>(element.texture->GetWidth()));
+        const int32_t height = transform.ScaleLength(static_cast<int32_t>(element.texture->GetHeight()));
+        const int32_t x = (AddFixed(projected.x, FixedMultiply(deltaX, element.offset)) >> 16) -
+                          (width >> 1);
+        const int32_t y = (AddFixed(projected.y, FixedMultiply(deltaY, element.offset)) >> 16) -
+                          (height >> 1);
+        blitter->BlitNative(element.texture, {x, y, x + width, y + height}, sourceRect, 1);
     }
 }
 

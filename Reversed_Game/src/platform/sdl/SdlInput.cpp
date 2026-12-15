@@ -61,6 +61,8 @@ Key TranslateSdlKey(SDL_Keycode key, int controlOrientation)
         translated = Key::SoftLeft;
         break;
     case SDLK_E:
+    case SDLK_ESCAPE:     // PC convenience: Escape opens the pause menu / goes back.
+    case SDLK_BACKSPACE:
         translated = Key::SoftRight;
         break;
     case SDLK_RETURN:

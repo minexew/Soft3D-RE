@@ -22,8 +22,12 @@
 namespace soft3d {
 
 struct EngineConfig {
+    // Logical (2D UI) canvas size; game code lays out menus and HUD in these units.
     int width = 320;
     int height = 240;
+    // PC extension: 3D render/framebuffer size. Zero means "same as width/height".
+    int renderWidth = 0;
+    int renderHeight = 0;
     std::unique_ptr<EngineClock> clock;
     std::unique_ptr<VideoBackend> videoBackend;
     std::unique_ptr<AudioBackend> audioBackend;
@@ -81,6 +85,10 @@ public:
     bool IsRunning() const;
     bool IsPreUpdateEnabled() const { return preUpdateEnabled; }
     bool IsPrepareEnabled() const { return prepareEnabled; }
+    // PC extension: scales the frame rate (and thus game speed); 100 = original 17 FPS.
+    void SetSpeedPercent(uint32_t percent);
+    int GetRenderWidth() const { return renderWidth; }
+    int GetRenderHeight() const { return renderHeight; }
 
 protected:
     void UpdateFrame();
@@ -99,6 +107,7 @@ protected:
     uint32_t targetFps = 0;
     int32_t realFps = 0;
     uint32_t frameIntervalMicroseconds = 0;
+    uint32_t speedPercent = 100;
     bool fpsDisplayEnabled = false;
     std::function<uint32_t()> randomSeedSource;
     TraceSink* traceSink = nullptr;
@@ -106,6 +115,8 @@ protected:
     std::unique_ptr<EngineClock> clock;
     int width;
     int height;
+    int renderWidth;
+    int renderHeight;
     RenderQueues renderQueues;
     s3dResManager resourceManager;
     AudioManager audioManager;

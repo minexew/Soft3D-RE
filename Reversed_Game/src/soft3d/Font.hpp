@@ -1,5 +1,6 @@
 #pragma once
 
+#include "soft3d/ScreenBlitter.hpp"
 #include "soft3d/s3dBase.hpp"
 #include "soft3d/s3dCommon.hpp"
 #include "soft3d/s3dIO.hpp"
@@ -96,6 +97,8 @@ public:
     void Clear();
 
     void SetRenderProperties(uint32_t* target, int32_t width, int32_t height);
+    // PC extension: text is laid out in the virtual UI canvas and drawn through this transform.
+    void SetUiTransform(const UiTransform& transform);
     uint32_t GetCount() const;
     VisString* GetString(uint32_t index) const;
     VisString* NewString(const char16_t* text) const;
@@ -125,6 +128,8 @@ private:
     uint32_t* target = nullptr;
     int32_t targetWidth = 0;
     int32_t targetHeight = 0;
+    UiTransform uiTransform;
+    bool transformed = false;
     uint32_t language = 0;
 };
 

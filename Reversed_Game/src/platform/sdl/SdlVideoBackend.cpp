@@ -1,5 +1,6 @@
 #include "platform/sdl/SdlVideoBackend.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <utility>
 
@@ -18,8 +19,10 @@ void RestoreLandscapeFrame(const uint32_t* source, int width, int height,
     }
 }
 
-SdlVideoBackend::SdlVideoBackend(int windowScale, std::string rendererName, bool landscapeDisplay)
+SdlVideoBackend::SdlVideoBackend(int windowScale, std::string rendererName, bool landscapeDisplay,
+                                 SdlDisplaySettings display)
     : scale(windowScale)
+    , displaySettings(display)
     , requestedRenderer(std::move(rendererName))
     , landscape(landscapeDisplay)
 {
@@ -55,12 +58,22 @@ bool SdlVideoBackend::Start(int width, int height)
     if (window == nullptr) {
         const int displayWidth = landscape ? width : height;
         const int displayHeight = landscape ? height : width;
+        int windowWidth = displaySettings.width;
+        int windowHeight = displaySettings.height;
+        if (!HasFixedWindowSize()) {
+            DefaultWindowSize(displayWidth, displayHeight, windowWidth, windowHeight);
+        }
         window = SDL_CreateWindow("7 Days: Salvation - Soft3D reconstruction",
-                                  displayWidth * scale, displayHeight * scale, SDL_WINDOW_RESIZABLE);
+                                  windowWidth, windowHeight,
+                                  SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN);
         if (window == nullptr) {
             std::cerr << "Window creation failed: " << SDL_GetError() << '\n';
             return false;
         }
+        if (displaySettings.fullscreen) {
+            ApplyFullscreen(true);
+        }
+        SDL_ShowWindow(window);
     }
 
     if (renderer == nullptr) {
@@ -77,6 +90,7 @@ bool SdlVideoBackend::Start(int width, int height)
             return false;
         }
     }
+    SDL_SetRenderVSync(renderer, displaySettings.vsync ? 1 : 0);
     if (!ConfigureDisplay(landscape)) {
         Stop();
         return false;
@@ -100,11 +114,100 @@ bool SdlVideoBackend::ConfigureDisplay(bool landscapeDisplay)
     }
     frameTexture = newTexture;
     landscape = landscapeDisplay;
-    SDL_SetTextureScaleMode(frameTexture, SDL_SCALEMODE_NEAREST);
-    SDL_SetWindowSize(window, displayWidth * scale, displayHeight * scale);
+    SDL_SetTextureScaleMode(frameTexture, displaySettings.smoothFilter ? SDL_SCALEMODE_LINEAR
+                                                                       : SDL_SCALEMODE_NEAREST);
+    // Only the original scale-based window follows the portrait/landscape switch; a chosen
+    // resolution or fullscreen keeps its size and letterboxes instead.
+    if (!isFullscreen && !HasFixedWindowSize()) {
+        int windowWidth = 0;
+        int windowHeight = 0;
+        DefaultWindowSize(displayWidth, displayHeight, windowWidth, windowHeight);
+        SDL_SetWindowSize(window, windowWidth, windowHeight);
+    }
     landscapeFrame.resize(landscape ? static_cast<std::size_t>(sourceWidth) * sourceHeight : 0);
     return SDL_SetRenderLogicalPresentation(renderer, displayWidth, displayHeight,
-                                            SDL_LOGICAL_PRESENTATION_LETTERBOX);
+        displaySettings.integerScale ? SDL_LOGICAL_PRESENTATION_INTEGER_SCALE
+                                     : SDL_LOGICAL_PRESENTATION_LETTERBOX);
+}
+
+bool SdlVideoBackend::HasFixedWindowSize() const
+{
+    return displaySettings.width > 0 && displaySettings.height > 0;
+}
+
+void SdlVideoBackend::DefaultWindowSize(int displayWidth, int displayHeight,
+                                        int& width, int& height) const
+{
+    // Original 320x240 framebuffer: integer window scale. High-resolution framebuffer: one
+    // window pixel per frame pixel, shrunk to fit the desktop.
+    if (displayWidth * displayHeight <= 320 * 240) {
+        width = displayWidth * scale;
+        height = displayHeight * scale;
+        return;
+    }
+    width = displayWidth;
+    height = displayHeight;
+    SDL_Rect usable{};
+    const SDL_DisplayID displayId = window != nullptr ? SDL_GetDisplayForWindow(window)
+                                                      : SDL_GetPrimaryDisplay();
+    if (SDL_GetDisplayUsableBounds(displayId, &usable) && usable.w > 0 && usable.h > 0) {
+        const int maximumWidth = usable.w * 9 / 10;
+        const int maximumHeight = usable.h * 9 / 10;
+        if (width > maximumWidth || height > maximumHeight) {
+            const double factor = std::min(static_cast<double>(maximumWidth) / width,
+                                           static_cast<double>(maximumHeight) / height);
+            width = static_cast<int>(width * factor);
+            height = static_cast<int>(height * factor);
+        }
+    }
+}
+
+bool SdlVideoBackend::ApplyFullscreen(bool enable)
+{
+    if (window == nullptr) {
+        return false;
+    }
+    if (enable && displaySettings.exclusiveFullscreen && HasFixedWindowSize()) {
+        SDL_DisplayMode mode{};
+        const SDL_DisplayID displayId = SDL_GetDisplayForWindow(window);
+        if (SDL_GetClosestFullscreenDisplayMode(displayId, displaySettings.width,
+                                                displaySettings.height, 0.0f, true, &mode)) {
+            SDL_SetWindowFullscreenMode(window, &mode);
+        } else {
+            std::cerr << "No matching display mode; using desktop fullscreen: "
+                      << SDL_GetError() << '\n';
+            SDL_SetWindowFullscreenMode(window, nullptr);
+        }
+    } else if (enable) {
+        SDL_SetWindowFullscreenMode(window, nullptr);   // borderless at desktop resolution
+    }
+    if (!SDL_SetWindowFullscreen(window, enable)) {
+        std::cerr << "Fullscreen change failed: " << SDL_GetError() << '\n';
+        return false;
+    }
+    isFullscreen = enable;
+    if (enable) {
+        SDL_HideCursor();
+    } else {
+        SDL_ShowCursor();
+    }
+    return true;
+}
+
+void SdlVideoBackend::ToggleFullscreen()
+{
+    const bool wasFullscreen = isFullscreen;
+    if (ApplyFullscreen(!wasFullscreen) && wasFullscreen && frameTexture != nullptr) {
+        SDL_SyncWindow(window);
+        if (!HasFixedWindowSize()) {
+            const int displayWidth = landscape ? sourceWidth : sourceHeight;
+            const int displayHeight = landscape ? sourceHeight : sourceWidth;
+            int windowWidth = 0;
+            int windowHeight = 0;
+            DefaultWindowSize(displayWidth, displayHeight, windowWidth, windowHeight);
+            SDL_SetWindowSize(window, windowWidth, windowHeight);
+        }
+    }
 }
 
 void SdlVideoBackend::Stop()

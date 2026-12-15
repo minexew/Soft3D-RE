@@ -25,6 +25,12 @@ public:
     Fixed GetScreenScaleY() const;
     Fixed GetInverseScreenScaleX() const;
     Fixed GetInverseScreenScaleY() const;
+    // PC extension: inverse screen scale with InverseScaleExtraBits more fractional bits, for
+    // high-resolution BSP rendering where the 16.16 value loses too much precision.
+    static constexpr int InverseScaleExtraBits = 12;
+    int64_t GetPreciseInverseScreenScaleX() const { return preciseInverseScreenScaleX; }
+    int64_t GetPreciseInverseScreenScaleY() const { return preciseInverseScreenScaleY; }
+    bool IsHighResolution() const { return width > 320 || height > 240; }
     const Vec3& GetPosition() const;
     const Vec3& GetTarget() const;
     const Vec3& GetUp() const;
@@ -56,6 +62,8 @@ private:
     Fixed screenScaleY = 0;
     Fixed inverseScreenScaleX = 0;
     Fixed inverseScreenScaleY = 0;
+    int64_t preciseInverseScreenScaleX = 0;
+    int64_t preciseInverseScreenScaleY = 0;
     Renderer* renderer;
 };
 

@@ -5,6 +5,9 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
+#include <set>
+#include <string>
 
 namespace soft3d {
 namespace {
@@ -1086,6 +1089,44 @@ bool SimpleScript::Step(ScriptFunction& function, bool nested)
     return false;
 }
 
+namespace {
+
+// Diagnostic trace (set S3D_TRACE_SCRIPT=<file>): game commands and the first frame of each wait.
+std::FILE* ScriptTraceFile()
+{
+    static std::FILE* file = [] {
+        const char* path = std::getenv("S3D_TRACE_SCRIPT");
+        return path != nullptr && *path != 0 ? std::fopen(path, "w") : nullptr;
+    }();
+    return file;
+}
+
+void TraceCommand(const char* tag, const std::u16string& script, const ScriptCommand& command)
+{
+    std::FILE* file = ScriptTraceFile();
+    if (file == nullptr) return;
+    std::string name;
+    for (char16_t c : script) name.push_back(c < 0x80 ? static_cast<char>(c) : '?');
+    std::fprintf(file, "%s %s ord=%u id=%u", tag, name.c_str(), command.GetOrdinal(),
+                 command.GetId());
+    for (uint32_t index = 0; index < command.GetArgumentCount() && index < 8; ++index) {
+        std::fprintf(file, " %d", command.GetArgument(index).GetInt());
+    }
+    for (const ScriptCommand* condition : command.GetConditions()) {
+        std::fprintf(file, " | cond id=%u", condition->GetId());
+        for (uint32_t index = 0; index < condition->GetArgumentCount() && index < 6; ++index) {
+            std::fprintf(file, " %d", condition->GetArgument(index).GetInt());
+        }
+        if (condition->GetOutput() != nullptr) {
+            std::fprintf(file, " -> %d", condition->GetOutput()->GetInt());
+        }
+    }
+    std::fputc('\n', file);
+    std::fflush(file);
+}
+
+} // namespace
+
 ScriptCommand* SimpleScript::ExecuteCommand(ScriptCommand* command)
 {
     if (command == nullptr) {
@@ -1101,6 +1142,9 @@ ScriptCommand* SimpleScript::ExecuteCommand(ScriptCommand* command)
         }
         engine->GetTraceSink()->OnScriptCommand(engine->GetTraceFrame(), name, task,
                                                 command->id, command->ordinal);
+    }
+    if (command->id >= 26 && ScriptTraceFile() != nullptr) {
+        TraceCommand("CMD", name, *command);
     }
     ScriptCommand* next = command->next;
     const auto evaluateConditions = [this, command]() {
@@ -1128,6 +1172,14 @@ ScriptCommand* SimpleScript::ExecuteCommand(ScriptCommand* command)
     case 9:
         evaluateConditions();
         next = command->GetArgument(0).GetBool() ? command->next : command;
+        if (ScriptTraceFile() != nullptr) {
+            static std::set<const ScriptCommand*> waiting;
+            if (next == command && waiting.insert(command).second) {
+                TraceCommand("WAIT", name, *command);
+            } else if (next != command && waiting.erase(command) != 0) {
+                TraceCommand("DONE", name, *command);
+            }
+        }
         break;
     case 10:
         ResetFunction(*command->function, false);

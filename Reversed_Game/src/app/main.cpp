@@ -1,7 +1,11 @@
 #include "app/Application.hpp"
 
+#include <SDL3/SDL.h>
+
 #include <charconv>
 #include <exception>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -21,8 +25,15 @@ void PrintUsage(const char* executable)
                  " [--replay-directory EMPTY_DIR]\n"
                  "--record starts from the menu unless --new-game or --load-slot is selected."
                  " Playback takes its start state from the movie.\n"
-                 "Controls: arrows/WASD, Space/Enter action, Escape quits; Tab fast-forwards,"
-                 " F6 toggles frame advance, F7 steps, F8 stops recording/replay.\n";
+                 "Controls: arrows/WASD, Space/Enter action, Escape pause menu/back, F11 or Alt+Enter"
+                 " fullscreen; Tab fast-forwards,"
+                 " F6 toggles frame advance, F7 steps, F8 stops recording/replay.\n"
+                 "       [--fullscreen | --windowed] [--exclusive] [--resolution WxH]"
+                 " [--integer-scale] [--smooth] [--no-vsync] [--no-settings]\n"
+                 "       [--render original|screen|WxH] [--keep-4-3] [--speed 25..400]\n"
+                 "--render sets the 3D resolution (HD/widescreen); the UI is scaled to match.\n"
+                 "Auto uses portrait handedness, then landscape with screen-relative controls.\n"
+                 "Settings are read from settings.ini beside the executable; options override it.\n";
 }
 
 bool ParseInteger(std::string_view text, int& value)
@@ -39,16 +50,140 @@ bool ParseUnsigned(std::string_view text, uint64_t& value)
     return result.ec == std::errc{} && result.ptr == end;
 }
 
+bool ParseResolution(std::string_view text, int& width, int& height)
+{
+    const std::size_t separator = text.find_first_of("xX");
+    if (separator == std::string_view::npos) {
+        return false;
+    }
+    int parsedWidth = 0;
+    int parsedHeight = 0;
+    if (!ParseInteger(text.substr(0, separator), parsedWidth) ||
+        !ParseInteger(text.substr(separator + 1), parsedHeight) ||
+        parsedWidth < 0 || parsedHeight < 0) {
+        return false;
+    }
+    width = parsedWidth;
+    height = parsedHeight;
+    return true;
+}
+
+bool ParseOrientation(std::string_view value, app::DisplayOrientation& orientation)
+{
+    if (value == "auto") {
+        orientation = app::DisplayOrientation::Automatic;
+    } else if (value == "landscape") {
+        orientation = app::DisplayOrientation::Landscape;
+    } else if (value == "portrait") {
+        orientation = app::DisplayOrientation::Portrait;
+    } else {
+        return false;
+    }
+    return true;
+}
+
+std::string_view Trim(std::string_view text)
+{
+    while (!text.empty() && (text.front() == ' ' || text.front() == '\t')) text.remove_prefix(1);
+    while (!text.empty() && (text.back() == ' ' || text.back() == '\t' || text.back() == '\r')) {
+        text.remove_suffix(1);
+    }
+    return text;
+}
+
+bool IsTrue(std::string_view value)
+{
+    return value == "1" || value == "true" || value == "yes" || value == "on";
+}
+
+// Reads simple key=value lines; unknown keys and bad values are ignored.
+void LoadSettingsFile(const std::filesystem::path& path, app::ApplicationConfig& config)
+{
+    std::ifstream file(path);
+    if (!file) {
+        return;
+    }
+    std::string line;
+    while (std::getline(file, line)) {
+        const std::string_view text = Trim(line);
+        if (text.empty() || text.front() == '#' || text.front() == ';' || text.front() == '[') {
+            continue;
+        }
+        const std::size_t equals = text.find('=');
+        if (equals == std::string_view::npos) {
+            continue;
+        }
+        const std::string_view key = Trim(text.substr(0, equals));
+        const std::string_view value = Trim(text.substr(equals + 1));
+        int number = 0;
+        if (key == "fullscreen") {
+            config.fullscreen = IsTrue(value);
+        } else if (key == "fullscreen_mode") {
+            config.exclusiveFullscreen = value == "exclusive";
+        } else if (key == "width" && ParseInteger(value, number) && number >= 0) {
+            config.windowWidth = number;
+        } else if (key == "height" && ParseInteger(value, number) && number >= 0) {
+            config.windowHeight = number;
+        } else if (key == "integer_scale") {
+            config.integerScale = IsTrue(value);
+        } else if (key == "smooth") {
+            config.smoothFilter = IsTrue(value);
+        } else if (key == "vsync") {
+            config.vsync = IsTrue(value);
+        } else if (key == "audio") {
+            config.enableAudio = IsTrue(value);
+        } else if (key == "show_fps") {
+            config.showFps = IsTrue(value);
+        } else if (key == "scale" && ParseInteger(value, number) && number >= 1 && number <= 4) {
+            config.scale = number;
+        } else if (key == "orientation") {
+            ParseOrientation(value, config.displayOrientation);
+        } else if (key == "renderer" && !value.empty()) {
+            config.renderer = std::string(value);
+        } else if (key == "render_resolution") {
+            // "original", "screen", or WxH
+            config.renderMatchScreen = value == "screen";
+            if (value == "original") {
+                config.renderWidth = 0;
+                config.renderHeight = 0;
+            } else if (!config.renderMatchScreen) {
+                ParseResolution(value, config.renderWidth, config.renderHeight);
+            }
+        } else if (key == "keep_4_3") {
+            config.keepClassicAspect = IsTrue(value);
+        } else if (key == "game_speed" && ParseInteger(value, number) && number >= 25 &&
+                   number <= 400) {
+            config.speedPercent = number;
+        }
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv)
 {
     app::ApplicationConfig config;
+
+    bool useSettings = true;
+    for (int index = 1; index < argc; ++index) {
+        if (std::string_view(argv[index]) == "--no-settings") {
+            useSettings = false;
+        }
+    }
+    if (useSettings) {
+        if (const char* basePath = SDL_GetBasePath()) {
+            LoadSettingsFile(std::filesystem::path(basePath) / "settings.ini", config);
+        }
+    }
+
     for (int index = 1; index < argc; ++index) {
         const std::string_view argument = argv[index];
         if (argument == "--help") {
             PrintUsage(argv[0]);
             return 0;
+        }
+        if (argument == "--no-settings") {
+            continue;
         }
         if (argument == "--no-audio") {
             config.enableAudio = false;
@@ -70,11 +205,41 @@ int main(int argc, char** argv)
             config.fastForwardToEnd = true;
             continue;
         }
+        if (argument == "--fullscreen") {
+            config.fullscreen = true;
+            continue;
+        }
+        if (argument == "--windowed") {
+            config.fullscreen = false;
+            continue;
+        }
+        if (argument == "--exclusive") {
+            config.exclusiveFullscreen = true;
+            continue;
+        }
+        if (argument == "--integer-scale") {
+            config.integerScale = true;
+            continue;
+        }
+        if (argument == "--smooth") {
+            config.smoothFilter = true;
+            continue;
+        }
+        if (argument == "--no-vsync") {
+            config.vsync = false;
+            continue;
+        }
+        if (argument == "--keep-4-3") {
+            config.keepClassicAspect = true;
+            continue;
+        }
         if (argument == "--renderer" || argument == "--scale" || argument == "--frames" ||
             argument == "--resources" || argument == "--orientation" ||
             argument == "--record" || argument == "--play" || argument == "--trace" ||
             argument == "--load-slot" || argument == "--fast-forward-to" ||
-            argument == "--replay-directory") {
+            argument == "--replay-directory" ||
+            argument == "--resolution" || argument == "--render" || argument == "--speed" ||
+            argument == "--debug-day") {
             if (index + 1 >= argc) {
                 std::cerr << "Missing value for " << argument << '\n';
                 return 2;
@@ -93,13 +258,7 @@ int main(int argc, char** argv)
             } else if (argument == "--replay-directory") {
                 config.replayDirectory = std::string(value);
             } else if (argument == "--orientation") {
-                if (value == "auto") {
-                    config.displayOrientation = app::DisplayOrientation::Automatic;
-                } else if (value == "landscape") {
-                    config.displayOrientation = app::DisplayOrientation::Landscape;
-                } else if (value == "portrait") {
-                    config.displayOrientation = app::DisplayOrientation::Portrait;
-                } else {
+                if (!ParseOrientation(value, config.displayOrientation)) {
                     std::cerr << "Orientation must be auto, landscape, or portrait.\n";
                     return 2;
                 }
@@ -110,6 +269,32 @@ int main(int argc, char** argv)
                     return 2;
                 }
                 config.fastForwardTo = frame;
+            } else if (argument == "--debug-day") {
+                if (!ParseInteger(value, config.debugDay) || config.debugDay < 1 ||
+                    config.debugDay > 7) {
+                    std::cerr << "--debug-day must be 1..7 (use with --new-game).\n";
+                    return 2;
+                }
+            } else if (argument == "--speed") {
+                if (!ParseInteger(value, config.speedPercent) || config.speedPercent < 25 ||
+                    config.speedPercent > 400) {
+                    std::cerr << "--speed must be a percentage between 25 and 400.\n";
+                    return 2;
+                }
+            } else if (argument == "--render") {
+                config.renderMatchScreen = value == "screen";
+                config.renderWidth = 0;
+                config.renderHeight = 0;
+                if (value != "original" && !config.renderMatchScreen &&
+                    !ParseResolution(value, config.renderWidth, config.renderHeight)) {
+                    std::cerr << "--render must be original, screen, or WxH (e.g. 1280x720).\n";
+                    return 2;
+                }
+            } else if (argument == "--resolution") {
+                if (!ParseResolution(value, config.windowWidth, config.windowHeight)) {
+                    std::cerr << "Resolution must look like 1280x720 (0x0 = default size).\n";
+                    return 2;
+                }
             } else if (!ParseInteger(value, argument == "--scale" ? config.scale
                                        : argument == "--load-slot" ? config.loadSlot
                                                                   : config.maximumFrames)) {

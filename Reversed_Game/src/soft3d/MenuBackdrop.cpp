@@ -62,6 +62,9 @@ void MenuBackdrop::PrepareRender()
     state.screenCenterY = camera.GetHeight() << 15;
     state.inverseScreenScaleX = camera.GetInverseScreenScaleX();
     state.inverseScreenScaleY = camera.GetInverseScreenScaleY();
+    state.highPrecision = camera.IsHighResolution();
+    state.preciseInverseScreenScaleX = camera.GetPreciseInverseScreenScaleX();
+    state.preciseInverseScreenScaleY = camera.GetPreciseInverseScreenScaleY();
     bsp.PrepareRender(state);
     bsp.Render();
     bsp.SubmitVisibleEntities(engine->GetRenderQueues());

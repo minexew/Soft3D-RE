@@ -208,6 +208,22 @@ if(SOFT3D_BUILD_APP)
             "$<TARGET_FILE_DIR:seven_days>/res.spk"
         VERBATIM
     )
+    if(WIN32)
+        # Native settings launcher (no SDL dependency): edits settings.ini and starts the game.
+        enable_language(RC)
+        add_executable(seven_days_launcher WIN32
+            src/launcher/Launcher.cpp
+            src/launcher/launcher.rc
+        )
+        set_target_properties(seven_days_launcher PROPERTIES OUTPUT_NAME "SevenDays_Launcher")
+        target_compile_features(seven_days_launcher PRIVATE cxx_std_17)
+        target_compile_definitions(seven_days_launcher PRIVATE UNICODE _UNICODE)
+        target_link_libraries(seven_days_launcher PRIVATE comctl32)
+        if(MINGW)
+            target_link_options(seven_days_launcher PRIVATE -municode)
+        endif()
+        add_dependencies(seven_days seven_days_launcher)
+    endif()
     if(WIN32 AND SOFT3D_SDL3_TARGET STREQUAL "SDL3::SDL3-shared")
         add_custom_command(TARGET seven_days POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different

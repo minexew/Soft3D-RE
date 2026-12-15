@@ -418,6 +418,16 @@ void StringManager::SetRenderProperties(uint32_t* renderTarget, int32_t width, i
     target = renderTarget;
     targetWidth = width;
     targetHeight = height;
+    transformed = false;
+}
+
+void StringManager::SetUiTransform(const UiTransform& transform)
+{
+    uiTransform = transform;
+    transformed = !transform.IsIdentity();
+    // Layout (wrapping/clipping) keeps using the virtual canvas size.
+    targetWidth = transform.virtualWidth;
+    targetHeight = transform.virtualHeight;
 }
 
 uint32_t StringManager::GetCount() const
@@ -796,9 +806,23 @@ void StringManager::DrawChar(uint32_t code, uint16_t color, Point point) const
                 continue;
             }
             const uint32_t bit = static_cast<uint32_t>(y * width + x);
-            if (((bitmap[bit >> 3] >> (bit & 7)) & 1) != 0) {
+            if (((bitmap[bit >> 3] >> (bit & 7)) & 1) == 0) {
+                continue;
+            }
+            if (!transformed) {
                 target[static_cast<size_t>(targetY) * targetWidth + targetX] =
                     static_cast<uint32_t>(color) | 0x7fff0000;
+                continue;
+            }
+            const int32_t left = std::max(0, uiTransform.MapX(targetX));
+            const int32_t right = std::min(uiTransform.targetWidth, uiTransform.MapX(targetX + 1));
+            const int32_t top = std::max(0, uiTransform.MapY(targetY));
+            const int32_t bottom = std::min(uiTransform.targetHeight, uiTransform.MapY(targetY + 1));
+            for (int32_t pixelY = top; pixelY < bottom; ++pixelY) {
+                uint32_t* row = target + static_cast<size_t>(pixelY) * uiTransform.targetWidth;
+                for (int32_t pixelX = left; pixelX < right; ++pixelX) {
+                    row[pixelX] = static_cast<uint32_t>(color) | 0x7fff0000;
+                }
             }
         }
     }

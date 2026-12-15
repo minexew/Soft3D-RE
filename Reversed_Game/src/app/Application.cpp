@@ -11,6 +11,7 @@
 #include "platform/sdl/SdlVibrationBackend.hpp"
 #include "soft3d/MenuDialogs.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <filesystem>
@@ -24,9 +25,11 @@
 namespace app {
 namespace {
 
-constexpr int frameWidth = 320;
+constexpr int frameWidth = 320;    // logical UI canvas (original resolution)
 constexpr int frameHeight = 240;
 constexpr uint64_t maximumEmbeddedInputSize = 64 * 1024 * 1024;
+constexpr int maximumRenderWidth = 3840;
+constexpr int maximumRenderHeight = 2160;
 
 std::string FindResourceArchive(const std::string& configured)
 {
@@ -251,7 +254,8 @@ int Application::Run()
         display = "portrait";
     }
     std::cout << "Renderer: " << engine->GetVideo().GetBackendName() << '\n'
-              << "Framebuffer: " << frameWidth << 'x' << frameHeight << " (CPU), display: "
+              << "Framebuffer: " << engine->GetRenderWidth() << 'x' << engine->GetRenderHeight()
+              << " (CPU), display: "
               << display << ", audio: "
               << (engine->GetAudioManager().IsRunning()
                       ? config.enableAudio ? "16 kHz mono" : "disabled (frame-driven logical audio)"
@@ -265,9 +269,20 @@ int Application::Run()
                        currentFrame < static_cast<uint64_t>(config.maximumFrames))) {
         SDL_Event event{};
         while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT ||
-                (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE)) {
+            if (event.type == SDL_EVENT_QUIT) {
                 running = false;
+            }
+            // PC extension: F11 / Alt+Enter toggle fullscreen. Escape is translated to the right
+            // soft key (pause menu / back) by SdlInput; quit through the game's Exit option or by
+            // closing the window.
+            const bool isKey = event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP;
+            const bool altEnter = isKey && (event.key.mod & SDL_KMOD_ALT) != 0 &&
+                (event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER);
+            if (isKey && (event.key.key == SDLK_F11 || altEnter)) {
+                if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat && video != nullptr) {
+                    video->ToggleFullscreen();
+                }
+                continue;   // never forward Alt+Enter as the game's Accept key
             }
             if (event.type == SDL_EVENT_KEY_DOWN && event.key.repeat == 0) {
                 if (event.key.key == SDLK_F6) {
@@ -325,6 +340,11 @@ int Application::Run()
             movieWriter->WriteInput(MovieFrame(), engine->GetInput());
         }
         UpdateFastForward(fastForwardHeld);
+
+        if (config.debugDay > 1 && currentFrame == 10 && scene != nullptr) {
+            scene->UnloadLevel();
+            scene->LoadDay(config.debugDay);
+        }
         if (!engine->RunFrame()) {
             if (movieWriter != nullptr) {
                 movieWriter->Abort();
@@ -352,6 +372,38 @@ int Application::Run()
     return 0;
 }
 
+void Application::ResolveRenderSize(int& width, int& height) const
+{
+    width = frameWidth;
+    height = frameHeight;
+    if (config.renderMatchScreen) {
+        int screenWidth = config.windowWidth;
+        int screenHeight = config.windowHeight;
+        if (config.fullscreen && !(config.exclusiveFullscreen && screenWidth > 0 && screenHeight > 0)) {
+            if (const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay())) {
+                screenWidth = mode->w;
+                screenHeight = mode->h;
+            }
+        }
+        if (screenWidth <= 0 || screenHeight <= 0) {
+            screenWidth = frameWidth * config.scale;
+            screenHeight = frameHeight * config.scale;
+        }
+        width = screenWidth;
+        height = screenHeight;
+    } else if (config.renderWidth > 0 && config.renderHeight > 0) {
+        width = config.renderWidth;
+        height = config.renderHeight;
+    }
+    if (config.keepClassicAspect) {
+        width = std::min(width, height * frameWidth / frameHeight);
+        height = std::min(height, width * frameHeight / frameWidth);
+    }
+    // Never below the original canvas, keep within sane limits, and keep sizes even.
+    width = std::clamp(width, frameWidth, maximumRenderWidth) & ~1;
+    height = std::clamp(height, frameHeight, maximumRenderHeight) & ~1;
+}
+
 bool Application::InitializeVideo()
 {
     config.resourceArchive = FindResourceArchive(config.resourceArchive);
@@ -375,11 +427,21 @@ bool Application::InitializeVideo()
     soft3d::EngineConfig engineConfig;
     engineConfig.width = frameWidth;
     engineConfig.height = frameHeight;
+    ResolveRenderSize(engineConfig.renderWidth, engineConfig.renderHeight);
     engineConfig.clock = std::make_unique<soft3d::platform::SdlClock>();
+    soft3d::platform::SdlDisplaySettings display;
+    display.fullscreen = config.fullscreen;
+    display.exclusiveFullscreen = config.exclusiveFullscreen;
+    display.width = config.windowWidth;
+    display.height = config.windowHeight;
+    display.integerScale = config.integerScale;
+    display.smoothFilter = config.smoothFilter;
+    display.vsync = config.vsync;
     auto videoBackend = std::make_unique<soft3d::platform::SdlVideoBackend>(
         config.scale, config.renderer,
-        config.displayOrientation == DisplayOrientation::Landscape);
+        config.displayOrientation == DisplayOrientation::Landscape, display);
     auto* sdlVideo = videoBackend.get();
+    video = sdlVideo;
     engineConfig.videoBackend = std::move(videoBackend);
     engineConfig.vibrationBackend = std::make_unique<soft3d::platform::SdlVibrationBackend>();
     const bool movieActive = !config.recordMovie.empty() || !config.playMovie.empty();
@@ -405,6 +467,9 @@ bool Application::InitializeVideo()
     if (engine->Init() != 0) {
         std::cerr << "Game initialization failed using resources: " << config.resourceArchive << '\n';
         return false;
+    }
+    if (config.speedPercent != 100) {
+        engine->SetSpeedPercent(static_cast<uint32_t>(config.speedPercent));
     }
 
     auto sceneOwner = std::make_unique<game::Scene>(*engine);
@@ -557,6 +622,7 @@ void Application::Shutdown()
         movieWriter.reset();
     }
     movieReader.reset();
+    video = nullptr;
     if (engine != nullptr) {
         engine->SetRandomSeedSource(nullptr);
         engine->SetTraceSink(nullptr);

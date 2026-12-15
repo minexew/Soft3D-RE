@@ -41,6 +41,7 @@ int GameEngine::Init()
     }
     baseFont->SetRenderProperties(
         reinterpret_cast<uint32_t*>(renderer.GetCurrentTexture()->GetPixels()), width, height);
+    baseFont->SetUiTransform(screenBlitter.GetUiTransform());
 
     secondaryFont->SetEngine(this);
     if (secondaryFont->LoadBaseFont(language, resourceManager.GetFilePak()) != S3D_OK ||
@@ -50,6 +51,7 @@ int GameEngine::Init()
     }
     secondaryFont->SetRenderProperties(
         reinterpret_cast<uint32_t*>(renderer.GetCurrentTexture()->GetPixels()), width, height);
+    secondaryFont->SetUiTransform(screenBlitter.GetUiTransform());
 
     uiManager->SetResourceManager(&resourceManager);
     uiManager->SetScreenBlitter(&screenBlitter);
