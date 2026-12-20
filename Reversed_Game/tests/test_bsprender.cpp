@@ -399,11 +399,11 @@ void TestLightmapAndPVS()
     CHECK(std::all_of(lightmap.begin(), lightmap.end(), [](uint16_t color) { return color == 31; }));
     bsp.Render();
     const uint32_t* pixels = reinterpret_cast<const uint32_t*>(renderer.GetCurrentTexture()->GetPixels());
-    CHECK(pixels[3 * 8 + 5] != 0);
-    CHECK(static_cast<uint16_t>(pixels[3 * 8 + 5]) == 31);
-    CHECK((pixels[3 * 8 + 5] >> 16) != 0);
-    CHECK(pixels[0] == 0);
-    CHECK(pixels[5 * 8 + 3] == 0);
+    const std::array<int, 10> lightmapped = {4, 5, 6, 7, 13, 14, 15, 22, 23, 31};
+    for (int index = 0; index < 8 * 8; ++index) {
+        const bool covered = std::find(lightmapped.begin(), lightmapped.end(), index) != lightmapped.end();
+        CHECK(pixels[index] == (covered ? 0x8000001f : 0x00010000));
+    }
 }
 
 void TestLightmapInterpolationAndMissingData()
@@ -671,7 +671,7 @@ void TestSingleAccumulationDepth()
     CHECK(bsp.GetVisibleFaces() == std::vector<uint32_t>({0}));
     bsp.Render();
     const uint32_t* pixels = reinterpret_cast<const uint32_t*>(renderer.GetCurrentTexture()->GetPixels());
-    CHECK((pixels[2 * 8 + 5] >> 16) == 0x92f9);
+    CHECK((pixels[2 * 8 + 7] >> 16) == 0xd799);
 }
 
 void TestRealStyleResource()
@@ -791,8 +791,8 @@ void TestRealMenuRender()
     CHECK(engine.GetVideo().Update());
     CHECK(dummy->GetPresentedPixels().size() == 320 * 240);
     const uint32_t presentedHash = HashPixels(dummy->GetPresentedPixels().data(), 320 * 240);
-    CHECK(frameHash == 0x5451ffa7);
-    CHECK(presentedHash == 0x54984ac5);
+    CHECK(frameHash == 0x5374e20c);
+    CHECK(presentedHash == 0xdb50b98d);
 #endif
 }
 

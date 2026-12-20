@@ -396,12 +396,12 @@ the selected actions.
 Exact FNV-1a dummy-presented frame baselines are:
 
 ```text
-HUD            0321b4f5    event          3c60644d
-simple         cb27600d    choice         c7b3d79d
+HUD            9e1588f5    event          c9d6244d
+simple         e5a84f0d    choice         29653d4d
 menu sliding   0a0b94e5
-timed          1702992d    QTE            ada6a4ed
-QTE failure    0b0b1cbd    subtitle       39eb31bd
-hide mask      422209c5    menu           727b19fd
+timed          28028a4d    QTE            700054fd
+QTE failure    caccd2d5    subtitle       bb123405
+hide mask      03b3be25    menu           727b19fd
 inventory      e6374345    item actions   b4291cb5
 item examine   bed9d55     map            ac605735
 map/other hand 96792195     About model    73d4e91d

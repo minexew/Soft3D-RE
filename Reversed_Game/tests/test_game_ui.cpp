@@ -1135,9 +1135,9 @@ void TestExactRendering()
     const uint32_t about = fixture.FrameHash();
     CHECK(index == hashes.size());
     constexpr std::array<uint32_t, 13> expected = {
-        0x321b4f5U, 0x3c60644dU, 0xcb27600dU, 0xc7b3d79dU,
-        0x1702992dU, 0xada6a4edU, 0x0b0b1cbdU, 0x39eb31bdU,
-        0x422209c5U, 0x727b19fdU, 0xe6374345U, 0xb4291cb5U, 0xbed9d55U,
+        0x9e1588f5U, 0xc9d6244dU, 0xe5a84f0dU, 0x29653d4dU,
+        0x28028a4dU, 0x700054fdU, 0xcaccd2d5U, 0xbb123405U,
+        0x3b3be25U, 0x727b19fdU, 0xe6374345U, 0xb4291cb5U, 0xbed9d55U,
     };
     bool hashesMatch = true;
     for (std::size_t index = 0; index < hashes.size(); ++index) {

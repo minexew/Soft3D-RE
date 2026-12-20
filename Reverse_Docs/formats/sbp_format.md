@@ -333,27 +333,29 @@ depth = depthBase + dx * depthX + dy * depthY
 
 BSP depth is reciprocal: larger values are nearer, and the untextured constant 1 is consequently far
 away. The portable polygon renderer rejects a new pixel when `depth16 <= oldDepth`, not with the
-forward-Z comparison used by the generic SOJ path. At the start of each `Bsp::Render`, it clears the
-high depth half while preserving color, then emits current-frame spans. This replaces the original
-linked-span renderer's freedom from previous-frame depth tests; the original writes covered pixels
-without such a comparison. RGB is not cleared to black as a substitute for missing coverage.
+forward-Z comparison used by the generic SOJ path. At the start of each `Bsp::Render`, it initializes
+pixels to `0x00010000` (black with the far depth 1), then emits current-frame spans. The original
+sentinel surface emits those black spans for uncovered pixels as well, so stale RGB is replaced rather
+than retained. Portable per-pixel depth comparison replaces the original linked-span depth ordering.
 
-`FixedMat4_ProjectPointNormalized` (`0x000b42c0`) obtains its centers from Camera viewport fields
-`+0x1b4/+0x1b8`, which are the embedded viewport's `+0x20/+0x24`. `Viewport_SetBounds`
-(`0x000d75e0`) defines them as `origin + halfSize - 0x8000`: at 320×240 the native projection centers
-are `(159.5,119.5)`, not `(160,120)`. Portable `ProjectFace` applies that half-pixel adjustment only
-to projected vertex X/Y and leaves the depth/lightmap ray centers unchanged. Using the unadjusted
-centers made edge spans cross integer thresholds on some camera frames, intermittently leaving row or
-column zero with stale RGB.
+`FixedMat4_ProjectPointNormalized` (`0x000b42c0`) projects world coordinates through the combined
+view-projection matrix with one signed 64-bit accumulation per output row, then applies the viewport's
+fixed half size and center. Portable `ProjectFace` uses the same matrix and operation order; splitting
+this into a world-to-camera transform followed by a separate screen-scale step shifts span boundaries.
+Its centers come from Camera viewport fields `+0x1b4/+0x1b8`, the embedded viewport's `+0x20/+0x24`.
+`Viewport_SetBounds` (`0x000d75e0`) defines them as `origin + halfSize - 0x8000`: at 320×240 the native
+centers are `(159.5,119.5)`, not `(160,120)`. The same adjusted centers apply to projected X/Y and to
+depth/lightmap ray evaluation. Using unadjusted ray centers changes depth ordering and lightmap output.
 
 `Bsp_ProjectPolygon` (`0x00100f60`) clamps projected X/Y independently to `-0x8000` and `(width or
-height << 16) - 0x8000`. Edge Y bounds use fixed-point ceil, with the upper scanline excluded;
-initial edge X is the intersection at the first integer scanline plus `0xffff`, then advances by the
-native fixed-point slope. `Bsp_OpenSpan` (`0x0010254c`) obtains integer X from that fixed value, and
-emitted spans exclude the right edge. Portable coverage follows these edge-walking rules over the
-complete convex polygon rather than sampling triangle-fan areas. Directed full-screen coverage and
-real replayed plant/camera frames retain current RGB at the outer row and column without a black
-fallback.
+height << 16) - 0x8000`. Side-plane clipping precedes near-plane clipping, and edge intersections use
+the restoring `FixedDivide` implementation rather than host division. Edge Y bounds use fixed-point
+ceil, with the upper scanline excluded; initial edge X is the intersection at the first integer
+scanline plus `0xffff`, then advances by the native fixed-point slope. `Bsp_OpenSpan` (`0x0010254c`)
+obtains integer X from that fixed value, and emitted spans exclude the right edge. Portable coverage
+follows these edge-walking rules over the complete convex polygon rather than sampling triangle-fan
+areas. Directed full-screen coverage and real replayed plant/camera frames use the native black span
+for uncovered outer-row and outer-column pixels.
 
 The portable renderer uses vectors rather than the original linked-span allocations, but retains the
 recovered clipping, fixed-point depth, palette, and high-16-bit depth behavior. Before extracting
@@ -474,8 +476,8 @@ retain their serialized non-uniform scales and different yaws; the fifth is two 
 ## Current BSP regression baselines
 
 The real menu view uses camera `(-66,-22,-43)`, cluster 18, PVS bytes `{1, 248, 47, 254, 31}`, 68
-visible faces, and three queue-3 map models. Exact raw/dummy-presented hashes are `0x5451ffa7` and
-`0x54984ac5`. The loader reaches 100 in exactly 26 calls and accepts arbitrary magic with valid version.
+visible faces, and three queue-3 map models. Exact raw/dummy-presented hashes are `0x5374e20c` and
+`0xdb50b98d`. The loader reaches 100 in exactly 26 calls and accepts arbitrary magic with valid version.
 ## Verification
 
 Verification: [`test_bsp.cpp`](../../Reversed_Game/tests/test_bsp.cpp), [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P20](../status/parity/P20.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
@@ -495,4 +497,4 @@ These scoped native-behavior records belong to the parity rows in the linked sco
 | <a id="p09-b07"></a>**P09-B07** | Nearest starts best=0x7fff0000, excludes pointer, requires nonnegative nearer squared distance and startSolid==0. FindLeaf distance>0 selects child 0. 0xffff returns null; other native path indices are unchecked. |
 | <a id="p09-b08"></a>**P09-B08** | 32-record cap, zero Plane, previous/next insertion and clear; no numeric ID. No lightmap returns 1.0 before lights; otherwise sample<<16, positive radius-distance additions newest first, threshold 0xff0000 and arithmetic >>8. |
 | <a id="p09-b09"></a>**P09-B09** | Nonaxis split calls Fixed_ReciprocalSigned17, not TraceReciprocal; axis split always writes middle.y=-distance. UV/lightmap bounds/style shift order matches. Successful face returns constant 1, not index. |
-| <a id="p20-b-f01"></a>**P20-B-F01** | Camera viewport centers at `+0x1b4/+0x1b8` are `origin+halfSize-0x8000`; 320×240 projection uses `(159.5,119.5)`. Depth/lightmap ray centers are separate. |
+| <a id="p20-b-f01"></a>**P20-B-F01** | Camera viewport centers at `+0x1b4/+0x1b8` are `origin+halfSize-0x8000`; 320×240 projection and depth/lightmap rays use `(159.5,119.5)`. Native projects world coordinates through the combined view-projection matrix and emits black/depth-1 sentinel spans for uncovered pixels. |

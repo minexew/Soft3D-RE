@@ -474,11 +474,11 @@ semantics are detailed in `symbian3rd_camera.md`.
 Exact default dummy-presented FNV-1a hashes over 320×240 XRGB pixels are:
 
 ```text
-stand  0x729a07b5
-run    0x43ce512d
-attack 0x4293f1dd
-hurt   0xcf566fe5
-QTE    0x73bbc745
+stand  0xcfbb654d
+run    0x6e792fad
+attack 0x5628ef7d
+hurt   0x77d055e5
+QTE    0x68153bad
 ```
 
 These frames include the HUD and the native CameraSpot/orbit-clipping, ground/movement-trace,

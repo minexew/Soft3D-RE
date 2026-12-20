@@ -47,6 +47,15 @@ Fixed AccumulateProducts2(Fixed firstLeft, Fixed firstRight, Fixed secondLeft, F
     return static_cast<Fixed>(static_cast<uint32_t>(product >> 16));
 }
 
+Fixed TransformProjectedCoordinate(const Matrix4& matrix, std::size_t row, const Vec3& point)
+{
+    const uint64_t product = static_cast<uint64_t>(static_cast<int64_t>(matrix.values[row]) * point.x) +
+                             static_cast<uint64_t>(static_cast<int64_t>(matrix.values[row + 4]) * point.y) +
+                             static_cast<uint64_t>(static_cast<int64_t>(matrix.values[row + 8]) * point.z);
+    return AddFixed(static_cast<Fixed>(static_cast<uint32_t>(product >> 16)),
+                    matrix.values[row + 12]);
+}
+
 uint32_t ReciprocalTable(uint32_t index)
 {
     if (index == 0) {
@@ -133,8 +142,7 @@ std::vector<ClipVertex> ClipPolygon(const std::vector<ClipVertex>& input, const 
         if (currentInside != previousInside) {
             const Fixed denominator = SubtractFixed(previousDistance, currentDistance);
             if (denominator != 0) {
-                const Fixed factor = static_cast<Fixed>(
-                    (static_cast<int64_t>(previousDistance) * 0x10000) / denominator);
+                const Fixed factor = FixedDivide(previousDistance, denominator);
                 ClipVertex intersection;
                 for (std::size_t axis = 0; axis < 3; ++axis) {
                     const Fixed worldDelta = SubtractFixed((&current.world.x)[axis],
@@ -712,11 +720,6 @@ std::vector<Bsp::ProjectedVertex> Bsp::ProjectFace(const BspFace& face, uint32_t
         const Vec3& world = vertices[faceEdge <= 0 ? edge.vertices[1] : edge.vertices[0]];
         polygon.push_back({world, Transform(renderState.worldToCamera, world)});
     }
-    BspPlane nearPlane;
-    nearPlane.normal = {0, 0, fixedOne};
-    nearPlane.distance = -fixedOne;
-    nearPlane.type = 2;
-    polygon = ClipPolygon(polygon, nearPlane);
     for (std::size_t planeIndex = 0; planeIndex < 4; ++planeIndex) {
         if ((planeMask & (1U << planeIndex)) != 0) {
             polygon = ClipPolygon(polygon, renderState.clipPlanes[planeIndex], false);
@@ -725,6 +728,11 @@ std::vector<Bsp::ProjectedVertex> Bsp::ProjectFace(const BspFace& face, uint32_t
             }
         }
     }
+    BspPlane nearPlane;
+    nearPlane.normal = {0, 0, fixedOne};
+    nearPlane.distance = -fixedOne;
+    nearPlane.type = 2;
+    polygon = ClipPolygon(polygon, nearPlane);
     std::vector<ProjectedVertex> projected;
     projected.reserve(polygon.size());
     const Fixed maximumX = SubtractFixed(AddFixed(renderState.screenCenterX,
@@ -733,15 +741,18 @@ std::vector<Bsp::ProjectedVertex> Bsp::ProjectFace(const BspFace& face, uint32_t
         renderState.screenCenterY), 0x8000);
     const Fixed projectionCenterX = SubtractFixed(renderState.screenCenterX, 0x8000);
     const Fixed projectionCenterY = SubtractFixed(renderState.screenCenterY, 0x8000);
+    const Matrix4 viewProjection = Multiply(renderState.worldToCamera, renderState.projection);
     for (const ClipVertex& vertex : polygon) {
-        const Fixed z = std::max(vertex.camera.z, fixedOne);
+        const Fixed z = std::max(TransformProjectedCoordinate(viewProjection, 3, vertex.world), fixedOne);
         const uint32_t reciprocal = PerspectiveReciprocal(z);
+        const Fixed projectedX = TransformProjectedCoordinate(viewProjection, 0, vertex.world);
+        const Fixed projectedY = TransformProjectedCoordinate(viewProjection, 1, vertex.world);
         Fixed x = AddFixed(FixedMultiply(
-            FixedMultiply(vertex.camera.x, static_cast<Fixed>(reciprocal)) >> 8,
-            renderState.screenScaleX), projectionCenterX);
+            FixedMultiply(projectedX, static_cast<Fixed>(reciprocal)) >> 8,
+            renderState.screenCenterX), projectionCenterX);
         Fixed y = SubtractFixed(projectionCenterY, FixedMultiply(
-            FixedMultiply(vertex.camera.y, static_cast<Fixed>(reciprocal)) >> 8,
-            renderState.screenScaleY));
+            FixedMultiply(projectedY, static_cast<Fixed>(reciprocal)) >> 8,
+            renderState.screenCenterY));
         x = std::clamp(x, static_cast<Fixed>(-0x8000), maximumX);
         y = std::clamp(y, static_cast<Fixed>(-0x8000), maximumY);
         projected.push_back({vertex.world, x, y, static_cast<Fixed>(reciprocal >> 8)});
@@ -772,6 +783,8 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
     const Fixed depthY = -FixedMultiply(FixedMultiply(rotatedNormal.y, reciprocal),
                                         renderState.inverseScreenScaleY);
     const Fixed depthBase = FixedMultiply(rotatedNormal.z, reciprocal);
+    const Fixed depthCenterX = SubtractFixed(renderState.screenCenterX, 0x8000);
+    const Fixed depthCenterY = SubtractFixed(renderState.screenCenterY, 0x8000);
     struct WalkEdge {
         int firstY;
         int lastY;
@@ -819,8 +832,8 @@ void Bsp::RasterizeFace(const BspFace& face, const LightmapMapping& mapping,
             const Fixed sampleY = static_cast<Fixed>(y << 16);
             for (int x = firstX; x < lastX; ++x) {
                 const Fixed sampleX = static_cast<Fixed>(x << 16);
-                const Fixed dx = sampleX - renderState.screenCenterX;
-                const Fixed dy = sampleY - renderState.screenCenterY;
+                const Fixed dx = sampleX - depthCenterX;
+                const Fixed dy = sampleY - depthCenterY;
                 const Fixed depth = AddFixed(AccumulateProducts2(dx, depthX, dy, depthY), depthBase);
                 if (depth <= 0) {
                     continue;
@@ -871,7 +884,7 @@ void Bsp::Render()
         uint32_t* pixels = reinterpret_cast<uint32_t*>(texture->GetPixels());
         const std::size_t count = static_cast<std::size_t>(texture->GetWidth()) * texture->GetHeight();
         for (std::size_t index = 0; index < count; ++index) {
-            pixels[index] &= 0xffff;
+            pixels[index] = 0x00010000;
         }
     }
     for (std::size_t position = 0; position < visibleFaces.size(); ++position) {

@@ -331,11 +331,10 @@ state-machine implementation is required.
 
 ## Current SPL regression baselines
 
-The first menu frame has full 76,800-pixel depth coverage. With the native single-accumulation
-rotation in `FixedMat4_TransformVector` (`0x000b3778`; P20-B05), raw/presented hashes are
-`0xbd694c4b`/`0xca056875` for frame 1, `0xe73e0d4e`/`0xda6cc0cd` for frame 2, and
-`0x31944c79`/`0xe424a795` for frame 120. Frames 52 and 86 select 61 and 51 faces and submit three
-models; frame 484 selects 44 faces and submits two.
+The first menu frame has full 76,800-pixel depth coverage. With native combined-matrix projection
+and black sentinel spans, raw/presented hashes are `0xfea21ef3`/`0x468bb645` for frame 1,
+`0x6b342eae`/`0xd334b74d` for frame 2, and `0xfcd0d7a6`/`0x66ad6e3d` for frame 120. Frames 52 and
+86 select 61 and 51 faces and submit three models; frame 484 selects 44 faces and submits two.
 ## Verification
 
 Verification: [`test_spl.cpp`](../../Reversed_Game/tests/test_spl.cpp); native evidence and dispositions: [P04](../status/parity/P04.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
