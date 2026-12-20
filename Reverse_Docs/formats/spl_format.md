@@ -323,11 +323,13 @@ the first update rather than smoothing from `(0,0,0)`. The portable controller n
 condition;
 
 The reusable portable `MenuBackdrop` host owns `Bsp`, `CameraPathCollection`,
-`CameraPathController`, and `DummySpot`. `GameEngine::LoadMenuBackdrop` loads style/SPL/map
-resources and activates the host. On a menu frame, pre-update advances the camera; prepare-render
-builds a `BspRenderState` from the camera, prepares and rasterizes visible faces, and submits
-visible map models to the normal queues. No concrete enemy, trigger, episode, or `Scene`
-state-machine implementation is required.
+`CameraPathController`, and `DummySpot`. `GameEngine::LoadMenuBackdrop` loads style/map resources
+and activates the host. It loads the SPL collection only while empty and reuses those curves on
+later menu returns. This matches native `Scene_InitRendering` (`0x0002bffc`–`0x0002c25b`), which
+loads `1000.spl` once; `Scene_LoadMenuBackdrop` contains no SPL load. On a menu frame, pre-update
+advances the camera; prepare-render builds a `BspRenderState` from the camera, prepares and
+rasterizes visible faces, and submits visible map models to the normal queues. No concrete enemy,
+trigger, episode, or `Scene` state-machine implementation is required.
 
 ## Current SPL regression baselines
 

@@ -20,9 +20,11 @@ result MenuBackdrop::Load()
     if (status != S3D_OK) {
         return status;
     }
-    status = LoadSplCameraResource(paths, u".\\common\\1000.spl", filePak);
-    if (status != S3D_OK) {
-        return status;
+    if (paths.GetCount() == 0) {
+        status = LoadSplCameraResource(paths, u".\\common\\1000.spl", filePak);
+        if (status != S3D_OK) {
+            return status;
+        }
     }
     int progress = 0;
     while (progress != 100) {

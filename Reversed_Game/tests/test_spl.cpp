@@ -398,6 +398,17 @@ void TestRealMenuBackdrop()
     CHECK(engine.GetMenuBackdrop()->GetBsp().GetFrameCounter() == 484);
     CHECK(engine.GetMenuBackdrop()->GetBsp().GetVisibleFaces().size() == 44);
     CHECK(engine.GetRenderQueues().GetCount(3) == 2);
+    for (int reload = 0; reload < 6; ++reload) {
+        CHECK(engine.LoadMenuBackdrop() == soft3d::S3D_OK);
+        CHECK(engine.GetMenuBackdrop()->GetPaths().GetCount() == 11);
+        CHECK(engine.GetMenuBackdrop()->GetCameraController().GetTime() == 0);
+        CHECK(engine.RunFrame());
+        CHECK(engine.GetMenuBackdrop()->GetPaths().GetCount() == 11);
+        CHECK(engine.GetMenuBackdrop()->GetCameraController().GetTime() == 136);
+        CHECK(engine.GetCamera().GetPosition().x == -4175281);
+        CHECK(engine.GetCamera().GetPosition().y == -1919741);
+        CHECK(engine.GetCamera().GetPosition().z == -3071833);
+    }
 #endif
 }
 

@@ -78,9 +78,13 @@ performed later in the recording. A save-anchored movie must contain its startin
 sidecar.
 
 Before configuration is loaded, playback extracts those files into a unique empty directory and
-points `GameEngine::SetPersistenceDirectory` there. The normal working-directory saves are neither
-read nor overwritten during replay. By default the directory is created under the host temporary
-directory. `--replay-directory PATH` selects an explicit absent or empty directory instead.
+points `GameEngine::SetPersistenceDirectory` there. Save-anchored startup, for both `--load-slot`
+and save-mode playback, refreshes all three display headers before calling `LoadSaveSlot`. Normal
+menu initialization establishes the same cache before native `GameEngine_LoadSaveSlot` consumes it;
+that native wrapper does not perform another refresh. The normal working-directory saves are
+neither read nor overwritten during replay. By default the directory is created under the host
+temporary directory. `--replay-directory PATH` selects an explicit absent or empty directory
+instead.
 
 The replay directory is **retained** after movie completion, interruption, and application exit.
 This also isolates saves made after taking manual control. They are not copied back automatically;

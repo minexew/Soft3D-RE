@@ -472,9 +472,12 @@ bool Application::InitializeVideo()
     }
     if (startMode == MovieStartMode::NewGame) {
         engine->StartNewGame(newGameOptions);
-    } else if (startMode == MovieStartMode::Save && !engine->LoadSaveSlot(startSlot)) {
-        std::cerr << "Movie initial save could not be loaded: slot " << startSlot << '\n';
-        return false;
+    } else if (startMode == MovieStartMode::Save) {
+        engine->RefreshSaveSlots();
+        if (!engine->LoadSaveSlot(startSlot)) {
+            std::cerr << "Initial save could not be loaded: slot " << startSlot << '\n';
+            return false;
+        }
     }
     frameAdvance = config.frameAdvance;
     if (traceLog != nullptr) {
