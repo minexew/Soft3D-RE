@@ -358,7 +358,7 @@ Bully::Bully(const soft3d::UnitManagerContext& context, const GameData& gameData
 
 void Bully::InitializeAnimations(const soft3d::Animation* const*)
 {
-    LoadEnemyAnimationResources(*this, data, std::array<int32_t, 6>{93, 94, 95, 96, 97, 98});
+    LoadEnemyAnimationResources(*this, data, std::array<int32_t, 6>{93, 94, 95, 96, 98, 99});
 }
 
 void Bully::InitializeSounds(soft3d::AudioData* const*)
@@ -382,8 +382,8 @@ BullyDay3::BullyDay3(const soft3d::UnitManagerContext& context, const GameData& 
 
 void BullyDay3::InitializeAnimations(const soft3d::Animation* const*)
 {
-    LoadEnemyAnimationResources(*this, data, std::array<int32_t, 6>{93, 94, 95, 96, 97, 98});
-    static constexpr std::array<int32_t, 11> names{99, 100, 101, 102, 103, 104,
+    LoadEnemyAnimationResources(*this, data, std::array<int32_t, 6>{93, 94, 95, 96, 98, 99});
+    static constexpr std::array<int32_t, 11> names{97, 100, 101, 102, 103, 104,
                                                    105, 106, 107, 108, 109};
     for (std::size_t index = 0; index < names.size(); ++index) {
         extraAnimations[index] = LoadEnemyAnimationResource(resourceManager, data, names[index], cacheLevel);
@@ -736,7 +736,7 @@ void BullyDay3::UpdateCharge()
         physicsFlags &= ~soft3d::PhysicUseMoveSlide;
         physicsFlags &= ~soft3d::PhysicStepOffset;
         velocity = soft3d::Scale(GetForward(), encounterMode == 0 ? 0x3333 : 0x6666);
-        groundTrace->startSolid = false;
+        movementTrace->startSolid = false;
     }
     if (chargePhase == 1) {
         velocity = soft3d::Add(velocity, soft3d::Scale(GetForward(), 0x4ccc));
@@ -769,7 +769,7 @@ void BullyDay3::UpdateCharge()
                 return;
             }
         }
-        if (groundTrace->startSolid) {
+        if (movementTrace->startSolid) {
             StopSound();
             velocity = {};
             chargePhase = 2;
@@ -1311,7 +1311,7 @@ void BullyDay5::UpdateChargeAttack()
         SetAnimation(extraAnimations[2], 1, true);
         physicsFlags &= ~soft3d::PhysicUseMoveSlide;
         physicsFlags &= ~soft3d::PhysicStepOffset;
-        groundTrace->startSolid = false;
+        movementTrace->startSolid = false;
     }
     if (chargePhase != 2) {
         return;
@@ -1361,7 +1361,7 @@ void BullyDay5::UpdateChargeAttack()
         state = 8;
         return;
     }
-    if (groundTrace->startSolid) {
+    if (movementTrace->startSolid) {
         StopSound();
         PlaySound(extraSounds[1], false);
         velocity = {};
@@ -1431,7 +1431,7 @@ void BullyDay5::UpdateThrownSaw()
         if (throwTimer > 0 && --throwTimer < 1) {
             chargePhase = 1;
             unitCollision = false;
-            groundTrace->startSolid = false;
+            movementTrace->startSolid = false;
         }
         if (impactSoundPending != 0) {
             PlaySound(extraSounds[4], false);
@@ -1468,7 +1468,7 @@ void BullyDay5::UpdateThrownSaw()
         if (chargePhase == 0) {
             chargePhase = 1;
             unitCollision = false;
-            groundTrace->startSolid = false;
+            movementTrace->startSolid = false;
         }
         throwVelocity = {};
     }

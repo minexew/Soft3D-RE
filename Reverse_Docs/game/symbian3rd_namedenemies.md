@@ -208,8 +208,8 @@ disabled.
 
 Leap is available before stage 3 at inclusive distance `0x100000`–`0x140000`. `Lord_UpdateLeap`
 (`0x0001ce80`) tracks the target, computes vertical velocity from `playerDistance/4+1`, uses
-separate-axis collision, lands through the shadow trace, tests recovery hits in frames 2–4, and
-finishes with a randomized delay.
+separate-axis collision, lands through the ground trace at `this+0x128`, tests recovery hits in
+frames 2–4, and finishes with a randomized delay.
 
 ### Encounter state machine
 

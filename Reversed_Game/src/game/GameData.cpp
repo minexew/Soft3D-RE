@@ -367,6 +367,10 @@ void GameData::RestoreGameItemGroups(std::vector<GameItemGroup> groups)
 void GameData::RestoreEnemyInfoGroups(std::vector<EnemyInfoGroup> groups)
 {
     enemyInfoGroups = std::move(groups);
+    enemyInfoGroups.reserve(enemyInfoGroupCapacity);
+    for (EnemyInfoGroup& group : enemyInfoGroups) {
+        group.records.reserve(enemySpawnCapacity);
+    }
 }
 
 } // namespace game

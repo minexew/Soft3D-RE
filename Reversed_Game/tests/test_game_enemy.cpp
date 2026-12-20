@@ -884,6 +884,35 @@ void TestPoolFailureReuse()
     CHECK(existing->GetSpawnRecord() == &storedGroup.records[0]);
     CHECK(existing->GetWaypointCount() == 1);
     CHECK(manager->GetBucketCount(0) == 8);
+    for (soft3d::GameUnit* unit = manager->GetFirstUnit(0); unit != nullptr;
+         unit = unit->GetNextUnit()) {
+        if (auto* activeEnemy = dynamic_cast<game::Enemy*>(unit)) {
+            activeEnemy->EnsureSpawnRecord();
+            CHECK(activeEnemy->GetSpawnRecord() != nullptr);
+        }
+    }
+    CHECK(existing->GetSpawnRecord() == &storedGroup.records[0]);
+}
+
+void TestDayContentRecordLifetime()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    manager->PrepareDayEnemies(2);
+    CHECK(manager->LoadDayContent(2, fixture.engine) == soft3d::S3D_OK);
+    const auto& groups = manager->GetData().GetEnemyInfoGroups();
+    CHECK(!groups.empty() && !groups[0].records.empty());
+    const int32_t mapId = groups[0].mapId;
+    const int32_t unitId = groups[0].records[0].unitId == -1 ? 9999 : groups[0].records[0].unitId;
+    manager->SetMapId(mapId);
+    manager->Reset();
+    manager->SpawnMapEnemies();
+    game::Enemy* enemy = manager->FindEnemy(unitId);
+    CHECK(enemy != nullptr && enemy->GetSpawnRecord() != nullptr);
+    CHECK(manager->LoadDayContent(3, fixture.engine) == soft3d::S3D_OK);
+    CHECK(enemy->GetSpawnRecord() == nullptr);
+    manager->SetMapId(1000);
+    manager->Reset();
 }
 
 void LoadRealMap(GameFixture& fixture, int mapId = 2008, int day = 1)
@@ -1242,7 +1271,7 @@ void TestStage10TypesAndResources()
     CHECK(manager->GetPooledEnemy(1, 1) == nullptr);
     checkCommonResources(*manager->GetPooledEnemy(0, 0), {87, 88, 89, 90, 91, 92},
                          {0, 33, 34, 35, 36, 37}, 2);
-    checkCommonResources(*manager->GetPooledEnemy(1, 0), {93, 94, 95, 96, 97, 98},
+    checkCommonResources(*manager->GetPooledEnemy(1, 0), {93, 94, 95, 96, 98, 99},
                          {0, 39, 40, 41, 42, 43}, 2);
 
     manager->PrepareDayEnemies(4);
@@ -1284,11 +1313,13 @@ void TestStage10TypesAndResources()
     fixture.Add(800, 2, -1, 0x1000000);
     auto* day3 = dynamic_cast<game::BullyDay3*>(manager->FindEnemy(800));
     CHECK(day3 != nullptr && day3->GetQteObject() != nullptr);
-    checkCommonResources(*day3, {93, 94, 95, 96, 97, 98}, {0, 39, 40, 41, 42, 43}, 3);
-    for (std::size_t index = 0; index < 11; ++index) {
+    checkCommonResources(*day3, {93, 94, 95, 96, 98, 99}, {0, 39, 40, 41, 42, 43}, 3);
+    const std::array<int32_t, 11> day3Animations{97, 100, 101, 102, 103, 104,
+                                                 105, 106, 107, 108, 109};
+    for (std::size_t index = 0; index < day3Animations.size(); ++index) {
         const auto* expected = dynamic_cast<const soft3d::Animation*>(
             fixture.scene->GetResources()->GetResource(soft3d::ResourceAnimation, 3,
-                data.GetAnimationName(99 + index)));
+                data.GetAnimationName(day3Animations[index])));
         CHECK(day3->GetExtraAnimation(index) == expected);
     }
     for (std::size_t index = 0; index < 9; ++index) {
@@ -1362,6 +1393,9 @@ void TestMaid3AndBullyAttacks()
     bully.ForceStateTime(23);
     CHECK(bully.TestAttackHit() && player->GetHealth() == health - 60);
     CHECK(bully.GetSecondAttackStart() == 23 && bully.GetSecondAttackEnd() == 25);
+    bully.SetHealth(0);
+    CHECK(bully.GetState() == game::EnemyDying);
+    CHECK(bully.GetAnimation() == bully.GetAnimationResource(5));
 }
 
 void TestFatMaidProjectile()
@@ -1468,6 +1502,8 @@ void TestBullyDay3Encounter()
         }
         CHECK(enemy.GetAttackKind() == desired);
         CHECK(enemy.GetAttackPower() == (desired == 0 ? 20 : 25));
+        CHECK(enemy.GetAnimation() == (desired == 0 ? enemy.GetAnimationResource(3)
+                                                   : enemy.GetExtraAnimation(0)));
         enemy.ForceStateTime(desired == 0 ? 11 : 10);
         CHECK(enemy.TestAttackHit());
         if (desired == 0) {
@@ -1476,6 +1512,9 @@ void TestBullyDay3Encounter()
         }
     }
 
+    player->SetPosition({0, 0, 0x1000000});
+    player->SetCollisionBounds({soft3d::Subtract(player->GetPosition(), {0x10000, 0x10000, 0x10000}),
+                                soft3d::Add(player->GetPosition(), {0x10000, 0x10000, 0x10000})});
     enemy.ForceState(6);
     enemy.ForceStateTime(12);
     enemy.ForceFinished(true);
@@ -1483,7 +1522,16 @@ void TestBullyDay3Encounter()
     CHECK(enemy.GetChargePhase() == 1);
     CHECK(enemy.GetAnimation() == enemy.GetExtraAnimation(2));
     enemy.ForceFinished(false);
-    enemy.ForceGroundCollision(true);
+    enemy.ForceTraceState(false, true);
+    enemy.UpdateCharge();
+    CHECK(enemy.GetChargePhase() == 1);
+    const soft3d::Vec3 chargeStart = enemy.GetPosition();
+    enemy.SetBsp(nullptr);
+    enemy.Update();
+    CHECK(enemy.GetChargePhase() == 1 &&
+          (enemy.GetPosition().x != chargeStart.x || enemy.GetPosition().y != chargeStart.y ||
+           enemy.GetPosition().z != chargeStart.z));
+    enemy.ForceTraceState(true, true);
     enemy.UpdateCharge();
     CHECK(enemy.GetChargePhase() == 2);
     enemy.ForceFinished(true);
@@ -1639,15 +1687,21 @@ void TestBullyDay5Encounter()
     enemy.UpdateThrow();
     CHECK(enemy.GetState() == 7 && enemy.GetThrowPhase() == 2 && enemy.GetThrowTimer() == 9);
     CHECK(enemy.GetThrowVelocity().z != 0);
-    for (int index = 0; index < 10; ++index) enemy.UpdateThrownSaw();
+    for (int index = 0; index < 8; ++index) enemy.UpdateThrownSaw();
+    enemy.ForceTraceState(true, true);
+    enemy.UpdateThrownSaw();
     CHECK(enemy.GetChargePhase() == 1);
+    CHECK(!enemy.MovementTraceCollision() && enemy.GroundTraceCollision());
     enemy.GetSaw()->SetPosition({0, 0, 0x100000});
     player->SetPosition({0, 0, 0x4000000});
     player->SetCollisionBounds({soft3d::Subtract(player->GetPosition(), {0x10000, 0x10000, 0x10000}),
                                 soft3d::Add(player->GetPosition(), {0x10000, 0x10000, 0x10000})});
     enemy.UpdateChargeAttack();
     CHECK(enemy.GetChargePhase() == 2);
-    enemy.ForceGroundCollision(true);
+    enemy.ForceTraceState(false, true);
+    enemy.UpdateChargeAttack();
+    CHECK(enemy.GetState() == 7 && enemy.GetChargePhase() == 2);
+    enemy.ForceTraceState(true, true);
     enemy.UpdateChargeAttack();
     CHECK(enemy.GetState() == 8 && enemy.GetChargePhase() == 0);
     enemy.UpdatePickup();
@@ -2686,6 +2740,7 @@ int main()
         Run("pools and commands", TestPoolsAndCommands);
         Run("real enemy data and StayBox", TestRealEnemyDataAndStayBox);
         Run("pool failure reuse", TestPoolFailureReuse);
+        Run("day content record lifetime", TestDayContentRecordLifetime);
         Run("engine frame combat", TestEngineFrameCombat);
         Run("map 1004 hidden route", TestMap1004HiddenRoute);
         Run("map 1004 interrupted route", TestMap1004InterruptedRoute);

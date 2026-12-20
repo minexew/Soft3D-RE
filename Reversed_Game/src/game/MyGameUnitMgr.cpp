@@ -111,6 +111,20 @@ soft3d::result MyGameUnitMgr::Initialize(soft3d::GameEngine& engine)
 
 soft3d::result MyGameUnitMgr::LoadDayContent(int value, soft3d::GameEngine& engine)
 {
+    if (value >= 1 && value <= 7) {
+        for (auto& pool : enemyPools) {
+            for (auto& enemy : pool) {
+                if (enemy != nullptr) {
+                    enemy->SetSpawnRecord(nullptr);
+                }
+            }
+        }
+        for (soft3d::GameUnit* unit = GetFirstUnit(2); unit != nullptr; unit = unit->GetNextUnit()) {
+            if (auto* pickable = dynamic_cast<Pickable*>(unit)) {
+                pickable->SetSpawnRecord(nullptr);
+            }
+        }
+    }
     const soft3d::result status = data.LoadDayContent(value, *engine.GetResourceManager().GetFilePak());
     doorStates.fill(0);
     if (status == soft3d::S3D_OK) {

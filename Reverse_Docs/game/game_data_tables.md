@@ -191,12 +191,15 @@ wait time and facing direction. A nonzero direction vector is applied to the ene
 before changing maps.
 
 These consumers connect to the common pools. `GameData` reserves the native capacities of 64 groups
-and 32 records per group and checks dynamic record allocation so `EnemySpawnRecord*` links remain
-stable. The native manager constructor initializes 64 0x484-byte groups. `SetMapId` snapshots the old map before
-resetting every pool slot, and map finalization spawns items before enemies. The common enemy
-extension and the corrected StayBox `0x26` reconstruction are distinct; see `symbian3rd_enemy.md`.
-`test_game_enemy.cpp` exercises all real `einfo2` groups, waypoints, descending/stored IDs, health
-snapshots, and pool reuse.
+and 32 records per group after parsing and save restoration, and checks dynamic record allocation so
+`EnemySpawnRecord*` links remain stable across appends. Before portable day loading replaces its heap
+vectors, the manager detaches pooled-enemy and Pickable record links; this ownership guard prevents
+use-after-free writes during the subsequent `SetMapId`. The native manager constructor initializes
+64 0x484-byte groups. `SetMapId` snapshots the old map before resetting every pool slot, and map
+finalization spawns items before enemies. The common enemy extension and the corrected StayBox
+`0x26` reconstruction are distinct; see `symbian3rd_enemy.md`. `test_game_enemy.cpp` exercises all
+real `einfo2` groups, waypoints, descending/stored IDs, health snapshots, pool reuse, record appends
+after restoration, and live-enemy day replacement.
 
 Shipped values:
 

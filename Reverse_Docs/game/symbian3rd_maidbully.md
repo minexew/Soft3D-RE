@@ -58,12 +58,13 @@ All entries below are indices into the fixed 260-name animation and 143-slot sou
 | Maid2 | 130–135 | none |
 | Maid3 | 184–189 | none |
 | FatMaid | 122,123,124,125,128,129 | throw 126 (`r_pangnvyong_atk_b`), projectile 127 (`ow_shuiguo_a`) |
-| Bully | 93,94,95,96,97,98 | none |
-| BullyDay3 | same as Bully | 99–109 |
+| Bully | 93,94,95,96,98,99 | none |
+| BullyDay3 | same as Bully | 97,100–109 |
 | BullyDay5 | 213,214,214,216,217,218 | 219,220,222,221 in native field order |
 
-The Bully common slots deliberately use `r_bully_atk_b` and `r_bully_hurt_a` in slots 4 and 5.
-FatMaid's slots 4 and 5 are the native empty entries 128 and 129, not animation indices 126 and 127.
+The Bully common slots deliberately skip `r_bully_atk_b` (97): slots 4 and 5 are
+`r_bully_hurt_a` (98) and `r_bully_die_a` (99). Day3 loads attack B as extra slot 0. FatMaid's slots
+4 and 5 are the native empty entries 128 and 129, not animation indices 126 and 127.
 
 Common sounds are Maid 0/33–37, Maid2 0/71–75, Maid3 0/77–81, FatMaid 0/64–68 plus projectile 69,
 and Bully 0/39–43. Day3 adds 119–127. Day5 uses 128–133 in its common slots and
@@ -145,7 +146,7 @@ animation finishes.
 
 | Offset | Field |
 |---:|---|
-| `0x83c`–`0x864` | Eleven extra animations, indices 99–109. |
+| `0x83c`–`0x864` | Eleven extra animations: attack B at 97, then indices 100–109. |
 | `0x868`–`0x888` | Nine extra sounds, indices 119–127. |
 | `0x88c` | Encounter mode. |
 | `0x890` | Attack kind. |
@@ -170,7 +171,7 @@ special helper.
 in mode 1 to select charge, attack, chase/delay, or idle delay. Mode 1 additionally calls
 `SelectAttack` before its first random draw at `0x0008c8e4`; a positive result calls `BeginAttack`
 and returns. `BeginAttack` (`0x0008cc00`) uses `Random()%10000 < 5001`: ordinary slot 3 with 20 ATK,
-or extra animation 99 with 25 ATK. Ordinary attacks use both native windows; the alternate attack
+or extra animation 97 (`r_bully_atk_b`) with 25 ATK. Ordinary attacks use both native windows; the alternate attack
 uses only 10–14.
 
 `BullyDay3_ReceivePlayerAttack` (`0x0008d230`) applies real player damage and blood first. Without
@@ -183,8 +184,10 @@ mode 0 and 1000 in mode 1.
 State 6 (`0x0008d86c`) is a four-phase charge: `rush_a` windup, looping `rush_b` charge, `rush_c`
 impact, and `rush_d` recovery. The target is traced and adjusted by plane normal times `0x28000` on
 a partial collision. Charge adds forward velocity `0x4ccc`, tests an expanded player bounds, and
-calls `Player_DamageHurt2`. Impact uses sound 122 and camera shake 12/`0x8000`. Mode 1 uses faster
-initial velocity, animation speed 600, and 20 recovery frames; mode 0 uses 40.
+calls `Player_DamageHurt2`. Entry clears the **movement** trace's start-solid word at `this+0xf0`;
+the impact test reads that same word at `0x0008deb4`, not the ground trace at `this+0x128`. Impact
+uses sound 122 and camera shake 12/`0x8000`. Mode 1 uses faster initial velocity, animation speed
+600, and 20 recovery frames; mode 0 uses 40.
 
 State 7 (`0x0008e084`) implements QTE phases 0–7. Both entry paths select extra animation slot 5,
 `r_bully_yundao_b`, at `0x0008d3a0`/`0x0008d4bc`; phase 0 completion selects slot 6,
@@ -244,10 +247,12 @@ State 6 (`0x0002558c`) starts `rengdianju`, releases the saw after its own throw
 selects the saw's second throwing loop, and computes velocity toward the captured player position.
 The timer begins at 10 but is 9 on return because the same entry performs a thrown-saw update. State
 7 (`0x00024b08`) charges toward the saw and tests player impact, saw/player overlap, squared
-velocity versus squared remaining distance, ground collision, and unit collision in native order.
-Ground and unit collision are independent branches and can both present their effects in one update.
-The thrown-saw manager query at `0x00025a1c` also copies the full result into the enemy's own
-`unitQueryResult` before testing its count.
+velocity versus squared remaining distance, movement collision, and unit collision in native order.
+Entry and both thrown-saw charge transitions clear movement start-solid at `this+0xf0`; the test at
+`0x000250a8` reads that word, not ground start-solid at `this+0x128`. Movement and unit collision are
+independent branches and can both present their effects in one update. The thrown-saw manager query
+at `0x00025a1c` also copies the full result into the enemy's own `unitQueryResult` before testing
+its count.
 
 State 8 (`0x000251c0`) first calls `ReceivePlayerAttack` and returns on an accepted hit. Otherwise
 it plays saw-start and selects `jiandianju` on enemy and saw, then restores saw state 2 after the
@@ -279,7 +284,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p13-m03"></a>**P13-M03** | Type 9/configuration and reward 2 at `+0x838`; animation IDs 184–189 and reserved sound 0 plus 77–81. |
 | <a id="p13-m04"></a>**P13-M04** | Common spawn, chaseSpeed=`0x1999`, exactly one RNG draw, signed remainder `%0x199a`, then wrapping 32-bit add. |
 | <a id="p13-m05"></a>**P13-M05** | Common death first; finished animation subtracts `0x1999` from Y and clears physics bit 2; exact countdown zero calls manager removal. |
-| <a id="p13-b01"></a>**P13-B01** | Type 1/configuration, second window words 23/25 at `+0x83c/+0x840`, nonpositional audio, animation IDs 93–98 and sounds 0/39–43. The constructor duplicate has the same stores. |
+| <a id="p13-b01"></a>**P13-B01** | Type 1/configuration, second window words 23/25 at `+0x83c/+0x840`, nonpositional audio, animation IDs 93/94/95/96/98/99 and sounds 0/39–43. The constructor duplicate has the same stores. |
 | <a id="p13-b02"></a>**P13-B02** | Inclusive 11–14 and 23–25 windows; entering 23 clears hit latch. Bounds use position/forward endpoint, half local Y height, half X width along object X, plus fixedOne only for Bully. |
 | <a id="p13-f01"></a>**P13-F01** | Type 6/configuration, projectile range `0x140000`, independent `ow_shuiguo_a` Object, transform 0/cache 2/no lighting; Spawn clears only throwCooldown and projectileState. Common IDs 122–125/128/129, throw 126, projectile 127; sounds 0/64–68 plus 69. |
 | <a id="p13-f02"></a>**P13-F02** | Dead/paused early paths, perception/state-6 throw before common update, active projectile update afterward; post-update stores actual Object animation result; queue 3 only while active. |
@@ -287,12 +292,12 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p13-f04"></a>**P13-F04** | Track player through elapsed<=16, increment, release exactly 22; projectile start uses -Z*0x23333 +Y*0x1cccc +X*one; horizontal normalized velocity*0x2cccc. Range is [hitDistance*1.5,0x140000] with clear trace. |
 | <a id="p13-f05"></a>**P13-F05** | Move/damp before collision; player power 15 then restore 25; BSP random order U,V,texture and thresholds <=500/<=555; bucket 0 excludes owner, bucket 2 does not; ending waits for animation result 1. |
 | <a id="p13-f06"></a>**P13-F06** | Receive always returns false; Damage has no effects for every amount. |
-| <a id="p13-d301"></a>**P13-D301** | Type 2/configuration, cache 3/nonpositional audio, second windows 23/25 and alternate 10/14. Spawn loads r_bully_a/dj_bully_b, fake shadow radius 2, player QTE resources and oszv_anjian_a intensity/bounces. Extra animations 99–109 and sounds 119–127 match native field order. |
+| <a id="p13-d301"></a>**P13-D301** | Type 2/configuration, cache 3/nonpositional audio, second windows 23/25 and alternate 10/14. Spawn loads r_bully_a/dj_bully_b, fake shadow radius 2, player QTE resources and oszv_anjian_a intensity/bounces. Extra animations 97/100–109 and sounds 119–127 match native field order. |
 | <a id="p13-d302"></a>**P13-D302** | Dead/paused ordering, per-frame knockbackChance 700/1000, state 6/7 pre-pass before common update, QTE object only in state 7/phase 1. Player collision excluded only charge phase 1; state<=14 navigation calls direct Creature. |
 | <a id="p13-d303"></a>**P13-D303** | Mode-1 `SelectAttack>0` precheck precedes RNG and calls BeginAttack; thresholds 6500/4500/1000 or 3000/0/0; chase decrements 16-bit stateTime and stops at <=0. |
-| <a id="p13-d304"></a>**P13-D304** | Random%10000<5001 selects ordinary 20 ATK/slot 3 or alternate 25 ATK/extra 99. Ordinary uses 11–14 and 23–25; alternate uses only 10–14; native volume/latch calls match. |
+| <a id="p13-d304"></a>**P13-D304** | Random%10000<5001 selects ordinary 20 ATK/slot 3 or alternate 25 ATK/extra animation 97. Ordinary uses 11–14 and 23–25; alternate uses only 10–14; native volume/latch calls match. |
 | <a id="p13-d305"></a>**P13-D305** | Damage/blood/hit setup precede QTE tests. Knockback is remainder<=chance; hurt is remainder>chance. Both QTE entries select extra animation 5, not phase-1 slot 6. |
-| <a id="p13-d306"></a>**P13-D306** | Four phases, target tracing/normal adjustment, forward acceleration, expanded next bounds, player Hurt2, impact/recovery sounds and mode-specific speed/timers match native order. |
+| <a id="p13-d306"></a>**P13-D306** | Four phases, target tracing/normal adjustment, forward acceleration, expanded next bounds, player Hurt2, movement-trace impact (`this+0xf0`), recovery sounds and mode-specific speed/timers match native order. Ground start-solid at `this+0x128` is independent. |
 | <a id="p13-d307"></a>**P13-D307** | Phases 0–7 preserve timers, proximity expansion, fades, player relocation/actions, camera mode/freeze/warmup and health/mode/death outcomes. Two successes are required; phase 5/6 latch outcome before completion. |
 | <a id="p13-d308"></a>**P13-D308** | No dying/removed guard. Every call increments kill count, stops sound, sets render mode 1/stateTime 0, clears collisionEnabled at `+0x50`, enters state 16. Animation at `+0x68` and spawn link are retained; no gun reward call. |
 | <a id="p13-d501"></a>**P13-D501** | Type 13/configuration/reward 30, cache 3, owned ElectricSaw; common IDs 213/214/214/216/217/218, extras 219/220/222/221 and native sound order; saw IDs 223,224,224,225–232. Spawn resets charge/slam timer but deliberately not sawState/throwPhase. Native stores owner at saw+`0xbc`; all Day5/ElectricSaw bodies contain no read of that field. |
@@ -300,9 +305,9 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p13-d503"></a>**P13-D503** | Common indexed update first, then saw's indexed resource at saw+`0x90+index*4` only when sawState==2. This is not the pointer-based body at `0x247a8` and not a true duplicate. |
 | <a id="p13-d504"></a>**P13-D504** | Receive/saw-missing/SelectAttack/stateTime order; one random draw before throw choice; idle thresholds 8000 ordinary/6500 hurt4, chase 8500; slam cooldown/range/gates and delay `%8+8` match signed branches. |
 | <a id="p13-d505"></a>**P13-D505** | Fatal damage ends throw fast before common Die/reward. Nonfatal blood/cooldown/sound precede early charge/slam rejection; other hits enter hurt with pending knockback and wrapped velocity. Attack volume uses one inclusive ordinary window with no width bonus. |
-| <a id="p13-d506"></a>**P13-D506** | Receive first; phase 1 initializes direction/loop/physics; phase 2 acceleration, player impact, saw overlap, squared-distance arrival, ground and unit collisions follow native order. Ground/unit branches are independent. |
+| <a id="p13-d506"></a>**P13-D506** | Receive first; phase 1 initializes direction/loop/physics and clears movement start-solid `this+0xf0`; phase 2 acceleration, player impact, saw overlap, squared-distance arrival, movement and unit collisions follow native order. Movement/unit branches are independent. |
 | <a id="p13-d507"></a>**P13-D507** | Throw start selects enemy/saw resources and captures target; release adds forward 0x20000, selects saw loop 9, timer 10 and normalized velocity*0x38000, then immediately updates once (timer 9). EndThrow selects saw 9; fast also speed 600/zero velocity. |
 | <a id="p13-d508"></a>**P13-D508** | Virtual ReceivePlayerAttack precedes all pickup work and returns on accepted hit. Otherwise sawState 0 selects sound/enemy/saw animations; finished enemy animation installs sawState 2, StopMotion and stateTime 20. |
 | <a id="p13-d509"></a>**P13-D509** | Slam receives attacks, selects resources once, exact animation time `0xf3c` triggers sound/shake/hurt4, finish stops. Segment gate is throwPhase 2, weapon>2, attack phase 2 and saw hit; common segment result is still evaluated. |
-| <a id="p13-d510"></a>**P13-D510** | Timer/impact/player/BSP/manager tests do not mutually return; final saw position add remains. Manager's 0x104-byte result is copied to this+`0x558` before count testing. Phase 3 completion clears throw and conditionally starts charge; fast ending clears velocity. |
+| <a id="p13-d510"></a>**P13-D510** | Timer/impact/player/BSP/manager tests do not mutually return; final saw position add remains. Manager's 0x104-byte result is copied to this+`0x558` before count testing. Phase 3 completion clears throw and conditionally starts charge; both charge transitions clear movement start-solid `this+0xf0`, and fast ending clears velocity. |
 | <a id="p13-x01"></a>**P13-X01** | Pool types 0/1/2/6/7/9/13 select the seven concrete classes and preserve singleton capacities. Every native vtable difference through slot `0xc4` has a corresponding portable override or inherited implementation after D503. |
