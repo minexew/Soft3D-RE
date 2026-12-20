@@ -401,14 +401,16 @@ simple         cb27600d    choice         c7b3d79d
 menu sliding   0a0b94e5
 timed          1702992d    QTE            ada6a4ed
 QTE failure    0b0b1cbd    subtitle       39eb31bd
-hide mask      422209c5    menu           e5b708e5
-inventory      bb3fc48d    item actions   a5093525
-item examine   6fd1ff55    map            ac605735
-map/other hand 96792195     About model    dbdfcee5
+hide mask      422209c5    menu           727b19fd
+inventory      e6374345    item actions   b4291cb5
+item examine   bed9d55     map            ac605735
+map/other hand 96792195     About model    73d4e91d
 ```
 
 The choice hash includes native `0x6fff0000` FillRect high state; the five menu hashes include the
-health overlay. These are native-derived portable regressions, not original-emulator comparisons.
+health overlay. The menu/inventory/action/examine hashes use homogeneous row-3 vertex depth from
+`Renderer_TransformVertex` and its stream variant. These are native-derived portable regressions,
+not original-emulator comparisons.
 ## Verification
 
 Verification: [`test_game_ui.cpp`](../../Reversed_Game/tests/test_game_ui.cpp), [`test_game_triggers.cpp`](../../Reversed_Game/tests/test_game_triggers.cpp), `TestGameplayMenuInput`; native evidence and dispositions: [P16](../status/parity/P16.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).

@@ -1601,7 +1601,7 @@ void GameSI::RotateThing(soft3d::ScriptCommand& command, int axis)
     RequireArguments(command, 2);
     const int32_t degrees = command.GetArgument(1).GetShort();
     const auto angle = static_cast<uint16_t>(static_cast<int32_t>(
-        static_cast<float>(degrees * 4096) / 360.0f) & 0x1fff);
+        static_cast<float>(degrees * 4096) / 180.0f) & 0x1fff);
     soft3d::Object* object = RequireThing(command).GetObject(0);
     if (object == nullptr) {
         return;

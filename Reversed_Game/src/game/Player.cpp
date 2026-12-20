@@ -755,7 +755,7 @@ int32_t Player::GetAttackDamage(soft3d::GameUnit* target)
         const soft3d::Vec3 forward = GetForward();
         const soft3d::Vec3 end = soft3d::Add(start, soft3d::Scale(forward,
             soft3d::FixedMultiply(0x20000, combat->GetPlayerDistance())));
-        if (!creature->IsWithinRadius(start, end.x)) {
+        if (!creature->IsSegmentInside(start, end)) {
             return 0;
         }
         const soft3d::Vec3 clipped = soft3d::Add(start, soft3d::Scale(forward,
@@ -771,7 +771,7 @@ int32_t Player::GetAttackDamage(soft3d::GameUnit* target)
         }
         return damage;
     }
-    if (!creature->IsPointInside(sword->GetHitBounds().minimum)) {
+    if (!creature->IsBoundsInside(sword->GetHitBounds())) {
         return 0;
     }
     static constexpr int32_t damage[5][3] = {

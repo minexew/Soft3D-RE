@@ -142,11 +142,11 @@ attack, and attacks when the common selector returns positive.
 
 `Lamper_BeginAttack` (`0x00090978`) resembles common entry but does not face the player.
 `Lamper_TestAttackHit` (`0x00090b5c`) tests the enemy position raised by half its local height with
-`Player::IsPointInside`, then latches and damages once. State time is sign-extended, but both attack
+`Player::IsWithinRadius`, then latches and damages once. State time is sign-extended, but both attack
 window limits are **zero-extended** by `ldrh` at `0x00090bb0` and `0x00090bd8`; the inclusive upper
 limit therefore spans 0–65535 rather than a signed-short range. The temporary's fourth word receives
-`hitDistance` at `0x00090c68`, but the downstream point query consumes only XYZ, so that stack write
-has no observable effect.
+`hitDistance` at `0x00090c68`; the radius query reads that word at `center+0x0c`, rather than using a
+third register argument or testing point containment.
 
 `Lamper_ReceivePlayerAttack` (`0x00090a40`) temporarily enables collision only around
 `Player_GetAttackDamage`, then disables it again. Any nonzero hit subtracts health and calls `Die`
@@ -198,7 +198,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p14-l01"></a>**P14-L01** | Type 4/unit type 14, one HP, ATK 15, nonpositional audio and common configuration match. IDs 110–115 and 52–56 match native strides; destructors add nothing. |
 | <a id="p14-l02"></a>**P14-L02** | Custom spawn resets listed core state without common spawn. Final `str [this,#0xf0]` clears **movementTrace.startSolid**, not groundTrace `+0x128`; ground trace remains unchanged.  |
 | <a id="p14-l03"></a>**P14-L03** | Perception recomputes alive/not-hidden-or-FPS/strict distance<range and clears on every rejection. Idle orders perception, ReceivePlayerAttack, positive SelectAttack then BeginAttack. Begin is common entry without facing, slot 3 nonlooping and sound 3. |
-| <a id="p14-l04"></a>**P14-L04** | State time uses `ldrsh`, but both inclusive window limits use `ldrh` zero extension. Portable sign extension diverged for high-bit limits. Point is position plus half local Y height; latch/damage once. Temporary+`0xc` receives hitDistance at `0x90c68`, but downstream QueryPoint reads only XYZ. |
+| <a id="p14-l04"></a>**P14-L04** | State time uses `ldrsh`, but both inclusive window limits use `ldrh` zero extension. Portable sign extension diverged for high-bit limits. Center is position plus half local Y height; virtual slot `0x6c` performs the radius query, with hitDistance read from center+`0xc`. Latch/damage once. |
 | <a id="p14-l05"></a>**P14-L05** | Collision enabled only around damage query then always disabled. Any nonzero damage wraps health subtraction and calls Die unconditionally, even with positive remaining health; no common eight-frame cooldown. Damage forwards common then clears blood life `+0x758`. |
 | <a id="p14-v01"></a>**P14-V01** | Type 5/unit type 15, 80 HP, ATK 15, chance 500, speeds/delays/range and resource IDs 116–121/58–62 match. Destructors add nothing. |
 | <a id="p14-v02"></a>**P14-V02** | Existing visible latch returns true before every other test. New acquisition requires alive/not-hidden-or-FPS/strict distance<range; rejection does not explicitly clear an already zero field. |

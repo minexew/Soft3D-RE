@@ -29,7 +29,7 @@ a walkthrough item.
 
 | Field | Value |
 |---|---|
-| Source revision | `33809c8bf26c747476f142f456f969edb1910317` (`33809c8bf`) plus the P21 working-tree corrections |
+| Source revision | `ca473fec407eb0fae6e81a8d9c32842d7037a1cb` plus the combat, cube-angle and homogeneous-depth working-tree corrections |
 | Build directory | `Reversed_Game/build` |
 | Build type / compiler | `Debug`; `/usr/bin/c++` |
 | CMake options | `SOFT3D_BUILD_APP=ON`, `BUILD_TESTING=ON`, `SOFT3D_LOG_BACKEND=NULL`, `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER=OFF`, `SOFT3D_SPK_ENGLISH_LAYOUT=OFF`, `SOFT3D_TRIG_USE_MATH=OFF` |
@@ -44,16 +44,16 @@ options, and test result.
 
 ### Latest recorded automated matrix
 
-The latest recorded full-matrix checkpoint used source baseline `33809c8bf` plus the corrections
-recorded in `parity/P21.md`. Default, STDIO, host-math, WAR, and ASan/UBSan each passed **46/46**;
-SDL-independent core passed **38/38**. SDL-independent English layout passed **24/24** applicable
-tests, with the same 14 Chinese-archive-dependent suites explicitly excluded; no English-resource
-parity is claimed. Python passed **6/6 SOJ** and **8/8 S3DTEX**.
+The latest recorded full-matrix checkpoint used source baseline `ca473fec4` plus the working-tree
+corrections above. Default, STDIO, host-math, WAR, and ASan/UBSan each passed **46/46**;
+SDL-independent core passed **38/38**. SDL-independent English layout passed **20/20** applicable
+tests, with 18 Chinese-archive-dependent suites explicitly excluded; no English-resource parity is
+claimed. Python passed **6/6 SOJ** and **8/8 S3DTEX**.
 
-The final default rerun also passed **46/46** after adding the positional-displacement regression;
-that regression independently passed in core, STDIO, host-math, WAR, and ASan/UBSan. No original-
-emulator or human closure is claimed by this matrix. Later sessions must replace this checkpoint
-only with a new complete result and source revision, not accumulate another status copy.
+The final default rerun also passed **46/46**, including the native hit-query, cube-angle and
+homogeneous-depth regressions. No original-emulator or human closure is claimed by this matrix.
+Later sessions must replace this checkpoint only with a new complete result and source revision,
+not accumulate another status copy.
 
 ### Validation limits
 
@@ -122,6 +122,7 @@ awaiting retest. Continuous completion and unchecked content rows still require 
 | <a id="d2-b005"></a>**D2-B005** | **P0** | A later wardrobe re-entry aborted in `std::array<unsigned int, 16>::operator[]`; the ASan stack reached `Scene::UpdateEnvironmentAudio` → `AudioManager::IsVoiceFinished`. | **Code corrected; retest pending.** PlaySound failure stored -1 and the next scheduler query indexed the 16-entry finished array. Native also queries unchecked nonzero voices; portable now uses `voice > 0` and preserves -1. Production failure-cycle tests pass under default and ASan/UBSan. |
 | <a id="d3-b001"></a>**D3-B001** | **P0** | The day-3 ladder transition from ep2006 to map 2026 aborted with `Scene transition door model` result 3. Door index 9 has an intentionally empty native model name. | **Code corrected; supplied replay passes.** Empty entries 9/10 remain model-less, their load status no longer becomes fatal, and the persistent door's stale primary pointer is cleared. Nonempty resource errors remain checked. The 614-frame replay reaches its crash tail at frame 613 without the former fatal. |
 | <a id="d3-b002"></a>**D3-B002** | **P1** | FPS/hiding Left/Right was inverted, FPS vent Up pitched the camera and required Up+Down, and hide pitch/yaw limits were ineffective. | **Code corrected; human retest pending.** Native mode 6 installs `UpdateFreeLook`, while portable dispatched the mode-8 callback. Restoring that assignment fixes polarity, the FPS pitch lock and configured angular limits. Directed tests and the supplied replay pass; no input constants were changed. |
+| <a id="d3-b003"></a>**D3-B003** | **P1** | The second chessboard camera shows the tabletop rather than the board, and the on-map board can disappear at nearby view angles. | **Code corrected; replay retest passes, human retest pending.** ARM `0x000b224c`–`0x000b2274` and `0x000b27f0`–`0x000b2890` use homogeneous row-3 depth for ordinary and two-stream vertices; portable used projected row-2 Z on non-palette paths. Restoring W makes the table, board and cube occlude correctly and preserves the sampled on-map board. Cube angle conversion is corrected separately. |
 | <a id="h-graphics-001"></a>**H-GRAPHICS-001** | P2 | Minor graphics problems and differences from the original remain. | Open; split into per-effect packets with native comparison screenshots/frames. Do not treat this as one root cause. |
 | <a id="h-persist-001"></a>**H-PERSIST-001** | P1/P2 pending impact | Persistence format mismatches remain despite automated round trips. | **P18 code audit complete; human interoperability retest pending.** The live health-pack count was not mirrored into native item runtime word 1 and was lost in a fresh process; P18-S23 fixes that root cause. All native sections, reconstruction types, sidecars, truncation boundaries, all-day post-frame second saves and new-game reset now have passing coverage. Native enemy/StayBox writer/reader asymmetries and portable completion choices are explicit in P18-S22. Retest original-save interchange and the reported scenario before closing the human issue. |
 | <a id="h-license-2009"></a>**H-LICENSE-2009** | P2 provisionally | The licensing nag screen did not appear at the map-2009/ep2009 door. Native `0x00076204`–`0x00076208` proves the hooked ID is **10056**, while portable code used 10000. | **Maintainer confirms the license correction.** Negative-control and real-episode creation tests pass. Retail/demo/uncracked variants remain unverified. |

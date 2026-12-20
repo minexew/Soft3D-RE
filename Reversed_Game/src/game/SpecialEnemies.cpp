@@ -388,7 +388,7 @@ bool Lamper::TestAttackHit()
     soft3d::Vec3 point = position;
     point.y = soft3d::AddFixed(point.y,
         soft3d::SubtractFixed(localBounds.maximum.y, localBounds.minimum.y) >> 1);
-    const bool hit = player != nullptr && player->IsPointInside(point);
+    const bool hit = player != nullptr && player->IsWithinRadius(point, hitDistance);
     if (hit) {
         attackHitDone = 1;
         player->DamageFrom(this);

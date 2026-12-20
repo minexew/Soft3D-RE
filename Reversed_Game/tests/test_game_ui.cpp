@@ -1137,7 +1137,7 @@ void TestExactRendering()
     constexpr std::array<uint32_t, 13> expected = {
         0x321b4f5U, 0x3c60644dU, 0xcb27600dU, 0xc7b3d79dU,
         0x1702992dU, 0xada6a4edU, 0x0b0b1cbdU, 0x39eb31bdU,
-        0x422209c5U, 0xe5b708e5U, 0xbb3fc48dU, 0xa5093525U, 0x6fd1ff55U,
+        0x422209c5U, 0x727b19fdU, 0xe6374345U, 0xb4291cb5U, 0xbed9d55U,
     };
     bool hashesMatch = true;
     for (std::size_t index = 0; index < hashes.size(); ++index) {
@@ -1150,7 +1150,7 @@ void TestExactRendering()
     CHECK(hashesMatch);
     CHECK(map == 0x52acd2f5U);
     CHECK(mapOtherOrientation == 0xa8606f15U);
-    CHECK(about == 0xdbdfcee5U);
+    CHECK(about == 0x73d4e91dU);
 }
 
 } // namespace

@@ -58,6 +58,14 @@ struct RendererTestAccess {
     {
         renderer.RasterizePolygon(polygon);
     }
+
+    static Renderer::Vertex TransformVertex(Renderer& renderer, const soft3d::SojVertices& vertices,
+                                            const soft3d::SojVertices* secondary = nullptr)
+    {
+        renderer.PrepareDrawState(vertices.format |
+                                  (secondary != nullptr ? secondary->format : 0));
+        return renderer.TransformVertex(vertices, 0, {}, secondary);
+    }
 };
 
 } // namespace soft3d
@@ -179,10 +187,18 @@ uint32_t RenderSelector(int selector, uint32_t old = 0x00004444, uint8_t index =
     return Pixel(renderer, 1, 2);
 }
 
+void SetDepthProjection(Renderer& renderer)
+{
+    soft3d::Matrix4 projection = soft3d::Matrix4::Identity();
+    projection.values[11] = soft3d::fixedOne;
+    projection.values[15] = 0;
+    renderer.SetProjectionMatrix(projection);
+}
+
 void TestCoverageAndDepth()
 {
     Renderer renderer(6, 6);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(renderer);
     renderer.Clear(0x1111);
     Triangle(renderer);
     CHECK(Pixel(renderer, 1, 2) == 0x0010f800);
@@ -209,7 +225,7 @@ void TestFlatBlends()
     constexpr std::array<uint16_t, 4> expected = {0xf800, 0xedd6, 0xf3ef, 0xe9e7};
     for (uint32_t mode = 0; mode < 4; ++mode) {
         Renderer renderer(6, 6);
-        renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+        SetDepthProjection(renderer);
         renderer.Clear(0);
         uint32_t* pixels = reinterpret_cast<uint32_t*>(renderer.GetCurrentTexture()->GetPixels());
         for (uint32_t index = 0; index < 36; ++index) {
@@ -228,7 +244,7 @@ void TestTextureKeyLightingAndDetail()
     auto texture = MakeTexture();
     auto detail = MakeTexture(false, true);
     Renderer renderer(6, 6);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(renderer);
     renderer.Clear(0x4444);
     renderer.GetRaster().SetTexture(texture.get());
     renderer.GetRaster().SetTextureEnabled(true);
@@ -298,7 +314,7 @@ void TestSpecializedDepthComparison()
 {
     auto texture = MakeTexture();
     Renderer renderer(6, 6);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(renderer);
     renderer.Clear(0);
     uint32_t* pixels = reinterpret_cast<uint32_t*>(renderer.GetCurrentTexture()->GetPixels());
     for (uint32_t index = 0; index < 36; ++index) {
@@ -340,6 +356,63 @@ void FillSurface(soft3d::SojSurface& surface, uint32_t format, uint32_t primitiv
     std::memcpy(surface.indices.data.data(), indices.data(), 6);
 }
 
+void TestHomogeneousVertexDepth()
+{
+    const soft3d::Matrix4 view{{
+        65549, 0, 0, 0,
+        0, 39449, -52341, 0,
+        0, 52352, 39442, 0,
+        12464385, -6458097, -5313629, 65536,
+    }};
+    const soft3d::Matrix4 projection{{
+        118667, 0, 0, 0,
+        0, 158223, 0, 0,
+        0, 0, 66007, 65536,
+        0, 0, -66007, 0,
+    }};
+    const soft3d::Matrix4 model{{
+        52029, 0, 0, 0,
+        0, 52029, 0, 0,
+        0, 0, 52029, 0,
+        -12451840, -558255, 8480358, 65536,
+    }};
+    soft3d::SojVertices vertices;
+    vertices.format = 1;
+    vertices.vertexCount = 1;
+    vertices.strideBytes = 12;
+    vertices.dataByteSize = 12;
+    vertices.data.resize(12);
+    const soft3d::Vec3 position{211993, -16105, 0};
+    std::memcpy(vertices.data.data(), &position, sizeof(position));
+
+    Renderer ordinary(320, 240);
+    ordinary.SetViewMatrix(view);
+    ordinary.SetProjectionMatrix(projection);
+    ordinary.SetModelMatrix(model);
+    const auto ordinaryVertex = soft3d::RendererTestAccess::TransformVertex(ordinary, vertices);
+    CHECK(ordinaryVertex.camera.x == 323146);
+    CHECK(ordinaryVertex.camera.y == -66476);
+    CHECK(ordinaryVertex.camera.z == 246232);
+    CHECK(ordinaryVertex.clipFlags == 2);
+
+    soft3d::SojVertices secondary;
+    secondary.format = 8;
+    secondary.vertexCount = 1;
+    secondary.strideBytes = 4;
+    secondary.dataByteSize = 4;
+    secondary.data.resize(4);
+    Renderer streams(320, 240);
+    streams.SetViewMatrix(view);
+    streams.SetProjectionMatrix(projection);
+    streams.SetModelMatrix(model);
+    const auto streamVertex = soft3d::RendererTestAccess::TransformVertex(streams, vertices,
+                                                                          &secondary);
+    CHECK(streamVertex.camera.x == ordinaryVertex.camera.x);
+    CHECK(streamVertex.camera.y == ordinaryVertex.camera.y);
+    CHECK(streamVertex.camera.z == ordinaryVertex.camera.z);
+    CHECK(streamVertex.clipFlags == ordinaryVertex.clipFlags);
+}
+
 void TestNativeRendererDefaults()
 {
     Renderer renderer(8, 8);
@@ -348,7 +421,7 @@ void TestNativeRendererDefaults()
     CHECK(renderer.GetProjectionMatrix().values == expected.values);
     CHECK(renderer.GetViewProjectionMatrix().values == expected.values);
 
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(renderer);
     renderer.SetDepthTestEnabled(false);
     renderer.SetFlatColor(0xf800);
     soft3d::SojSurface surface;
@@ -371,7 +444,7 @@ void TestRendererStatesAndEntryPoints()
     auto texture = MakeTexture();
     for (uint32_t mode = 0; mode < 2; ++mode) {
         Renderer renderer(8, 8);
-        renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+        SetDepthProjection(renderer);
         renderer.SetCullMode(0);
         renderer.Clear(0);
         soft3d::SojSurface surface;
@@ -392,7 +465,7 @@ void TestRendererStatesAndEntryPoints()
     }
 
     Renderer environment(8, 8);
-    environment.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(environment);
     environment.SetCullMode(0);
     environment.Clear(0);
     soft3d::SojSurface normalSurface;
@@ -409,7 +482,7 @@ void TestRendererStatesAndEntryPoints()
     }));
 
     Renderer streams(8, 8);
-    streams.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(streams);
     streams.SetCullMode(0);
     streams.Clear(0);
     soft3d::SojSurface primary;
@@ -434,7 +507,7 @@ void TestRendererStatesAndEntryPoints()
 
     for (uint32_t primitiveType = 4; primitiveType <= 6; ++primitiveType) {
         Renderer primitiveRenderer(8, 8);
-        primitiveRenderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+        SetDepthProjection(primitiveRenderer);
         primitiveRenderer.SetCullMode(0);
         primitiveRenderer.Clear(0);
         soft3d::SojSurface surface;
@@ -454,7 +527,7 @@ void TestClippingAndCulling()
 {
     for (uint32_t cullMode = 0; cullMode < 3; ++cullMode) {
         Renderer renderer(8, 8);
-        renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+        SetDepthProjection(renderer);
         renderer.SetCullMode(0);
         renderer.Clear(0);
         soft3d::SojSurface surface;
@@ -472,7 +545,7 @@ void TestClippingAndCulling()
     }
 
     Renderer nearRenderer(8, 8);
-    nearRenderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(nearRenderer);
     nearRenderer.SetCullMode(0);
     nearRenderer.Clear(0);
     soft3d::SojSurface surface;
@@ -494,7 +567,7 @@ void TestClippingAndCulling()
     }));
 
     Renderer farRenderer(8, 8);
-    farRenderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(farRenderer);
     farRenderer.SetCullMode(0);
     farRenderer.Clear(0x4444);
     FillSurface(surface, 1);
@@ -511,7 +584,7 @@ void TestVerticalScreenClipping()
 {
     const auto render = [](const std::array<soft3d::Vec3, 3>& positions) {
         Renderer renderer(8, 8);
-        renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+        SetDepthProjection(renderer);
         renderer.Clear(0x1111);
         renderer.SetCullMode(0);
         renderer.SetDepthTestEnabled(false);
@@ -576,7 +649,7 @@ void TestSelectedPathMatrix()
                             for (uint32_t blend = 0; blend < 4; ++blend) {
                                 if (useDetail && blend != 0) continue;
                                 Renderer renderer(6, 6);
-        renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+        SetDepthProjection(renderer);
                                 renderer.Clear(0x4444);
                                 renderer.GetRaster().SetDepthTestEnabled(depthTest);
                                 renderer.GetRaster().SetDepthWriteEnabled(depthWrite);
@@ -648,6 +721,8 @@ void TestNativeSelectorPixels()
     CHECK(RenderSelector(85, 0x80004444) == 0x0010f800U);
     CHECK(RenderSelector(85, 0x00004444, 1, 16, 0) == 0x00101001U);
     CHECK(RenderSelector(85, 0x00004444, 1, 16, -0x100) == 0x00101001U);
+    CHECK(RenderSelector(80, 0x5bce8aa7, 1, 16, 0x0f00, 0x9bbc00) == 0x5bce8aa7U);
+    CHECK(RenderSelector(85, 0x5bce8aa7, 1, 16, 0x0f00, 0x9bbc00) == 0x5bce8aa7U);
     CHECK(RenderSelector(27, 0x00100080, 1, 16, 0x0f00, 0x1001) == 0x00107840U);
     CHECK(RenderSelector(29, 0x00100080, 1, 16, 0x0f00, 0x1001) == 0x00107840U);
     CHECK(RenderSelector(77, 0x00100080, 1, 16, 0x0f00, 0x1001) == 0x00100080U);
@@ -662,7 +737,7 @@ void TestNativeSelectorPixels()
 void TestDepthClampField()
 {
     Renderer renderer(6, 6);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(renderer);
     renderer.Clear(0);
     // XBB-395: reciprocal depth receives bias without a 0x200 clamp.
     Triangle(renderer, 0xf800, 0x0100);
@@ -746,7 +821,7 @@ void TestTextureEnableGate()
 
     for (uint32_t format : {1U, 5U}) {
         Renderer renderer(6, 6);
-        renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+        SetDepthProjection(renderer);
         renderer.SetCullMode(0);
         renderer.SetDepthTestEnabled(false);
         renderer.SetTexture(texture.get());
@@ -766,7 +841,7 @@ void TestTextureEnableGate()
 void TestGlobalLightDirectionSign()
 {
     Renderer renderer(6, 6);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(renderer);
     soft3d::SojVertices vertices;
     vertices.format = 3;
     vertices.strideBytes = 24;
@@ -800,7 +875,7 @@ void TestGlobalLightDirectionSign()
 void TestOffscreenSpanClipping()
 {
     Renderer renderer(6, 6);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(renderer);
     renderer.Clear(0x1111);
     renderer.GetRaster().SetFlatColor(0xf800);
     renderer.GetRaster().RasterizeTriangle(Vertex(-4, 1), Vertex(10, 1), Vertex(3, 8));
@@ -811,7 +886,7 @@ void TestOffscreenSpanClipping()
 void TestEdgeOrderAfterSorting()
 {
     Renderer renderer(6, 6);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    SetDepthProjection(renderer);
     renderer.Clear(0x1111);
     renderer.GetRaster().SetFlatColor(0xf800);
     renderer.GetRaster().RasterizeTriangle(Vertex(2, 5), Vertex(3, 0), Vertex(1, 5));
@@ -833,6 +908,7 @@ int main()
         TestTextureKeyLightingAndDetail();
         TestClippedPolygonIntensityClamp();
         TestSpecializedDepthComparison();
+        TestHomogeneousVertexDepth();
         TestNativeRendererDefaults();
         TestRendererStatesAndEntryPoints();
         TestClippingAndCulling();

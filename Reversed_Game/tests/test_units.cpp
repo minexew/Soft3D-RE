@@ -547,7 +547,11 @@ void TestCreature()
     CHECK(!creature.HearSound({0x40000, 0, 0}, 0x2000, 7));
     CHECK(creature.HearSound({0x2000, 0, 0}, 0x3000, -1));
     CHECK(!creature.HearSound({0x2000, 0, 0}, 0x3000, -1));
-    CHECK(creature.IsWithinRadius({0x1000, 0, 0}, 0));
+    creature.SetPosition({});
+    CHECK(creature.IsWithinRadius({0x1000, 0, 0}, 0x1000));
+    CHECK(!creature.IsWithinRadius({0x2000, 0, 0}, 0x1000));
+    creature.SetPosition({-12702102, -557811, 11154222});
+    CHECK(creature.IsWithinRadius({-12593522, -213382, 11239424}, 0x78000));
     soft3d::Things thing;
     CHECK(!thing.MoveTowards({0x2000, 0, 0}, 0x1000));
     CHECK(thing.GetPosition().x == 0x1000);

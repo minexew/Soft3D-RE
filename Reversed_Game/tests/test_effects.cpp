@@ -60,6 +60,14 @@ std::unique_ptr<soft3d::Texture> MakeAlphaTexture()
     return texture;
 }
 
+soft3d::Matrix4 DepthProjection()
+{
+    soft3d::Matrix4 projection = soft3d::Matrix4::Identity();
+    projection.values[11] = soft3d::fixedOne;
+    projection.values[15] = 0;
+    return projection;
+}
+
 uint32_t Pixel(soft3d::Renderer& renderer, int32_t x, int32_t y)
 {
     const uint32_t* pixels = reinterpret_cast<const uint32_t*>(
@@ -233,7 +241,7 @@ void TestBillboardGroup()
     CHECK(!group.AddBillboard({soft3d::fixedOne, soft3d::fixedOne, {0, 0, 0x40000}}));
     renderer.Clear(0x1111);
     group.Render();
-    CHECK(Pixel(renderer, 8, 7) == 0x54b8ffff);
+    CHECK(Pixel(renderer, 8, 7) == 0x4000ffff);
     CHECK(Pixel(renderer, 0, 0) == 0x1111);
 
     group.ClearBillboards();
@@ -250,7 +258,7 @@ void TestBillboardGroup()
 void TestFakeShadow()
 {
     soft3d::Renderer renderer(16, 16);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    renderer.SetProjectionMatrix(DepthProjection());
     soft3d::FakeShadow shadow(&renderer);
     shadow.Initialize(soft3d::fixedOne);
     CHECK(shadow.GetVertices().vertexCount == 12);
@@ -285,7 +293,7 @@ void TestGunFire()
     renderer.Clear(0x1111);
     fire.Render();
     CHECK(fire.GetFramesRemaining() == 1);
-    CHECK(Pixel(renderer, 8, 7) == 0x54b8ffff);
+    CHECK(Pixel(renderer, 8, 7) == 0x4000ffff);
     fire.Render();
     CHECK(fire.GetFramesRemaining() == 0);
     renderer.Clear(0x1111);
@@ -382,7 +390,7 @@ void TestObjectApi()
 void TestMatrixPaletteIndex()
 {
     soft3d::Renderer renderer(16, 16);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    renderer.SetProjectionMatrix(DepthProjection());
     renderer.Clear(0);
     renderer.SetCullMode(0);
     renderer.SetDepthTestEnabled(false);
@@ -404,7 +412,7 @@ void TestMatrixPaletteIndex()
     indices.data = {0, 0, 1, 0, 2, 0};
     soft3d::Matrix4 offscreen = soft3d::Matrix4::Identity();
     offscreen.values[12] = -0x40000;
-    const std::vector<soft3d::Matrix4> palette = {offscreen, soft3d::Matrix4::Identity()};
+    const std::vector<soft3d::Matrix4> palette = {offscreen, DepthProjection()};
     soft3d::SojSurface surface;
     surface.vertices = vertices;
     surface.indices = indices;
@@ -476,7 +484,7 @@ void TestFarClipOwnership()
     indices.data = {0, 0, 1, 0, 2, 0};
 
     soft3d::Renderer renderer(16, 16);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    renderer.SetProjectionMatrix(DepthProjection());
     renderer.SetCullMode(0);
     renderer.SetDepthTestEnabled(false);
     renderer.SetFlatColor(0xf800);
@@ -521,10 +529,10 @@ void TestSecondaryMatrixPaletteIndex()
     indices.data = {0, 0, 1, 0, 2, 0};
     soft3d::Matrix4 offscreen = soft3d::Matrix4::Identity();
     offscreen.values[12] = -0x40000;
-    const std::vector<soft3d::Matrix4> palette = {offscreen, soft3d::Matrix4::Identity()};
+    const std::vector<soft3d::Matrix4> palette = {offscreen, DepthProjection()};
 
     soft3d::Renderer renderer(16, 16);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    renderer.SetProjectionMatrix(DepthProjection());
     renderer.SetCullMode(0);
     renderer.SetDepthTestEnabled(false);
     renderer.SetFlatColor(0xf800);

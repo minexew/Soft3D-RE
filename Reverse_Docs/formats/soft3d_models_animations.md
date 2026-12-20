@@ -360,7 +360,9 @@ original ARM call order and the renderer's combined view-projection matrix; queu
 still uses view only. The native `Multiply` operand order is described in
 `../engine/symbian3rd_effects.md`; with that order, an identity model and a
 `0xffff` sampled transform preserve view translation `0x40000` rather than incorrectly scaling it to
-`0x3fffc`. Palette transformation uses the fourth matrix row for camera depth. The matrix and vector
+`0x3fffc`. Ordinary and palette vertex transformation use the fourth matrix row for camera depth.
+The ordinary transform retains ARM's signed 64-bit accumulation with one final shift; the indexed
+two-stream body instead truncates each fixed multiply before adding. The matrix and vector
 `Multiply`/`Transform` helpers retain ARM's signed 64-bit accumulation with one final shift where the
 native helper does so; `Object_GetCameraDepth` and `Renderer_ProjectPoint` instead use their native
 separate multiply/add sequence.

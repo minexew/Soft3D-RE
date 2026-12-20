@@ -195,8 +195,8 @@ Ordinary melee damage is read from `0x730 + 4 * (type * 2 + attackPhase)`:
 | 4 special | 15 | 40 | 40 |
 
 The unarmed alias is original behavior, not a documentation mistake. Melee deliberately invokes the
-target's **point-query** virtual with `sword.hitBounds.minimum`; it is not replaced by a more
-plausible bounds query. Nonpositive damage with no attacker returns without changing health or
+target's **bounds-query** virtual with the full `sword.hitBounds`; testing only its minimum corner
+loses valid intersections. Nonpositive damage with no attacker returns without changing health or
 state (`0x0003c0d0`–`0x0003c0e0`). `Player_DamageFrom` checks only the healing flag at
 `0x0003b9d8`; young mode does not grant immunity. All three damage paths use wrapping 32-bit
 subtraction before a signed death test. In particular, `DamageHurt2` subtracts 30 at `0x0003d070`
@@ -219,9 +219,10 @@ Gun phase 2 maintains two targets. Damage uses target distance against threshold
 | 1 | 40 | 40 | 20 | 20 |
 | 2 | 60 | 60 | 30 | 30 |
 
-Special type 4 phase 2 instead returns 125 after its range and BSP checks. The original virtual
-selection and unusual radius arithmetic are preserved in the portable combat interface rather than
-replaced by generic hitscan behavior.
+Special type 4 phase 2 instead returns 125 after its range and BSP checks. Its virtual slot `0x68`
+is `Creature_IsSegmentInside`, testing the raised player position against a forward endpoint scaled
+by twice the target distance; it is not the radius query used by the Lamper. The trace endpoint is
+scaled by distance minus one before the BSP check.
 
 `Player_AddGunExperience` (`0x0003dd1c`) skips progression when the extra-weapon unlock disables it.
 At 50 and 100 it plays sound 142 and presents tutorial IDs 41 and 42 for 64 frames. Two upgrades can

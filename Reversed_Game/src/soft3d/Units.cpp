@@ -2,6 +2,7 @@
 
 #include "soft3d/Bsp.hpp"
 #include "soft3d/Engine.hpp"
+#include "soft3d/SoundInstance.hpp"
 #include "soft3d/s3dResManager.hpp"
 
 #include <algorithm>
@@ -1325,7 +1326,7 @@ bool Creature::IsSegmentInside(const Vec3& start, const Vec3& end)
 bool Creature::IsBoundsInside(const ObjectBounds& bounds) { return QueryBounds(bounds) != nullptr; }
 bool Creature::IsWithinRadius(const Vec3& center, Fixed radius)
 {
-    return Length(Subtract(center, position)) <= radius;
+    return CalculateFixedPointDistance(center, position) <= radius;
 }
 
 bool Creature::HearSound(const Vec3& source, Fixed range, int32_t soundId)

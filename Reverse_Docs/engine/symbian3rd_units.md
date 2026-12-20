@@ -260,13 +260,14 @@ unconditionally. Only the unobstructed final next-node branch at `0x00077690` ch
 absolute component is at least `0x28f` before normalizing. These are intentionally different native
 paths, not one shared threshold rule.
 
-`Creature_IsWithinRadius` (`0x00077a18`) computes `Length(center-position)` but compares it with the
-word at `center + 0x0c`, ignoring its third register argument. Native execution confirms that changing
-only this adjacent word changes the result. `Player_IsGunTarget` passes the embedded player position,
-so the effective threshold is the following `localBounds.minimum.x`; portable code passes that field
-explicitly instead of performing an out-of-field read. `Player_GetAttackDamage` instead passes a stack
-local, making its threshold an indeterminate adjacent stack word. That heavy-attack outcome remains [P09-A19 UNVERIFIED](../status/parity/P09.md#p09-a19); no fixed
-radius is inferred.
+`Creature_IsWithinRadius` (`0x00077a18`) computes the distance through `0x00129824`, whose arithmetic
+is shared with `CalculateFixedPointDistance`, but compares it with the word at `center + 0x0c`,
+ignoring its third register argument. Native execution confirms that changing only this adjacent word
+changes the result. `Player_IsGunTarget` passes the embedded player position, so the effective
+threshold is the following `localBounds.minimum.x`; portable code passes that field explicitly
+instead of performing an out-of-field read. Weapon-4 heavy attack instead calls virtual slot `0x68`,
+`Creature_IsSegmentInside` at `0x000779b0`, with explicit start/end vectors; no adjacent stack radius
+is involved.
 
 `HearSound` (`0x00076aec`) distinguishes position-based and id-based events and clears stale state
 outside range. `SetNavigationEnabled` clears destination state and velocity when enabled.

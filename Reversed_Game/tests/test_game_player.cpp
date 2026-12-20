@@ -306,6 +306,12 @@ void TestAttackChainsAndDamage()
     player->ChangeState(game::PlayerAttackA2);
     player->Update();
     CHECK(player->GetAttackDamage(&enemy) == 20);
+    const auto hitBounds = player->GetSword()->GetHitBounds();
+    CHECK(hitBounds.minimum.x < hitBounds.maximum.x ||
+          hitBounds.minimum.y < hitBounds.maximum.y ||
+          hitBounds.minimum.z < hitBounds.maximum.z);
+    enemy.SetCollisionBounds({hitBounds.maximum, hitBounds.maximum});
+    CHECK(player->GetAttackDamage(&enemy) == 20);
     player->ChangeState(game::PlayerStand);
     player->DamageFrom(&enemy);
     CHECK(player->GetHealth() == 93);
@@ -921,6 +927,18 @@ void TestAttackRangeAndTargetFiltering()
     CHECK(player->GetAttackPhase() == 2);
     player->Update();
     CHECK(player->GetAttackDamage(&enemy) == 50);
+
+    player->ChangeState(game::PlayerStand);
+    player->PrepareWeapon(manager->GetData(), 4);
+    player->SetWeapon(4);
+    player->SetPosition({});
+    player->SetForward({0, 0, soft3d::fixedOne});
+    player->ChangeState(game::PlayerAttackC2);
+    enemy.SetPosition({0, 0, 0x40000});
+    enemy.SetCollisionBounds({{-0x10000, -0x10000, 0x10000},
+                              {0x10000, 0x40000, 0x30000}});
+    enemy.distance = soft3d::fixedOne;
+    CHECK(player->GetAttackDamage(&enemy) == 125);
 
     player->ChangeState(game::PlayerStand);
     player->PrepareWeapon(manager->GetData(), 3);

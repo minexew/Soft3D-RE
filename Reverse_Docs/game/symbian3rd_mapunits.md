@@ -195,7 +195,7 @@ Portable calls validate the bucket-2 class where ARM would otherwise dereference
 | 235 | `0x6c9e0` `GameSI_SetThingBreakAnimation` | ID and alternate animation name only. ARM register flow corrects the decompiler's lost `this`. |
 | 236 | `0x6ca54` `GameSI_SetBreakableSound` | ID and audio resource name. |
 | 237 | `0x6cac4` `GameSI_SetPushableSound` | ID and audio resource name. |
-| 238 | `0x6cb34` `GameSI_RotateThingX` | ID and signed-short degrees; converts `degrees * 4096 / 360.0f`, truncates, masks to `0x1fff`, and rotates object zero around X. |
+| 238 | `0x6cb34` `GameSI_RotateThingX` | ID and signed-short degrees; converts `degrees * 4096 / 180.0f`, truncates, masks to `0x1fff`, and rotates object zero around X. |
 | 239 | `0x6cbec` `GameSI_RotateThingY` | Same conversion around Y. |
 | 240 | `0x6cca4` `GameSI_RotateThingZ` | Same conversion around Z. |
 | 241 | `0x6cd5c` `GameSI_SetThingPosition` | ID and fixed XYZ; changes position without rebuilding collision bounds. |

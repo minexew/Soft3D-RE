@@ -181,7 +181,10 @@ void TestEnginePresentation()
 void TestRasterAndSoj()
 {
     soft3d::Renderer renderer(8, 8);
-    renderer.SetProjectionMatrix(soft3d::Matrix4::Identity());
+    soft3d::Matrix4 projection = soft3d::Matrix4::Identity();
+    projection.values[11] = soft3d::fixedOne;
+    projection.values[15] = 0;
+    renderer.SetProjectionMatrix(projection);
     renderer.Clear(0);
     soft3d::SojSurface surface;
     surface.primitiveType = 4;

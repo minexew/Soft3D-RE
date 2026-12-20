@@ -415,8 +415,16 @@ Renderer::Vertex Renderer::TransformVertex(const SojVertices& vertices, uint32_t
     }
     const bool usePalette = (format & 0x10) != 0 && source.matrixIndex < matrixPalette.size();
     const Matrix4& transform = usePalette ? matrixPalette[source.matrixIndex] : modelViewMatrix;
-    result.camera = Transform(transform, source.position);
-    if (usePalette) {
+    if (secondaryVertices != nullptr) {
+        const auto transformRow = [&transform, &source](std::size_t row) {
+            return AddFixed(AddFixed(AddFixed(
+                FixedMultiply(transform.values[row], source.position.x),
+                FixedMultiply(transform.values[row + 4], source.position.y)),
+                FixedMultiply(transform.values[row + 8], source.position.z)), transform.values[row + 12]);
+        };
+        result.camera = {transformRow(0), transformRow(1), transformRow(3)};
+    } else {
+        result.camera = Transform(transform, source.position);
         const Vec3 depthRow = {transform.values[3], transform.values[7], transform.values[11]};
         result.camera.z = AddFixed(Dot(depthRow, source.position), transform.values[15]);
     }

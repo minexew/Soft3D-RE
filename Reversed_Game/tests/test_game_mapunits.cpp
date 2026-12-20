@@ -237,12 +237,36 @@ void TestAddVariantsAndBasicCommands()
     fixture.Execute(236, {Argument::Short(2), Argument::String("t_swordbreak")});
     fixture.Execute(237, {Argument::Short(3), Argument::String("t_saw")});
 
+    thing.SetAxisX({0x10000, 0, 0});
+    thing.SetAxisY({0, 0x10000, 0});
+    thing.SetAxisZ({0, 0, 0x10000});
     fixture.Execute(238, {Argument::Short(1), Argument::Short(90)});
+#ifdef SOFT3D_TRIG_USE_MATH
+    CHECK(thing.GetObject(0)->GetAxisY().z == 65536 &&
+          thing.GetObject(0)->GetAxisZ().y == -65536);
+#else
+    CHECK(thing.GetObject(0)->GetAxisY().z == 65538 &&
+          thing.GetObject(0)->GetAxisZ().y == -65539);
+#endif
     fixture.Execute(239, {Argument::Short(1), Argument::Short(90)});
+#ifdef SOFT3D_TRIG_USE_MATH
+    CHECK(thing.GetObject(0)->GetAxisX().z == -65536 &&
+          thing.GetObject(0)->GetAxisY().x == 65536);
+#else
+    CHECK(thing.GetObject(0)->GetAxisX().z == -65539 &&
+          thing.GetObject(0)->GetAxisY().x == 65536);
+#endif
     fixture.Execute(240, {Argument::Short(1), Argument::Short(90)});
-    CHECK(thing.GetObject(0)->GetAxisX().x != 0x10000 ||
-          thing.GetObject(0)->GetAxisY().y != 0x10000);
-    CHECK(fixture.Execute(254, {Argument::Short(1)}, true) == 0);
+#ifdef SOFT3D_TRIG_USE_MATH
+    CHECK(thing.GetObject(0)->GetAxisX().z == -65536 &&
+          thing.GetObject(0)->GetAxisY().y == 65536 &&
+          thing.GetObject(0)->GetAxisZ().x == 65536);
+#else
+    CHECK(thing.GetObject(0)->GetAxisX().z == -65535 &&
+          thing.GetObject(0)->GetAxisY().y == 65538 &&
+          thing.GetObject(0)->GetAxisZ().x == 65538);
+#endif
+    CHECK(fixture.Execute(254, {Argument::Short(1)}, true) == 2);
 
     const soft3d::ObjectBounds originalBounds = thing.GetCollisionBounds();
     fixture.Execute(241, {Argument::Short(1), Argument::Fixed(0x50000), Argument::Fixed(0x60000),

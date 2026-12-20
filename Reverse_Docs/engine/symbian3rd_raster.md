@@ -34,14 +34,15 @@ and `ObjectRes.*`. Exact directed tests are in `Reversed_Game/tests/test_raster.
 The renderer keeps view at `0x94`, projection at `0xd4`, combined view-projection at `0x114`, and
 model-view-projection at `0x154`. `Renderer_UpdateViewProjection` (`0x00050e4c`) copies the camera view and recomputes the combined matrix.
 `Object_UpdateMatrixPalette` and `Renderer_PrepareDrawState` consume the combined matrix;
-`Object_GetCameraDepth` deliberately uses view only. For palette vertices, X/Y use matrix rows 0/1
-and camera Z uses the **entire row 3** `(m3,m7,m11,m15)`, which is homogeneous depth after
-projection. Non-palette vertices use row 2 `(m2,m6,m10,m14)`.
+`Object_GetCameraDepth` deliberately uses view only. For both palette and non-palette vertices, X/Y
+use matrix rows 0/1 and camera Z uses the **entire row 3** `(m3,m7,m11,m15)`, which is homogeneous
+depth after projection. This applies to the ordinary and indexed two-stream bodies.
 
-ARM matrix multiplication and vector transformation accumulate each dot product in signed 64-bit
-form and shift once by 16 where those helpers are called. Portable `Multiply` and `Transform` use
-the same accumulation. `Renderer_ProjectPoint` and `Object_GetCameraDepth` are separate native
-multiply/add sequences and retain per-product truncation.
+ARM matrix multiplication and ordinary vertex transformation accumulate each dot product in signed
+64-bit form and shift once by 16 where those helpers are called. Portable `Multiply` and `Transform`
+use the same accumulation. The indexed two-stream transform instead uses separate fixed multiplies
+and additions for each coordinate. `Renderer_ProjectPoint` and `Object_GetCameraDepth` are separate
+native multiply/add sequences and retain per-product truncation.
 
 `Renderer_ctor` (`0x000b0454`) establishes native initial state before Camera installation: identity
 model/view, `PerspectiveTanMatrix(0x400, descriptorAspect, 0x10000, 0x8c0000)` projection, cull mode
@@ -259,8 +260,9 @@ Depth behavior is independent:
 Most comparisons are unsigned full-word `oldPixel <= depthWord`. Since the low RGB half
 participates, equal-depth pixels with different colors need not compare equal. Generic write and
 test/write paths construct the masked packed-depth word. The optimized textured-copy selectors 80
-(`0x000c3b24`) and 85 (`0x000c4a18`) instead use a signed comparison against that masked word;
-these distinctions are covered by directed tests.
+(`0x000c3b24`) and 85 (`0x000c4a18`) instead use a signed comparison against that masked word.
+A near reciprocal such as `0x9bbc00` is negative under this comparison and does not replace a
+positive older pixel; this native boundary is covered by the selector regressions.
 
 Color-key paths compare the serialized texture index with STX's transparent index before palette
 lookup. Detail paths sample the secondary texture at the same computed offset and use its byte as

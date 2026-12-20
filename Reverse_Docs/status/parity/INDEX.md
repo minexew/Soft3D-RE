@@ -94,7 +94,6 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P08-A15](P08.md#p08-a15)
 - [P08-B16](P08.md#p08-b16)
 - [P09-A07](P09.md#p09-a07)
-- [P09-A19](P09.md#p09-a19)
 - [P10-C12](P10.md#p10-c12)
 - [P12-I03](P12.md#p12-i03)
 - [P12-I05](P12.md#p12-i05)

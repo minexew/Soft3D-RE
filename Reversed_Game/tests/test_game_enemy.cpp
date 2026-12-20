@@ -1932,6 +1932,18 @@ void TestLamperEncounter()
     CHECK(enemy.TestAttackHit());
     enemy.ForceAttackWindow(8, 10);
 
+    enemy.Spawn({-12593522, -360448, 11239424});
+    player->SetCollisionBounds({{-116107, -292847, -116107},
+                                {116107, 292847, 116107}});
+    player->SetPosition({-12702102, -557811, 11154222});
+    enemy.BeginAttack();
+    enemy.ForceStateTime(8);
+    CHECK(enemy.GetHitDistance() == 0x78000);
+    CHECK(!player->IsPointInside({-12593522, -213382, 11239424}));
+    const int32_t closeHealth = player->GetHealth();
+    CHECK(enemy.TestAttackHit() && player->GetHealth() == closeHealth - 15);
+    CHECK(!enemy.TestAttackHit());
+
     enemy.Spawn({});
     enemy.SetHealth(50);
     player->PrepareWeapon(manager->GetData(), 1);
