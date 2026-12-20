@@ -238,7 +238,8 @@ and the optional shadow as recovered from their ARM consumers.
 `Creature` sets type 6, navigation speed `0x8000`, and empty path/hearing state. `NavigateTo`
 (`0x00076c94`) does the following:
 
-1. Snaps and returns true inside the horizontal radius.
+1. Copies the current position, replaces only its Y with target Y, and compares squared horizontal distance
+   with `radius*radius`. Arrival clears velocity and copies that destination back, preserving current X/Z.
 2. Uses direct movement when the target trace has `startSolid == 0`.
 3. Retries after adding the trace plane normal, but still navigates toward the original target if
    that succeeds.
@@ -250,8 +251,10 @@ The target-node nearest query uses a second bounds copy whose X/Z minima and max
 the actor bounds. The start-node nearest query at `0x000770b0` instead uses the original Y-shrunk path
 bounds, and the later next-node trace retains those path bounds. On real map 1004,
 these native queries select start node 1 and target node 0, and the corrected Bully route reaches
-its destination and despawns; see [D2-B003](../status/human_validation.md#d2-b003). Reaching the current node requires a nonnegative squared
-distance strictly below `0x10000`.
+its destination and despawns; see [D2-B003](../status/human_validation.md#d2-b003). Reaching the
+current node clears both Y components before the distance calculation and requires nonnegative
+squared X/Z distance strictly below `0x10000`
+(`0x000771c0`–`0x00077288`). This prevents vertical separation from trapping an enemy at a path node.
 The path-pair selection preserves the original cumulative `nodes[1]` comparison against
 `targetNode.index`; it is not replaced with an invented A* search.
 
@@ -399,7 +402,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p09-a14"></a>**P09-A14** | Type 4/flags 0x1e0; destroying suppresses all three queries; alternate loaders return zero; current leaf is native pointer/null while portable uses checked index/sentinel; MoveTowards signed-overflow guard and snap threshold match. |
 | <a id="p09-a15"></a>**P09-A15** | Timer increments as 16 bits, then timer and duration use signed LDRSH for thresholds/equality. Destruction copies object-zero position/X/Y/Z/model matrix to alternate, then selected primary world bounds to collision bounds. |
 | <a id="p09-a16"></a>**P09-A16** | Navigation enable clears destination state/velocity when true; hearing has position versus ID dedupe/clear behavior; snap traces down 0xa0000 into movement trace and updates previous position; query wrappers use virtual hits. |
-| <a id="p09-a17"></a>**P09-A17** | Most direct/retry/fallback paths always normalize/scale; only final unobstructed next-node branch applies >=0x28f guard. P12-H01 establishes that nearest-node X/Z bounds are overwritten with absolute ±0x11999, not expanded from actor bounds. Next trace retains the Y-shrunk path bounds. Current-node arrival requires distance>=0 and <1.0. |
+| <a id="p09-a17"></a>**P09-A17** | Arrival copies target Y into current position and preserves current X/Z. Direct/retry/fallback paths always normalize/scale; only the final unobstructed next-node branch applies >=0x28f. Target-node X/Z bounds are absolute ±0x11999; start-node and next-node traces retain Y-shrunk path bounds. Current-node arrival clears both Y components and requires distance>=0 and <1.0. |
 | <a id="p09-a18"></a>**P09-A18** | Native computes distance but compares with `center+0x0c`; third register is ignored. Gun caller passes embedded position, making the following localBounds.minimum.x the effective threshold. |
 | <a id="p09-a19"></a>**P09-A19** | This caller passes a stack-local start. The native callee's `center+0x0c` therefore reads an indeterminate adjacent stack word, not a stable object bound or the supplied end vector. |
 | <a id="p09-a20"></a>**P09-A20** | Native destruction releases group/shadow/alternate/sound objects and manager subobjects; duplicate constructors inspected independently have matching stores. |

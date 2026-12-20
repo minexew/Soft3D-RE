@@ -187,9 +187,11 @@ Chunks CollisionChunks()
 
 std::unique_ptr<soft3d::Bsp> LoadSynthetic(TempArchive& archive,
                                            soft3d::s3dResManager& manager,
-                                           soft3d::Renderer& renderer)
+                                           soft3d::Renderer& renderer,
+                                           const Chunks* customChunks = nullptr)
 {
-    archive.Reset(".\\common\\units.sbp", MakeSbp(CollisionChunks()));
+    archive.Reset(".\\common\\units.sbp",
+                  MakeSbp(customChunks != nullptr ? *customChunks : CollisionChunks()));
     CHECK(soft3d::OpenGameResourceArchive(&manager, archive.path.u16string().c_str()) ==
           soft3d::S3D_OK);
     auto bsp = std::make_unique<soft3d::Bsp>(&renderer, &manager);
@@ -528,13 +530,14 @@ void TestPhysics()
 void TestCreature()
 {
     soft3d::Creature creature;
-    creature.SetPosition({0, 0, 0});
+    creature.SetPosition({0x100, 0x200, 0x300});
     CHECK(creature.GetUnitType() == 6);
     CHECK(creature.GetNavigationSpeed() == 0x8000);
     creature.SetNavigationEnabled(true);
     CHECK(creature.IsNavigationEnabled());
-    CHECK(creature.NavigateTo({0x1000, 0, 0}, 0x2000));
-    CHECK(creature.GetPosition().x == 0x1000);
+    CHECK(creature.NavigateTo({0x1100, 0x2200, 0x300}, 0x2000));
+    CHECK(creature.GetPosition().x == 0x100 && creature.GetPosition().y == 0x2200 &&
+          creature.GetPosition().z == 0x300);
     soft3d::Creature direct;
     CHECK(!direct.NavigateTo({1, 0, 0}, 0));
     const soft3d::Vec3 directVelocity = soft3d::Scale(
@@ -542,12 +545,43 @@ void TestCreature()
     CHECK(direct.GetVelocity().x == directVelocity.x &&
           direct.GetVelocity().y == directVelocity.y &&
           direct.GetVelocity().z == directVelocity.z);
+
+    Chunks pathChunks = CollisionChunks();
+    const float wallDistance = -4.0f;
+    uint32_t wallDistanceBits;
+    std::memcpy(&wallDistanceBits, &wallDistance, sizeof(wallDistanceBits));
+    Write32(pathChunks[soft3d::SbpPlanes], 2 * 20 + 12, wallDistanceBits);
+    Write32(pathChunks[soft3d::SbpPlanes], 3 * 20 + 12, wallDistanceBits);
+    Append16(pathChunks[soft3d::SbpPathPairs], 2);
+    Append16(pathChunks[soft3d::SbpPathPairs], 3);
+    pathChunks[soft3d::SbpPathNodes] = PathNode(-2, 0, 0, 0, 1);
+    for (const auto& node : {PathNode(4, 0, 2, 0, 0), PathNode(4, 0, -2, 0, 0)}) {
+        pathChunks[soft3d::SbpPathNodes].insert(pathChunks[soft3d::SbpPathNodes].end(),
+                                                node.begin(), node.end());
+    }
+    TempArchive pathArchive(".\\common\\unused", {});
+    soft3d::s3dResManager pathResources;
+    soft3d::Renderer pathRenderer(32, 32);
+    std::unique_ptr<soft3d::Bsp> pathMap = LoadSynthetic(pathArchive, pathResources,
+                                                          pathRenderer, &pathChunks);
+    soft3d::Creature pathCreature(nullptr, 3, nullptr, nullptr, pathMap.get());
+    pathCreature.SetLocalBounds({{-0x1000, -0x20000, -0x1000},
+                                 {0x1000, 0x20000, 0x1000}});
+    pathCreature.SetPosition({-0x20000, 0x20000, 0});
+    pathCreature.SetNavigationSpeed(0x8000);
+    CHECK(!pathCreature.NavigateTo({0x40000, 0x20000, 0x20000}, 0));
+    const soft3d::Vec3 expectedPathVelocity = soft3d::Scale(
+        soft3d::Normalize({0x60000, 0, -0x20000}), 0x8000);
+    CHECK(pathCreature.GetVelocity().x == expectedPathVelocity.x &&
+          pathCreature.GetVelocity().y == expectedPathVelocity.y &&
+          pathCreature.GetVelocity().z == expectedPathVelocity.z);
+
+    creature.SetPosition({});
     CHECK(creature.HearSound({0x1000, 0, 0}, 0x2000, 7));
     CHECK(!creature.HearSound({0x1000, 0, 0}, 0x2000, 7));
     CHECK(!creature.HearSound({0x40000, 0, 0}, 0x2000, 7));
     CHECK(creature.HearSound({0x2000, 0, 0}, 0x3000, -1));
     CHECK(!creature.HearSound({0x2000, 0, 0}, 0x3000, -1));
-    creature.SetPosition({});
     CHECK(creature.IsWithinRadius({0x1000, 0, 0}, 0x1000));
     CHECK(!creature.IsWithinRadius({0x2000, 0, 0}, 0x1000));
     creature.SetPosition({-12702102, -557811, 11154222});

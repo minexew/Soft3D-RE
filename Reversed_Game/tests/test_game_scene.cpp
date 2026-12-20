@@ -568,6 +568,24 @@ void TestNextScriptAndDay1Fallback()
     {
         GameFixture fixture;
         fixture.engine.StartNewGame();
+        fixture.engine.GetScriptEngine().Unload();
+        fixture.scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+        CHECK(fixture.scene->LoadDay(4) == soft3d::S3D_OK);
+        fixture.RunFrames(57);
+        fixture.scene->LoadNextLevel(101, 101);
+        for (int frame = 0; frame < 120 && !fixture.scene->IsMapLoaded(); ++frame) {
+            CHECK(fixture.engine.RunFrame());
+        }
+        CHECK(fixture.scene->IsMapLoaded());
+        CHECK(fixture.scene->GetMapId() == 101);
+        CHECK(fixture.scene->GetScriptName() == u".\\day4\\ep0101");
+        CHECK(fixture.scene->IsUsingDay1Fallback());
+        CHECK(fixture.scene->GetBsp()->IsLoaded());
+        CHECK(fixture.scene->GetBsp()->GetDirectory() == u".\\day1\\");
+    }
+    {
+        GameFixture fixture;
+        fixture.engine.StartNewGame();
         fixture.RunFrames(57);
         fixture.scene->LoadNextLevel(2009, 2009);
         for (int frame = 0; frame < 50 &&

@@ -490,6 +490,17 @@ void TestRealEngineDeterminism(const TemporaryDirectory& temporary, const Resour
     CHECK(trace.find("script\t") != std::string::npos);
     CHECK(trace.find("coverage\t") != std::string::npos);
     CHECK(trace.find("coverage-total\trecords=") != std::string::npos);
+
+    GameFixture mapFixture(temporary.path / "trace-map-name");
+    CHECK(mapFixture.scene->LoadMap(101) == 0);
+    const std::filesystem::path mapTracePath = temporary.path / "map-name.trace";
+    app::TraceLog mapTrace(mapTracePath);
+    mapTrace.CaptureScene(0, *mapFixture.scene, true);
+    mapTrace.Close();
+    const auto mapTraceBytes = ReadFile(mapTracePath);
+    const std::string mapTraceText(mapTraceBytes.begin(), mapTraceBytes.end());
+    CHECK(mapTraceText.find("map=101\tmap_file=0101.sbp") != std::string::npos);
+    CHECK(mapTraceText.find("0_101.sbp") == std::string::npos);
 }
 
 void TestSaveAnchoredMovie(const TemporaryDirectory& temporary, const ResourceIdentity& resource)

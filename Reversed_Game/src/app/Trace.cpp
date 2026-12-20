@@ -21,7 +21,7 @@ std::string Text(std::u16string_view input)
 
 std::string MapFile(int map)
 {
-    return map >= 0 && map < 1000 ? "0_" + std::to_string(map) + ".sbp"
+    return map >= 0 && map < 1000 ? "0" + std::to_string(map) + ".sbp"
                                   : std::to_string(map) + ".sbp";
 }
 

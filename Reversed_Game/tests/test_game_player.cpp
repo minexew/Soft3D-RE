@@ -869,9 +869,11 @@ void TestDamageAndResetBoundaries()
         CHECK(player->GetHealth() == 93);
         player->SetYoung(false);
 
+        player->SetPosition({0x300, 0x400, 0x500});
         CHECK(!player->NavigateTo({0x20000, 0, 0}, soft3d::fixedOne));
-        CHECK(player->NavigateTo({0x100, 0, 0}, 1));
-        CHECK(player->GetPosition().x == 0x100);
+        CHECK(player->NavigateTo({0x100, 0x600, 0x500}, 1));
+        CHECK(player->GetPosition().x == 0x300 && player->GetPosition().y == 0x600 &&
+              player->GetPosition().z == 0x500);
         player->Reset(fixture.scene->GetUnitManager()->GetData());
         auto* camera = fixture.scene->GetCameraController();
         camera->SetMode(game::CameraController::FixedMode, {}, {0, 0, -soft3d::fixedOne},

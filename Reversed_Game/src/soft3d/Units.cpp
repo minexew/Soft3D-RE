@@ -1221,14 +1221,13 @@ void Creature::SetNavigationVelocity(const Vec3& target, bool applyThreshold)
 bool Creature::NavigateTo(const Vec3& target, Fixed radius)
 {
     navigationTarget = target;
-    Vec3 horizontalTarget = position;
-    horizontalTarget.x = target.x;
-    horizontalTarget.z = target.z;
-    const Fixed distance = SquaredLength(Subtract(horizontalTarget, position));
+    Vec3 destination = position;
+    destination.y = target.y;
+    const Fixed distance = SquaredLength(Subtract(target, destination));
     if (distance >= 0 && distance < FixedMultiply(radius, radius)) {
         velocity = {};
         destinationReached = false;
-        position = horizontalTarget;
+        position = destination;
         return true;
     }
 
@@ -1261,7 +1260,7 @@ bool Creature::NavigateTo(const Vec3& target, Fixed radius)
     nodeBounds.minimum.z = -0x11999;
     nodeBounds.maximum.z = 0x11999;
     const BspPathNode* startNode = bsp != nullptr
-        ? bsp->FindNearestPathNode(position, nodeBounds, previousPathNode) : nullptr;
+        ? bsp->FindNearestPathNode(position, pathBounds, previousPathNode) : nullptr;
     const BspPathNode* targetNode = bsp != nullptr
         ? bsp->FindNearestPathNode(target, nodeBounds, nullptr) : nullptr;
     if (startNode == nullptr || targetNode == nullptr) {
@@ -1273,7 +1272,11 @@ bool Creature::NavigateTo(const Vec3& target, Fixed radius)
         previousPathNode = currentPathNode;
         currentPathNode = startNode;
     }
-    const Fixed startDistance = SquaredLength(Subtract(startNode->position, position));
+    Vec3 nodePosition = startNode->position;
+    nodePosition.y = 0;
+    Vec3 currentPosition = position;
+    currentPosition.y = 0;
+    const Fixed startDistance = SquaredLength(Subtract(nodePosition, currentPosition));
     if (startDistance >= 0 && startDistance < fixedOne) {
         reachedCurrentPathNode = true;
     }

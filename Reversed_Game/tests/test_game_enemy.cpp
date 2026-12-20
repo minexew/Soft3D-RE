@@ -1155,15 +1155,16 @@ void RunMap1004Encounter(bool completeHiddenRoute, bool idleHide = false)
         for (; frame < 500 && manager->FindEnemy(1) != nullptr; ++frame) {
             if (!pathQueryChecked && enemy->GetMoveTarget().x == secondTarget.x &&
                 enemy->GetMoveTarget().z == secondTarget.z) {
-                auto nodeBounds = enemy->GetLocalBounds();
-                nodeBounds.minimum.y = soft3d::AddFixed(nodeBounds.minimum.y, 0xe666);
-                nodeBounds.maximum.y = soft3d::SubtractFixed(nodeBounds.maximum.y, 0xe666);
+                auto pathBounds = enemy->GetLocalBounds();
+                pathBounds.minimum.y = soft3d::AddFixed(pathBounds.minimum.y, 0xe666);
+                pathBounds.maximum.y = soft3d::SubtractFixed(pathBounds.maximum.y, 0xe666);
+                auto nodeBounds = pathBounds;
                 nodeBounds.minimum.x = -0x11999;
                 nodeBounds.maximum.x = 0x11999;
                 nodeBounds.minimum.z = -0x11999;
                 nodeBounds.maximum.z = 0x11999;
                 const auto* map = fixture.scene->GetBsp();
-                const auto* startNode = map->FindNearestPathNode(enemy->GetPosition(), nodeBounds);
+                const auto* startNode = map->FindNearestPathNode(enemy->GetPosition(), pathBounds);
                 const auto* targetNode = map->FindNearestPathNode(secondTarget, nodeBounds);
                 CHECK(startNode != nullptr && startNode->index == 1);
                 CHECK(targetNode != nullptr && targetNode->index == 0);

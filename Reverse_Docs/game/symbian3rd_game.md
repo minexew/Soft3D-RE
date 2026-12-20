@@ -90,8 +90,10 @@ Cache-level-2 clearing must be followed by player-resource reload; otherwise the
 `ObjectRes` pointers dangle. Portable `GameEngine` also destroys its scene before `UiManager`,
 because scene teardown resets `GameUIDlg`.
 
-The incremental loader uses 26 calls and progress values 0, 4, …, 96, 98, 100. A failed current-day
-map restarts at zero under `day1`; failure of the fallback frees the BSP. Once 100 is reached, an
+The incremental loader uses 26 calls and progress values 0, 4, …, 96, 98, 100. Map IDs below 1000 use
+native format `0%d.sbp` (`Scene_Update` `0x0002df0c` loads `0x0013cf40`), so map 101 is `0101.sbp`;
+larger IDs use `%d.sbp`. A failed current-day map restarts at zero under `day1`; failure of the fallback
+frees the BSP. Once 100 is reached, an
 active initializer selects 101, while script state 3 selects 102. A newly assigned 102 immediately
 increments to 103 in the same update; 103 on the following update calls `Scene_FinishMapLoad`, then
 stores -1. `Scene_FinishMapLoad` uses `SimpleScript_StartTasks` (`0x00031bd0`) to set state 4 and
@@ -457,7 +459,7 @@ These scoped native-behavior records belong to the parity rows in the linked sco
 | <a id="p08-a05"></a>**P08-A05** | Door zero directly seeds desired/current camera fields, then computes transition target; no fixed-mode setup. Nonnegative door calls navigation=true. |
 | <a id="p08-a06"></a>**P08-A06** | Preserve health, generic visibility and other unwritten fields; reset transient combat/QTE/death/path state. Active FPS exits and clears itself. |
 | <a id="p08-a07"></a>**P08-A07** | Unload calls navigation=true. Manager reset clears buckets/lensflares/timers only; no pause or interaction reset exists. |
-| <a id="p08-a08"></a>**P08-A08** | 26 chunk steps, current-day then day-1 fallback, delay 1/2 selection, 102->103 and finalization order match. |
+| <a id="p08-a08"></a>**P08-A08** | Sub-1000 maps use `0%d.sbp` without an underscore; 26 chunk steps, current-day then day-1 fallback, delay 1/2 selection, 102->103 and finalization order match. |
 | <a id="p08-a09"></a>**P08-A09** | Timer 28 disables navigation, not visibility. Timer 31 calls StartFade only when Renderer_IsFogEnabled()==0; stage 4/close sound still occur. |
 | <a id="p08-a10"></a>**P08-A10** | Clear only native pending/transition/day/authorization stores; do not reset mapId/progress/timer/gameOver/specialDoor. |
 | <a id="p08-a11"></a>**P08-A11** | Door post-update has no special-door high-word exclusion; ordinary order is BSP virtual+0x24, player, then manager units. |

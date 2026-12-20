@@ -542,7 +542,7 @@ void Scene::UpdateMapLoad()
         char16_t fileName[34];
         soft3d::WideSprintf(directory, u".\\day%d\\", day);
         if (mapId < 1000) {
-            soft3d::WideSprintf(fileName, u"0_%d.sbp", mapId);
+            soft3d::WideSprintf(fileName, u"0%d.sbp", mapId);
         } else {
             soft3d::WideSprintf(fileName, u"%d.sbp", mapId);
         }
