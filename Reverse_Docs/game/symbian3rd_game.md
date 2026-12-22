@@ -13,12 +13,11 @@ resources. Portable implementations of these classes belong in `Reversed_Game/sr
 engine and platform facilities remain in `src/soft3d` and `src/platform`.
 
 **Do not use `Leaked_Source/commandlist.txt`, the leaked episode sources, or
-`Tools/SimpleScriptDecompiler/bin/Debug/names/*` as command-ID, signature, or behavior
-authorities.** They describe an earlier build and disagree with the ARM callback table and shipped
-SST arguments. In particular, `commands_mobile.txt` assigns IDs that are absent from shipped scripts
-and contradicts the binary. Preserve those files unchanged as historical material only. `GameSI`
-names must be recovered from ARM code; shipped SST files are execution fixtures and coverage
-evidence, not naming evidence.
+`Tools/SimpleScriptDecompiler/bin/Debug/names/commands_mobileold.txt` as command-ID, signature, or
+behavior authorities.** They describe an earlier build and disagree with the ARM callback table and
+shipped SST arguments. The current `commands_mobile.txt` is a tool-facing transcription of the
+`GameSI` matrix, not independent evidence. `GameSI` names and behavior must be recovered from ARM
+code; shipped SST files are execution fixtures and coverage evidence, not naming evidence.
 
 ## Portable boundary
 

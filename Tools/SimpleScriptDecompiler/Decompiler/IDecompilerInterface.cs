@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SimpleScriptDecompiler.Decompiler
 {
-    interface IDecompilerInterface
+    public interface IDecompilerInterface
     {
         void Decompile(IScriptInterface script, string name);
     }

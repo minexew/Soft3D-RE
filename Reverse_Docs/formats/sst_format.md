@@ -212,9 +212,11 @@ reported separately in `../game/gamesi_matrix.md`; loading scripts alone is not 
 coverage.
 
 `Leaked_Source/commandlist.txt`, leaked episode sources, and
-`Tools/SimpleScriptDecompiler/bin/Debug/names/*` are stale early-build references. They disagree
-with ARM callback bodies and real SST signatures and must not be used to assign IDs, argument lists,
-or behavior. Recover each callback from ARM and use shipped scripts only as execution fixtures.
+`Tools/SimpleScriptDecompiler/bin/Debug/names/commands_mobileold.txt` are stale early-build
+references. They disagree with ARM callback bodies and real SST signatures and must not be used to
+assign IDs, argument lists, or behavior. The current `commands_mobile.txt` follows this document and
+`../game/gamesi_matrix.md`; recover each callback from ARM and use shipped scripts only as execution
+fixtures.
 
 ## Task execution and calls
 
@@ -295,12 +297,19 @@ C# Win32 reader remains responsible for its byte-sized command headers, byte-siz
 brace-line metadata, and optional command conditions. The Mobile reader and decompiler were
 corrected independently from the ARM evidence above; no Mobile layout is imposed on Win32 files.
 
-`Tools/SimpleScriptDecompiler` now names Mobile body/condition/result fields accurately, supports
-all declared types and reference operands, enforces the 32-argument layout, and handles every
-recovered internal opcode. Verification covered all 217 shipped Mobile SST files with zero
-parser/decompiler failures. The C++ tests additionally load real scripts directly from `res.spk`,
-check exact resource counts, and execute directed synthetic scripts for every internal and generic
-opcode, all value types, branches, loops, calls, waits, termination, reset, and reload paths.
+`Tools/SimpleScriptDecompiler` names Mobile body/condition/result fields accurately, supports all
+declared types and reference operands, enforces the 32-argument layout, and handles every recovered
+internal opcode. Its `mobile` protocol specifies all generic and game commands through ID 260;
+`mobileold` retains the incomplete early-build names for old fixtures. The Mobile compiler accepts
+the leaked-source grammar plus scoped locals, exact literal encodings, and low-level records for
+noncanonical command shapes. See `../../Tools/SimpleScriptDecompiler/README.md` for the source and
+serialization contract.
+
+`python3 Tools/test_simple_script_decompiler.py -v` checks exact binary and repeated-text round-trips
+for every shipped current-protocol SST and every bundled legacy sample, as well as every host command
+and internal opcode. The C++ tests additionally load real scripts directly from `res.spk`, check exact
+resource counts, and execute directed synthetic scripts for every internal and generic opcode, all
+value types, branches, loops, calls, waits, termination, reset, and reload paths.
 
 ## Key runtime layouts
 

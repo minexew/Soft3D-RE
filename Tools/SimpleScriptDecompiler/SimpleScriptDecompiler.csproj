@@ -43,6 +43,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CommandsFile.cs" />
+    <Compile Include="Compiler\MobileCompiler.cs" />
+    <Compile Include="Compiler\MobileLexer.cs" />
+    <Compile Include="Compiler\MobileParser.cs" />
+    <Compile Include="Compiler\MobileSource.cs" />
     <Compile Include="Decompiler\CodeWriter.cs" />
     <Compile Include="Decompiler\Constants.cs" />
     <Compile Include="Decompiler\Globals.cs" />
@@ -55,6 +59,7 @@
     <Compile Include="Script\IScriptInterface.cs" />
     <Compile Include="Script\Mobile\Command.cs" />
     <Compile Include="Script\Mobile\Function.cs" />
+    <Compile Include="Script\Mobile\MobileProtocol.cs" />
     <Compile Include="Script\Mobile\SimpleScript.cs" />
     <Compile Include="Script\Win32\Command.cs" />
     <Compile Include="Script\Win32\Function.cs" />
@@ -64,6 +69,18 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="bin\Debug\names\commands_mobile.txt">
+      <Link>names\commands_mobile.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="bin\Debug\names\commands_mobileold.txt">
+      <Link>names\commands_mobileold.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="bin\Debug\names\commands_win32.txt">
+      <Link>names\commands_win32.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

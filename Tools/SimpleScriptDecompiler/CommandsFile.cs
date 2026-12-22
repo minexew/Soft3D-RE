@@ -29,6 +29,8 @@ namespace SimpleScriptDecompiler
         public static void LoadFromFile(string filename)
         {
             string path = dir + "/" + filename;
+            if (!File.Exists(path))
+                path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, path);
             if(!File.Exists(path))
             {
                 Console.WriteLine("{0} not found!", path);

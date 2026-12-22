@@ -1,173 +1,235 @@
-using SimpleScriptDecompiler.Utils;
 using System;
 using System.IO;
-using System.Text;
 
 namespace SimpleScriptDecompiler.Script.Mobile
 {
-    class SimpleScript : IScriptInterface
+    public sealed class SimpleScript : IScriptInterface
     {
         public ushort varsCount;
-        public Type[] vars;
-
-        public bool constructorExist;
+        public ScriptValueType[] vars = new ScriptValueType[0];
+        public ushort initializerPresent;
         public Function constructorFunction;
-
         public ushort functionCount;
-        public Function[] functions;
+        public Function[] functions = new Function[0];
+
+        public bool constructorExist
+        {
+            get { return initializerPresent != 0; }
+            set { initializerPresent = value ? (ushort)1 : (ushort)0; }
+        }
 
         private BinaryReader reader;
+        private int commandTotal;
+        private int variableTotal;
 
         public void LoadFromFile(string path)
         {
-            reader = new BinaryReader(File.OpenRead(path));
-            varsCount = reader.ReadUInt16();
-            if (varsCount > 0)
-            {
-                vars = new Type[varsCount];
-                for (int i = 0; i < varsCount; i++)
-                    vars[i] = GetArgType(reader.ReadUInt16());
-            }
-            constructorExist = reader.ReadUInt16() == 1;
+            LoadFromBytes(File.ReadAllBytes(path));
+        }
 
-            if (constructorExist)
-                constructorFunction = ReadFunction();
-
-            functionCount = reader.ReadUInt16();
-            if (functionCount > 0)
+        public void LoadFromBytes(byte[] bytes)
+        {
+            commandTotal = 0;
+            variableTotal = 0;
+            using (reader = new BinaryReader(new MemoryStream(bytes, false)))
             {
+                varsCount = reader.ReadUInt16();
+                vars = new ScriptValueType[varsCount];
+                for (int i = 0; i < vars.Length; ++i)
+                    vars[i] = ReadVariableType();
+                variableTotal += vars.Length;
+                if (variableTotal > 3000)
+                    throw new InvalidDataException("Too many Mobile script values.");
+                initializerPresent = reader.ReadUInt16();
+                constructorFunction = constructorExist ? ReadFunction() : null;
+                functionCount = reader.ReadUInt16();
+                if (functionCount > 256)
+                    throw new InvalidDataException("Too many Mobile script functions: " + functionCount);
                 functions = new Function[functionCount];
-                for (int i = 0; i < functionCount; i++)
+                for (int i = 0; i < functions.Length; ++i)
                     functions[i] = ReadFunction();
+                if (reader.BaseStream.Position != reader.BaseStream.Length)
+                    throw new InvalidDataException("Trailing data after simple script.");
             }
-            if (reader.BaseStream.Position != reader.BaseStream.Length)
-                throw new Exception("Trailing data after simple script");
-            reader.Close();
+            reader = null;
+        }
+
+        public void SaveToFile(string path)
+        {
+            File.WriteAllBytes(path, ToBytes());
+        }
+
+        public byte[] ToBytes()
+        {
+            using (MemoryStream stream = new MemoryStream())
+            using (BinaryWriter writer = new BinaryWriter(stream))
+            {
+                WriteTypes(writer, vars);
+                writer.Write(initializerPresent);
+                if (constructorExist)
+                {
+                    if (constructorFunction == null)
+                        throw new InvalidDataException("The initializer flag is set without an initializer.");
+                    WriteFunction(writer, constructorFunction);
+                }
+                WriteCount(writer, functions.Length, "function");
+                foreach (Function function in functions)
+                    WriteFunction(writer, function);
+                writer.Flush();
+                return stream.ToArray();
+            }
+        }
+
+        private ScriptValueType ReadVariableType()
+        {
+            ushort value = reader.ReadUInt16();
+            if (value > (ushort)ScriptValueType.Fixed)
+                throw new InvalidDataException("Illegal variable type: " + value);
+            return (ScriptValueType)value;
         }
 
         private Function ReadFunction()
         {
-            Function func = new Function();
+            Function function = new Function();
+            function.varsCount = reader.ReadUInt16();
+            function.vars = new ScriptValueType[function.varsCount];
+            for (int i = 0; i < function.vars.Length; ++i)
+                function.vars[i] = ReadVariableType();
+            variableTotal += function.vars.Length;
+            if (variableTotal > 3000)
+                throw new InvalidDataException("Too many Mobile script values.");
+            function.exCommands = ReadCommandList();
+            function.externalCommandCount = (ushort)function.exCommands.Length;
+            function.commands = ReadCommandList();
+            function.commandCount = (ushort)function.commands.Length;
+            return function;
+        }
 
-            func.varsCount = reader.ReadUInt16();
-            if (func.varsCount > 0)
-            {
-                func.vars = new Type[func.varsCount];
-                for (int i = 0; i < func.varsCount; i++)
-                    func.vars[i] = GetArgType(reader.ReadUInt16());
-            }
-            func.externalCommandCount = reader.ReadUInt16();
-            if (func.externalCommandCount > 0)
-            {
-                func.exCommands = new Command[func.externalCommandCount];
-                for (int i = 0; i < func.externalCommandCount; i++)
-                    func.exCommands[i] = ReadCommand();
-            }
-
-            func.commandCount = reader.ReadUInt16();
-            if (func.commandCount > 0)
-            {
-                func.commands = new Command[func.commandCount];
-                for (int i = 0; i < func.commandCount; i++)
-                    func.commands[i] = ReadCommand();
-            }
-            return func;
+        private Command[] ReadCommandList()
+        {
+            ushort count = reader.ReadUInt16();
+            Command[] commands = new Command[count];
+            for (int i = 0; i < count; ++i)
+                commands[i] = ReadCommand();
+            return commands;
         }
 
         private Command ReadCommand()
         {
+            if (++commandTotal > 1600)
+                throw new InvalidDataException("Too many Mobile script commands.");
             Command command = new Command();
             command.id = reader.ReadUInt16();
             command.type = reader.ReadUInt16();
             command.argsCount = reader.ReadUInt16();
             if (command.argsCount > 32)
-                throw new Exception("Illegal command arg count! " + command.argsCount);
-
-            if (command.argsCount > 0)
-            {
-                command.args = new object[command.argsCount];
-                for (int i = 0; i < command.argsCount; i++)
-                    command.args[i] = ReadCommandArg();
-            }
+                throw new InvalidDataException("Illegal command argument count: " + command.argsCount);
+            command.args = new ScriptArgument[command.argsCount];
+            for (int i = 0; i < command.args.Length; ++i)
+                command.args[i] = ReadCommandArg();
             command.resultType = reader.ReadUInt16();
-            if (command.resultType == 6)
+            if (command.resultType == (ushort)ScriptValueType.Reference)
             {
                 command.resultSize = reader.ReadUInt16();
                 ushort index = reader.ReadUInt16();
                 ushort scope = reader.ReadUInt16();
+                if (scope > 2)
+                    throw new InvalidDataException("Illegal result reference scope: " + scope);
                 command.result = new ScriptReference(scope, index);
             }
-
-            command.bodyCount = reader.ReadUInt16();
-            if (command.bodyCount > 0)
-            {
-                command.body = new Command[command.bodyCount];
-                for (int i = 0; i < command.bodyCount; i++)
-                    command.body[i] = ReadCommand();
-            }
-
-            command.conditionCount = reader.ReadUInt16();
-            if (command.conditionCount > 0)
-            {
-                command.conditions = new Command[command.conditionCount];
-                for (int i = 0; i < command.conditionCount; i++)
-                    command.conditions[i] = ReadCommand();
-            }
+            command.body = ReadCommandList();
+            command.bodyCount = (ushort)command.body.Length;
+            command.conditions = ReadCommandList();
+            command.conditionCount = (ushort)command.conditions.Length;
             return command;
         }
 
-        private object ReadCommandArg()
+        private ScriptArgument ReadCommandArg()
         {
-            Type type = GetArgType(reader.ReadInt16());
-            int size = reader.ReadInt16();
-            if (size != sizeof(int) && type != typeof(string))
-                throw new Exception(string.Format("Illegal command arg size! Pos: {0} Size: {1}",
-                    reader.BaseStream.Position - 2, size));
-
+            short rawType = reader.ReadInt16();
+            short size = reader.ReadInt16();
+            if (rawType < 0 || rawType > (short)ScriptValueType.Reference || size < 0)
+                throw new InvalidDataException("Illegal command argument header.");
+            ScriptValueType type = (ScriptValueType)rawType;
+            if (type != ScriptValueType.String && size != sizeof(int))
+                throw new InvalidDataException("Illegal non-string argument size: " + size);
+            if (type == ScriptValueType.String && (size & 1) != 0)
+                throw new InvalidDataException("Mobile string sizes must be even.");
             byte[] data = reader.ReadBytes(size);
             if (data.Length != size)
                 throw new EndOfStreamException();
-            if (type == typeof(float))
-                return DecompilerUtils.Int2Float(BitConverter.ToInt32(data, 0));
-            if (type == typeof(byte))
-                return data[0];
-            if (type == typeof(short))
-                return BitConverter.ToInt16(data, 0);
-            if (type == typeof(int))
-                return BitConverter.ToInt32(data, 0);
-            if (type == typeof(string))
-                return "\"" + Encoding.ASCII.GetString(data).Replace("\0", "") + "\"";
-            if (type == typeof(bool))
-                return BitConverter.ToInt32(data, 0) != 0;
-            if (type == typeof(ScriptReference))
+            if (type == ScriptValueType.Reference)
             {
-                uint packed = BitConverter.ToUInt32(data, 0);
-                return new ScriptReference((ushort)(packed >> 16), (ushort)packed);
+                ScriptArgument argument = new ScriptArgument(type, data);
+                if (argument.AsReference().Scope > 2)
+                    throw new InvalidDataException("Illegal argument reference scope.");
+                return argument;
             }
-            throw new Exception("Illegal arg type! " + type);
+            return new ScriptArgument(type, data);
         }
 
-        private Type GetArgType(int type)
+        private static void WriteFunction(BinaryWriter writer, Function function)
         {
-            switch (type)
+            WriteTypes(writer, function.vars);
+            WriteCommandList(writer, function.exCommands);
+            WriteCommandList(writer, function.commands);
+        }
+
+        private static void WriteTypes(BinaryWriter writer, ScriptValueType[] types)
+        {
+            WriteCount(writer, types.Length, "variable");
+            foreach (ScriptValueType type in types)
             {
-                case 0:
-                    return typeof(byte);
-                case 1:
-                    return typeof(short);
-                case 2:
-                    return typeof(int);
-                case 3:
-                    return typeof(string);
-                case 4:
-                    return typeof(bool);
-                case 5:
-                    return typeof(float);
-                case 6:
-                    return typeof(ScriptReference);
-                default:
-                    throw new Exception("Illegal arg type! " + type);
+                if (type < ScriptValueType.Byte || type > ScriptValueType.Fixed)
+                    throw new InvalidDataException("Illegal variable type: " + type);
+                writer.Write((ushort)type);
             }
+        }
+
+        private static void WriteCommandList(BinaryWriter writer, Command[] commands)
+        {
+            WriteCount(writer, commands.Length, "command");
+            foreach (Command command in commands)
+                WriteCommand(writer, command);
+        }
+
+        private static void WriteCommand(BinaryWriter writer, Command command)
+        {
+            writer.Write(command.id);
+            writer.Write(command.type);
+            WriteCount(writer, command.args.Length, "argument");
+            if (command.args.Length > 32)
+                throw new InvalidDataException("Illegal command argument count: " + command.args.Length);
+            foreach (ScriptArgument argument in command.args)
+            {
+                if (argument.Data == null || argument.Data.Length > short.MaxValue)
+                    throw new InvalidDataException("Illegal argument payload.");
+                if (argument.Type != ScriptValueType.String && argument.Data.Length != sizeof(int))
+                    throw new InvalidDataException("Non-string arguments must contain four bytes.");
+                if (argument.Type == ScriptValueType.String && (argument.Data.Length & 1) != 0)
+                    throw new InvalidDataException("Mobile string sizes must be even.");
+                writer.Write((short)argument.Type);
+                writer.Write((short)argument.Data.Length);
+                writer.Write(argument.Data);
+            }
+            writer.Write(command.resultType);
+            if (command.resultType == (ushort)ScriptValueType.Reference)
+            {
+                if (!command.result.HasValue)
+                    throw new InvalidDataException("A type-6 result requires a reference.");
+                writer.Write(command.resultSize);
+                writer.Write(command.result.Value.Index);
+                writer.Write(command.result.Value.Scope);
+            }
+            WriteCommandList(writer, command.body);
+            WriteCommandList(writer, command.conditions);
+        }
+
+        private static void WriteCount(BinaryWriter writer, int count, string kind)
+        {
+            if (count < 0 || count > ushort.MaxValue)
+                throw new InvalidDataException("Too many " + kind + " records: " + count);
+            writer.Write((ushort)count);
         }
     }
 }

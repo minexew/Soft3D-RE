@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SimpleScriptDecompiler.Script
 {
-    interface IScriptInterface
+    public interface IScriptInterface
     {
         void LoadFromFile(string path);
     }

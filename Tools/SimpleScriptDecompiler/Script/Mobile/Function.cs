@@ -1,20 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace SimpleScriptDecompiler.Script.Mobile
 {
-    public struct Function
+    public sealed class Function
     {
         public ushort varsCount;
-        public Type[] vars; //types
-
+        public ScriptValueType[] vars = new ScriptValueType[0];
         public ushort externalCommandCount;
-        public Command[] exCommands;
-
+        public Command[] exCommands = new Command[0];
         public ushort commandCount;
-        public Command[] commands;
+        public Command[] commands = new Command[0];
     }
 }
