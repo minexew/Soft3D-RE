@@ -72,7 +72,18 @@ is not current technical guidance; active documents do not depend on it for curr
 | Document | Approx. size | Read when |
 |---|---:|---|
 | [`analysis/a320_entry_point_analysis.md`](analysis/a320_entry_point_analysis.md) | ~7.0 KiB | Dingoo CCDL extraction, MIPS image layout, imports, and startup chain. |
-| [`analysis/arm_a320_body_delta_inventory.md`](analysis/arm_a320_body_delta_inventory.md) | ~145 KiB | Confirmed ARM/A320 body deltas, platform contracts, errata, candidates, and resume links. |
+| [`analysis/arm_a320_body_delta_inventory.md`](analysis/arm_a320_body_delta_inventory.md) | ~9.5 KiB | Thin ARM/A320 delta index: ledger-derived stats, open questions, errata pointers, package index. Start here. |
+| [`analysis/arm_a320_core_deltas.md`](analysis/arm_a320_core_deltas.md) | ~5.8 KiB | Core family navigation and the canonical verbatim `DOC-WRONG` errata table (with owner links). |
+| [`analysis/arm_a320_core_resources_streams.md`](analysis/arm_a320_core_resources_streams.md) | ~15.6 KiB | Confirmed core deltas (46 rows) for FilePak/resources, streams, string tables, sound names, and init/resume. |
+| [`analysis/arm_a320_core_math_geometry.md`](analysis/arm_a320_core_math_geometry.md) | ~7.3 KiB | Confirmed core deltas (16 rows) for fixed-point scalar, vector, matrix, plane, and projection math. |
+| [`analysis/arm_a320_core_render_game.md`](analysis/arm_a320_core_render_game.md) | ~23.4 KiB | Confirmed core deltas (42 rows) for renderer, clipping, raster, selectors, shaders, presentation, and units. |
+| [`analysis/arm_a320_platform_bodies.md`](analysis/arm_a320_platform_bodies.md) | ~2.8 KiB | Platform/runtime family navigation and canonical shared markers (`—` ARM offset, `source=A4-P-`, `(N/A)`). |
+| [`analysis/arm_a320_platform_io.md`](analysis/arm_a320_platform_io.md) | ~14.7 KiB | Platform interface mappings (37 rows) for FilePak/SPK, `fsys_*`/file IO, wide paths, and path encodings. |
+| [`analysis/arm_a320_platform_av.md`](analysis/arm_a320_platform_av.md) | ~24.3 KiB | Platform interface mappings (54 rows) for audio/waveout/voice device code and LCD/`VID_impl` video. |
+| [`analysis/arm_a320_platform_system.md`](analysis/arm_a320_platform_system.md) | ~24.0 KiB | Platform mappings (40 rows) for OS/input/USB/serial/cache/launcher and 21 `RUNTIME` rows with confidence. |
+| [`analysis/arm_a320_candidates.md`](analysis/arm_a320_candidates.md) | ~8.2 KiB | The 13 unresolved candidate rows with verbatim confidence/status, absence caveats, and next steps. |
+| [`analysis/arm_a320_ledger.jsonl`](analysis/arm_a320_ledger.jsonl) | ~782 KiB | Byte-verbatim 556-row ledger snapshot (row source of truth). Query by ID/class; do not bulk-read into context. |
+| [`analysis/evidence/README.md`](analysis/evidence/README.md) | ~2.4 KiB | Frozen evidence package tree and mapping from embedded provenance paths to committed evidence paths. |
 | [`analysis/symbian3rd_entry_point_analysis.md`](analysis/symbian3rd_entry_point_analysis.md) | ~3.8 KiB | Symbian entry point, startup chain, and application objects. |
 | [`analysis/s2dsdk_correlation.md`](analysis/s2dsdk_correlation.md) | ~21 KiB | Confirmed Soft2D lineage and important differences. |
 | [`analysis/symbian3rd_relocations.md`](analysis/symbian3rd_relocations.md) | ~5.2 KiB | E32 relocation encoding and address mapping. |
@@ -82,7 +93,7 @@ is not current technical guidance; active documents do not depend on it for curr
 
 | Document | Approx. size | Read when |
 |---|---:|---|
-| [`conventions.md`](conventions.md) | ~7.3 KiB | Shared evidence, address, disposition, safety, closure, and documentation rules. |
+| [`conventions.md`](conventions.md) | ~11.6 KiB | Shared evidence, address, cross-binary, disposition, safety, table, and documentation rules. |
 | [`status/portable_parity_ledger.md`](status/portable_parity_ledger.md) | ~0.8 KiB | Current parity, validation, and historical-handoff routing. |
 | [`status/refactoring_polish_roadmap.md`](status/refactoring_polish_roadmap.md) | ~23 KiB | Remaining tasks, exits, gates, and execution order. |
 | [`status/parity/INDEX.md`](status/parity/INDEX.md) | ~12 KiB | Parity coverage, disposition roll-up, and open-item routing. |

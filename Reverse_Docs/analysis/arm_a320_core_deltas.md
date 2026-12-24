@@ -6,7 +6,7 @@
 
 ## Core delta families
 
-All 104 rows come from ledger classes `DELTA` (75) and `REWRITE` (29) with `match.confidence = CONFIRMED` and `status = validated` in the [ledger snapshot](arm_a320_ledger.jsonl). Each family table states its own defaults for Direction (`unknown`) and portable impact (`version-delta` default, with `errata` kept verbatim on XBB-041).
+All 104 rows come from ledger classes `DELTA` (75) and `REWRITE` (29) with `match.confidence = CONFIRMED` and `status = validated` in the [arm_a320_ledger.jsonl](arm_a320_ledger.jsonl). Each family table states its own defaults for Direction (`unknown`) and portable impact (`version-delta` default, with `errata` kept verbatim on XBB-041).
 
 | Family file | Rows | Scope |
 |---|---:|---|

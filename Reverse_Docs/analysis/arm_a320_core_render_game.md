@@ -7,7 +7,7 @@
 ## Scope and defaults
 
 **Defaults:** all 42 rows have ledger confidence `CONFIRMED` and status `validated` (29 `DELTA`, 13 `REWRITE` in this file); Direction is `unknown` for every row because independent chronology is unavailable; portable impact defaults to `version-delta`, with `—` in Impact exception meaning the default applies. `Delta summary` text is verbatim from the pre-split curated row apart from folded direction restatements.
-Compact schema: `ID | ARM offset | A320 addr | Body | Delta summary | Evidence | Impact exception` (see [conventions](../conventions.md)). Backticked package IDs in Evidence resolve in the [Evidence index](arm_a320_body_delta_inventory.md#evidence-index); package IDs are package references, and filename-labeled links open that committed document.
+Compact schema: `ID | ARM offset | A320 addr | Body | Delta summary | Evidence | Impact exception` (see [conventions.md](../conventions.md)). Backticked package IDs in Evidence resolve in the [Evidence index](arm_a320_body_delta_inventory.md#evidence-index); package IDs are package references, and filename-labeled links open that committed document.
 
 ## Certainly different
 

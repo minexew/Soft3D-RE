@@ -159,8 +159,9 @@ link to each family scope rather than repeating row claims or family description
 ## Evidence citations and ledger-backed views
 
 - Cite evidence with short package IDs (such as `A3/B01_001_025`) resolved in one canonical evidence
-  index table per directory, or with filename-labeled links for single documents. Link labels must
-  match their targets (target basename for files, stated ID for package anchors).
+  index table per directory, or with filename-labeled links for single evidence files. Evidence and
+  package link labels must match their targets (target basename, or a package ID mapped to that target
+  in the evidence index), never a generic `pkg` label unrelated to the destination.
 - Only committed paths may serve as evidence in active documents or committed ledgers. Never cite
   local-only or uncommitted paths (such as `.agent_work/`) as evidence; commit the evidence packages
   and any ledger snapshot into the repository first and document any provenance-prefix mapping.
