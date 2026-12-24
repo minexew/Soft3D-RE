@@ -73,13 +73,16 @@ int main()
         sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyFirstDown(Key::Left));
         CHECK(input.IsKeyFirstDown(Key::Number1));
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_LEFT, true);
+        sdlInput.ProcessEvent(input, event);
+        CHECK(input.IsKeyPress(Key::Left));
+        CHECK(input.GetRepeatCount(Key::Left) == 0);
         for (int repeat = 0; repeat < 5; ++repeat) {
             event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_LEFT, true);
             sdlInput.ProcessEvent(input, event);
         }
-        CHECK(!input.IsKeyPress(Key::Left));
-        sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyPress(Key::Left));
+        CHECK(input.GetRepeatCount(Key::Left) == 0);
         event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_LEFT);
         sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyClick(Key::Left));
@@ -98,7 +101,8 @@ int main()
         CHECK(input.IsKeyFirstDown(Key::Left));
         event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_UP, true);
         sdlInput.ProcessEvent(input, event, 2);
-        CHECK(input.GetRepeatCount(Key::Left) == 1);
+        CHECK(input.IsKeyPress(Key::Left));
+        CHECK(input.GetRepeatCount(Key::Left) == 0);
         CHECK(input.IsKeyUp(Key::Right));
         event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_UP);
         sdlInput.ProcessEvent(input, event, 2);

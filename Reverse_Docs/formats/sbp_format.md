@@ -469,9 +469,11 @@ translation elements 12–14. The portable builder writes this final layout dire
 portable transpose is incorrect. Mode 0 disables lighting. Mode 1 with a nonempty vertex-light range
 selects `Object_SetTransformMode(1)`, which installs the secondary-stream renderer; merely attaching
 the vertex buffer while leaving normal rendering active ignores the baked light values. Mode 3
-selects ambient-only lighting. Visible map entities submit their non-owning model pointers through
-the normal Object/Renderer path and advance animation once per submission. The five real lamps
-retain their serialized non-uniform scales and different yaws; the fifth is two world units lower.
+selects ambient-only lighting. The serialized flags byte at `+0x57` is also applied to the Object's
+external-transform state (`Object + 0x6b`), rather than merely retained in `BspModel`; all 1,854
+shipped model records currently have zero flags. Visible map entities submit their non-owning model
+pointers through the normal Object/Renderer path and advance animation once per submission. The five
+real lamps retain their serialized non-uniform scales and different yaws; the fifth is two world units lower.
 
 ## Current BSP regression baselines
 

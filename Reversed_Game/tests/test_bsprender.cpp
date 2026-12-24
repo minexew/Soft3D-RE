@@ -302,6 +302,16 @@ Chunks OffscreenFaceChunks()
     return chunks;
 }
 
+Chunks DifferentNodePlaneChunks()
+{
+    Chunks chunks = OneFaceChunks();
+    const std::vector<uint8_t> rejectingNodePlane = Plane(1, 0, 0, -10);
+    chunks[soft3d::SbpPlanes].insert(chunks[soft3d::SbpPlanes].end(),
+        rejectingNodePlane.begin(), rejectingNodePlane.end());
+    Write32(chunks[soft3d::SbpNodes], 0, 1);
+    return chunks;
+}
+
 soft3d::BspRenderState RenderState(int width, int height)
 {
     soft3d::BspRenderState state;
@@ -575,6 +585,7 @@ void TestFaceVisibility()
     };
     check(UnmarkedNodeFaceChunks(), {0});
     check(OffscreenFaceChunks(), {});
+    check(DifferentNodePlaneChunks(), {});
 
     Chunks chunks = OneFaceChunks();
     chunks[soft3d::SbpVertices].clear();

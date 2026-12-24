@@ -77,10 +77,10 @@ void Sword::LoadQteAnimations(const GameData& data, int typeValue, bool alternat
                                        data.GetAnimationName(64 + action - 12)));
         }
     } else if (!alternate && typeValue == 3) {
-        animations[3][0] = dynamic_cast<const soft3d::Animation*>(resources->GetResource(
+        animations[3][12] = dynamic_cast<const soft3d::Animation*>(resources->GetResource(
             soft3d::ResourceAnimation, 3, data.GetAnimationName(77)));
     } else if (alternate && typeValue == 4) {
-        animations[4][0] = dynamic_cast<const soft3d::Animation*>(resources->GetResource(
+        animations[4][12] = dynamic_cast<const soft3d::Animation*>(resources->GetResource(
             soft3d::ResourceAnimation, 3, data.GetAnimationName(85)));
     }
 }

@@ -752,6 +752,8 @@ void TestSpecialAnimationPaths()
         CheckPlayerHurt3Animation(player, 0, AnimationAt(fixture, 34));
         CheckPlayerHurt3Animation(player, 3, AnimationAt(fixture, 34));
         player->GetSword()->SetAnimation(0, 1, false);
+        CHECK(player->GetSword()->GetObject()->GetAnimation() == AnimationAt(fixture, 68));
+        player->GetSword()->SetAnimation(12, 1, false);
         CHECK(player->GetSword()->GetObject()->GetAnimation() == AnimationAt(fixture, 77));
     }
     {
@@ -763,6 +765,8 @@ void TestSpecialAnimationPaths()
         CheckPlayerHurt3Animation(player, 0, AnimationAt(fixture, 34));
         CheckPlayerHurt3Animation(player, 4, AnimationAt(fixture, 40));
         player->GetSword()->SetAnimation(0, 1, false);
+        CHECK(player->GetSword()->GetObject()->GetAnimation() == AnimationAt(fixture, 79));
+        player->GetSword()->SetAnimation(12, 1, false);
         CHECK(player->GetSword()->GetObject()->GetAnimation() == AnimationAt(fixture, 85));
     }
     {

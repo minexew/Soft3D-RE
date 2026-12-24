@@ -271,8 +271,8 @@ populated slots. Player type 1 uses stand/run/hurt/death/push from the base set 
 
 Lord and BullyDay5 use different special-resource functions. Lord's `Player_LoadSpecialAnimations`
 (`0x0003b0b8`) always loads base-player action 12/name 34. With event 1002 clear it loads player
-type 3 action 12/name 34 and sword type 3 action 0/name 77; with the event set it loads player type 4
-action 12/name 40 and sword type 4 action 0/name 85 (`0x0003b17c`). BullyDay5's
+type 3 action 12/name 34 and sword type 3 action 12/name 77 (`Sword+0x22c`); with the event set it loads
+player type 4 action 12/name 40 and sword type 4 action 12/name 85 (`Sword+0x26c` at `0x0003b17c`). BullyDay5's
 `Player_SelectSpecialAnimation` (`0x0003b1dc`) instead loads player type 3/4 action 12/name 36 and
 copies the corresponding existing sword stand to action 12, without writing base action 12.
 The distinct Day3 helper `Player_LoadQteAnimations` (`0x0003af98`) fills all four type-2 player
@@ -496,7 +496,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p11-a01"></a>**P11-A01** | Both constructors store signed halfword history index -1 at `+0x6e`, clear active, create inverted bounds, and initialize four interleaved point pairs. |
 | <a id="p11-a02"></a>**P11-A02** | Calls `Object_UpdateFrustumVisibility` at `0x28810`, rejects nonzero culled byte, then computes signed sort depth and submits queues 3/2. |
 | <a id="p11-a03"></a>**P11-A03** | Changed first point computes normalized `(first-previous)*10`, expands current/history points, preincrements/clamps 3; inactive decrements/clamps -1. Native history is four interleaved `{first,second}` pairs at `+0xdc`, stride 24. |
-| <a id="p11-a04"></a>**P11-A04** | Lord always loads base action 12/name 34. Event clear: type-3 player action 12/name 34 and sword action 0/name 77. Event set: type-4 player action 12/name 40 and sword action 0/name 85 at `0x3b17c`. |
+| <a id="p11-a04"></a>**P11-A04** | Lord always loads base action 12/name 34. Event clear: type-3 player action 12/name 34 and sword type-3 action 12/name 77 at `Sword+0x22c`. Event set: type-4 player action 12/name 40 and sword type-4 action 12/name 85 at `Sword+0x26c` (`0x3b17c`). |
 | <a id="p11-a05"></a>**P11-A05** | Loads selected player type 3/4 action 12/name 36, copies existing sword action 0 to action 12, and never writes base-player action 12. |
 | <a id="p11-b01"></a>**P11-B01** | `str 2,[owner+0x7f8]` at `0x34020`; timer/counter and hit window match A2, but B2 sounds cover only types 1/2. |
 | <a id="p11-b02"></a>**P11-B02** | Native sequence forms `(Random_Next()%1024)>>8` then +1. Wrong/correct click, mash timeout and death branches otherwise match. |

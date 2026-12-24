@@ -139,7 +139,11 @@ void SdlInput::ProcessEvent(Input& input, const SDL_Event& event, int controlOri
                 key = pressedKeys[scancode];
             }
         }
-        input.KeyDown(key, true);
+        if (event.key.repeat == 1) {
+            input.KeyPress(key, true);
+        } else {
+            input.KeyDown(key, true);
+        }
     } else {
         if (validScancode && pressedKeys[scancode] != Key::None) {
             key = pressedKeys[scancode];

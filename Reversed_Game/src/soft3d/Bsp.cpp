@@ -674,6 +674,7 @@ result Bsp::LoadModels(const SbpChunkDescriptor& chunk)
         model.vertexLightCount = Read16(input + 0x54);
         model.mode = input[0x56];
         model.flags = input[0x57];
+        model.object->SetExternalTransformEnabled(model.flags != 0);
         if (model.mode == 1 && model.vertexLightCount != 0 && !vertexLights.empty()) {
             if (!RangeValid(model.firstVertexLight, model.vertexLightCount,
                             vertexLights.size())) {

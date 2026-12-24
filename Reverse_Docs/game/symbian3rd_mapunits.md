@@ -126,8 +126,11 @@ when opaque or queue 4 with positive depth when transparent. `Object_UpdateFrust
 (`0x0001e110`) bypasses culling for non-normal render modes and otherwise tests sign-selected bounds
 points against the near and four side planes in native order 4, 0, 1, 2, 3.
 
-Portable `Bsp` retains model and vertex storage while entities borrow it. `FreeLastLevel` destroys
-entities before clearing models, preventing dangling submissions during repeated loads.
+Portable `Bsp` retains model and vertex storage while entities borrow it. The model loader applies
+serialized `+0x57` flags to the Object's external-transform state, matching `Bsp_LoadModels` at
+`0x0010fd88`; all 1,854 shipped model records have zero flags and therefore take the ordinary
+visibility path. `FreeLastLevel` destroys entities before clearing models, preventing dangling
+submissions during repeated loads.
 
 Type 202 creates at most 16 manager-owned `Lensflare` objects. Each loads `guangyun_a`,
 `guangyun_b`, and `guangyun_c` at offsets 0, `0x4ccc`, and `0x9999`, then parses the source vector
