@@ -1,0 +1,66 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80a6759c",
+  "function": {
+    "name": "FUN_80a6759c",
+    "size": 152,
+    "address": "80a6759c",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a6759c(int param_1, int param_2, int param_3, char param_4)",
+    "entry_point": "80a6759c",
+    "body_start": "80a6759c",
+    "body_end": "80a67633",
+    "decompiled_code": "\nvoid FUN_80a6759c(int param_1,int param_2,int param_3,char param_4)\n\n{\n  int *piVar1;\n  int *piVar2;\n  int *piVar3;\n  int iVar4;\n  \n  iVar4 = param_1 + param_3 * 8;\n  piVar3 = *(int **)(iVar4 + 0x3c);\n  piVar2 = (int *)0x0;\n  while( true ) {\n    piVar1 = piVar3;\n    if (piVar1 == (int *)0x0) {\n      return;\n    }\n    if (piVar1[2] == param_2) break;\n    piVar3 = (int *)piVar1[0x12];\n    piVar2 = piVar1;\n  }\n  if (piVar2 == (int *)0x0) {\n    *(int *)(iVar4 + 0x3c) = piVar1[0x12];\n  }\n  else {\n    piVar2[0x12] = piVar1[0x12];\n  }\n  *(int *)(iVar4 + 0x38) = *(int *)(iVar4 + 0x38) + -1;\n  if (param_4 == '\\0') {\n    return;\n  }\n  if (piVar1 == (int *)0x0) {\n    return;\n  }\n  (**(code **)(*piVar1 + 4))();\n  return;\n}\n\n",
+    "refs": [
+      "0x80a675e0",
+      "0x80a675e8",
+      "0x80a67618",
+      "0x80a67628"
+    ],
+    "caller_count": 5,
+    "callers": [
+      {
+        "name": "FUN_80aa5bbc",
+        "address": "80aa5bbc"
+      },
+      {
+        "name": "FUN_80aa6d18",
+        "address": "80aa6d18"
+      },
+      {
+        "name": "FUN_80aa6e08",
+        "address": "80aa6e08"
+      },
+      {
+        "name": "FUN_80aa7b28",
+        "address": "80aa7b28"
+      },
+      {
+        "name": "FUN_80ab5270",
+        "address": "80ab5270"
+      }
+    ],
+    "callee_count": 0,
+    "callees": [],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

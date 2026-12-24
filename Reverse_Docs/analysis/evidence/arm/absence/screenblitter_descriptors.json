@@ -1,0 +1,171 @@
+{
+  "program": "/7days.bin",
+  "table_address": "0x0015b9d8",
+  "byte_length": 208,
+  "sha256": "b52a223551734f178d9906579f3d788c901548e50b5bfa7de76ab7bdb4324de9",
+  "raw_hex": "90ff0c000000000038010d000000000014030d0000000000f0040d0000000000cc060d0000000000a8080d0000000000840a0d0000000000540c0d0000000000580e0d00000000005c100d000000000060120d000000000064140d000000000068160d000000000090180d0000000000ec1a0d0000000000481d0d0000000000a41f0d000000000000220d00000000005c240d000000000098260d000000000008290d0000000000782b0d0000000000e82d0d000000000058300d0000000000c8320d000000000000350d0000000000",
+  "descriptors": [
+    {
+      "descriptor": 0,
+      "table_offset": "0x00",
+      "target": "0x000cff90",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 1,
+      "table_offset": "0x08",
+      "target": "0x000d0138",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 2,
+      "table_offset": "0x10",
+      "target": "0x000d0314",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 3,
+      "table_offset": "0x18",
+      "target": "0x000d04f0",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 4,
+      "table_offset": "0x20",
+      "target": "0x000d06cc",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 5,
+      "table_offset": "0x28",
+      "target": "0x000d08a8",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 6,
+      "table_offset": "0x30",
+      "target": "0x000d0a84",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 7,
+      "table_offset": "0x38",
+      "target": "0x000d0c54",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 8,
+      "table_offset": "0x40",
+      "target": "0x000d0e58",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 9,
+      "table_offset": "0x48",
+      "target": "0x000d105c",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 10,
+      "table_offset": "0x50",
+      "target": "0x000d1260",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 11,
+      "table_offset": "0x58",
+      "target": "0x000d1464",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 12,
+      "table_offset": "0x60",
+      "target": "0x000d1668",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 13,
+      "table_offset": "0x68",
+      "target": "0x000d1890",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 14,
+      "table_offset": "0x70",
+      "target": "0x000d1aec",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 15,
+      "table_offset": "0x78",
+      "target": "0x000d1d48",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 16,
+      "table_offset": "0x80",
+      "target": "0x000d1fa4",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 17,
+      "table_offset": "0x88",
+      "target": "0x000d2200",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 18,
+      "table_offset": "0x90",
+      "target": "0x000d245c",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 19,
+      "table_offset": "0x98",
+      "target": "0x000d2698",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 20,
+      "table_offset": "0xa0",
+      "target": "0x000d2908",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 21,
+      "table_offset": "0xa8",
+      "target": "0x000d2b78",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 22,
+      "table_offset": "0xb0",
+      "target": "0x000d2de8",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 23,
+      "table_offset": "0xb8",
+      "target": "0x000d3058",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 24,
+      "table_offset": "0xc0",
+      "target": "0x000d32c8",
+      "auxiliary": "0x00000000"
+    },
+    {
+      "descriptor": 25,
+      "table_offset": "0xc8",
+      "target": "0x000d3500",
+      "auxiliary": "0x00000000"
+    }
+  ],
+  "unscaled_secondary": {
+    "table_offset": "0xc0",
+    "target": "0x000d32c8",
+    "auxiliary": "0x00000000",
+    "selector_source": "ScreenBlitter_SelectMode secondary/scaled=0 copies this entry to +0x12c/+0x130"
+  }
+}

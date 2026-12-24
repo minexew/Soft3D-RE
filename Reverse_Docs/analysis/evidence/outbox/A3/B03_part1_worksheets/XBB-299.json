@@ -1,0 +1,228 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-299",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00124870",
+  "mips_addr": "0x80a23ee4",
+  "class_method": "Fixed::InverseSqrt",
+  "proposed_name": "FixedInverseSqrt",
+  "subsystem": "scalar",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Repeated signed 0x4001 thresholds and arithmetic-shift approximation match ARM",
+      "Zero/one boundary constants and six normalization callers corroborate the identity"
+    ],
+    "semantic_check": "Repeated signed thresholds encoded against 0x4001 are equivalent to trial <= 0x4000. Shift/add networks match; zero/negative returns 0x1fffc and one returns 0x10000."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a23ee4",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/00124870.asm",
+    "arm_decompilation": ".agent_work/arm/geometry/00124870.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/00124870.c",
+      ".agent_work/arm/geometry/00124870.asm",
+      ".agent_work/a320/geometry/scalar_candidates_a.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl"
+    ],
+    "additional_evidence": [
+      "Reverse_Docs/engine/soft3d_geometry.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B03_part1_worksheets/XBB-299.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "strict threshold 0x4001 == <=0x4000",
+        "zero/negative result 0x1fffc",
+        "one result 0x10000"
+      ],
+      "callees": [
+        "leaf inverse-root approximation"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "trial/result registers"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM FixedInverseSqrt 0x00124870..0x00124e77 contains fourteen signed threshold stages and arithmetic-shift/wrapped-sum networks.",
+          "mips": "MIPS FixedInverseSqrt 0x80a23ee4 repeats the 0x4001 threshold tests and matching arithmetic shifts and additions."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "strict threshold 0x4001 == <=0x4000",
+        "zero/negative result 0x1fffc",
+        "one result 0x10000"
+      ],
+      "callees": [
+        "leaf inverse-root approximation"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "trial/result registers"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM FixedInverseSqrt 0x00124870..0x00124e77 contains fourteen signed threshold stages and arithmetic-shift/wrapped-sum networks.",
+          "mips": "MIPS FixedInverseSqrt 0x80a23ee4 repeats the 0x4001 threshold tests and matching arithmetic shifts and additions."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls, and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; hashes, CFG, and call-neighborhood fingerprints are corroborative only.",
+    "constant_rule": "Immediates and 32-bit constants are resolved under ARM/MIPS rules before comparison.",
+    "inlining": "Inline and duplicate instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Repeated signed thresholds encoded against 0x4001 are equivalent to trial <= 0x4000. Shift/add networks match; zero/negative returns 0x1fffc and one returns 0x10000.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM FixedInverseSqrt 0x00124870..0x00124e77 contains fourteen signed threshold stages and arithmetic-shift/wrapped-sum networks.",
+        "mips": "MIPS FixedInverseSqrt 0x80a23ee4 repeats the 0x4001 threshold tests and matching arithmetic shifts and additions."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper-call normalization only",
+    "portable_impact": "none",
+    "rationale": "Same inverse-root approximation and boundary results; the strict 0x4001 encoding equals the document's <=0x4000 integer condition.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-299",
+      "claim": "Fourteen trial <= 0x4000 stages use arithmetic shifts and wrapped sums; zero/negative inputs return 0x1fffc.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-S24",
+      "arm_addr": "0x00124870",
+      "mips_addr": "0x80a23ee4",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/00124870.asm",
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json",
+        ".agent_work/outbox/A3/B03_part1_worksheets/XBB-299.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; pair classification and inline identity are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "MIPS delay slots are bound to their branch/jump sites; leading '_' instructions are not imported into target blocks, and no likely-branch nullification is ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "Cached instruction streams were reviewed directly; Ghidra delay-slot lifting was respected and decompiler ABI artifacts were excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "Calls, thunks, and inline sites are normalized; no bal/bgezal-zero PC anchor, t9 PIC/gp setup, or jalr convention creates a phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "The 0x4001 strict threshold is resolved and normalized to trial <=0x4000; boundary constants 0x1fffc and 0x10000 are checked directly."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used to infer fields at this identity; ordinary accesses retain width, signedness, and offset."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "Arithmetic dataflow was normalized; no mult/div HI/LO or magic-division equivalence is assumed without instruction evidence."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "All threshold tests use signed comparisons; complementary branch shapes are normalized before comparison."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "zero-register discard/move/nop/li/la pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "The target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU or soft-float helper is reclassified as shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "Expected call sites, inlining/outlining, duplicates, and candidate caches were checked; no standalone body or ONLY claim is made for an inline identity."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are normalized as ABI details."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-299_80a23ee4.asm.json"
+      ],
+      "notes": "Both programs are little-endian; Ghidra instruction decoding is used without wrong-endian manual decoding."
+    }
+  ]
+}

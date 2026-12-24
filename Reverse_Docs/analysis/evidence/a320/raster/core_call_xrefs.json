@@ -1,0 +1,90 @@
+{
+  "program": "7days_a320.bin",
+  "references_by_address": {
+    "0x80a1b7bc": [
+      {
+        "from_address": "80a4c59c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a4c17c"
+      },
+      {
+        "from_address": "80a672dc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a6716c"
+      },
+      {
+        "from_address": "80ac4818",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80ac4620"
+      }
+    ],
+    "0x80a22a50": [
+      {
+        "from_address": "80a1b3e8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a1b074"
+      },
+      {
+        "from_address": "80a5ce54",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a5c8f4"
+      },
+      {
+        "from_address": "80a1af24",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a1abb0"
+      },
+      {
+        "from_address": "80a5c800",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a5c2a0"
+      },
+      {
+        "from_address": "80a5d728",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a5d708"
+      }
+    ],
+    "0x80a10a1c": [
+      {
+        "from_address": "80a663e8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a66338"
+      }
+    ],
+    "0x80a12a38": [
+      {
+        "from_address": "80a10f60",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a10cfc"
+      },
+      {
+        "from_address": "80a111d4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a10cfc"
+      },
+      {
+        "from_address": "80a11a44",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a11734"
+      },
+      {
+        "from_address": "80a11e8c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80a11734"
+      },
+      {
+        "from_address": "80a12b90",
+        "type": "CONDITIONAL_JUMP",
+        "from_function": "FUN_80a12a38"
+      }
+    ],
+    "0x80a681ec": [
+      {
+        "from_address": "80ae4600",
+        "type": "DATA"
+      }
+    ]
+  },
+  "count": 5
+}

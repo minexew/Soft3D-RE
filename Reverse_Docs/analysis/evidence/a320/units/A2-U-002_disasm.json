@@ -1,0 +1,27 @@
+{
+  "dry_run": true,
+  "program": "7days_a320.bin",
+  "success": true,
+  "start_address": "80ae15b8",
+  "end_address": "80ae15bf",
+  "bytes_disassembled": 8,
+  "message": "Successfully disassembled 8 byte(s)",
+  "instructions": [
+    {
+      "address": "80ae15b8",
+      "mnemonic": "jr",
+      "operands": "ra",
+      "length": 4,
+      "bytes": "0800e003"
+    },
+    {
+      "address": "80ae15bc",
+      "mnemonic": "_nop",
+      "operands": "",
+      "length": 4,
+      "bytes": "00000000"
+    }
+  ],
+  "instructions_total": 2,
+  "truncated": false
+}

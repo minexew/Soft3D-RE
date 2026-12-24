@@ -1,0 +1,26 @@
+[
+  {
+    "table": "sine",
+    "address": "0x001a0080",
+    "entries": 2049,
+    "byte_length": 8196,
+    "sha256": "0baa3c2552e8890f9bb369790d13b06b070da5e50e035dbe31b37413e05dc14a",
+    "cache_path": ".agent_work/arm/geometry/tables/sine_memory.json"
+  },
+  {
+    "table": "tangent",
+    "address": "0x001a2084",
+    "entries": 2049,
+    "byte_length": 8196,
+    "sha256": "57b70bc252ea593be08d5538a7d3314c53bd2e723bded9cc127b41cf2f00d3c3",
+    "cache_path": ".agent_work/arm/geometry/tables/tangent_memory.json"
+  },
+  {
+    "table": "reciprocal",
+    "address": "0x00160080",
+    "entries": 65536,
+    "byte_length": 262144,
+    "sha256": "fa2fc3c28cd4b018701f321a7d3ae83f09352eb69da1805648818424e77861e3",
+    "cache_path": ".agent_work/arm/geometry/tables/reciprocal_memory.json"
+  }
+]

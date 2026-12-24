@@ -1,0 +1,60 @@
+{
+  "program": "/7days_a320.bin",
+  "query": {
+    "program": "7days_a320.bin",
+    "name": "FUN_80a06be8",
+    "size": 36,
+    "address": "80a06be8",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined4 __stdcall FUN_80a06be8(int * param_1, int param_2)",
+    "entry_point": "80a06be8",
+    "body_start": "80a06be8",
+    "body_end": "80a06c0b",
+    "decompiled_code": "\nundefined4 FUN_80a06be8(int *param_1,int param_2)\n\n{\n  undefined4 uVar1;\n  \n  uVar1 = 1;\n  if (*param_1 != 0) {\n    uVar1 = *(undefined4 *)(param_2 * 4 + *param_1 + 0x144);\n  }\n  return uVar1;\n}\n\n",
+    "caller_count": 4,
+    "callers": [
+      {
+        "name": "FUN_80a4b3ac",
+        "address": "80a4b3ac"
+      },
+      {
+        "name": "FUN_80a4b694",
+        "address": "80a4b694"
+      },
+      {
+        "name": "FUN_80a4b7fc",
+        "address": "80a4b7fc"
+      },
+      {
+        "name": "FUN_80a4bb04",
+        "address": "80a4bb04"
+      }
+    ],
+    "callee_count": 0,
+    "callees": [],
+    "revision": {
+      "token": "1797196192458:30aee2ce:343",
+      "epoch": "30aee2ce",
+      "modification_number": 343,
+      "saved_time": 1797196192458,
+      "unsaved_changes": false,
+      "decompiled": true
+    },
+    "resolved_function": {
+      "name": "FUN_80a06be8",
+      "address": "80a06be8"
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-354",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000f6838",
+  "mips_addr": "0x80a64b9c",
+  "class_method": "DialogManager::InternTextureName",
+  "proposed_name": "DialogManager_InternTextureName",
+  "subsystem": "str.sdt-consumer",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Backward duplicate scan at 0x80a64bd8..0x80a64c00 returns the matching index",
+      "New record allocation is 0x24 at 0x80a64c04 with narrow name copy at 0x80a64c34..0x80a64c3c",
+      "Type-3/cache-1 load and ui/uien selection occur at 0x80a64c40..0x80a64c7c; the record is pushed without a null-resource guard"
+    ],
+    "semantic_check": "A320 preserves the backward duplicate return and type-3/cache-1 language-dependent load. It uses narrow names, a 0x24 record, omits the ARM length guard, and pushes the record without testing the loaded resource for null."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a64b9c",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/sdt/000f6838.asm",
+    "arm_decompilation": ".agent_work/arm/sdt/000f6838.c",
+    "mips_disassembly": ".agent_work/a320/sdt/disasm_80a64b9c.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/sdt/000f6838.c",
+      ".agent_work/arm/sdt/000f6838.asm",
+      ".agent_work/a320/sdt/disasm_80a64b9c.json",
+      ".agent_work/a320/sdt/core_candidates.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A1/arm_sdt_claims.jsonl",
+      ".agent_work/outbox/A2/mips_sdt_matches.jsonl",
+      "Reverse_Docs/formats/sdt_format.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/SDT_worksheets/XBB-354.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "ARM record 0x44",
+        "A320 record 0x24",
+        "type 3",
+        "cache 1",
+        "language 2"
+      ],
+      "callees": [
+        "backward vector scan",
+        "narrow string copy/compare",
+        "ResManager_GetResource",
+        "vector push"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "record+0 resource",
+        "record+4 name",
+        "A320 language +0x34",
+        "ARM language +0x40"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000f6860..0x000f689c scans backward; 0x000f68a8..0x000f68c0 enforces length<=30; 0x000f68c4 allocates 0x44; 0x000f697c..0x000f69b4 tests resource and either pushes or frees/returns zero.",
+          "mips": "0x80a64bd8..0x80a64c00 scans backward; 0x80a64c08 allocates 0x24; 0x80a64c34..0x80a64c3c copies narrow name; 0x80a64c70..0x80a64c7c loads type3/cache1; 0x80a64c80..0x80a64c90 pushes without a null-resource branch."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "ARM record 0x44",
+        "A320 record 0x24",
+        "type 3",
+        "cache 1",
+        "language 2"
+      ],
+      "callees": [
+        "backward vector scan",
+        "narrow string copy/compare",
+        "ResManager_GetResource",
+        "vector push"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "record+0 resource",
+        "record+4 name",
+        "A320 language +0x34",
+        "ARM language +0x40"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000f6860..0x000f689c scans backward; 0x000f68a8..0x000f68c0 enforces length<=30; 0x000f68c4 allocates 0x44; 0x000f697c..0x000f69b4 tests resource and either pushes or frees/returns zero.",
+          "mips": "0x80a64bd8..0x80a64c00 scans backward; 0x80a64c08 allocates 0x24; 0x80a64c34..0x80a64c3c copies narrow name; 0x80a64c70..0x80a64c7c loads type3/cache1; 0x80a64c80..0x80a64c90 pushes without a null-resource branch."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; resource payload sizes and structural fingerprints are supporting anchors only.",
+    "constant_rule": "Record endianness, offsets, slot widths, counts and literal sources are resolved independently of host layouts.",
+    "inlining": "Inline identities are comment-only; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "A320 preserves the backward duplicate return and type-3/cache-1 language-dependent load. It uses narrow names, a 0x24 record, omits the ARM length guard, and pushes the record without testing the loaded resource for null.",
+    "pinpointed_change": "The narrow runtime record and missing length/resource guards change failure behavior and allocation layout while retaining duplicate/resource selection semantics.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000f6860..0x000f689c scans backward; 0x000f68a8..0x000f68c0 enforces length<=30; 0x000f68c4 allocates 0x44; 0x000f697c..0x000f69b4 tests resource and either pushes or frees/returns zero.",
+        "mips": "0x80a64bd8..0x80a64c00 scans backward; 0x80a64c08 allocates 0x24; 0x80a64c34..0x80a64c3c copies narrow name; 0x80a64c70..0x80a64c7c loads type3/cache1; 0x80a64c80..0x80a64c90 pushes without a null-resource branch."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "REWRITE",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed narrow intern representation and failure-handling rewrite; direction unknown.",
+    "next_step": null,
+    "absence_review": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-354",
+      "claim": "ARM scans names backward, rejects names longer than 30 UTF-16 units, allocates 0x44, loads type-3/cache-1 ui/uien resources, and appends only on non-null resource.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/sdt_format.md",
+      "section": "str.sdt texture interning / P16-A15",
+      "arm_addr": "0x000f6838",
+      "mips_addr": "0x80a64b9c",
+      "evidence_refs": [
+        ".agent_work/arm/sdt/000f6838.asm",
+        ".agent_work/a320/sdt/disasm_80a64b9c.json",
+        ".agent_work/outbox/A3/SDT_worksheets/XBB-354.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and unresolved absence review are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "Delay slots are bound to their branch/jump sites; leading underscores are not target-block instructions, and likely nullification is not ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "Calls, tail edges, thunks and inline sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "Signed immediates, offsets, literal pointers and LUI/ADDIU versus LUI/ORI constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/word accesses retain width and signedness."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "No mult/div HI/LO equivalence is assumed; shifts and arithmetic are normalized by signedness and actual dataflow."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "Backward loop termination uses the signed -1 sentinel and equality after compare; vector push result is distinguished from resource nullness."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "Expected callers, inline/outlining, duplicates, thunks and moved bodies were checked; inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a64b9c.json"
+      ],
+      "notes": "Both programs are little-endian; instruction decoding and explicitly big-endian record fields are not conflated."
+    }
+  ]
+}

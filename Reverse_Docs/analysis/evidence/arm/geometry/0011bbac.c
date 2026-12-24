@@ -1,0 +1,61 @@
+// Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+// Tool: get_functions; corrected native offset: 0x0011bbac
+// Existing name: Matrix4_Transpose3x3
+// Exact native signature: Matrix4 * __stdcall Matrix4_Transpose3x3(Matrix4 * output, Matrix4 * input)
+// Body: 0x0011bbac..0x0011be63
+// Revision: {"decompiled": true, "epoch": "f9cca9e6", "modification_number": 211, "saved_time": 1797237795372, "token": "1797237795372:f9cca9e6:211", "unsaved_changes": false}
+// labels: []
+// callers: []
+// callees: [{"address": "00010d60", "name": "Fixed_Copy"}, {"address": "00011348", "name": "Fixed_Zero"}]
+// refs: ["0x00010d60", "0x00011348", "0x0011bce0", "0x0011be54"]
+
+
+// Matrix4 3x3 transpose, not a 4x4 duplicate. Separate output transposes only indices
+// 0,1,2/4,5,6/8,9,10 and preserves the other seven inputs. In-place swaps (1,4),(2,8),(6,9), and
+// additionally swaps (7,13); the last swap is an original alias-path quirk.
+
+Matrix4 * Matrix4_Transpose3x3(Matrix4 *output,Matrix4 *input)
+
+{
+  undefined4 uStack_1c;
+  Matrix4 *local_18;
+  Matrix4 *local_14;
+  
+  local_18 = input;
+  local_14 = output;
+  if (output == input) {
+    Fixed_Zero(&uStack_1c);
+    Fixed_Copy(&uStack_1c,local_14->aValues + 1);
+    Fixed_Copy(local_14->aValues + 1,local_14->aValues + 4);
+    Fixed_Copy(local_14->aValues + 4,&uStack_1c);
+    Fixed_Copy(&uStack_1c,local_14->aValues + 2);
+    Fixed_Copy(local_14->aValues + 2,local_14->aValues + 8);
+    Fixed_Copy(local_14->aValues + 8,&uStack_1c);
+    Fixed_Copy(&uStack_1c,local_14->aValues + 6);
+    Fixed_Copy(local_14->aValues + 6,local_14->aValues + 9);
+    Fixed_Copy(local_14->aValues + 9,&uStack_1c);
+    Fixed_Copy(&uStack_1c,local_14->aValues + 7);
+    Fixed_Copy(local_14->aValues + 7,local_14->aValues + 0xd);
+    Fixed_Copy(local_14->aValues + 0xd,&uStack_1c);
+  }
+  else {
+    Fixed_Copy(output->aValues,input->aValues);
+    Fixed_Copy(local_14->aValues + 1,local_18->aValues + 4);
+    Fixed_Copy(local_14->aValues + 2,local_18->aValues + 8);
+    Fixed_Copy(local_14->aValues + 3,local_18->aValues + 3);
+    Fixed_Copy(local_14->aValues + 4,local_18->aValues + 1);
+    Fixed_Copy(local_14->aValues + 5,local_18->aValues + 5);
+    Fixed_Copy(local_14->aValues + 6,local_18->aValues + 9);
+    Fixed_Copy(local_14->aValues + 7,local_18->aValues + 7);
+    Fixed_Copy(local_14->aValues + 8,local_18->aValues + 2);
+    Fixed_Copy(local_14->aValues + 9,local_18->aValues + 6);
+    Fixed_Copy(local_14->aValues + 10,local_18->aValues + 10);
+    Fixed_Copy(local_14->aValues + 0xb,local_18->aValues + 0xb);
+    Fixed_Copy(local_14->aValues + 0xc,local_18->aValues + 0xc);
+    Fixed_Copy(local_14->aValues + 0xd,local_18->aValues + 0xd);
+    Fixed_Copy(local_14->aValues + 0xe,local_18->aValues + 0xe);
+    Fixed_Copy(local_14->aValues + 0xf,local_18->aValues + 0xf);
+  }
+  return local_14;
+}
+

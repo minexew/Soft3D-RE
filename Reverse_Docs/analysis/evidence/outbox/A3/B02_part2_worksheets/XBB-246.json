@@ -1,0 +1,191 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-246",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00119e68",
+  "mips_addr": "0x80a5f2ac",
+  "class_method": "OutputDataStream::OutputDataStream()",
+  "proposed_name": "OutputDataStream_CtorDefault_Inlined",
+  "subsystem": "stream",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "OutputStream_CtorDefault call",
+      "derived OutputFileStream constructor overwrites final vtable"
+    ]
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": null,
+    "inline_site": "0x80a5f2ac",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/00119e68.asm",
+    "arm_decompilation": ".agent_work/arm/00119e68.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-246_80a5f2ac.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/00119e68.c",
+      ".agent_work/arm/00119e68.asm",
+      ".agent_work/arm/vtables_all.txt",
+      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/stream_methods_a.json",
+      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/input_ctor_xrefs.json",
+      ".agent_work/arm/00119e68.c",
+      ".agent_work/arm/00119e68.asm",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/a320/A3_XBB-249_80a5f3c4.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B02_part2_worksheets/XBB-246.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "no additional fields"
+      ],
+      "callees": [
+        "OutputStream_CtorDefault"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "OutputStream fields only"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00119e80 OutputStream_CtorDefault; 0x00119e88 OutputDataStream vtable",
+          "mips": "0x80a5f2c0 OutputStream_CtorDefault; 0x80a5f2c8..0x80a5f2d0 OutputFileStream vtable after the fieldless sequence"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "no additional fields"
+      ],
+      "callees": [
+        "OutputStream_CtorDefault inline then OutputFileStream vtable"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "OutputStream fields only"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00119e80 OutputStream_CtorDefault; 0x00119e88 OutputDataStream vtable",
+          "mips": "0x80a5f2c0 OutputStream_CtorDefault; 0x80a5f2c8..0x80a5f2d0 OutputFileStream vtable after the fieldless sequence"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Inline instruction-body identity only; containing OutputFileStream constructor is not renamed as standalone OutputDataStream.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Inline/raw/duplicate sites are instruction identities, not reasons to create functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "OutputDataStream default construction delegates OutputStream construction and installs its vtable without adding fields.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00119e80 OutputStream_CtorDefault; 0x00119e88 OutputDataStream vtable",
+        "mips": "0x80a5f2c0 OutputStream_CtorDefault; 0x80a5f2c8..0x80a5f2d0 OutputFileStream vtable after the fieldless sequence"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Correspondence upgraded to CONFIRMED by base call and final-vtable anchors; same fieldless default sequence inlined in OutputFileStream construction."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-246",
+      "claim": "OutputDataStream default construction delegates OutputStream construction and installs its vtable without adding fields.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_streams.md",
+      "section": "Native stream construction/read/write/destruction behavior",
+      "arm_addr": "0x00119e68",
+      "mips_addr": "0x80a5f2ac",
+      "evidence_refs": [
+        ".agent_work/arm/00119e68.asm",
+        ".agent_work/a320/A3_XBB-246_80a5f2ac.asm.json",
+        ".agent_work/outbox/A3/B02_part2_worksheets/XBB-246.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; duplicate and inline identities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks/inline sites normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate bodies checked; no standalone/ONLY claim for inline/raw identities."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra/raw instruction decoding used."
+    }
+  ]
+}

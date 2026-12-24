@@ -1,0 +1,23 @@
+program=/7days_a320.bin
+source=Raw_Binaries/7days_a320.bin
+size=0x139ce0
+sha256=040ef60443cf937f3bd73f403593251a25d91aeb0021df9be69faeaa86123234
+mapping: virtual_address = 0x80a00000 + raw_file_offset
+language=MIPS:LE:32:default
+endian=little
+loaded_variant=default
+loaded_decoder=mips32le.sla
+available_but_unloaded_compressed_variants=MIPS:LE:32:16e, MIPS:LE:32:micro
+
+va=0x80ad6a20 raw_file_offset=0x000d6a20
+raw_hex=e8ffbd272000a0141000bfafb480043ce09c8424b480023c7042422405008210
+ghidra_read_memory_hex=e8ffbd272000a0141000bfafb480043ce09c8424b480023c7042422405008210
+
+va=0x80ad6b1c raw_file_offset=0x000d6b1c
+raw_hex=e0ffbd271400b1af1c00bfaf1800b2af1000b0af218880001100801021100000
+ghidra_read_memory_hex=e0ffbd271400b1af1c00bfaf1800b2af1000b0af218880001100801021100000
+
+va=0x80a003e8 raw_file_offset=0x000003e8
+raw_hex=d0ffbd272800bfaf2400b1af2000b0af21808000010011243e12280c1000a427
+
+All inspected entry bodies use sequential four-byte instruction addresses and ordinary MIPS32 mnemonics. No MIPS16/microMIPS mode switch was observed in these bodies. The raw bytes are stored little-endian; decoding was performed by Ghidra, not by reversing the displayed byte order manually.

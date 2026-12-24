@@ -1,0 +1,254 @@
+[
+  {
+    "address": "000d9c54",
+    "name": "VisUnit_Update",
+    "signature": "void __stdcall VisUnit_Update(undefined this)",
+    "body_end": "000d9db7",
+    "instruction_count": 89,
+    "callers": [
+      {
+        "name": "ElectricSaw_Update",
+        "address": "00022c04"
+      },
+      {
+        "name": "PhysicUnit_Update",
+        "address": "000e64b8"
+      }
+    ],
+    "callees": [
+      {
+        "name": "FakeShadow_SetTransform",
+        "address": "000f12c8"
+      },
+      {
+        "name": "FixedVec3_Copy",
+        "address": "00010f08"
+      },
+      {
+        "name": "ObjectGroup_GetCurrentObject",
+        "address": "000da484"
+      },
+      {
+        "name": "ObjectGroup_GetObject",
+        "address": "00010ec8"
+      },
+      {
+        "name": "ObjectGroup_UpdateLod",
+        "address": "000ee0a8"
+      },
+      {
+        "name": "ObjectGroup_UpdateTransforms",
+        "address": "000ee190"
+      },
+      {
+        "name": "Object_GetModelMatrix",
+        "address": "00022320"
+      },
+      {
+        "name": "Object_SetModelMatrix",
+        "address": "00022154"
+      },
+      {
+        "name": "VisUnit_SetSoundPosition",
+        "address": "000da444"
+      }
+    ],
+    "refs": [
+      "0x00010ec8",
+      "0x00010f08",
+      "0x00022154",
+      "0x00022320",
+      "0x000d9d30",
+      "0x000d9d58",
+      "0x000d9db0",
+      "0x000da444",
+      "0x000da484",
+      "0x000ee0a8",
+      "0x000ee190",
+      "0x000f12c8"
+    ],
+    "mnemonics": {
+      "add": 5,
+      "b": 1,
+      "beq": 6,
+      "bl": 13,
+      "cmn": 1,
+      "cmp": 5,
+      "ldmia": 1,
+      "ldr": 39,
+      "ldrb": 1,
+      "mov": 11,
+      "stmdb": 1,
+      "str": 2,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x18": 22,
+      "0x34": 2,
+      "0x54": 7,
+      "0x58": 1,
+      "0x5c": 1,
+      "0x60": 3,
+      "0x64": 1,
+      "0x80": 1,
+      "0x84": 1,
+      "0x8c": 3
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/000d9c54.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/000d9c54.asm",
+    "refreshed": true
+  },
+  {
+    "address": "00011940",
+    "name": "VisUnit_PostUpdate",
+    "signature": "void __stdcall VisUnit_PostUpdate(undefined this)",
+    "body_end": "000119ab",
+    "instruction_count": 27,
+    "callers": [
+      {
+        "name": "BullyDay3_PostUpdate",
+        "address": "0008ed24"
+      },
+      {
+        "name": "BullyDay5_PostUpdate",
+        "address": "000246c8"
+      },
+      {
+        "name": "DarkKen_PostUpdate",
+        "address": "00021aa8"
+      },
+      {
+        "name": "FatMaid_PostUpdate",
+        "address": "00092ce8"
+      },
+      {
+        "name": "Lord_PostUpdate",
+        "address": "0001d8f4"
+      },
+      {
+        "name": "Player_PostUpdate",
+        "address": "0003b728"
+      },
+      {
+        "name": "Things_PostUpdate",
+        "address": "00032934"
+      }
+    ],
+    "callees": [
+      {
+        "name": "Object_AdvanceAnimation",
+        "address": "000eaccc"
+      }
+    ],
+    "refs": [
+      "0x000119a4",
+      "0x000eaccc"
+    ],
+    "mnemonics": {
+      "beq": 3,
+      "bl": 2,
+      "cmp": 3,
+      "ldmia": 1,
+      "ldr": 10,
+      "ldrb": 1,
+      "mov": 1,
+      "stmdb": 1,
+      "str": 2,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x18": 7,
+      "0x58": 1,
+      "0x5c": 1,
+      "0x60": 2,
+      "0x68": 1,
+      "0x6c": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00011940.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00011940.asm",
+    "refreshed": true
+  },
+  {
+    "address": "000d9db8",
+    "name": "VisUnit_SubmitRenderables",
+    "signature": "void __stdcall VisUnit_SubmitRenderables(undefined this, RenderQueues * queues)",
+    "body_end": "000d9ee7",
+    "instruction_count": 76,
+    "callers": [
+      {
+        "name": "Enemy_SubmitRenderables",
+        "address": "00075800"
+      },
+      {
+        "name": "Player_SubmitRenderables",
+        "address": "0003b7b4"
+      },
+      {
+        "name": "Things_SubmitRenderables",
+        "address": "00032990"
+      }
+    ],
+    "callees": [
+      {
+        "name": "ObjectGroup_GetCameraDepth",
+        "address": "000da4c4"
+      },
+      {
+        "name": "ObjectGroup_GetCameraDepth",
+        "address": "00028ea4"
+      },
+      {
+        "name": "Object_UpdateFrustumVisibility",
+        "address": "0001e110"
+      },
+      {
+        "name": "RenderQueues_Submit",
+        "address": "0001e044"
+      }
+    ],
+    "refs": [
+      "0x0001e044",
+      "0x0001e110",
+      "0x00028ea4",
+      "0x000d9e04",
+      "0x000d9e4c",
+      "0x000d9e78",
+      "0x000d9ec0",
+      "0x000d9ed4",
+      "0x000d9ee0",
+      "0x000da4c4"
+    ],
+    "mnemonics": {
+      "b": 3,
+      "beq": 5,
+      "bl": 8,
+      "bne": 1,
+      "cmp": 6,
+      "ldmia": 1,
+      "ldr": 33,
+      "ldrb": 2,
+      "ldrsb": 1,
+      "mov": 6,
+      "rsb": 1,
+      "stmdb": 1,
+      "str": 4,
+      "strb": 1,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x18": 17,
+      "-0x1c": 5,
+      "0x4": 2,
+      "0x54": 2,
+      "0x58": 8,
+      "0x5c": 1,
+      "0x5d": 2,
+      "0x60": 2,
+      "0x64": 1,
+      "0x68": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/000d9db8.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/000d9db8.asm",
+    "refreshed": true
+  }
+]

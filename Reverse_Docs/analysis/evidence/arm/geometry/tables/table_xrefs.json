@@ -1,0 +1,68 @@
+{
+  "program": "out.bin",
+  "references_by_address": {
+    "0x001a0080": [
+      {
+        "from_address": "00124ed4",
+        "type": "DATA",
+        "from_function": "FixedSinLookup"
+      },
+      {
+        "from_address": "00124f10",
+        "type": "DATA",
+        "from_function": "FixedSinLookup"
+      },
+      {
+        "from_address": "00124f54",
+        "type": "DATA",
+        "from_function": "FixedSinLookup"
+      },
+      {
+        "from_address": "00124f8c",
+        "type": "DATA",
+        "from_function": "FixedSinLookup"
+      },
+      {
+        "from_address": "00124fac",
+        "type": "DATA"
+      }
+    ],
+    "0x001a2084": [
+      {
+        "from_address": "00124ff4",
+        "type": "DATA",
+        "from_function": "FixedTan"
+      },
+      {
+        "from_address": "0012502c",
+        "type": "DATA",
+        "from_function": "FixedTan"
+      },
+      {
+        "from_address": "0012504c",
+        "type": "DATA"
+      }
+    ],
+    "0x00160080": [
+      {
+        "from_address": "00124208",
+        "type": "DATA",
+        "from_function": "Fixed_GetReciprocalTable"
+      },
+      {
+        "from_address": "00124230",
+        "type": "DATA",
+        "from_function": "Fixed_ReadReciprocalTable"
+      },
+      {
+        "from_address": "00124210",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00124240",
+        "type": "DATA"
+      }
+    ]
+  },
+  "count": 3
+}

@@ -1,0 +1,315 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-524",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000d4cb0",
+  "mips_addr": "0x80a0d1d0",
+  "class_method": "ScreenBlitter::BlitScaled",
+  "proposed_name": "ScreenBlitter_BlitScaled",
+  "subsystem": "blitter-setup",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "scaleX/scaleY stores at 0x80a0d2b4/0x80a0d32c follow soft-float conversion, 2^-16 scaling, division, 2^16 scaling and signed-integer conversion",
+      "right/left/bottom/top clipping occupies 0x80a0d330..0x80a0d5c4 with inline mult/madd/mflo fixed products and source-edge adjustment",
+      "destination/source fields and pointers are stored before SelectMode(1) at 0x80a0d688 and jalr dispatch at 0x80a0d6d0"
+    ],
+    "semantic_check": "BlitScaled retains full-texture defaults, right/left/bottom/top clipping with fixed-scaled source-edge adjustment, in-place destination updates, pointer preparation and SelectMode(1) dispatch. ARM computes 16.16 source/destination ratios with FixedDivide; A320 instead uses soft-float integer-to-float conversion, multiplication by float 2^-16, division, multiplication by float 2^16, and float-to-signed-integer conversion before storing scaleX/scaleY."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a0d1d0",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000d4cb0.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000d4cb0.c",
+    "mips_disassembly": ".agent_work/a320/blitter/A2-B-002_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000d4cb0.c",
+      ".agent_work/arm/presentation/000d4cb0.asm",
+      ".agent_work/arm/presentation/support_xrefs.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.bin",
+      ".agent_work/arm/presentation/000d3500.asm",
+      ".agent_work/a320/blitter/A2-B-002_disasm.json",
+      ".agent_work/a320/blitter/A2-B-002_function.json",
+      ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+      ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+      ".agent_work/a320/blitter/blit_scaled_dispatch_window.json",
+      ".agent_work/a320/blitter/scale_float_constants.json",
+      ".agent_work/a320/blitter/functions_arithmetic.json",
+      ".agent_work/a320/blitter/descriptor_table_decoded.json",
+      ".agent_work/a320/blitter/field_layout.json",
+      ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+      "Reverse_Docs/formats/sdt_format.md",
+      ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-524.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-524.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "ARM FixedDivide",
+        "soft-float 2^-16/2^16",
+        "right/left/bottom/top clipping",
+        "SelectMode(1)"
+      ],
+      "callees": [
+        "ARM FixedDivide",
+        "A320 soft-float helpers",
+        "ScreenBlitter_SelectMode"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "scaleX +0x4c",
+        "scaleY +0x50",
+        "source +0x2c..+0x38",
+        "destination +0x3c..+0x48"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d4d88..0x000d4da0 and 0x000d4dfc..0x000d4e14 uses FixedDivide for scaleX/scaleY; 0x000d4e2c..0x000d501c clips right/left/bottom/top with FixedMultiply, 0x000d5090..0x000d5130 prepares pointers, and 0x000d513c/0x000d51b0 selects/dispatches.",
+          "mips": "0x80a0d25c..0x80a0d2b4 and 0x80a0d2d4..0x80a0d32c performs soft-float conversion/division/scaling/truncation and stores +0x4c/+0x50; constants at 0x80aeaac0 decode as float 2^-16 and 2^16. Clipping occupies 0x80a0d330..0x80a0d5c4 with inline fixed products, pointer setup follows, and 0x80a0d688/0x80a0d6d0 selects/dispatches."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "ARM FixedDivide",
+        "soft-float 2^-16/2^16",
+        "right/left/bottom/top clipping",
+        "SelectMode(1)"
+      ],
+      "callees": [
+        "ARM FixedDivide",
+        "A320 soft-float helpers",
+        "ScreenBlitter_SelectMode"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "scaleX +0x4c",
+        "scaleY +0x50",
+        "source +0x2c..+0x38",
+        "destination +0x3c..+0x48"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d4d88..0x000d4da0 and 0x000d4dfc..0x000d4e14 uses FixedDivide for scaleX/scaleY; 0x000d4e2c..0x000d501c clips right/left/bottom/top with FixedMultiply, 0x000d5090..0x000d5130 prepares pointers, and 0x000d513c/0x000d51b0 selects/dispatches.",
+          "mips": "0x80a0d25c..0x80a0d2b4 and 0x80a0d2d4..0x80a0d32c performs soft-float conversion/division/scaling/truncation and stores +0x4c/+0x50; constants at 0x80aeaac0 decode as float 2^-16 and 2^16. Clipping occupies 0x80a0d330..0x80a0d5c4 with inline fixed products, pointer setup follows, and 0x80a0d688/0x80a0d6d0 selects/dispatches."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, scales, masks and clipping/source-order constants are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "BlitScaled retains full-texture defaults, right/left/bottom/top clipping with fixed-scaled source-edge adjustment, in-place destination updates, pointer preparation and SelectMode(1) dispatch. ARM computes 16.16 source/destination ratios with FixedDivide; A320 instead uses soft-float integer-to-float conversion, multiplication by float 2^-16, division, multiplication by float 2^16, and float-to-signed-integer conversion before storing scaleX/scaleY.",
+    "pinpointed_change": "A320 replaces ARM's exact FixedDivide ratio operation with soft-float conversion/division/truncation, while preserving subsequent fixed clipping and rendering structure.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000d4d88..0x000d4da0 and 0x000d4dfc..0x000d4e14 uses FixedDivide for scaleX/scaleY; 0x000d4e2c..0x000d501c clips right/left/bottom/top with FixedMultiply, 0x000d5090..0x000d5130 prepares pointers, and 0x000d513c/0x000d51b0 selects/dispatches.",
+        "mips": "0x80a0d25c..0x80a0d2b4 and 0x80a0d2d4..0x80a0d32c performs soft-float conversion/division/scaling/truncation and stores +0x4c/+0x50; constants at 0x80aeaac0 decode as float 2^-16 and 2^16. Clipping occupies 0x80a0d330..0x80a0d5c4 with inline fixed products, pointer setup follows, and 0x80a0d688/0x80a0d6d0 selects/dispatches."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "Zero scale divisors, zero/negative extents, float overflow/precision outside established valid inputs, malformed rectangles and invalid memory remain UNVERIFIED."
+  },
+  "verdict": {
+    "class": "REWRITE",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "BlitScaled retains full-texture defaults, right/left/bottom/top clipping with fixed-scaled source-edge adjustment, in-place destination updates, pointer preparation and SelectMode(1) dispatch. ARM computes 16.16 source/destination ratios with FixedDivide; A320 instead uses soft-float integer-to-float conversion, multiplication by float 2^-16, division, multiplication by float 2^16, and float-to-signed-integer conversion before storing scaleX/scaleY.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-524",
+      "claim": "ARM BlitScaled uses FixedDivide source/destination ratios and ordered scaled clipping; A320 rewrites ratio conversion with soft-float operations.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/sdt_format.md",
+      "section": "Clipping and scaling",
+      "arm_addr": "0x000d4cb0",
+      "mips_addr": "0x80a0d1d0",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000d4cb0.asm",
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-524.json",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including clipping/source updates and full/halfword result stores; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "Direct/virtual calls, descriptor dispatch, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; descriptor slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including source edges, scales, masks and float constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word loads and stores retain exact width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "mult/madd/mflo, inline fixed products, masked channel arithmetic and soft-float helper dataflow are normalized before comparison: BlitScaled retains full-texture defaults, right/left/bottom/top clipping with fixed-scaled source-edge adjustment, in-place destination updates, pointer preparation and SelectMode(1) dispatch. ARM computes 16.16 source/destination ratios with FixedDivide; A320 instead uses soft-float integer-to-float conversion, multiplication by float 2^-16, division, multiplication by float 2^16, and float-to-signed-integer conversion before storing scaleX/scaleY."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for clipping, alpha and loop tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float helpers remain runtime evidence and zero-divisor/malformed-memory outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "Expected callers, descriptors, inline expansions and raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-002_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+        ".agent_work/a320/blitter/blit_scaled_scale_windows.json",
+        ".agent_work/a320/blitter/blit_scaled_clipping_window.json",
+        ".agent_work/a320/blitter/scale_float_constants.json"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, palette entries, RGB565 halfwords and 32-bit target words are decoded with target endianness and store width is compared separately."
+    }
+  ]
+}

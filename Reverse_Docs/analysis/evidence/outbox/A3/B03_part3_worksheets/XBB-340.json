@@ -1,0 +1,235 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-340",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x001214b8",
+  "mips_addr": "0x80a37dec",
+  "class_method": "Matrix4::LookAtNegativeZ",
+  "proposed_name": "LookAtNegativeZ",
+  "subsystem": "matrix",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Forward is normalize(position-target), opposite the positive-Z body",
+      "No right-vector fallback occurs; dot/cross/normalize call neighborhood matches"
+    ],
+    "semantic_check": "The opposite forward subtraction and absence of fallback match. All three translation dots inherit ARM's one-64-bit DotVec3 versus A320's per-product truncation."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a37dec",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/001214b8.asm",
+    "arm_decompilation": ".agent_work/arm/geometry/001214b8.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-340_80a37dec.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/001214b8.c",
+      ".agent_work/arm/geometry/001214b8.asm",
+      ".agent_work/a320/geometry/lookat_projection_candidates.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl",
+      "Reverse_Docs/engine/soft3d_geometry.md",
+      ".agent_work/a320/A3_XBB-320_80a44204.asm.json",
+      ".agent_work/arm/geometry/00127e84.asm"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B03_part3_worksheets/XBB-340.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "position-target forward",
+        "no fallback",
+        "three translation dots"
+      ],
+      "callees": [
+        "NormalizeVec3",
+        "CrossVec3",
+        "DotVec3 0x80a44204"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "matrix right/up/forward and translation 12/13/14"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001214e4 forms position-target and 0x001214f4 normalizes it; no 0x4000/shift-left-8 fallback occurs. 0x0012167c/0x001216ac/0x001216dc calls one-64-bit DotVec3.",
+          "mips": "0x80a37e50/0x80a37e7c normalizes position-target and cross products without the fallback; 0x80a37f04/0x80a37f20/0x80a37f3c calls per-product DotVec3 before negating translation."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "position-target forward",
+        "no fallback",
+        "three translation dots"
+      ],
+      "callees": [
+        "NormalizeVec3",
+        "CrossVec3",
+        "DotVec3 0x80a44204"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "matrix right/up/forward and translation 12/13/14"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001214e4 forms position-target and 0x001214f4 normalizes it; no 0x4000/shift-left-8 fallback occurs. 0x0012167c/0x001216ac/0x001216dc calls one-64-bit DotVec3.",
+          "mips": "0x80a37e50/0x80a37e7c normalizes position-target and cross products without the fallback; 0x80a37f04/0x80a37f20/0x80a37f3c calls per-product DotVec3 before negating translation."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; table hashes, CFG and call neighborhoods are corroborative only.",
+    "constant_rule": "Matrix indices, shifts, thresholds and literal constants are resolved under ARM/MIPS rules before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The opposite forward subtraction and absence of fallback match. All three translation dots inherit ARM's one-64-bit DotVec3 versus A320's per-product truncation.",
+    "pinpointed_change": "All three translation dot products truncate each product before addition instead of using ARM's single extraction, changing arithmetic while preserving the negative-Z convention.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x001214e4 forms position-target and 0x001214f4 normalizes it; no 0x4000/shift-left-8 fallback occurs. 0x0012167c/0x001216ac/0x001216dc calls one-64-bit DotVec3.",
+        "mips": "0x80a37e50/0x80a37e7c normalizes position-target and cross products without the fallback; 0x80a37f04/0x80a37f20/0x80a37f3c calls per-product DotVec3 before negating translation."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "REWRITE",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed negative-Z translation-dot REWRITE; no fallback is added, and direction is unknown.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-340",
+      "claim": "LookAtNegativeZ uses forward=normalize(position-target), has no small-right fallback, and stores negative position-dot translations.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-M07",
+      "arm_addr": "0x001214b8",
+      "mips_addr": "0x80a37dec",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/001214b8.asm",
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json",
+        ".agent_work/outbox/A3/B03_part3_worksheets/XBB-340.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; pair classification and remaining runtime ambiguities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "Delay slots are bound to their branch/jump sites; leading underscores are not target-block instructions, and likely nullification is not ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "Calls, thunks, inline and raw sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and all LUI/ADDIU, LUI/ORI, literal and shift constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native word/component accesses retain width and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "The three translation calls are independently linked to per-product DotVec3, not confused with the separate-product CrossVec3 operations."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "Expected callers, inline/outlining, duplicates, thunks and moved/raw bodies were checked; inline/raw identities remain comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-340_80a37dec.asm.json"
+      ],
+      "notes": "Both programs are little-endian; no wrong-endian manual instruction decoding is used."
+    }
+  ]
+}

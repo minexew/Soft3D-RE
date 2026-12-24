@@ -1,0 +1,26 @@
+{
+  "program": "out.bin",
+  "references": [
+    {
+      "from_address": "000ca508",
+      "type": "DATA",
+      "from_function": "Raster_PrepareTriangle"
+    },
+    {
+      "from_address": "000cbd14",
+      "type": "DATA",
+      "from_function": "Raster_PrepareClippedPolygon"
+    },
+    {
+      "from_address": "000ca5fc",
+      "type": "DATA"
+    },
+    {
+      "from_address": "000cbd34",
+      "type": "DATA"
+    }
+  ],
+  "count": 4,
+  "offset": 0,
+  "total": 4
+}

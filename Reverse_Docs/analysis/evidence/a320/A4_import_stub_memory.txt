@@ -1,0 +1,6 @@
+program=/7days_a320.bin address=0x80ad67e0 length=576 (72 * 8)
+read_memory returned the repeating eight-byte sequence for every import:
+01 00 00 8c 00 00 00 00
+Little-endian instruction 0x8c000001 = lw zero,1(zero); following word = nop.
+Source import names/addresses: Reverse_Docs/analysis/a320_imports.tsv (72 records).
+Full repeated hex: 0100008c00000000 repeated 72 times, ending at 0x80ad6a1f.

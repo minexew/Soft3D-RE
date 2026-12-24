@@ -1,0 +1,61 @@
+{
+    "program": "out.bin",
+    "references_by_address": {
+        "0x0015c7e8": [
+            {
+                "from_address": "000e4ef4",
+                "type": "PARAM",
+                "from_function": "ResManager_GetResource"
+            },
+            {
+                "from_address": "000e536c",
+                "type": "DATA"
+            }
+        ],
+        "0x0015c7f8": [
+            {
+                "from_address": "000e4f08",
+                "type": "PARAM",
+                "from_function": "ResManager_GetResource"
+            },
+            {
+                "from_address": "000e5370",
+                "type": "DATA"
+            }
+        ],
+        "0x0015c808": [
+            {
+                "from_address": "000e4f1c",
+                "type": "PARAM",
+                "from_function": "ResManager_GetResource"
+            },
+            {
+                "from_address": "000e5374",
+                "type": "DATA"
+            }
+        ],
+        "0x0015c818": [
+            {
+                "from_address": "000e4f30",
+                "type": "PARAM",
+                "from_function": "ResManager_GetResource"
+            },
+            {
+                "from_address": "000e5378",
+                "type": "DATA"
+            }
+        ],
+        "0x0015c828": [
+            {
+                "from_address": "000e4f4c",
+                "type": "PARAM",
+                "from_function": "ResManager_GetResource"
+            },
+            {
+                "from_address": "000e537c",
+                "type": "DATA"
+            }
+        ]
+    },
+    "count": 5
+}

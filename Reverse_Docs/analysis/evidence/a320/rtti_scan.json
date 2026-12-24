@@ -1,0 +1,3263 @@
+{
+  "program": "/7days_a320.bin",
+  "binary_sha256": "040ef60443cf937f3bd73f403593251a25d91aeb0021df9be69faeaa86123234",
+  "method": "MIPS raw pointer scan: name pointer at typeinfo+4; vtable candidates require signed offset-to-top at -4 and a live Ghidra function pointer at +4; no ARM layout imported",
+  "record_count": 121,
+  "records": [
+    {
+      "class_name": "7BspUnit",
+      "name_address": 2158893828,
+      "name_field": 2158893820,
+      "typeinfo": 2158893816,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158891288,
+          "address_point": 2158891296,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158893204,
+              "name": "FUN_80ae1894"
+            },
+            {
+              "slot": 1,
+              "target": 2158893348,
+              "name": "FUN_80ae1924"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "8GameUnit",
+      "name_address": 2158893840,
+      "name_field": 2158893808,
+      "typeinfo": 2158893804,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894284,
+      "base_class_name": "20MsgReceiverInterface",
+      "vtables": [
+        {
+          "vtable_start": 2158891352,
+          "address_point": 2158891360,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158892480,
+              "name": "FUN_80ae15c0"
+            },
+            {
+              "slot": 1,
+              "target": 2158892504,
+              "name": "FUN_80ae15d8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "14BillboardGroup",
+      "name_address": 2158893852,
+      "name_field": 2158893796,
+      "typeinfo": 2158893792,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894276,
+      "base_class_name": "10Renderable",
+      "vtables": [
+        {
+          "vtable_start": 2158891408,
+          "address_point": 2158891416,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158892264,
+              "name": "FUN_80ae14e8"
+            },
+            {
+              "slot": 1,
+              "target": 2158892360,
+              "name": "FUN_80ae1548"
+            },
+            {
+              "slot": 2,
+              "target": 2158281084,
+              "name": "FUN_80a4c17c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10ResManager",
+      "name_address": 2158893872,
+      "name_field": 2158893784,
+      "typeinfo": 2158893780,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158891432,
+          "address_point": 2158891440,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158891936,
+              "name": "FUN_80ae13a0"
+            },
+            {
+              "slot": 1,
+              "target": 2158892096,
+              "name": "FUN_80ae1440"
+            },
+            {
+              "slot": 2,
+              "target": 2158891504,
+              "name": "FUN_80ae11f0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10TextureRes",
+      "name_address": 2158893888,
+      "name_field": 2158893772,
+      "typeinfo": 2158893768,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893756,
+      "base_class_name": "8Resource",
+      "vtables": [
+        {
+          "vtable_start": 2158891456,
+          "address_point": 2158891464,
+          "offset_to_top": 0,
+          "slot_count": 4,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158891656,
+              "name": "FUN_80ae1288"
+            },
+            {
+              "slot": 1,
+              "target": 2158891732,
+              "name": "FUN_80ae12d4"
+            },
+            {
+              "slot": 2,
+              "target": 2158891844,
+              "name": "FUN_80ae1344"
+            },
+            {
+              "slot": 3,
+              "target": 2158891816,
+              "name": "FUN_80ae1328"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "8Resource",
+      "name_address": 2158893904,
+      "name_field": 2158893760,
+      "typeinfo": 2158893756,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158891480,
+          "address_point": 2158891488,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158891512,
+              "name": "FUN_80ae11f8"
+            },
+            {
+              "slot": 1,
+              "target": 2158891548,
+              "name": "FUN_80ae121c"
+            },
+            {
+              "slot": 2,
+              "target": 2158891596,
+              "name": "FUN_80ae124c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "20MsgReceiverInterface",
+      "name_address": 2158894292,
+      "name_field": 2158894288,
+      "typeinfo": 2158894284,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158893920,
+          "address_point": 2158893928,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158894196,
+              "name": "FUN_80ae1c74"
+            },
+            {
+              "slot": 1,
+              "target": 2158894220,
+              "name": "FUN_80ae1c8c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10Renderable",
+      "name_address": 2158894316,
+      "name_field": 2158894280,
+      "typeinfo": 2158894276,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158893944,
+          "address_point": 2158893952,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158894136,
+              "name": "FUN_80ae1c38"
+            },
+            {
+              "slot": 1,
+              "target": 2158894160,
+              "name": "FUN_80ae1c50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "5s3dIO",
+      "name_address": 2158894332,
+      "name_field": 2158894268,
+      "typeinfo": 2158894264,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158893968,
+          "address_point": 2158893976,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158894112,
+              "name": "FUN_80ae1c20"
+            },
+            {
+              "slot": 1,
+              "target": 2158894076,
+              "name": "FUN_80ae1bfc"
+            },
+            {
+              "slot": 2,
+              "target": 2158891504,
+              "name": "FUN_80ae11f0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "7s3dBase",
+      "name_address": 2158894340,
+      "name_field": 2158894260,
+      "typeinfo": 2158894256,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": []
+    },
+    {
+      "class_name": "10s3dFilePak",
+      "name_address": 2158894388,
+      "name_field": 2158894380,
+      "typeinfo": 2158894376,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158894352,
+          "address_point": 2158894360,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2157970992,
+              "name": "FUN_80a00630"
+            },
+            {
+              "slot": 1,
+              "target": 2157971064,
+              "name": "FUN_80a00678"
+            },
+            {
+              "slot": 2,
+              "target": 2157972376,
+              "name": "FUN_80a00b98"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "14s3dImageLoader",
+      "name_address": 2158894528,
+      "name_field": 2158894520,
+      "typeinfo": 2158894516,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": []
+    },
+    {
+      "class_name": "6s3dLog",
+      "name_address": 2158894800,
+      "name_field": 2158894792,
+      "typeinfo": 2158894788,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": []
+    },
+    {
+      "class_name": "8VID_impl",
+      "name_address": 2158894832,
+      "name_field": 2158894828,
+      "typeinfo": 2158894824,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158894808,
+          "address_point": 2158894816,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158011172,
+              "name": "FUN_80a0a324"
+            },
+            {
+              "slot": 1,
+              "target": 2158011240,
+              "name": "FUN_80a0a368"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "6Raster",
+      "name_address": 2158895344,
+      "name_field": 2158895336,
+      "typeinfo": 2158895332,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158895248,
+          "address_point": 2158895256,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158037260,
+              "name": "FUN_80a1090c"
+            },
+            {
+              "slot": 1,
+              "target": 2158037392,
+              "name": "FUN_80a10990"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "8Renderer",
+      "name_address": 2158895472,
+      "name_field": 2158895464,
+      "typeinfo": 2158895460,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158895352,
+          "address_point": 2158895360,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158081548,
+              "name": "FUN_80a1b60c"
+            },
+            {
+              "slot": 1,
+              "target": 2158081760,
+              "name": "FUN_80a1b6e0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9FogShader",
+      "name_address": 2158897104,
+      "name_field": 2158897096,
+      "typeinfo": 2158897092,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158897084,
+      "base_class_name": "11BasicShader",
+      "vtables": [
+        {
+          "vtable_start": 2158896976,
+          "address_point": 2158896984,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158107068,
+              "name": "FUN_80a219bc"
+            },
+            {
+              "slot": 1,
+              "target": 2158107172,
+              "name": "FUN_80a21a24"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11BasicShader",
+      "name_address": 2158897116,
+      "name_field": 2158897088,
+      "typeinfo": 2158897084,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": []
+    },
+    {
+      "class_name": "7Texture",
+      "name_address": 2158897232,
+      "name_field": 2158897224,
+      "typeinfo": 2158897220,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158897136,
+          "address_point": 2158897144,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158108932,
+              "name": "FUN_80a22104"
+            },
+            {
+              "slot": 1,
+              "target": 2158109048,
+              "name": "FUN_80a22178"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9Animation",
+      "name_address": 2158897404,
+      "name_field": 2158897396,
+      "typeinfo": 2158897392,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893756,
+      "base_class_name": "8Resource",
+      "vtables": [
+        {
+          "vtable_start": 2158897368,
+          "address_point": 2158897376,
+          "offset_to_top": 0,
+          "slot_count": 4,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158269932,
+              "name": "FUN_80a495ec"
+            },
+            {
+              "slot": 1,
+              "target": 2158270184,
+              "name": "FUN_80a496e8"
+            },
+            {
+              "slot": 2,
+              "target": 2158891596,
+              "name": "FUN_80ae124c"
+            },
+            {
+              "slot": 3,
+              "target": 2158270444,
+              "name": "FUN_80a497ec"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9AudioData",
+      "name_address": 2158897452,
+      "name_field": 2158897444,
+      "typeinfo": 2158897440,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893756,
+      "base_class_name": "8Resource",
+      "vtables": [
+        {
+          "vtable_start": 2158897416,
+          "address_point": 2158897424,
+          "offset_to_top": 0,
+          "slot_count": 4,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158275876,
+              "name": "FUN_80a4ad24"
+            },
+            {
+              "slot": 1,
+              "target": 2158275968,
+              "name": "FUN_80a4ad80"
+            },
+            {
+              "slot": 2,
+              "target": 2158891596,
+              "name": "FUN_80ae124c"
+            },
+            {
+              "slot": 3,
+              "target": 2158276068,
+              "name": "FUN_80a4ade4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11ControlBase",
+      "name_address": 2158900336,
+      "name_field": 2158900332,
+      "typeinfo": 2158900328,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158899272,
+          "address_point": 2158899280,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158352560,
+              "name": "FUN_80a5d8b0"
+            },
+            {
+              "slot": 1,
+              "target": 2158352600,
+              "name": "FUN_80a5d8d8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "16OutputFileStream",
+      "name_address": 2158900404,
+      "name_field": 2158900396,
+      "typeinfo": 2158900392,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158901592,
+      "base_class_name": "16OutputDataStream",
+      "vtables": [
+        {
+          "vtable_start": 2158900352,
+          "address_point": 2158900360,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158359492,
+              "name": "FUN_80a5f3c4"
+            },
+            {
+              "slot": 1,
+              "target": 2158359636,
+              "name": "FUN_80a5f454"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "6Stream",
+      "name_address": 2158900424,
+      "name_field": 2158900388,
+      "typeinfo": 2158900384,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158900368,
+          "address_point": 2158900376,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158353260,
+              "name": "FUN_80a5db6c"
+            },
+            {
+              "slot": 1,
+              "target": 2158353328,
+              "name": "FUN_80a5dbb0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "16OutputDataStream",
+      "name_address": 2158901604,
+      "name_field": 2158901596,
+      "typeinfo": 2158901592,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158901580,
+      "base_class_name": "12OutputStream",
+      "vtables": []
+    },
+    {
+      "class_name": "12OutputStream",
+      "name_address": 2158901624,
+      "name_field": 2158901584,
+      "typeinfo": 2158901580,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900384,
+      "base_class_name": "6Stream",
+      "vtables": [
+        {
+          "vtable_start": 2158900432,
+          "address_point": 2158900440,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158901400,
+              "name": "FUN_80ae3898"
+            },
+            {
+              "slot": 1,
+              "target": 2158901468,
+              "name": "FUN_80ae38dc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "15InputFileStream",
+      "name_address": 2158901640,
+      "name_field": 2158901572,
+      "typeinfo": 2158901568,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158901556,
+      "base_class_name": "15InputDataStream",
+      "vtables": [
+        {
+          "vtable_start": 2158900448,
+          "address_point": 2158900456,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158901016,
+              "name": "FUN_80ae3718"
+            },
+            {
+              "slot": 1,
+              "target": 2158901200,
+              "name": "FUN_80ae37d0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "15InputDataStream",
+      "name_address": 2158901660,
+      "name_field": 2158901560,
+      "typeinfo": 2158901556,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158901544,
+      "base_class_name": "11InputStream",
+      "vtables": [
+        {
+          "vtable_start": 2158900464,
+          "address_point": 2158900472,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158900712,
+              "name": "FUN_80ae35e8"
+            },
+            {
+              "slot": 1,
+              "target": 2158900860,
+              "name": "FUN_80ae367c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11InputStream",
+      "name_address": 2158901680,
+      "name_field": 2158901548,
+      "typeinfo": 2158901544,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900384,
+      "base_class_name": "6Stream",
+      "vtables": []
+    },
+    {
+      "class_name": "6Dialog",
+      "name_address": 2158902716,
+      "name_field": 2158902712,
+      "typeinfo": 2158902708,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158901696,
+          "address_point": 2158901704,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158360772,
+              "name": "FUN_80a5f8c4"
+            },
+            {
+              "slot": 1,
+              "target": 2158360960,
+              "name": "FUN_80a5f980"
+            },
+            {
+              "slot": 2,
+              "target": 2158361192,
+              "name": "FUN_80a5fa68"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "13DialogManager",
+      "name_address": 2158903664,
+      "name_field": 2158903628,
+      "typeinfo": 2158903624,
+      "typeinfo_vtable": 2158929736,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158902728,
+          "address_point": 2158902736,
+          "offset_to_top": 0,
+          "slot_count": 5,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158372944,
+              "name": "FUN_80a62850"
+            },
+            {
+              "slot": 1,
+              "target": 2158374528,
+              "name": "FUN_80a62e80"
+            },
+            {
+              "slot": 2,
+              "target": 2158383756,
+              "name": "FUN_80a6528c"
+            },
+            {
+              "slot": 3,
+              "target": 2158383656,
+              "name": "FUN_80a65228"
+            },
+            {
+              "slot": 4,
+              "target": 2158902776,
+              "name": "FUN_80ae3df8"
+            }
+          ]
+        },
+        {
+          "vtable_start": 2158902756,
+          "address_point": 2158902764,
+          "offset_to_top": -24,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158902864,
+              "name": "FUN_80ae3e50"
+            },
+            {
+              "slot": 1,
+              "target": 2158902892,
+              "name": "FUN_80ae3e6c"
+            },
+            {
+              "slot": 2,
+              "target": 2158902836,
+              "name": "FUN_80ae3e34"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "6Engine",
+      "name_address": 2158903876,
+      "name_field": 2158903868,
+      "typeinfo": 2158903864,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158903680,
+          "address_point": 2158903688,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158386248,
+              "name": "FUN_80a65c48"
+            },
+            {
+              "slot": 1,
+              "target": 2158386576,
+              "name": "FUN_80a65d90"
+            },
+            {
+              "slot": 2,
+              "target": 2158388420,
+              "name": "FUN_80a664c4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "8s3dTimer",
+      "name_address": 2158904272,
+      "name_field": 2158904264,
+      "typeinfo": 2158904260,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158903888,
+          "address_point": 2158903896,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158904200,
+              "name": "FUN_80ae4388"
+            },
+            {
+              "slot": 1,
+              "target": 2158904164,
+              "name": "FUN_80ae4364"
+            },
+            {
+              "slot": 2,
+              "target": 2158891504,
+              "name": "FUN_80ae11f0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "7s3dExit",
+      "name_address": 2158904284,
+      "name_field": 2158904252,
+      "typeinfo": 2158904248,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158903912,
+          "address_point": 2158903920,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158904140,
+              "name": "FUN_80ae434c"
+            },
+            {
+              "slot": 1,
+              "target": 2158904104,
+              "name": "FUN_80ae4328"
+            },
+            {
+              "slot": 2,
+              "target": 2158891504,
+              "name": "FUN_80ae11f0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "8s3dVideo",
+      "name_address": 2158904296,
+      "name_field": 2158904240,
+      "typeinfo": 2158904236,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158903936,
+          "address_point": 2158903944,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158904080,
+              "name": "FUN_80ae4310"
+            },
+            {
+              "slot": 1,
+              "target": 2158904044,
+              "name": "FUN_80ae42ec"
+            },
+            {
+              "slot": 2,
+              "target": 2158891504,
+              "name": "FUN_80ae11f0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10s3dMemInfo",
+      "name_address": 2158904308,
+      "name_field": 2158904228,
+      "typeinfo": 2158904224,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158903960,
+          "address_point": 2158903968,
+          "offset_to_top": 0,
+          "slot_count": 1,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158904020,
+              "name": "FUN_80ae42d4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10FakeShadow",
+      "name_address": 2158904556,
+      "name_field": 2158904548,
+      "typeinfo": 2158904544,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894276,
+      "base_class_name": "10Renderable",
+      "vtables": []
+    },
+    {
+      "class_name": "15GameUnitManager",
+      "name_address": 2158904792,
+      "name_field": 2158904784,
+      "typeinfo": 2158904780,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": []
+    },
+    {
+      "class_name": "9Lensflare",
+      "name_address": 2158904912,
+      "name_field": 2158904904,
+      "typeinfo": 2158904900,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894276,
+      "base_class_name": "10Renderable",
+      "vtables": []
+    },
+    {
+      "class_name": "6Object",
+      "name_address": 2158905168,
+      "name_field": 2158905160,
+      "typeinfo": 2158905156,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894276,
+      "base_class_name": "10Renderable",
+      "vtables": [
+        {
+          "vtable_start": 2158905040,
+          "address_point": 2158905048,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158405788,
+              "name": "FUN_80a6a89c"
+            },
+            {
+              "slot": 1,
+              "target": 2158405952,
+              "name": "FUN_80a6a940"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9ObjectRes",
+      "name_address": 2158905212,
+      "name_field": 2158905204,
+      "typeinfo": 2158905200,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893756,
+      "base_class_name": "8Resource",
+      "vtables": [
+        {
+          "vtable_start": 2158905176,
+          "address_point": 2158905184,
+          "offset_to_top": 0,
+          "slot_count": 4,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158420896,
+              "name": "FUN_80a6e3a0"
+            },
+            {
+              "slot": 1,
+              "target": 2158421192,
+              "name": "FUN_80a6e4c8"
+            },
+            {
+              "slot": 2,
+              "target": 2158891596,
+              "name": "FUN_80ae124c"
+            },
+            {
+              "slot": 3,
+              "target": 2158421496,
+              "name": "FUN_80a6e5f8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10PhysicUnit",
+      "name_address": 2158907280,
+      "name_field": 2158907272,
+      "typeinfo": 2158907268,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158905224,
+          "address_point": 2158905232,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158907176,
+              "name": "FUN_80ae4f28"
+            },
+            {
+              "slot": 1,
+              "target": 2158907212,
+              "name": "FUN_80ae4f4c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11TwistShader",
+      "name_address": 2158909420,
+      "name_field": 2158909412,
+      "typeinfo": 2158909408,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158897084,
+      "base_class_name": "11BasicShader",
+      "vtables": [
+        {
+          "vtable_start": 2158908736,
+          "address_point": 2158908744,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158909232,
+              "name": "FUN_80ae5730"
+            },
+            {
+              "slot": 1,
+              "target": 2158909256,
+              "name": "FUN_80ae5748"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11BlindShader",
+      "name_address": 2158909436,
+      "name_field": 2158909400,
+      "typeinfo": 2158909396,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158897084,
+      "base_class_name": "11BasicShader",
+      "vtables": [
+        {
+          "vtable_start": 2158908760,
+          "address_point": 2158908768,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158909172,
+              "name": "FUN_80ae56f4"
+            },
+            {
+              "slot": 1,
+              "target": 2158909196,
+              "name": "FUN_80ae570c"
+            },
+            {
+              "slot": 2,
+              "target": 2158434052,
+              "name": "FUN_80a71704"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9InkShader",
+      "name_address": 2158909452,
+      "name_field": 2158909360,
+      "typeinfo": 2158909356,
+      "typeinfo_vtable": 2158929736,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158908784,
+          "address_point": 2158908792,
+          "offset_to_top": 0,
+          "slot_count": 4,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158909024,
+              "name": "FUN_80ae5660"
+            },
+            {
+              "slot": 1,
+              "target": 2158909092,
+              "name": "FUN_80ae56a4"
+            },
+            {
+              "slot": 2,
+              "target": 2158433508,
+              "name": "FUN_80a714e4"
+            },
+            {
+              "slot": 3,
+              "target": 2158434040,
+              "name": "FUN_80a716f8"
+            }
+          ]
+        },
+        {
+          "vtable_start": 2158908808,
+          "address_point": 2158908816,
+          "offset_to_top": -20,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158909064,
+              "name": "FUN_80ae5688"
+            },
+            {
+              "slot": 1,
+              "target": 2158909144,
+              "name": "FUN_80ae56d8"
+            },
+            {
+              "slot": 2,
+              "target": 2158909292,
+              "name": "FUN_80ae576c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10FadeShader",
+      "name_address": 2158909464,
+      "name_field": 2158909348,
+      "typeinfo": 2158909344,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158897084,
+      "base_class_name": "11BasicShader",
+      "vtables": [
+        {
+          "vtable_start": 2158908832,
+          "address_point": 2158908840,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158908964,
+              "name": "FUN_80ae5624"
+            },
+            {
+              "slot": 1,
+              "target": 2158908988,
+              "name": "FUN_80ae563c"
+            },
+            {
+              "slot": 2,
+              "target": 2158432752,
+              "name": "FUN_80a711f0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10GrayShader",
+      "name_address": 2158909480,
+      "name_field": 2158909336,
+      "typeinfo": 2158909332,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158897084,
+      "base_class_name": "11BasicShader",
+      "vtables": []
+    },
+    {
+      "class_name": "16MotionBlurShader",
+      "name_address": 2158909496,
+      "name_field": 2158909324,
+      "typeinfo": 2158909320,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158897084,
+      "base_class_name": "11BasicShader",
+      "vtables": [
+        {
+          "vtable_start": 2158908880,
+          "address_point": 2158908888,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158431824,
+              "name": "FUN_80a70e50"
+            },
+            {
+              "slot": 1,
+              "target": 2158431888,
+              "name": "FUN_80a70e90"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "4Font",
+      "name_address": 2158909592,
+      "name_field": 2158909584,
+      "typeinfo": 2158909580,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158909544,
+          "address_point": 2158909552,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158438672,
+              "name": "FUN_80a72910"
+            },
+            {
+              "slot": 1,
+              "target": 2158439092,
+              "name": "FUN_80a72ab4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "13StringManager",
+      "name_address": 2158909600,
+      "name_field": 2158909572,
+      "typeinfo": 2158909568,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158909520,
+          "address_point": 2158909528,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158443912,
+              "name": "FUN_80a73d88"
+            },
+            {
+              "slot": 1,
+              "target": 2158444160,
+              "name": "FUN_80a73e80"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "6Things",
+      "name_address": 2158910792,
+      "name_field": 2158910784,
+      "typeinfo": 2158910780,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158907268,
+      "base_class_name": "10PhysicUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158909616,
+          "address_point": 2158909624,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158452848,
+              "name": "FUN_80a76070"
+            },
+            {
+              "slot": 1,
+              "target": 2158452944,
+              "name": "FUN_80a760d0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "15ScriptInterface",
+      "name_address": 2158911288,
+      "name_field": 2158911284,
+      "typeinfo": 2158911280,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158911256,
+          "address_point": 2158911264,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158465768,
+              "name": "FUN_80a792e8"
+            },
+            {
+              "slot": 1,
+              "target": 2158465792,
+              "name": "FUN_80a79300"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "12SimpleScript",
+      "name_address": 2158911528,
+      "name_field": 2158911520,
+      "typeinfo": 2158911516,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158911432,
+          "address_point": 2158911440,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158467252,
+              "name": "FUN_80a798b4"
+            },
+            {
+              "slot": 1,
+              "target": 2158467544,
+              "name": "FUN_80a799d8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10ActTrigger",
+      "name_address": 2158912284,
+      "name_field": 2158912276,
+      "typeinfo": 2158912272,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158912216,
+          "address_point": 2158912224,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158476424,
+              "name": "FUN_80a7bc88"
+            },
+            {
+              "slot": 1,
+              "target": 2158476448,
+              "name": "FUN_80a7bca0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "4Boss",
+      "name_address": 2158912516,
+      "name_field": 2158912508,
+      "typeinfo": 2158912504,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": [
+        {
+          "vtable_start": 2158912304,
+          "address_point": 2158912312,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158485184,
+              "name": "FUN_80a7dec0"
+            },
+            {
+              "slot": 1,
+              "target": 2158485488,
+              "name": "FUN_80a7dff0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9Breakable",
+      "name_address": 2158912644,
+      "name_field": 2158912636,
+      "typeinfo": 2158912632,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158910780,
+      "base_class_name": "6Things",
+      "vtables": [
+        {
+          "vtable_start": 2158912528,
+          "address_point": 2158912536,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158506596,
+              "name": "FUN_80a83264"
+            },
+            {
+              "slot": 1,
+              "target": 2158506632,
+              "name": "FUN_80a83288"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "5Bully",
+      "name_address": 2158912952,
+      "name_field": 2158912944,
+      "typeinfo": 2158912940,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": []
+    },
+    {
+      "class_name": "9BullyDay3",
+      "name_address": 2158913164,
+      "name_field": 2158913156,
+      "typeinfo": 2158913152,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": [
+        {
+          "vtable_start": 2158912960,
+          "address_point": 2158912968,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158510220,
+              "name": "FUN_80a8408c"
+            },
+            {
+              "slot": 1,
+              "target": 2158510304,
+              "name": "FUN_80a840e0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9BullyDay5",
+      "name_address": 2158913480,
+      "name_field": 2158913472,
+      "typeinfo": 2158913468,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": [
+        {
+          "vtable_start": 2158913176,
+          "address_point": 2158913184,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158524416,
+              "name": "FUN_80a87800"
+            },
+            {
+              "slot": 1,
+              "target": 2158524500,
+              "name": "FUN_80a87854"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11ElectricSaw",
+      "name_address": 2158913492,
+      "name_field": 2158913460,
+      "typeinfo": 2158913456,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158913368,
+          "address_point": 2158913376,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158523108,
+              "name": "FUN_80a872e4"
+            },
+            {
+              "slot": 1,
+              "target": 2158523144,
+              "name": "FUN_80a87308"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "12ProgressCtrl",
+      "name_address": 2158914808,
+      "name_field": 2158914800,
+      "typeinfo": 2158914796,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900328,
+      "base_class_name": "11ControlBase",
+      "vtables": [
+        {
+          "vtable_start": 2158913592,
+          "address_point": 2158913600,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158914632,
+              "name": "FUN_80ae6c48"
+            },
+            {
+              "slot": 1,
+              "target": 2158914668,
+              "name": "FUN_80ae6c6c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "8CheckBox",
+      "name_address": 2158914824,
+      "name_field": 2158914788,
+      "typeinfo": 2158914784,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900328,
+      "base_class_name": "11ControlBase",
+      "vtables": [
+        {
+          "vtable_start": 2158913512,
+          "address_point": 2158913520,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158914540,
+              "name": "FUN_80ae6bec"
+            },
+            {
+              "slot": 1,
+              "target": 2158914576,
+              "name": "FUN_80ae6c10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10GrowButton",
+      "name_address": 2158914836,
+      "name_field": 2158914776,
+      "typeinfo": 2158914772,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900328,
+      "base_class_name": "11ControlBase",
+      "vtables": [
+        {
+          "vtable_start": 2158913680,
+          "address_point": 2158913688,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158914448,
+              "name": "FUN_80ae6b90"
+            },
+            {
+              "slot": 1,
+              "target": 2158914484,
+              "name": "FUN_80ae6bb4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9SetButton",
+      "name_address": 2158914852,
+      "name_field": 2158914764,
+      "typeinfo": 2158914760,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900328,
+      "base_class_name": "11ControlBase",
+      "vtables": [
+        {
+          "vtable_start": 2158913760,
+          "address_point": 2158913768,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158914356,
+              "name": "FUN_80ae6b34"
+            },
+            {
+              "slot": 1,
+              "target": 2158914392,
+              "name": "FUN_80ae6b58"
+            },
+            {
+              "slot": 2,
+              "target": 2158537720,
+              "name": "FUN_80a8abf8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9SelButton",
+      "name_address": 2158914864,
+      "name_field": 2158914752,
+      "typeinfo": 2158914748,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900328,
+      "base_class_name": "11ControlBase",
+      "vtables": [
+        {
+          "vtable_start": 2158913840,
+          "address_point": 2158913848,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158914264,
+              "name": "FUN_80ae6ad8"
+            },
+            {
+              "slot": 1,
+              "target": 2158914300,
+              "name": "FUN_80ae6afc"
+            },
+            {
+              "slot": 2,
+              "target": 2158537296,
+              "name": "FUN_80a8aa50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11CheckButton",
+      "name_address": 2158914876,
+      "name_field": 2158914740,
+      "typeinfo": 2158914736,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900328,
+      "base_class_name": "11ControlBase",
+      "vtables": [
+        {
+          "vtable_start": 2158913920,
+          "address_point": 2158913928,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158914172,
+              "name": "FUN_80ae6a7c"
+            },
+            {
+              "slot": 1,
+              "target": 2158914208,
+              "name": "FUN_80ae6aa0"
+            },
+            {
+              "slot": 2,
+              "target": 2158536872,
+              "name": "FUN_80a8a8a8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "6Button",
+      "name_address": 2158914892,
+      "name_field": 2158914728,
+      "typeinfo": 2158914724,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900328,
+      "base_class_name": "11ControlBase",
+      "vtables": []
+    },
+    {
+      "class_name": "9DummySpot",
+      "name_address": 2158915020,
+      "name_field": 2158915012,
+      "typeinfo": 2158915008,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158915000,
+      "base_class_name": "10CameraSpot",
+      "vtables": [
+        {
+          "vtable_start": 2158914904,
+          "address_point": 2158914912,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158540212,
+              "name": "FUN_80a8b5b4"
+            },
+            {
+              "slot": 1,
+              "target": 2158540236,
+              "name": "FUN_80a8b5cc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10CameraSpot",
+      "name_address": 2158915032,
+      "name_field": 2158915004,
+      "typeinfo": 2158915000,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158914952,
+          "address_point": 2158914960,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158540120,
+              "name": "FUN_80a8b558"
+            },
+            {
+              "slot": 1,
+              "target": 2158540144,
+              "name": "FUN_80a8b570"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "13CameraTrigger",
+      "name_address": 2158915852,
+      "name_field": 2158915844,
+      "typeinfo": 2158915840,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158915784,
+          "address_point": 2158915792,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158580096,
+              "name": "FUN_80a95180"
+            },
+            {
+              "slot": 1,
+              "target": 2158580188,
+              "name": "FUN_80a951dc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "8Creature",
+      "name_address": 2158915988,
+      "name_field": 2158915980,
+      "typeinfo": 2158915976,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158907268,
+      "base_class_name": "10PhysicUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158915872,
+          "address_point": 2158915880,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158584860,
+              "name": "FUN_80a9641c"
+            },
+            {
+              "slot": 1,
+              "target": 2158584896,
+              "name": "FUN_80a96440"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "7DarkKen",
+      "name_address": 2158916204,
+      "name_field": 2158916196,
+      "typeinfo": 2158916192,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": [
+        {
+          "vtable_start": 2158916000,
+          "address_point": 2158916008,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158589736,
+              "name": "FUN_80a97728"
+            },
+            {
+              "slot": 1,
+              "target": 2158589852,
+              "name": "FUN_80a9779c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11DoorTrigger",
+      "name_address": 2158916284,
+      "name_field": 2158916276,
+      "typeinfo": 2158916272,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158916216,
+          "address_point": 2158916224,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158597432,
+              "name": "FUN_80a99538"
+            },
+            {
+              "slot": 1,
+              "target": 2158597456,
+              "name": "FUN_80a99550"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "5Enemy",
+      "name_address": 2158916508,
+      "name_field": 2158916500,
+      "typeinfo": 2158916496,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158915976,
+      "base_class_name": "8Creature",
+      "vtables": [
+        {
+          "vtable_start": 2158916304,
+          "address_point": 2158916312,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158600176,
+              "name": "FUN_80a99ff0"
+            },
+            {
+              "slot": 1,
+              "target": 2158600240,
+              "name": "FUN_80a9a030"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "12EventTrigger",
+      "name_address": 2158916648,
+      "name_field": 2158916640,
+      "typeinfo": 2158916636,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": []
+    },
+    {
+      "class_name": "7FatMaid",
+      "name_address": 2158916868,
+      "name_field": 2158916860,
+      "typeinfo": 2158916856,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": [
+        {
+          "vtable_start": 2158916664,
+          "address_point": 2158916672,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158612076,
+              "name": "FUN_80a9ce6c"
+            },
+            {
+              "slot": 1,
+              "target": 2158612160,
+              "name": "FUN_80a9cec0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "10GameEngine",
+      "name_address": 2158916964,
+      "name_field": 2158916956,
+      "typeinfo": 2158916952,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158903864,
+      "base_class_name": "6Engine",
+      "vtables": [
+        {
+          "vtable_start": 2158916880,
+          "address_point": 2158916888,
+          "offset_to_top": 0,
+          "slot_count": 15,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158620212,
+              "name": "FUN_80a9ee34"
+            },
+            {
+              "slot": 1,
+              "target": 2158620288,
+              "name": "FUN_80a9ee80"
+            },
+            {
+              "slot": 2,
+              "target": 2158388420,
+              "name": "FUN_80a664c4"
+            },
+            {
+              "slot": 3,
+              "target": 2158620372,
+              "name": "FUN_80a9eed4"
+            },
+            {
+              "slot": 4,
+              "target": 2158622796,
+              "name": "FUN_80a9f84c"
+            },
+            {
+              "slot": 5,
+              "target": 2158621264,
+              "name": "FUN_80a9f250"
+            },
+            {
+              "slot": 6,
+              "target": 2158621720,
+              "name": "FUN_80a9f418"
+            },
+            {
+              "slot": 7,
+              "target": 2158387436,
+              "name": "FUN_80a660ec"
+            },
+            {
+              "slot": 8,
+              "target": 2158387520,
+              "name": "FUN_80a66140"
+            },
+            {
+              "slot": 9,
+              "target": 2158622964,
+              "name": "FUN_80a9f8f4"
+            },
+            {
+              "slot": 10,
+              "target": 2158623076,
+              "name": "FUN_80a9f964"
+            },
+            {
+              "slot": 11,
+              "target": 2158623116,
+              "name": "FUN_80a9f98c"
+            },
+            {
+              "slot": 12,
+              "target": 2158623156,
+              "name": "FUN_80a9f9b4"
+            },
+            {
+              "slot": 13,
+              "target": 2158623240,
+              "name": "FUN_80a9fa08"
+            },
+            {
+              "slot": 14,
+              "target": 2158623332,
+              "name": "FUN_80a9fa64"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "6GameSI",
+      "name_address": 2158917020,
+      "name_field": 2158917012,
+      "typeinfo": 2158917008,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158911280,
+      "base_class_name": "15ScriptInterface",
+      "vtables": [
+        {
+          "vtable_start": 2158916984,
+          "address_point": 2158916992,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158635408,
+              "name": "FUN_80aa2990"
+            },
+            {
+              "slot": 1,
+              "target": 2158635496,
+              "name": "FUN_80aa29e8"
+            },
+            {
+              "slot": 2,
+              "target": 2158635592,
+              "name": "FUN_80aa2a48"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "13SymbolSetCtrl",
+      "name_address": 2158917600,
+      "name_field": 2158917592,
+      "typeinfo": 2158917588,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158900328,
+      "base_class_name": "11ControlBase",
+      "vtables": [
+        {
+          "vtable_start": 2158917032,
+          "address_point": 2158917040,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158917472,
+              "name": "FUN_80ae7760"
+            },
+            {
+              "slot": 1,
+              "target": 2158917508,
+              "name": "FUN_80ae7784"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "17BloodProgressCtrl",
+      "name_address": 2158917616,
+      "name_field": 2158917580,
+      "typeinfo": 2158917576,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158914796,
+      "base_class_name": "12ProgressCtrl",
+      "vtables": [
+        {
+          "vtable_start": 2158917112,
+          "address_point": 2158917120,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158917380,
+              "name": "FUN_80ae7704"
+            },
+            {
+              "slot": 1,
+              "target": 2158917416,
+              "name": "FUN_80ae7728"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "14SPProgressCtrl",
+      "name_address": 2158917636,
+      "name_field": 2158917568,
+      "typeinfo": 2158917564,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158914796,
+      "base_class_name": "12ProgressCtrl",
+      "vtables": []
+    },
+    {
+      "class_name": "9GameUIDlg",
+      "name_address": 2158917700,
+      "name_field": 2158917692,
+      "typeinfo": 2158917688,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158902708,
+      "base_class_name": "6Dialog",
+      "vtables": [
+        {
+          "vtable_start": 2158917656,
+          "address_point": 2158917664,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158664072,
+              "name": "FUN_80aa9988"
+            },
+            {
+              "slot": 1,
+              "target": 2158664108,
+              "name": "FUN_80aa99ac"
+            },
+            {
+              "slot": 2,
+              "target": 2158676732,
+              "name": "FUN_80aacafc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "5Ghost",
+      "name_address": 2158918008,
+      "name_field": 2158918000,
+      "typeinfo": 2158917996,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": []
+    },
+    {
+      "class_name": "11HideTrigger",
+      "name_address": 2158918084,
+      "name_field": 2158918076,
+      "typeinfo": 2158918072,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158918016,
+          "address_point": 2158918024,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158696488,
+              "name": "FUN_80ab1828"
+            },
+            {
+              "slot": 1,
+              "target": 2158696512,
+              "name": "FUN_80ab1840"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11ItemTrigger",
+      "name_address": 2158918172,
+      "name_field": 2158918164,
+      "typeinfo": 2158918160,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158918104,
+          "address_point": 2158918112,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158699768,
+              "name": "FUN_80ab24f8"
+            },
+            {
+              "slot": 1,
+              "target": 2158699792,
+              "name": "FUN_80ab2510"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "6Lamper",
+      "name_address": 2158918488,
+      "name_field": 2158918480,
+      "typeinfo": 2158918476,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": []
+    },
+    {
+      "class_name": "12LightTrigger",
+      "name_address": 2158918564,
+      "name_field": 2158918556,
+      "typeinfo": 2158918552,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158918496,
+          "address_point": 2158918504,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158705176,
+              "name": "FUN_80ab3a18"
+            },
+            {
+              "slot": 1,
+              "target": 2158705200,
+              "name": "FUN_80ab3a30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "4Lord",
+      "name_address": 2158918788,
+      "name_field": 2158918780,
+      "typeinfo": 2158918776,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": [
+        {
+          "vtable_start": 2158918584,
+          "address_point": 2158918592,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158707168,
+              "name": "FUN_80ab41e0"
+            },
+            {
+              "slot": 1,
+              "target": 2158707284,
+              "name": "FUN_80ab4254"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "5Maid3",
+      "name_address": 2158919688,
+      "name_field": 2158919680,
+      "typeinfo": 2158919676,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": [
+        {
+          "vtable_start": 2158918800,
+          "address_point": 2158918808,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158919560,
+              "name": "FUN_80ae7f88"
+            },
+            {
+              "slot": 1,
+              "target": 2158919596,
+              "name": "FUN_80ae7fac"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "5Maid2",
+      "name_address": 2158919696,
+      "name_field": 2158919668,
+      "typeinfo": 2158919664,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": [
+        {
+          "vtable_start": 2158918992,
+          "address_point": 2158919000,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158919468,
+              "name": "FUN_80ae7f2c"
+            },
+            {
+              "slot": 1,
+              "target": 2158919504,
+              "name": "FUN_80ae7f50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "4Maid",
+      "name_address": 2158919704,
+      "name_field": 2158919656,
+      "typeinfo": 2158919652,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": []
+    },
+    {
+      "class_name": "9MainUIDlg",
+      "name_address": 2158920248,
+      "name_field": 2158920240,
+      "typeinfo": 2158920236,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158902708,
+      "base_class_name": "6Dialog",
+      "vtables": [
+        {
+          "vtable_start": 2158919744,
+          "address_point": 2158919752,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158748720,
+              "name": "FUN_80abe430"
+            },
+            {
+              "slot": 1,
+              "target": 2158748756,
+              "name": "FUN_80abe454"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "7PlayDlg",
+      "name_address": 2158920260,
+      "name_field": 2158920228,
+      "typeinfo": 2158920224,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158902708,
+      "base_class_name": "6Dialog",
+      "vtables": [
+        {
+          "vtable_start": 2158919776,
+          "address_point": 2158919784,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158747820,
+              "name": "FUN_80abe0ac"
+            },
+            {
+              "slot": 1,
+              "target": 2158747856,
+              "name": "FUN_80abe0d0"
+            },
+            {
+              "slot": 2,
+              "target": 2158747920,
+              "name": "FUN_80abe110"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "7HelpDlg",
+      "name_address": 2158920272,
+      "name_field": 2158920216,
+      "typeinfo": 2158920212,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158902708,
+      "base_class_name": "6Dialog",
+      "vtables": [
+        {
+          "vtable_start": 2158919808,
+          "address_point": 2158919816,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158746972,
+              "name": "FUN_80abdd5c"
+            },
+            {
+              "slot": 1,
+              "target": 2158747008,
+              "name": "FUN_80abdd80"
+            },
+            {
+              "slot": 2,
+              "target": 2158747312,
+              "name": "FUN_80abdeb0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "8AboutDlg",
+      "name_address": 2158920284,
+      "name_field": 2158920204,
+      "typeinfo": 2158920200,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158902708,
+      "base_class_name": "6Dialog",
+      "vtables": [
+        {
+          "vtable_start": 2158919840,
+          "address_point": 2158919848,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158741072,
+              "name": "FUN_80abc650"
+            },
+            {
+              "slot": 1,
+              "target": 2158741108,
+              "name": "FUN_80abc674"
+            },
+            {
+              "slot": 2,
+              "target": 2158746620,
+              "name": "FUN_80abdbfc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "7LoadDlg",
+      "name_address": 2158920296,
+      "name_field": 2158920192,
+      "typeinfo": 2158920188,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158902708,
+      "base_class_name": "6Dialog",
+      "vtables": [
+        {
+          "vtable_start": 2158919872,
+          "address_point": 2158919880,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158739676,
+              "name": "FUN_80abc0dc"
+            },
+            {
+              "slot": 1,
+              "target": 2158739712,
+              "name": "FUN_80abc100"
+            },
+            {
+              "slot": 2,
+              "target": 2158740832,
+              "name": "FUN_80abc560"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "9OptionDlg",
+      "name_address": 2158920308,
+      "name_field": 2158920180,
+      "typeinfo": 2158920176,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158902708,
+      "base_class_name": "6Dialog",
+      "vtables": [
+        {
+          "vtable_start": 2158919904,
+          "address_point": 2158919912,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158736940,
+              "name": "FUN_80abb62c"
+            },
+            {
+              "slot": 1,
+              "target": 2158736976,
+              "name": "FUN_80abb650"
+            },
+            {
+              "slot": 2,
+              "target": 2158737068,
+              "name": "FUN_80abb6ac"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "12DifficultDlg",
+      "name_address": 2158920320,
+      "name_field": 2158920168,
+      "typeinfo": 2158920164,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158902708,
+      "base_class_name": "6Dialog",
+      "vtables": [
+        {
+          "vtable_start": 2158919712,
+          "address_point": 2158919720,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158920060,
+              "name": "FUN_80ae817c"
+            },
+            {
+              "slot": 1,
+              "target": 2158920096,
+              "name": "FUN_80ae81a0"
+            },
+            {
+              "slot": 2,
+              "target": 2158751420,
+              "name": "FUN_80abeebc"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11ProgressDlg",
+      "name_address": 2158920336,
+      "name_field": 2158920156,
+      "typeinfo": 2158920152,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158902708,
+      "base_class_name": "6Dialog",
+      "vtables": []
+    },
+    {
+      "class_name": "13MyGameUnitMgr",
+      "name_address": 2158920412,
+      "name_field": 2158920404,
+      "typeinfo": 2158920400,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158904780,
+      "base_class_name": "15GameUnitManager",
+      "vtables": [
+        {
+          "vtable_start": 2158920352,
+          "address_point": 2158920360,
+          "offset_to_top": 0,
+          "slot_count": 9,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158753444,
+              "name": "FUN_80abf6a4"
+            },
+            {
+              "slot": 1,
+              "target": 2158753836,
+              "name": "FUN_80abf82c"
+            },
+            {
+              "slot": 2,
+              "target": 2158904716,
+              "name": "FUN_80ae458c"
+            },
+            {
+              "slot": 3,
+              "target": 2158754236,
+              "name": "FUN_80abf9bc"
+            },
+            {
+              "slot": 4,
+              "target": 2158757080,
+              "name": "FUN_80ac04d8"
+            },
+            {
+              "slot": 5,
+              "target": 2158757688,
+              "name": "FUN_80ac0738"
+            },
+            {
+              "slot": 6,
+              "target": 2158761268,
+              "name": "FUN_80ac1534"
+            },
+            {
+              "slot": 7,
+              "target": 2158394032,
+              "name": "FUN_80a67ab0"
+            },
+            {
+              "slot": 8,
+              "target": 2158761680,
+              "name": "FUN_80ac16d0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11PickTrigger",
+      "name_address": 2158920576,
+      "name_field": 2158920568,
+      "typeinfo": 2158920564,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": []
+    },
+    {
+      "class_name": "8Pickable",
+      "name_address": 2158920708,
+      "name_field": 2158920700,
+      "typeinfo": 2158920696,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158910780,
+      "base_class_name": "6Things",
+      "vtables": [
+        {
+          "vtable_start": 2158920592,
+          "address_point": 2158920600,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158772324,
+              "name": "FUN_80ac4064"
+            },
+            {
+              "slot": 1,
+              "target": 2158772360,
+              "name": "FUN_80ac4088"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "6Player",
+      "name_address": 2158921984,
+      "name_field": 2158921940,
+      "typeinfo": 2158921936,
+      "typeinfo_vtable": 2158929736,
+      "base_typeinfo": 0,
+      "vtables": [
+        {
+          "vtable_start": 2158920720,
+          "address_point": 2158920728,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158775908,
+              "name": "FUN_80ac4e64"
+            },
+            {
+              "slot": 1,
+              "target": 2158776032,
+              "name": "FUN_80ac4ee0"
+            }
+          ]
+        },
+        {
+          "vtable_start": 2158920856,
+          "address_point": 2158920864,
+          "offset_to_top": -1776,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158921360,
+              "name": "FUN_80ae8690"
+            },
+            {
+              "slot": 1,
+              "target": 2158921416,
+              "name": "FUN_80ae86c8"
+            }
+          ]
+        },
+        {
+          "vtable_start": 2158920872,
+          "address_point": 2158920880,
+          "offset_to_top": -1796,
+          "slot_count": 9,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158921332,
+              "name": "FUN_80ae8674"
+            },
+            {
+              "slot": 1,
+              "target": 2158921388,
+              "name": "FUN_80ae86ac"
+            },
+            {
+              "slot": 2,
+              "target": 2158921136,
+              "name": "FUN_80ae85b0"
+            },
+            {
+              "slot": 3,
+              "target": 2158921164,
+              "name": "FUN_80ae85cc"
+            },
+            {
+              "slot": 4,
+              "target": 2158921192,
+              "name": "FUN_80ae85e8"
+            },
+            {
+              "slot": 5,
+              "target": 2158921220,
+              "name": "FUN_80ae8604"
+            },
+            {
+              "slot": 6,
+              "target": 2158921248,
+              "name": "FUN_80ae8620"
+            },
+            {
+              "slot": 7,
+              "target": 2158921276,
+              "name": "FUN_80ae863c"
+            },
+            {
+              "slot": 8,
+              "target": 2158921304,
+              "name": "FUN_80ae8658"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "7GunFire",
+      "name_address": 2158921992,
+      "name_field": 2158921928,
+      "typeinfo": 2158921924,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894276,
+      "base_class_name": "10Renderable",
+      "vtables": [
+        {
+          "vtable_start": 2158920920,
+          "address_point": 2158920928,
+          "offset_to_top": 0,
+          "slot_count": 1,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158921044,
+              "name": "FUN_80ae8554"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "12StateMachineI6PlayerE",
+      "name_address": 2158922120,
+      "name_field": 2158922116,
+      "typeinfo": 2158922112,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": []
+    },
+    {
+      "class_name": "14PlayerStateSet",
+      "name_address": 2158924596,
+      "name_field": 2158924588,
+      "typeinfo": 2158924584,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158925248,
+      "base_class_name": "8StateSetI6PlayerE",
+      "vtables": []
+    },
+    {
+      "class_name": "5StateI6PlayerE",
+      "name_address": 2158925264,
+      "name_field": 2158925260,
+      "typeinfo": 2158925256,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": []
+    },
+    {
+      "class_name": "8StateSetI6PlayerE",
+      "name_address": 2158925280,
+      "name_field": 2158925252,
+      "typeinfo": 2158925248,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": []
+    },
+    {
+      "class_name": "8Prisoner",
+      "name_address": 2158925600,
+      "name_field": 2158925592,
+      "typeinfo": 2158925588,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": []
+    },
+    {
+      "class_name": "8Pushable",
+      "name_address": 2158925824,
+      "name_field": 2158925816,
+      "typeinfo": 2158925812,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158910780,
+      "base_class_name": "6Things",
+      "vtables": []
+    },
+    {
+      "class_name": "5Scene",
+      "name_address": 2158926236,
+      "name_field": 2158926228,
+      "typeinfo": 2158926224,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158894256,
+      "base_class_name": "7s3dBase",
+      "vtables": [
+        {
+          "vtable_start": 2158926144,
+          "address_point": 2158926152,
+          "offset_to_top": 0,
+          "slot_count": 3,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158807064,
+              "name": "FUN_80acc818"
+            },
+            {
+              "slot": 1,
+              "target": 2158807528,
+              "name": "FUN_80acc9e8"
+            },
+            {
+              "slot": 2,
+              "target": 2158819680,
+              "name": "FUN_80acf960"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "7StayBox",
+      "name_address": 2158926812,
+      "name_field": 2158926804,
+      "typeinfo": 2158926800,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158926744,
+          "address_point": 2158926752,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158821476,
+              "name": "FUN_80ad0064"
+            },
+            {
+              "slot": 1,
+              "target": 2158821632,
+              "name": "FUN_80ad0100"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "11TalkTrigger",
+      "name_address": 2158928660,
+      "name_field": 2158928652,
+      "typeinfo": 2158928648,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": [
+        {
+          "vtable_start": 2158927040,
+          "address_point": 2158927048,
+          "offset_to_top": 0,
+          "slot_count": 2,
+          "slots": [
+            {
+              "slot": 0,
+              "target": 2158828488,
+              "name": "FUN_80ad1bc8"
+            },
+            {
+              "slot": 1,
+              "target": 2158828560,
+              "name": "FUN_80ad1c10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "class_name": "4Trap",
+      "name_address": 2158928808,
+      "name_field": 2158928800,
+      "typeinfo": 2158928796,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158893804,
+      "base_class_name": "8GameUnit",
+      "vtables": []
+    },
+    {
+      "class_name": "6Victor",
+      "name_address": 2158929112,
+      "name_field": 2158929104,
+      "typeinfo": 2158929100,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": []
+    },
+    {
+      "class_name": "4Weed",
+      "name_address": 2158929416,
+      "name_field": 2158929408,
+      "typeinfo": 2158929404,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": []
+    },
+    {
+      "class_name": "4Worm",
+      "name_address": 2158929720,
+      "name_field": 2158929712,
+      "typeinfo": 2158929708,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158916496,
+      "base_class_name": "5Enemy",
+      "vtables": []
+    },
+    {
+      "class_name": "N10__cxxabiv121__vmi_class_type_infoE",
+      "name_address": 2158930020,
+      "name_field": 2158930012,
+      "typeinfo": 2158930008,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158929984,
+      "base_class_name": "N10__cxxabiv117__class_type_infoE",
+      "vtables": []
+    },
+    {
+      "class_name": "N10__cxxabiv120__si_class_type_infoE",
+      "name_address": 2158930060,
+      "name_field": 2158930000,
+      "typeinfo": 2158929996,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158929984,
+      "base_class_name": "N10__cxxabiv117__class_type_infoE",
+      "vtables": []
+    },
+    {
+      "class_name": "N10__cxxabiv117__class_type_infoE",
+      "name_address": 2158930100,
+      "name_field": 2158929988,
+      "typeinfo": 2158929984,
+      "typeinfo_vtable": 2158929784,
+      "base_typeinfo": 2158929952,
+      "base_class_name": "St9type_info",
+      "vtables": []
+    },
+    {
+      "class_name": "St9type_info",
+      "name_address": 2158930164,
+      "name_field": 2158929956,
+      "typeinfo": 2158929952,
+      "typeinfo_vtable": 2158929832,
+      "base_typeinfo": 0,
+      "vtables": []
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-020",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e5b18",
+  "mips_addr": "0x80ae19f8",
+  "class_method": "ResourceCache_ClearNodes",
+  "proposed_name": "ResourceCache_ClearNodes",
+  "subsystem": "ResourceCache",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ResManager_ClearCache callee",
+      "bucket loop and iterative DeleteNode"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000e5b18.asm",
+    "arm_decompilation": ".agent_work/arm/000e5b18.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-020_80ae19f8.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/resmanager_cache_methods.json",
+      ".agent_work/a320/native/cache_missing_methods.json",
+      "Reverse_Docs/engine/resmanager_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "controlled_asset_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-020.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x108 bucket stride"
+      ],
+      "callees": [
+        "DeleteNode"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "+0x00 count",
+        "+0x04 buckets",
+        "+0x104 head/next"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e5b7c..0x000e5b8c iterates DeleteNode; 0x000e5bb4 nulls bucket +0x104",
+          "mips": "0x80ae1a38..0x80ae1a44 iterates DeleteNode; 0x80ae1a5c nulls bucket +0x104"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x108 bucket stride"
+      ],
+      "callees": [
+        "DeleteNode"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "+0x00 count",
+        "+0x04 buckets",
+        "+0x104 head/next"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e5b7c..0x000e5b8c iterates DeleteNode; 0x000e5bb4 nulls bucket +0x104",
+          "mips": "0x80ae1a38..0x80ae1a44 iterates DeleteNode; 0x80ae1a5c nulls bucket +0x104"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "MIPS loop uses returned next in v0 and delay-slot argument setup; this is equivalent to ARM explicit local update.",
+    "constant_rule": "Constants fully resolved; signedness retained.",
+    "inlining": "Calls, inlined helpers and tail edges checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ClearNodes iterates all buckets/chains, deletes every node through DeleteNode, and nulls each bucket head at +0x104.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000e5b7c..0x000e5b8c iterates DeleteNode; 0x000e5bb4 nulls bucket +0x104",
+        "mips": "0x80ae1a38..0x80ae1a44 iterates DeleteNode; 0x80ae1a5c nulls bucket +0x104"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Correspondence upgraded to CONFIRMED by bucket-loop and iterative DeleteNode anchors plus exact cleanup semantics; SAME."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-020",
+      "claim": "ClearNodes iterates all buckets/chains, deletes every node through DeleteNode, and nulls each bucket head at +0x104.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resmanager_api.md",
+      "section": "Native class/method behavior",
+      "arm_addr": "0x000e5b18",
+      "mips_addr": "0x80ae19f8",
+      "evidence_refs": [
+        ".agent_work/arm/000e5b18.asm",
+        ".agent_work/a320/A3_XBB-020_80ae19f8.asm.json",
+        ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-020.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; correspondence confidence and pair delta are evaluated separately."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; conditional movn/movz and no likely branches normalized."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Raw instructions checked; packed registers/decompiler artifacts are not phantom input."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs; aligned word reload semantics retained."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branches normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; integer ADPCM/cache code, no FPU runtime logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

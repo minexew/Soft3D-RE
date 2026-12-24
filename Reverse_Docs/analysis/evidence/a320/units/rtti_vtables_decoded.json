@@ -1,0 +1,424 @@
+{
+  "MsgReceiverInterface": {
+    "address_point": "0x80ae1b68",
+    "slots": [
+      {
+        "slot": 0,
+        "target": "0x80ae1c74"
+      },
+      {
+        "slot": 1,
+        "target": "0x80ae1c8c"
+      },
+      {
+        "slot": 2,
+        "target": "0x80ae15b0"
+      },
+      {
+        "slot": 3,
+        "target": "0x80ae15b8"
+      }
+    ]
+  },
+  "GameUnit": {
+    "address_point": "0x80ae1160",
+    "slots": [
+      {
+        "slot": 0,
+        "target": "0x80ae15c0"
+      },
+      {
+        "slot": 1,
+        "target": "0x80ae15d8"
+      },
+      {
+        "slot": 2,
+        "target": "0x80ae15b0"
+      },
+      {
+        "slot": 3,
+        "target": "0x80ae15b8"
+      },
+      {
+        "slot": 4,
+        "target": "0x80ae1614"
+      },
+      {
+        "slot": 5,
+        "target": "0x80ae16b0"
+      },
+      {
+        "slot": 6,
+        "target": "0x80ae16f8"
+      },
+      {
+        "slot": 7,
+        "target": "0x80ae15fc"
+      },
+      {
+        "slot": 8,
+        "target": "0x80ae1604"
+      },
+      {
+        "slot": 9,
+        "target": "0x80ae160c"
+      },
+      {
+        "slot": 10,
+        "target": "0x80ae17a0"
+      },
+      {
+        "slot": 11,
+        "target": "0x80ae1818"
+      }
+    ]
+  },
+  "PhysicUnit": {
+    "address_point": "0x80ae4790",
+    "slots": [
+      {
+        "slot": 0,
+        "target": "0x80ae4f28"
+      },
+      {
+        "slot": 1,
+        "target": "0x80ae4f4c"
+      },
+      {
+        "slot": 2,
+        "target": "0x80ae15b0"
+      },
+      {
+        "slot": 3,
+        "target": "0x80ae15b8"
+      },
+      {
+        "slot": 4,
+        "target": "0x80ae1614"
+      },
+      {
+        "slot": 5,
+        "target": "0x80ae16b0"
+      },
+      {
+        "slot": 6,
+        "target": "0x80ae16f8"
+      },
+      {
+        "slot": 7,
+        "target": "0x80a78314"
+      },
+      {
+        "slot": 8,
+        "target": "0x80a6f04c"
+      },
+      {
+        "slot": 9,
+        "target": "0x80ae48d4"
+      },
+      {
+        "slot": 10,
+        "target": "0x80ae4928"
+      },
+      {
+        "slot": 11,
+        "target": "0x80ae4be4"
+      },
+      {
+        "slot": 12,
+        "target": "0x80ae47e8"
+      },
+      {
+        "slot": 13,
+        "target": "0x80a7746c"
+      },
+      {
+        "slot": 14,
+        "target": "0x80a70714"
+      },
+      {
+        "slot": 15,
+        "target": "0x80a77720"
+      },
+      {
+        "slot": 16,
+        "target": "0x80ae47f0"
+      },
+      {
+        "slot": 17,
+        "target": "0x80ae483c"
+      },
+      {
+        "slot": 18,
+        "target": "0x80ae4888"
+      },
+      {
+        "slot": 19,
+        "target": "0x80a70668"
+      },
+      {
+        "slot": 20,
+        "target": "0x80a6f578"
+      },
+      {
+        "slot": 21,
+        "target": "0x80a70274"
+      }
+    ]
+  },
+  "Things": {
+    "address_point": "0x80ae58b8",
+    "slots": [
+      {
+        "slot": 0,
+        "target": "0x80a76070"
+      },
+      {
+        "slot": 1,
+        "target": "0x80a760d0"
+      },
+      {
+        "slot": 2,
+        "target": "0x80ae15b0"
+      },
+      {
+        "slot": 3,
+        "target": "0x80ae15b8"
+      },
+      {
+        "slot": 4,
+        "target": "0x80ae5974"
+      },
+      {
+        "slot": 5,
+        "target": "0x80ae59a4"
+      },
+      {
+        "slot": 6,
+        "target": "0x80ae59f4"
+      },
+      {
+        "slot": 7,
+        "target": "0x80ae5a24"
+      },
+      {
+        "slot": 8,
+        "target": "0x80a762f8"
+      },
+      {
+        "slot": 9,
+        "target": "0x80ae5ab8"
+      },
+      {
+        "slot": 10,
+        "target": "0x80ae5b34"
+      },
+      {
+        "slot": 11,
+        "target": "0x80ae5c2c"
+      },
+      {
+        "slot": 12,
+        "target": "0x80a761f4"
+      },
+      {
+        "slot": 13,
+        "target": "0x80ae5918"
+      },
+      {
+        "slot": 14,
+        "target": "0x80a70714"
+      },
+      {
+        "slot": 15,
+        "target": "0x80a77720"
+      },
+      {
+        "slot": 16,
+        "target": "0x80ae47f0"
+      },
+      {
+        "slot": 17,
+        "target": "0x80ae483c"
+      },
+      {
+        "slot": 18,
+        "target": "0x80ae4888"
+      },
+      {
+        "slot": 19,
+        "target": "0x80a70668"
+      },
+      {
+        "slot": 20,
+        "target": "0x80a6f578"
+      },
+      {
+        "slot": 21,
+        "target": "0x80a70274"
+      },
+      {
+        "slot": 22,
+        "target": "0x80a766c4"
+      }
+    ]
+  },
+  "Creature": {
+    "address_point": "0x80ae7128",
+    "slots": [
+      {
+        "slot": 0,
+        "target": "0x80a9641c"
+      },
+      {
+        "slot": 1,
+        "target": "0x80a96440"
+      },
+      {
+        "slot": 2,
+        "target": "0x80ae15b0"
+      },
+      {
+        "slot": 3,
+        "target": "0x80ae15b8"
+      },
+      {
+        "slot": 4,
+        "target": "0x80ae1614"
+      },
+      {
+        "slot": 5,
+        "target": "0x80ae16b0"
+      },
+      {
+        "slot": 6,
+        "target": "0x80ae16f8"
+      },
+      {
+        "slot": 7,
+        "target": "0x80a78314"
+      },
+      {
+        "slot": 8,
+        "target": "0x80a6f04c"
+      },
+      {
+        "slot": 9,
+        "target": "0x80ae48d4"
+      },
+      {
+        "slot": 10,
+        "target": "0x80ae4928"
+      },
+      {
+        "slot": 11,
+        "target": "0x80ae4be4"
+      },
+      {
+        "slot": 12,
+        "target": "0x80ae47e8"
+      },
+      {
+        "slot": 13,
+        "target": "0x80a7746c"
+      },
+      {
+        "slot": 14,
+        "target": "0x80a70714"
+      },
+      {
+        "slot": 15,
+        "target": "0x80a77720"
+      },
+      {
+        "slot": 16,
+        "target": "0x80ae47f0"
+      },
+      {
+        "slot": 17,
+        "target": "0x80ae483c"
+      },
+      {
+        "slot": 18,
+        "target": "0x80ae4888"
+      },
+      {
+        "slot": 19,
+        "target": "0x80a70668"
+      },
+      {
+        "slot": 20,
+        "target": "0x80a6f578"
+      },
+      {
+        "slot": 21,
+        "target": "0x80a70274"
+      },
+      {
+        "slot": 22,
+        "target": "0x80a9665c"
+      },
+      {
+        "slot": 23,
+        "target": "0x80a964c4"
+      },
+      {
+        "slot": 24,
+        "target": "0x80aea778"
+      },
+      {
+        "slot": 25,
+        "target": "0x80ae7194"
+      },
+      {
+        "slot": 26,
+        "target": "0x80ae4f84"
+      },
+      {
+        "slot": 27,
+        "target": "0x65724338"
+      }
+    ]
+  },
+  "MyGameUnitMgr": {
+    "address_point": "0x80ae82a8",
+    "slots": [
+      {
+        "slot": 0,
+        "target": "0x80abf6a4"
+      },
+      {
+        "slot": 1,
+        "target": "0x80abf82c"
+      },
+      {
+        "slot": 2,
+        "target": "0x80ae458c"
+      },
+      {
+        "slot": 3,
+        "target": "0x80abf9bc"
+      },
+      {
+        "slot": 4,
+        "target": "0x80ac04d8"
+      },
+      {
+        "slot": 5,
+        "target": "0x80ac0738"
+      },
+      {
+        "slot": 6,
+        "target": "0x80ac1534"
+      },
+      {
+        "slot": 7,
+        "target": "0x80a67ab0"
+      },
+      {
+        "slot": 8,
+        "target": "0x80ac16d0"
+      }
+    ]
+  }
+}

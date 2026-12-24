@@ -1,0 +1,275 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-381",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000d77a8",
+  "mips_addr": "0x80a22ac4",
+  "class_method": "Viewport::ProjectVertex",
+  "proposed_name": "Viewport_ProjectVertex",
+  "subsystem": "projection",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Both produce screen X/Y and inverse depth from the same 0x34-byte clip record",
+      "ARM uses the reciprocal table and unadjusted fixed halves +0x18/+0x1c; MIPS divides directly and adds adjusted centers +0x20/+0x24"
+    ],
+    "semantic_check": "ARM normalizes signed camera Z through the reciprocal table and sign restoration, stores reciprocal depth separately, computes integerHalf*(reciprocal>>8) followed by one SMULL with X/Y, adds unadjusted fixed halves and rounds +0xffff. A320 divides 0x40000000 by signed Z>>2 then shifts left 8, uses two fixed-product stages with fixed halves, adds adjusted centers +0x20/+0x24, and rounds +0xffff."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a22ac4",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000d77a8.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000d77a8.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000d77a8.c",
+      ".agent_work/arm/raster/000d77a8.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/arm/raster/reciprocal_table_prefix.json",
+      ".agent_work/a320/raster/lighting_viewport_prepare.json",
+      ".agent_work/a320/raster/camera_candidates.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part1_worksheets/XBB-381.json"
+    ],
+    "additional_native_evidence": [
+      ".agent_work/arm/raster/reciprocal_table_prefix.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part1_worksheets/XBB-381.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x40000000/(Z>>2)<<8 on A320",
+        "unadjusted ARM +0x18/+0x1c",
+        "adjusted A320 +0x20/+0x24",
+        "+0xffff"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "reciprocal +0x0c",
+        "camera Z +0x10",
+        "screen X/Y +0x14/+0x18",
+        "viewport halves/centers"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000d77e8..0x000d7844 performs normalization/table/sign handling; 0x000d7868/0x000d786c and 0x000d7894/0x000d7898 implement integer-half product then SMULL; 0x000d7878/0x000d78a4 add unadjusted halves.",
+          "mips": "0x80a22ac8 sra Z,2; 0x80a22ad0 div 0x40000000/(Z>>2), 0x80a22ae4 <<8; 0x80a22bcc uses center +0x20 and 0x80a22ccc +0x24; 0x80a22bd4/0x80a22cd4 adds 0xffff."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x40000000/(Z>>2)<<8 on A320",
+        "unadjusted ARM +0x18/+0x1c",
+        "adjusted A320 +0x20/+0x24",
+        "+0xffff"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "reciprocal +0x0c",
+        "camera Z +0x10",
+        "screen X/Y +0x14/+0x18",
+        "viewport halves/centers"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000d77e8..0x000d7844 performs normalization/table/sign handling; 0x000d7868/0x000d786c and 0x000d7894/0x000d7898 implement integer-half product then SMULL; 0x000d7878/0x000d78a4 add unadjusted halves.",
+          "mips": "0x80a22ac8 sra Z,2; 0x80a22ad0 div 0x40000000/(Z>>2), 0x80a22ae4 <<8; 0x80a22bcc uses center +0x20 and 0x80a22ccc +0x24; 0x80a22bd4/0x80a22cd4 adds 0xffff."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, strings, CFG, call neighborhoods and descriptor hashes are corroborative anchors.",
+    "constant_rule": "Thresholds, record strides, shifts, masks, stack offsets and selector bases are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM normalizes signed camera Z through the reciprocal table and sign restoration, stores reciprocal depth separately, computes integerHalf*(reciprocal>>8) followed by one SMULL with X/Y, adds unadjusted fixed halves and rounds +0xffff. A320 divides 0x40000000 by signed Z>>2 then shifts left 8, uses two fixed-product stages with fixed halves, adds adjusted centers +0x20/+0x24, and rounds +0xffff.",
+    "pinpointed_change": "A320 replaces reciprocal-table normalization and ARM's projection multiply order with direct division and two fixed-product stages, and uses adjusted rather than unadjusted centers. At X=Y=0 with a 100-pixel-wide/zero-origin viewport, ARM yields 50 while A320 yields 49 from the same depth.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000d77e8..0x000d7844 performs normalization/table/sign handling; 0x000d7868/0x000d786c and 0x000d7894/0x000d7898 implement integer-half product then SMULL; 0x000d7878/0x000d78a4 add unadjusted halves.",
+        "mips": "0x80a22ac8 sra Z,2; 0x80a22ad0 div 0x40000000/(Z>>2), 0x80a22ae4 <<8; 0x80a22bcc uses center +0x20 and 0x80a22ccc +0x24; 0x80a22bd4/0x80a22cd4 adds 0xffff."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "No build-order chronology was supplied. A320 break 0x7 for zero (Z>>2) and ARM extreme normalization/wrap cases remain separate boundary behavior, not needed for the valid-depth center/formula delta."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "ARM normalizes signed camera Z through the reciprocal table and sign restoration, stores reciprocal depth separately, computes integerHalf*(reciprocal>>8) followed by one SMULL with X/Y, adds unadjusted fixed halves and rounds +0xffff. A320 divides 0x40000000 by signed Z>>2 then shifts left 8, uses two fixed-product stages with fixed halves, adds adjusted centers +0x20/+0x24, and rounds +0xffff.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-381",
+      "claim": "ARM Viewport ProjectVertex uses reciprocal-table normalization, integer-half/SMULL projection, unadjusted fixed halves and +0xffff rounding.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Projection and clipping",
+      "arm_addr": "0x000d77a8",
+      "mips_addr": "0x80a22ac4",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000d77a8.asm",
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A3/B04_part1_worksheets/XBB-381.json",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "All branch/jump delay slots are bound to their sites, including delay-slot stores, multiplies and argument setup; jal/jalr return is PC+8 and no slot is moved into a target block."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "Direct/indirect calls, thunks and inline bodies are normalized without bal/bgezal-zero, t9/PIC or phantom-function artifacts; callback jalr remains an edge."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including far thresholds, viewport centers, selector bases and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; halfword/byte/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, signedness, fixed-product extraction and division/helper dataflow are normalized before comparison: ARM normalizes signed camera Z through the reciprocal table and sign restoration, stores reciprocal depth separately, computes integerHalf*(reciprocal>>8) followed by one SMULL with X/Y, adds unadjusted fixed halves and rounds +0xffff. A320 divides 0x40000000 by signed Z>>2 then shifts left 8, uses two fixed-product stages with fixed halves, adds adjusted centers +0x20/+0x24, and rounds +0xffff."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness and delay-slot dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are identified as runtime support and their observable semantics are not dismissed as ABI-only."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges, callback tables and moved/raw bodies were checked; the four inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-381_80a22ac4.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/reciprocal_table_prefix.json"
+      ],
+      "notes": "Both programs are little-endian; table words, instruction bytes, halfwords and byte stores are decoded with target endianness."
+    }
+  ]
+}

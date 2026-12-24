@@ -1,0 +1,378 @@
+{
+  "BasicShader": {
+    "constructor": "0x000aeb30",
+    "vtable_pointer": "0x0015b438",
+    "render_slot_offset": "0x08",
+    "render_target": "0x000aec98",
+    "raw_hex": "88fd0a0038fd0a0098ec0a00",
+    "sha256": "6832b6beb69109b1ea5bfa00c7b6ac85a15bda1f2b4c2ae089ca96d7195dff67",
+    "slots": [
+      {
+        "offset": "0x00",
+        "target": "0x000afd88",
+        "name": "BasicShader_Dtor",
+        "signature": "undefined4 * __stdcall BasicShader_Dtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x04",
+        "target": "0x000afd38",
+        "name": "BasicShader_DeletingDtorDuplicate",
+        "signature": "undefined4 * __stdcall BasicShader_DeletingDtorDuplicate(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x08",
+        "target": "0x000aec98",
+        "name": "BasicShader_Render",
+        "signature": "void __stdcall BasicShader_Render(BasicShader * this_, void * source, uint32_t * destination)"
+      }
+    ],
+    "candidate_attempts": [
+      {
+        "address": "0x00153438",
+        "words": [
+          "0x00001201",
+          "0x10005a26",
+          "0x00001202"
+        ]
+      },
+      {
+        "address": "0x0015b438",
+        "words": [
+          "0x000afd88",
+          "0x000afd38",
+          "0x000aec98"
+        ]
+      }
+    ]
+  },
+  "FogShader": {
+    "constructor": "0x000aeff4",
+    "vtable_pointer": "0x0015b420",
+    "render_slot_offset": "0x08",
+    "render_target": "0x000af3e4",
+    "raw_hex": "c8f10a0090f20a00e4f30a00",
+    "sha256": "71b24ac7b5495584809dd6ff8599f28dcfcc0e7cc156f129d8fbabb12a310d27",
+    "slots": [
+      {
+        "offset": "0x00",
+        "target": "0x000af1c8",
+        "name": "FogShader_Dtor",
+        "signature": "undefined4 * __stdcall FogShader_Dtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x04",
+        "target": "0x000af290",
+        "name": "FogShader_DeletingDtor",
+        "signature": "undefined4 * __stdcall FogShader_DeletingDtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x08",
+        "target": "0x000af3e4",
+        "name": "FogShader_Render",
+        "signature": "void __stdcall FogShader_Render(FogShader * this, ushort * source, uint * destination)"
+      }
+    ],
+    "candidate_attempts": [
+      {
+        "address": "0x00153420",
+        "words": [
+          "0x00001105",
+          "0x10005a26",
+          "0xffffffff"
+        ]
+      },
+      {
+        "address": "0x0015b420",
+        "words": [
+          "0x000af1c8",
+          "0x000af290",
+          "0x000af3e4"
+        ]
+      }
+    ]
+  },
+  "MotionBlurShader": {
+    "constructor": "0x000e2710",
+    "vtable_pointer": "0x0015c540",
+    "render_slot_offset": "0x08",
+    "render_target": "0x000e2950",
+    "raw_hex": "20280e00a4280e0050290e00",
+    "sha256": "549e64632e4e7bc55acf23ca427f4cfcfaf5f3b2c0f1f5bfd9478384ffe79f3f",
+    "slots": [
+      {
+        "offset": "0x00",
+        "target": "0x000e2820",
+        "name": "MotionBlurShader_Dtor",
+        "signature": "undefined4 * __stdcall MotionBlurShader_Dtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x04",
+        "target": "0x000e28a4",
+        "name": "MotionBlurShader_DeletingDtor",
+        "signature": "undefined4 * __stdcall MotionBlurShader_DeletingDtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x08",
+        "target": "0x000e2950",
+        "name": "MotionBlurShader_Render",
+        "signature": "void __stdcall MotionBlurShader_Render(MotionBlurShader * shader, void * source, uint * destination)"
+      }
+    ],
+    "candidate_attempts": [
+      {
+        "address": "0x00154540",
+        "words": [
+          "0xffffbd84",
+          "0xffffbd83",
+          "0xffffbd80"
+        ]
+      },
+      {
+        "address": "0x0015c540",
+        "words": [
+          "0x000e2820",
+          "0x000e28a4",
+          "0x000e2950"
+        ]
+      }
+    ]
+  },
+  "GrayShader": {
+    "constructor": "0x00030fdc",
+    "vtable_pointer": "0x0015c528",
+    "render_slot_offset": "0x08",
+    "render_target": "0x000e3064",
+    "raw_hex": "304a0e00d8490e0064300e00",
+    "sha256": "f6b64948d9296175b40fcff750536921b4c4cc0afe1f285148d704bbe2222c8a",
+    "slots": [
+      {
+        "offset": "0x00",
+        "target": "0x000e4a30",
+        "name": "GrayShader_Dtor",
+        "signature": "undefined4 * __stdcall GrayShader_Dtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x04",
+        "target": "0x000e49d8",
+        "name": "GrayShader_DeletingDtor",
+        "signature": "undefined4 * __stdcall GrayShader_DeletingDtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x08",
+        "target": "0x000e3064",
+        "name": "GrayShader_Render",
+        "signature": "void __stdcall GrayShader_Render(GrayShader * shader, void * source, uint * destination)"
+      }
+    ],
+    "candidate_attempts": [
+      {
+        "address": "0x00154528",
+        "words": [
+          "0xffffbd8e",
+          "0xffffbd8d",
+          "0xffffbd8c"
+        ]
+      },
+      {
+        "address": "0x0015c528",
+        "words": [
+          "0x000e4a30",
+          "0x000e49d8",
+          "0x000e3064"
+        ]
+      }
+    ]
+  },
+  "FadeShader": {
+    "constructor": "0x000e32f0",
+    "vtable_pointer": "0x0015c510",
+    "render_slot_offset": "0x08",
+    "render_target": "0x000e34d0",
+    "raw_hex": "884a0e00e04a0e00d0340e00",
+    "sha256": "765b368538702b6759c903c9b5f48b4f5a5e666e5295c04446a75a38ad0d9e2c",
+    "slots": [
+      {
+        "offset": "0x00",
+        "target": "0x000e4a88",
+        "name": "FadeShader_Dtor",
+        "signature": "undefined4 * __stdcall FadeShader_Dtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x04",
+        "target": "0x000e4ae0",
+        "name": "FadeShader_DeletingDtor",
+        "signature": "undefined4 * __stdcall FadeShader_DeletingDtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x08",
+        "target": "0x000e34d0",
+        "name": "FadeShader_Render",
+        "signature": "void __stdcall FadeShader_Render(FadeShader * this, void * source, uint * destination)"
+      }
+    ],
+    "candidate_attempts": [
+      {
+        "address": "0x00154510",
+        "words": [
+          "0xffffbd7d",
+          "0xffffbd97",
+          "0xffffbd93"
+        ]
+      },
+      {
+        "address": "0x0015c510",
+        "words": [
+          "0x000e4a88",
+          "0x000e4ae0",
+          "0x000e34d0"
+        ]
+      }
+    ]
+  },
+  "InkShader": {
+    "constructor": "0x000e3908",
+    "vtable_pointer": "0x0015c4e0",
+    "render_slot_offset": "0x08",
+    "render_target": "0x000e3ae4",
+    "raw_hex": "404b0e00d04b0e00e43a0e00",
+    "sha256": "5a83bfb1372694d4b4c043f2a1c05f6a3cca5da8f1d95828fb2586fad1b13e83",
+    "slots": [
+      {
+        "offset": "0x00",
+        "target": "0x000e4b40",
+        "name": "InkShader_Dtor",
+        "signature": "undefined4 * __stdcall InkShader_Dtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x04",
+        "target": "0x000e4bd0",
+        "name": "InkShader_DeletingDtor",
+        "signature": "undefined4 * __stdcall InkShader_DeletingDtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x08",
+        "target": "0x000e3ae4",
+        "name": "InkShader_Render",
+        "signature": "void __stdcall InkShader_Render(InkShader * this, void * source, uint * destination)"
+      }
+    ],
+    "candidate_attempts": [
+      {
+        "address": "0x001544e0",
+        "words": [
+          "0xffffbd7e",
+          "0xffffbd7c",
+          "0xffffbd7b"
+        ]
+      },
+      {
+        "address": "0x001544f8",
+        "words": [
+          "0xffffbd85",
+          "0xffffbd96",
+          "0xffffbd8b"
+        ]
+      },
+      {
+        "address": "0x0015c4e0",
+        "words": [
+          "0x000e4b40",
+          "0x000e4bd0",
+          "0x000e3ae4"
+        ]
+      }
+    ]
+  },
+  "BlindShader": {
+    "constructor": "0x00030f98",
+    "vtable_pointer": "0x0015c4c8",
+    "render_slot_offset": "0x08",
+    "render_target": "0x000e3f00",
+    "raw_hex": "584c0e00b04c0e00003f0e00",
+    "sha256": "e9c9e4241d69cad9a096ee44ff1b4be8bbb3a187539091767b635780d314b5d7",
+    "slots": [
+      {
+        "offset": "0x00",
+        "target": "0x000e4c58",
+        "name": "BlindShader_Dtor",
+        "signature": "undefined4 * __stdcall BlindShader_Dtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x04",
+        "target": "0x000e4cb0",
+        "name": "BlindShader_DeletingDtor",
+        "signature": "undefined4 * __stdcall BlindShader_DeletingDtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x08",
+        "target": "0x000e3f00",
+        "name": "BlindShader_Render",
+        "signature": "void __stdcall BlindShader_Render(BlindShader * shader, void * source, ushort * destination)"
+      }
+    ],
+    "candidate_attempts": [
+      {
+        "address": "0x001544c8",
+        "words": [
+          "0x10003b1c",
+          "0x10003b1d",
+          "0xffffbd98"
+        ]
+      },
+      {
+        "address": "0x0015c4c8",
+        "words": [
+          "0x000e4c58",
+          "0x000e4cb0",
+          "0x000e3f00"
+        ]
+      }
+    ]
+  },
+  "TwistShader": {
+    "constructor": "0x00030f30",
+    "vtable_pointer": "0x0015c4b0",
+    "render_slot_offset": "0x08",
+    "render_target": "0x000e43f0",
+    "raw_hex": "084d0e00604d0e00f0430e00",
+    "sha256": "9bdb51da8ed38d61b71a43ae80ac1cc5bb1bd2f1176cc0dd9c86c140cfb749c5",
+    "slots": [
+      {
+        "offset": "0x00",
+        "target": "0x000e4d08",
+        "name": "TwistShader_Dtor",
+        "signature": "undefined4 * __stdcall TwistShader_Dtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x04",
+        "target": "0x000e4d60",
+        "name": "TwistShader_DeletingDtor",
+        "signature": "undefined4 * __stdcall TwistShader_DeletingDtor(undefined4 * param_1)"
+      },
+      {
+        "offset": "0x08",
+        "target": "0x000e43f0",
+        "name": "TwistShader_Render",
+        "signature": "void __stdcall TwistShader_Render(TwistShader * shader, void * source, uint * destination)"
+      }
+    ],
+    "candidate_attempts": [
+      {
+        "address": "0x001544b0",
+        "words": [
+          "0x10204b10",
+          "0x10204b11",
+          "0x10205afc"
+        ]
+      },
+      {
+        "address": "0x0015c4b0",
+        "words": [
+          "0x000e4d08",
+          "0x000e4d60",
+          "0x000e43f0"
+        ]
+      }
+    ]
+  }
+}

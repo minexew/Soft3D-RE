@@ -1,0 +1,253 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-471",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000dbf3c",
+  "mips_addr": "0x80a766c4",
+  "class_method": "Things::StartDestruction",
+  "proposed_name": "Things_StartDestruction",
+  "subsystem": "things",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Things vtable slot 22 targets raw 0x80a766c4",
+      "raw stores destroying=1 at +0x66c, duration halfword at +0x670, and zero timer at +0x672"
+    ],
+    "semantic_check": "Things StartDestruction raw slot-22 body sets destroying=1 at +0x66c, stores duration halfword at +0x670 and resets timer at +0x672. Duration is reloaded as signed LDRSH during update."
+  },
+  "body_identity": {
+    "kind": "raw-instruction-body",
+    "containing_function_entry": "0x80a766c4",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/000dbf3c.asm",
+    "arm_decompilation": ".agent_work/arm/units/000dbf3c.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/000dbf3c.c",
+      ".agent_work/arm/units/000dbf3c.asm",
+      ".agent_work/arm/units/xrefs_to.json",
+      ".agent_work/arm/units/native_struct_layouts.json",
+      ".agent_work/a320/units/A2-U-048_disasm.json",
+      ".agent_work/a320/units/rtti_vtables_decoded.json",
+      ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+      ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_part2_worksheets/XBB-471.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_part2_worksheets/XBB-471.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "slot 22",
+        "signed16 duration/timer"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "destroying +0x66c",
+        "duration +0x670",
+        "timer +0x672"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000dbf3c uses STRH duration and zero timer at +0x670/+0x672.",
+          "mips": "0x80a766c4 sets destroying=1, 0x80a766cc stores duration, and 0x80a766d4 clears timer in the return delay slot."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "slot 22",
+        "signed16 duration/timer"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "destroying +0x66c",
+        "duration +0x670",
+        "timer +0x672"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000dbf3c uses STRH duration and zero timer at +0x670/+0x672.",
+          "mips": "0x80a766c4 sets destroying=1, 0x80a766cc stores duration, and 0x80a766d4 clears timer in the return delay slot."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, bucket scales, message strides and persistence helper identities are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Things StartDestruction raw slot-22 body sets destroying=1 at +0x66c, stores duration halfword at +0x670 and resets timer at +0x672. Duration is reloaded as signed LDRSH during update.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000dbf3c uses STRH duration and zero timer at +0x670/+0x672.",
+        "mips": "0x80a766c4 sets destroying=1, 0x80a766cc stores duration, and 0x80a766d4 clears timer in the return delay slot."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Invalid counts/indices, null objects, allocation failures and malformed stack/memory results remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Things StartDestruction raw slot-22 body sets destroying=1 at +0x66c, stores duration halfword at +0x670 and resets timer at +0x672. Duration is reloaded as signed LDRSH during update. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-471",
+      "claim": "StartDestruction sets destroying/duration and clears timer using 16-bit fields.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "Things",
+      "arm_addr": "0x000dbf3c",
+      "mips_addr": "0x80a766c4",
+      "evidence_refs": [
+        ".agent_work/arm/units/000dbf3c.asm",
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A3/B05_part2_worksheets/XBB-471.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including saved-next loads, stores and argument setup; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities are preserved."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including bucket scaling and field offsets."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "mult/div HI/LO, shifts, count scaling and fixed helper dataflow are normalized where present; persistence encoding is compared by actual writer/reader identity: Things StartDestruction raw slot-22 body sets destroying=1 at +0x66c, stores duration halfword at +0x670 and resets timer at +0x672. Duration is reloaded as signed LDRSH during update."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for bounds, IDs, counters and bucket indices, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers are identified by role and not promoted to shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-471_80a766c4.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, signed16 fields and persistence helpers are decoded with target endianness, while ARM/A320 stream byte order is compared explicitly."
+    }
+  ]
+}

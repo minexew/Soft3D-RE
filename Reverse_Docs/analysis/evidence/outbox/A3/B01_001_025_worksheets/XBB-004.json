@@ -1,0 +1,200 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-004",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0009fe60",
+  "mips_addr": "0x80a00890",
+  "class_method": "S3dFilePak_Select",
+  "proposed_name": "S3dFilePak_Select",
+  "subsystem": "FilePak",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "16 loader callers",
+      "0x44 binary-search stride",
+      "entry bounds +0x24/+0x28/+0x2c"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/0009fe60.asm",
+    "arm_decompilation": ".agent_work/arm/0009fe60.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-004_80a00890.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/rtti_resource_candidates.tsv",
+      ".agent_work/a320/native/filepak_methods.json",
+      ".agent_work/a320/native/resource_loaders.json",
+      "Reverse_Docs/formats/filepak_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-004.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x44",
+        "status 0/5",
+        "0x40 offset"
+      ],
+      "callees": [
+        "UTF16-to-ASCII conversion",
+        "case-sensitive ASCII compare"
+      ],
+      "strings": [
+        "See existing string/xref evidence"
+      ],
+      "load_store_offsets": [
+        "+0x18 base",
+        "+0x20 table",
+        "+0x24 start",
+        "+0x28 end",
+        "+0x2c current"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0009feb8..0x0009fec0 invokes conversion on entryName before 0x0009ff18 compare",
+          "mips": "0x80a00904 MOVE a0,s4; 0x80a00908 JAL strcmp; 0x80a0090c delay-slot MOVE a1,s5 uses original narrow input"
+        },
+        {
+          "arm": "0x0009ff8c..0x0009ffe0 assembles little-endian offset at entry+0x40",
+          "mips": "0x80a00944..0x80a00968 performs the same four-byte assembly"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x44",
+        "status 0/5",
+        "0x40 offset"
+      ],
+      "callees": [
+        "case-sensitive narrow strcmp"
+      ],
+      "strings": [
+        "See existing string/xref evidence"
+      ],
+      "load_store_offsets": [
+        "+0x18 base",
+        "+0x20 table",
+        "+0x24 start",
+        "+0x28 end",
+        "+0x2c current"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0009feb8..0x0009fec0 invokes conversion on entryName before 0x0009ff18 compare",
+          "mips": "0x80a00904 MOVE a0,s4; 0x80a00908 JAL strcmp; 0x80a0090c delay-slot MOVE a1,s5 uses original narrow input"
+        },
+        {
+          "arm": "0x0009ff8c..0x0009ffe0 assembles little-endian offset at entry+0x40",
+          "mips": "0x80a00944..0x80a00968 performs the same four-byte assembly"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS r0-r3/lr and O32 a0-a3/ra, returns, frames and delay slots normalized.",
+    "details": "Binary-search bounds and record stride are identical; compare string domain after conversion, not decompiler C text.",
+    "tail_calls_and_inlining": "Checked; call versus inlined-store differences are not new bodies.",
+    "constant_rule": "Constants shown are fully resolved; signed offsets retained."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM Select narrows UTF-16 input to bytes, binary-searches case-sensitively with 0x44 records, and derives next/final entry bounds.",
+    "pinpointed_change": "Input/key representation changes from UTF-16 followed by low-byte conversion on ARM to direct narrow-byte comparison on MIPS; non-ASCII input domains therefore differ.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x0009feb8..0x0009fec0 invokes conversion on entryName before 0x0009ff18 compare",
+        "mips": "0x80a00904 MOVE a0,s4; 0x80a00908 JAL strcmp; 0x80a0090c delay-slot MOVE a1,s5 uses original narrow input"
+      },
+      {
+        "arm": "0x0009ff8c..0x0009ffe0 assembles little-endian offset at entry+0x40",
+        "mips": "0x80a00944..0x80a00968 performs the same four-byte assembly"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed narrow-key delta: MIPS strcmp consumes the original narrow name directly; ARM first converts UTF-16. Search/bounds/status logic matches. Direction remains unknown.",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED"
+  },
+  "arm_doc_claims": [
+    {
+      "claim": "ARM Select narrows UTF-16 input to bytes, binary-searches case-sensitively with 0x44 records, and derives next/final entry bounds.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/filepak_api.md",
+      "evidence_refs": [
+        ".agent_work/arm/0009fe60.asm",
+        ".agent_work/a320/A3_XBB-004_80a00890.asm.json"
+      ]
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "All branch/jump delay slots stay with their sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Ghidra lifting checked against raw instruction listing; decompiler artifacts excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Direct/indirect calls and thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constant sequences checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branches interpreted by condition signedness, not ARM-flag shape."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and move/nop/li/la pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE Ghidra decode; no FPU instruction or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY or missing-body claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI, not semantic differences."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs verified little-endian; Ghidra decoded instructions used."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80a7756c",
+  "function": {
+    "name": "FUN_80a7756c",
+    "size": 436,
+    "address": "80a7756c",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a7756c(int param_1, undefined4 param_2, int param_3, undefined4 param_4)",
+    "entry_point": "80a7756c",
+    "body_start": "80a7756c",
+    "body_end": "80a7771f",
+    "decompiled_code": "\nvoid FUN_80a7756c(int param_1,undefined4 param_2,int param_3,undefined4 param_4)\n\n{\n  int *piVar1;\n  undefined4 uVar2;\n  undefined4 uVar3;\n  int iVar4;\n  int iVar5;\n  int iVar6;\n  \n  *(undefined4 *)(param_1 + 0x68) = param_2;\n  piVar1 = *(int **)(param_1 + 0x54);\n  iVar6 = 0;\n  iVar4 = param_3;\n  uVar3 = param_4;\n  if (0 < *piVar1) {\n    iVar5 = 0;\n    do {\n      FUN_80a6ae54(*(int *)((int)piVar1 + iVar5 + 0xc),*(int *)(param_1 + 0x68),iVar4,uVar3);\n      if (*(int *)(param_1 + 0x68) != 0) {\n        iVar5 = *(int *)(iVar5 + *(int *)(param_1 + 0x54) + 0xc);\n        if (*(int *)(iVar5 + 0x128) != 0) {\n          *(int *)(iVar5 + 0x134) = param_3;\n          *(undefined4 *)(iVar5 + 0x138) = param_4;\n          if (param_3 == 1) {\n            uVar2 = *(undefined4 *)(*(int *)(iVar5 + 0x128) + 0xe0);\n          }\n          else {\n            uVar2 = *(undefined4 *)(*(int *)(iVar5 + 0x128) + 0xe4);\n          }\n          *(undefined4 *)(iVar5 + 0x130) = uVar2;\n        }\n      }\n      iVar6 = iVar6 + 1;\n      piVar1 = *(int **)(param_1 + 0x54);\n      iVar5 = iVar6 * 4;\n    } while (iVar6 < *piVar1);\n  }\n  if (((*(char *)(param_1 + 0x5c) != '\\0') && (*(int *)(param_1 + 0x60) != 0)) &&\n     (FUN_80a6ae54(*(int *)(param_1 + 0x60),*(int *)(param_1 + 0x68),iVar4,uVar3),\n     *(int *)(param_1 + 0x68) != 0)) {\n    iVar4 = *(int *)(param_1 + 0x60);\n    if (*(int *)(iVar4 + 0x128) != 0) {\n      *(int *)(iVar4 + 0x134) = param_3;\n      *(undefined4 *)(iVar4 + 0x138) = param_4;\n      if (param_3 == 1) {\n        uVar3 = *(undefined4 *)(*(int *)(iVar4 + 0x128) + 0xe0);\n      }\n      else {\n        uVar3 = *(undefined4 *)(*(int *)(iVar4 + 0x128) + 0xe4);\n      }\n      *(undefined4 *)(iVar4 + 0x130) = uVar3;\n    }\n  }\n  iVar4 = (*(int **)(param_1 + 0x54))[3];\n  *(undefined4 *)(param_1 + 0x18) = *(undefined4 *)(iVar4 + 0x70);\n  *(undefined4 *)(param_1 + 0x1c) = *(undefined4 *)(iVar4 + 0x74);\n  *(undefined4 *)(param_1 + 0x20) = *(undefined4 *)(iVar4 + 0x78);\n  *(undefined4 *)(param_1 + 0x24) = *(undefined4 *)(iVar4 + 0x7c);\n  *(undefined4 *)(param_1 + 0x28) = *(undefined4 *)(iVar4 + 0x80);\n  *(undefined4 *)(param_1 + 0x2c) = *(undefined4 *)(iVar4 + 0x84);\n  *(undefined4 *)(param_1 + 0x6c) = 0;\n  iVar4 = 0;\n  if (0 < **(int **)(param_1 + 0x54)) {\n    do {\n      *(undefined4 *)(*(int *)(iVar4 * 4 + *(int *)(param_1 + 0x54) + 0xc) + 300) = 0;\n      iVar4 = iVar4 + 1;\n    } while (iVar4 < **(int **)(param_1 + 0x54));\n  }\n  return;\n}\n\n",
+    "refs": [
+      "0x80a6ae54",
+      "0x80a775b8",
+      "0x80a77600",
+      "0x80a77608",
+      "0x80a7760c",
+      "0x80a77624",
+      "0x80a77674",
+      "0x80a7767c",
+      "0x80a77680",
+      "0x80a776d0",
+      "0x80a776fc"
+    ],
+    "caller_count": 1,
+    "callers": [
+      {
+        "name": "FUN_80a70714",
+        "address": "80a70714"
+      }
+    ],
+    "callee_count": 1,
+    "callees": [
+      {
+        "name": "FUN_80a6ae54",
+        "address": "80a6ae54"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

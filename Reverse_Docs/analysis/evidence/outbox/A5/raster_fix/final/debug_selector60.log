@@ -1,0 +1,9 @@
+Breakpoint 1 at 0x1af0a: file /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/src/soft3d/Raster.cpp, line 362.
+Breakpoint 2 at 0x3e0a: file /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_raster.cpp, line 179.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+RenderSelector(60) result=0x10f800
+selector=60 index=1 intensity=-256 paletteIndex=32
+RenderSelector(60) result=0x102104
+check failed at line 655
+[Inferior 1 (process 23887) exited with code 01]

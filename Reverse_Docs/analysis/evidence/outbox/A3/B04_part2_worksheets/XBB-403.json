@@ -1,0 +1,326 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-403",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000ce27c",
+  "mips_addr": "0x80a12a38",
+  "class_method": "Raster::EmitScanline",
+  "proposed_name": "Raster_EmitScanline",
+  "subsystem": "raster",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Six-word scan records are emitted with 0x18-byte advancement",
+      "Bresenham edge steps update framebuffer, reciprocal depth, UV, and intensity with negative-intensity clamping"
+    ],
+    "semantic_check": "The restored Edge::Advance rule is confirmed: after error+=errorStep, negative error uses the base X step; nonnegative error uses step+1 and subtracts height. A1's sign correction was wrong. Both emit six-word/0x18 scan records, advance all attributes, and clamp negative intensity to zero before selector calls."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a12a38",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000ce27c.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000ce27c.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000ce27c.c",
+      ".agent_work/arm/raster/000ce27c.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/a320/raster/early_candidates_b.json",
+      ".agent_work/a320/raster/core_call_xrefs.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part2_worksheets/XBB-403.json",
+      ".agent_work/outbox/A3/XBB-403_conflict.md",
+      ".agent_work/arm/raster/A3_000ca800.asm.json"
+    ],
+    "additional_native_evidence": [
+      ".agent_work/outbox/A3/XBB-403_conflict.md",
+      ".agent_work/arm/raster/A3_000ca800.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part2_worksheets/XBB-403.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "negative=base",
+        "nonnegative=step+1/subtract height",
+        "scan stride 0x18"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "base +0x35d0 A320/+0x1dd0 ARM",
+        "step+1 +0x35d4/+0x1dd4",
+        "height +0x35cc/+0x1dcc",
+        "intensity +0x14"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000ce400 cmp updated error; 0x000ce404 blt negative. Nonnegative 0x000ce408..0x000ce420 uses +0x1dd4 step+1 and 0x000ce55c..0x000ce564 subtracts height; negative 0x000ce56c..0x000ce584 uses +0x1dd0 base. 0x000cb950..0x000cb958 in RasterizeTriangle explicitly forms step+1. 0x000ce378..0x000ce394 clamps intensity.",
+          "mips": "0x80a12aa8 adds errorStep and 0x80a12aac bltz selects negative. Nonnegative 0x80a12ab4 uses +0x35d4 step+1 and 0x80a12b18..0x80a12b24 subtracts height; negative 0x80a12b28 uses +0x35d0 base. 0x80a12a84..0x80a12a90 clamps negative intensity."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "negative=base",
+        "nonnegative=step+1/subtract height",
+        "scan stride 0x18"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "base +0x35d0 A320/+0x1dd0 ARM",
+        "step+1 +0x35d4/+0x1dd4",
+        "height +0x35cc/+0x1dcc",
+        "intensity +0x14"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000ce400 cmp updated error; 0x000ce404 blt negative. Nonnegative 0x000ce408..0x000ce420 uses +0x1dd4 step+1 and 0x000ce55c..0x000ce564 subtracts height; negative 0x000ce56c..0x000ce584 uses +0x1dd0 base. 0x000cb950..0x000cb958 in RasterizeTriangle explicitly forms step+1. 0x000ce378..0x000ce394 clamps intensity.",
+          "mips": "0x80a12aa8 adds errorStep and 0x80a12aac bltz selects negative. Nonnegative 0x80a12ab4 uses +0x35d4 step+1 and 0x80a12b18..0x80a12b24 subtracts height; negative 0x80a12b28 uses +0x35d0 base. 0x80a12a84..0x80a12a90 clamps negative intensity."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, RTTI, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Depth masks, thresholds, alpha bounds, strides, sentinel and scale constants are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The restored Edge::Advance rule is confirmed: after error+=errorStep, negative error uses the base X step; nonnegative error uses step+1 and subtracts height. A1's sign correction was wrong. Both emit six-word/0x18 scan records, advance all attributes, and clamp negative intensity to zero before selector calls.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000ce400 cmp updated error; 0x000ce404 blt negative. Nonnegative 0x000ce408..0x000ce420 uses +0x1dd4 step+1 and 0x000ce55c..0x000ce564 subtracts height; negative 0x000ce56c..0x000ce584 uses +0x1dd0 base. 0x000cb950..0x000cb958 in RasterizeTriangle explicitly forms step+1. 0x000ce378..0x000ce394 clamps intensity.",
+        "mips": "0x80a12aa8 adds errorStep and 0x80a12aac bltz selects negative. Nonnegative 0x80a12ab4 uses +0x35d4 step+1 and 0x80a12b18..0x80a12b24 subtracts height; negative 0x80a12b28 uses +0x35d0 base. 0x80a12a84..0x80a12a90 clamps negative intensity."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "The branch rule and negative-intensity clamp are resolved. Zero-row full-loop termination remains UNVERIFIED and is not inferred from the do/while shape."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "The restored Edge::Advance rule is confirmed: after error+=errorStep, negative error uses the base X step; nonnegative error uses step+1 and subtracts height. A1's sign correction was wrong. Both emit six-word/0x18 scan records, advance all attributes, and clamp negative intensity to zero before selector calls.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-403",
+      "claim": "Restored Edge::Advance: negative error uses base step; nonnegative error uses step+1 and subtracts height; ordinary emission clamps negative intensity to zero.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Fixed-point triangle and span walking",
+      "arm_addr": "0x000ce27c",
+      "mips_addr": "0x80a12a38",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000ce27c.asm",
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A3/B04_part2_worksheets/XBB-403.json",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json"
+      ],
+      "notes": "A1's sign correction is rejected. A0's restored rule is confirmed independently by ARM and A320 instructions and the four-advance fixture."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "All ordinary and likely branch/jump delay slots are bound to their sites; stores, arithmetic and argument setup in slots execute with correct control flow and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Direct/indirect calls, descriptor callbacks and inline/raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; no function was created."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including masks, depth thresholds, scale constants, sentinel and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, determinant/limb arithmetic and divide helper dataflow are normalized before comparison: The restored Edge::Advance rule is confirmed: after error+=errorStep, negative error uses the base X step; nonnegative error uses step+1 and subtracts height. A1's sign correction was wrong. Both emit six-word/0x18 scan records, advance all attributes, and clamp negative intensity to zero before selector calls."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and ARM signed/unsigned branches are interpreted by actual depth/alpha/error signedness, never by branch-shape or ARM-flag intuition alone."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are treated as runtime support and their observable behavior is evaluated separately."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Expected callers, descriptor tables, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-403_80a12a38.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/XBB-403_conflict.md",
+        ".agent_work/arm/raster/A3_000ca800.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Both programs are little-endian; descriptor words, instruction bytes, RGB/depth halfwords and packed pixels are decoded with target endianness."
+    }
+  ],
+  "conflict_resolution": {
+    "source": ".agent_work/outbox/A3/XBB-403_conflict.md",
+    "resolution": "A1 correction rejected; A0 restored rule confirmed",
+    "rule": "if error>=0: stepX=step+1; error-=height; else: stepX=step",
+    "fixture": {
+      "parameters": {
+        "initial_x": 5,
+        "initial_error": -4,
+        "base_step": 2,
+        "step_plus_one": 3,
+        "height": 3,
+        "errorStep": 1
+      },
+      "states": [
+        [
+          7,
+          -3
+        ],
+        [
+          9,
+          -2
+        ],
+        [
+          11,
+          -1
+        ],
+        [
+          14,
+          -3
+        ]
+      ]
+    },
+    "evidence_refs": [
+      ".agent_work/arm/raster/000ce27c.asm",
+      ".agent_work/arm/raster/A3_000ca800.asm.json",
+      ".agent_work/a320/A3_XBB-403_80a12a38.asm.json"
+    ]
+  }
+}

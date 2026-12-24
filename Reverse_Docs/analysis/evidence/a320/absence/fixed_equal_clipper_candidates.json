@@ -1,0 +1,364 @@
+{
+  "program": "7days_a320.bin",
+  "functions": {
+    "0x80a3d3c0": {
+      "name": "FUN_80a3d3c0",
+      "size": 1756,
+      "address": "80a3d3c0",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a3d3c0(int * param_1, uint * param_2, uint * param_3, undefined4 param_4)",
+      "entry_point": "80a3d3c0",
+      "body_start": "80a3d3c0",
+      "body_end": "80a3da9b",
+      "decompiled_code": "\nvoid FUN_80a3d3c0(int *param_1,uint *param_2,uint *param_3,undefined4 param_4)\n\n{\n  undefined4 *puVar1;\n  undefined4 *puVar2;\n  undefined4 uVar3;\n  uint uVar4;\n  int *piVar5;\n  uint uVar6;\n  int iVar7;\n  uint uVar8;\n  uint uVar9;\n  uint *puVar10;\n  uint uVar11;\n  uint uVar12;\n  int iVar13;\n  int iVar14;\n  uint uVar15;\n  int iVar16;\n  int iVar17;\n  uint *puVar18;\n  int local_58 [4];\n  int local_48 [2];\n  uint local_40;\n  uint local_3c;\n  uint local_38;\n  int *local_30;\n  int *local_2c;\n  \n  iVar13 = *param_1;\n  iVar17 = iVar13 + 4;\n  local_58[2] = 0;\n  local_58[1] = 0;\n  local_58[0] = 0;\n  puVar18 = param_2;\n  puVar10 = param_3;\n  puVar1 = (undefined4 *)FUN_80ad8a30(iVar17 * 4,param_2,param_3,param_4);\n  puVar2 = puVar1;\n  for (iVar14 = iVar13 + 3; iVar14 != -1; iVar14 = iVar14 + -1) {\n    *puVar2 = 0;\n    puVar2 = puVar2 + 1;\n  }\n  puVar2 = (undefined4 *)FUN_80ad8a30(iVar17 * 4,puVar18,puVar10,param_4);\n  iVar14 = 0;\n  if (0 < *param_1) {\n    iVar16 = 0;\n    do {\n      puVar10 = (uint *)(iVar14 * 0xc + param_1[1]);\n      puVar18 = param_2;\n      FUN_80a44204(local_48,param_2,puVar10);\n      uVar4 = param_2[3];\n      *(uint *)((int)puVar1 + iVar16) = local_48[0] + uVar4;\n      iVar7 = iVar14 * 4;\n      if ((int)param_3 < (int)(local_48[0] + uVar4)) {\n        uVar3 = 1;\n        iVar7 = iVar16;\nLAB_80a3d4d0:\n        *(undefined4 *)(iVar7 + (int)puVar2) = uVar3;\n      }\n      else {\n        if ((int)puVar1[iVar14] < -(int)param_3) {\n          uVar3 = 2;\n          goto LAB_80a3d4d0;\n        }\n        puVar2[iVar14] = 4;\n      }\n      local_58[puVar2[iVar14]] = local_58[puVar2[iVar14]] + 1;\n      iVar14 = iVar14 + 1;\n      iVar16 = iVar14 * 4;\n    } while (iVar14 < *param_1);\n  }\n  puVar1[iVar14] = *puVar1;\n  puVar2[iVar14] = *puVar2;\n  if (local_58[0] == 0) {\n    *param_1 = 0;\n    if ((void *)param_1[1] != (void *)0x0) {\n      FUN_80ad8950((void *)param_1[1]);\n      param_1[1] = 0;\n    }\n  }\n  else if (local_58[1] != 0) {\n    iVar14 = 0;\n    local_30 = (int *)FUN_80ad8a30(iVar17 * 0xc,puVar18,puVar10,param_4);\n    iVar13 = iVar13 + 3;\n    piVar5 = local_30;\n    if (iVar17 != 0) {\n      do {\n        *piVar5 = 0;\n        piVar5[1] = 0;\n        piVar5[2] = 0;\n        iVar13 = iVar13 + -1;\n        piVar5 = piVar5 + 3;\n      } while (iVar13 != -1);\n    }\n    iVar13 = 0;\n    if (0 < *param_1) {\n      iVar17 = 0;\n      do {\n        puVar18 = (uint *)((iVar17 + iVar13) * 4 + param_1[1]);\n        if (puVar2[iVar13] == 4) {\n          puVar10 = (uint *)(local_30 + iVar14 * 3);\n          *puVar10 = *puVar18;\n          puVar10[1] = puVar18[1];\n          uVar6 = puVar18[2];\nLAB_80a3d9ec:\n          iVar14 = iVar14 + 1;\n          puVar10[2] = uVar6;\n        }\n        else {\n          if (puVar2[iVar13] == 1) {\n            puVar10 = (uint *)(local_30 + iVar14 * 3);\n            iVar14 = iVar14 + 1;\n            *puVar10 = *puVar18;\n            puVar10[1] = puVar18[1];\n            puVar10[2] = puVar18[2];\n          }\n          iVar17 = (puVar2 + iVar13)[1];\n          if ((iVar17 != 4) && (iVar17 != puVar2[iVar13])) {\n            local_40 = 0;\n            local_3c = 0;\n            local_38 = 0;\n            if (*param_1 == 0) {\n              trap(7);\n            }\n            local_2c = (int *)(((iVar13 + 1) % *param_1) * 0xc + param_1[1]);\n            puVar10 = puVar1 + iVar13;\n            uVar15 = *puVar10;\n            uVar6 = puVar10[1];\n            uVar4 = FUN_80adbdc0(*puVar10);\n            uVar4 = FUN_80adb9d0(uVar4,DAT_80aeaac0);\n            uVar6 = FUN_80adbdc0(uVar15 - uVar6);\n            uVar6 = FUN_80adb9d0(uVar6,DAT_80aeaac0);\n            uVar4 = FUN_80adbbc0(uVar4,uVar6);\n            uVar4 = FUN_80adb9d0(uVar4,DAT_80aeaac4);\n            uVar4 = FUN_80adbe80(uVar4);\n            uVar6 = (int)uVar4 >> 0x1f;\n            if (*param_2 == 0x10000) {\n              local_40 = -param_2[3];\n            }\n            else if (*param_2 == 0xffff0000) {\n              local_40 = param_2[3];\n            }\n            else {\n              uVar9 = *local_2c - *puVar18;\n              uVar15 = (uVar6 ^ uVar4) - uVar6;\n              uVar12 = ((int)uVar9 >> 0x1f ^ uVar9) - ((int)uVar9 >> 0x1f);\n              uVar8 = uVar15 & 0xffff;\n              uVar15 = uVar15 >> 0x10;\n              uVar11 = uVar12 & 0xffff;\n              uVar12 = uVar12 >> 0x10;\n              uVar15 = uVar11 * uVar15 + uVar8 * uVar12 + (uVar8 * uVar11 >> 0x10) +\n                       uVar15 * uVar12 * 0x10000 & 0x7fffffff;\n              local_40 = -uVar15;\n              if (-1 < (int)(uVar4 ^ uVar9)) {\n                local_40 = uVar15;\n              }\n              local_40 = *puVar18 + local_40;\n            }\n            if (param_2[1] == 0x10000) {\n              local_3c = -param_2[3];\n            }\n            else if (param_2[1] == 0xffff0000) {\n              local_3c = param_2[3];\n            }\n            else {\n              uVar9 = local_2c[1] - puVar18[1];\n              uVar15 = (uVar6 ^ uVar4) - uVar6;\n              uVar12 = ((int)uVar9 >> 0x1f ^ uVar9) - ((int)uVar9 >> 0x1f);\n              uVar8 = uVar15 & 0xffff;\n              uVar15 = uVar15 >> 0x10;\n              uVar11 = uVar12 & 0xffff;\n              uVar12 = uVar12 >> 0x10;\n              uVar15 = uVar11 * uVar15 + uVar8 * uVar12 + (uVar8 * uVar11 >> 0x10) +\n                       uVar15 * uVar12 * 0x10000 & 0x7fffffff;\n              local_3c = -uVar15;\n              if (-1 < (int)(uVar4 ^ uVar9)) {\n                local_3c = uVar15;\n              }\n              local_3c = puVar18[1] + local_3c;\n            }\n            if (param_2[2] == 0x10000) {\n              uVar6 = -param_2[3];\n            }\n            else if (param_2[2] == 0xffff0000) {\n              uVar6 = param_2[3];\n            }\n            else {\n              uVar8 = local_2c[2] - puVar18[2];\n              uVar6 = (uVar6 ^ uVar4) - uVar6;\n              uVar9 = ((int)uVar8 >> 0x1f ^ uVar8) - ((int)uVar8 >> 0x1f);\n              uVar15 = uVar6 & 0xffff;\n              uVar6 = uVar6 >> 0x10;\n              uVar12 = uVar9 & 0xffff;\n              uVar9 = uVar9 >> 0x10;\n              uVar15 = uVar12 * uVar6 + uVar15 * uVar9 + (uVar15 * uVar12 >> 0x10) +\n                       uVar6 * uVar9 * 0x10000 & 0x7fffffff;\n              uVar6 = -uVar15;\n              if (-1 < (int)(uVar4 ^ uVar8)) {\n                uVar6 = uVar15;\n              }\n              uVar6 = puVar18[2] + uVar6;\n            }\n            puVar10 = (uint *)(local_30 + iVar14 * 3);\n            *puVar10 = local_40;\n            puVar10[1] = local_3c;\n            local_38 = uVar6;\n            goto LAB_80a3d9ec;\n          }\n        }\n        iVar13 = iVar13 + 1;\n        iVar17 = iVar13 * 2;\n      } while (iVar13 < *param_1);\n    }\n    *param_1 = iVar14;\n    if ((void *)param_1[1] != (void *)0x0) {\n      FUN_80ad8950((void *)param_1[1]);\n      param_1[1] = 0;\n    }\n    FUN_80a0a05c((int *)param_1[1],local_30,iVar14 * 0xc);\n    if (puVar1 != (undefined4 *)0x0) {\n      FUN_80ad8950(puVar1);\n    }\n    if (puVar2 != (undefined4 *)0x0) {\n      FUN_80ad8950(puVar2);\n    }\n    if (local_30 != (int *)0x0) {\n      FUN_80ad8950(local_30);\n    }\n  }\n  return;\n}\n\n",
+      "refs": [
+        "0x80a0a05c",
+        "0x80a3d440",
+        "0x80a3d45c",
+        "0x80a3d4ac",
+        "0x80a3d4d0",
+        "0x80a3d4d8",
+        "0x80a3d4e4",
+        "0x80a3d51c",
+        "0x80a3d564",
+        "0x80a3d590",
+        "0x80a3d5a8",
+        "0x80a3d5bc",
+        "0x80a3d610",
+        "0x80a3d658",
+        "0x80a3d69c",
+        "0x80a3d748",
+        "0x80a3d768",
+        "0x80a3d7fc",
+        "0x80a3d828",
+        "0x80a3d848",
+        "0x80a3d8dc",
+        "0x80a3d908",
+        "0x80a3d928",
+        "0x80a3d9bc",
+        "0x80a3d9ec",
+        "0x80a3d9f0",
+        "0x80a3da04",
+        "0x80a3da24",
+        "0x80a3da48",
+        "0x80a3da5c",
+        "0x80a3da6c",
+        "0x80a3da70",
+        "0x80a44204",
+        "0x80ad8950",
+        "0x80ad8a30",
+        "0x80adb9d0",
+        "0x80adbbc0",
+        "0x80adbdc0",
+        "0x80adbe80",
+        "0x80aeaac0",
+        "0x80aeaac4"
+      ],
+      "caller_count": 0,
+      "callers": [],
+      "callee_count": 8,
+      "callees": [
+        {
+          "name": "FUN_80a0a05c",
+          "address": "80a0a05c"
+        },
+        {
+          "name": "FUN_80a44204",
+          "address": "80a44204"
+        },
+        {
+          "name": "FUN_80ad8950",
+          "address": "80ad8950"
+        },
+        {
+          "name": "FUN_80ad8a30",
+          "address": "80ad8a30"
+        },
+        {
+          "name": "FUN_80adb9d0",
+          "address": "80adb9d0"
+        },
+        {
+          "name": "FUN_80adbbc0",
+          "address": "80adbbc0"
+        },
+        {
+          "name": "FUN_80adbdc0",
+          "address": "80adbdc0"
+        },
+        {
+          "name": "FUN_80adbe80",
+          "address": "80adbe80"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a3da9c": {
+      "name": "FUN_80a3da9c",
+      "size": 1896,
+      "address": "80a3da9c",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a3da9c(int * param_1, uint * param_2, uint * param_3, uint param_4)",
+      "entry_point": "80a3da9c",
+      "body_start": "80a3da9c",
+      "body_end": "80a3e203",
+      "decompiled_code": "\nvoid FUN_80a3da9c(int *param_1,uint *param_2,uint *param_3,uint param_4)\n\n{\n  undefined4 *puVar1;\n  undefined4 *puVar2;\n  undefined4 uVar3;\n  int *piVar4;\n  int *piVar5;\n  uint *puVar6;\n  int *piVar7;\n  undefined4 *puVar8;\n  uint uVar9;\n  uint uVar10;\n  uint uVar11;\n  undefined4 *puVar12;\n  int iVar13;\n  uint *puVar14;\n  uint uVar15;\n  uint uVar16;\n  uint uVar17;\n  uint uVar18;\n  int iVar19;\n  int iVar20;\n  int iVar21;\n  int iVar22;\n  uint *puVar23;\n  int local_58 [4];\n  int local_48 [2];\n  uint local_40;\n  uint local_3c;\n  uint local_38;\n  int *local_30;\n  int *local_2c;\n  \n  iVar19 = *param_1;\n  iVar22 = iVar19 + 4;\n  local_58[2] = 0;\n  local_58[1] = 0;\n  local_58[0] = 0;\n  puVar14 = param_2;\n  uVar18 = param_4;\n  puVar1 = (undefined4 *)FUN_80ad8a30(iVar22 * 4,param_2,param_3,param_4);\n  puVar2 = puVar1;\n  for (iVar20 = iVar19 + 3; iVar20 != -1; iVar20 = iVar20 + -1) {\n    *puVar2 = 0;\n    puVar2 = puVar2 + 1;\n  }\n  puVar2 = (undefined4 *)FUN_80ad8a30(iVar22 * 4,puVar14,param_3,uVar18);\n  iVar20 = 0;\n  if (0 < *param_1) {\n    iVar21 = 0;\n    do {\n      param_3 = (uint *)(iVar20 * 0xc + param_1[1]);\n      puVar14 = param_2;\n      FUN_80a44204(local_48,param_2,param_3);\n      uVar9 = param_2[3];\n      *(uint *)((int)puVar1 + iVar21) = local_48[0] + uVar9;\n      iVar13 = iVar20 * 4;\n      if ((int)param_4 < (int)(local_48[0] + uVar9)) {\n        uVar3 = 1;\n        iVar13 = iVar21;\nLAB_80a3dbac:\n        *(undefined4 *)(iVar13 + (int)puVar2) = uVar3;\n      }\n      else {\n        if ((int)puVar1[iVar20] < (int)-param_4) {\n          uVar3 = 2;\n          goto LAB_80a3dbac;\n        }\n        puVar2[iVar20] = 4;\n      }\n      local_58[puVar2[iVar20]] = local_58[puVar2[iVar20]] + 1;\n      iVar20 = iVar20 + 1;\n      iVar21 = iVar20 * 4;\n    } while (iVar20 < *param_1);\n  }\n  puVar1[iVar20] = *puVar1;\n  puVar2[iVar20] = *puVar2;\n  if (local_58[0] != 0) {\n    if (local_58[1] == 0) {\n      piVar4 = (int *)FUN_80ad8970(8,puVar14,param_3,uVar18);\n      iVar19 = *param_1;\n      *piVar4 = iVar19;\n      piVar5 = (int *)FUN_80ad8a30(iVar19 * 0xc,puVar14,param_3,uVar18);\n      iVar20 = iVar19 + -1;\n      piVar7 = piVar5;\n      if (iVar19 != 0) {\n        do {\n          *piVar7 = 0;\n          piVar7[1] = 0;\n          piVar7[2] = 0;\n          iVar20 = iVar20 + -1;\n          piVar7 = piVar7 + 3;\n        } while (iVar20 != -1);\n      }\n      piVar4[1] = (int)piVar5;\n      FUN_80a0a05c(piVar5,(int *)param_1[1],*piVar4 * 0xc);\n    }\n    else {\n      iVar20 = 0;\n      local_30 = (int *)FUN_80ad8a30(iVar22 * 0xc,puVar14,param_3,uVar18);\n      iVar19 = iVar19 + 3;\n      if (iVar22 != 0) {\n        uVar18 = 0xffffffff;\n        piVar7 = local_30;\n        do {\n          *piVar7 = 0;\n          piVar7[1] = 0;\n          piVar7[2] = 0;\n          iVar19 = iVar19 + -1;\n          piVar7 = piVar7 + 3;\n        } while (iVar19 != -1);\n      }\n      iVar22 = 0;\n      if (0 < *param_1) {\n        iVar21 = 0;\n        do {\n          puVar23 = (uint *)((iVar21 + iVar22) * 4 + param_1[1]);\n          if (puVar2[iVar22] == 4) {\n            puVar6 = (uint *)(local_30 + iVar20 * 3);\n            *puVar6 = *puVar23;\n            puVar6[1] = puVar23[1];\n            uVar10 = puVar23[2];\n            uVar9 = uVar18;\nLAB_80a3e120:\n            iVar20 = iVar20 + 1;\n            puVar6[2] = uVar10;\n            uVar18 = uVar9;\n          }\n          else {\n            puVar14 = (uint *)(iVar22 * 4);\n            if (puVar2[iVar22] == 1) {\n              puVar6 = (uint *)(local_30 + iVar20 * 3);\n              iVar20 = iVar20 + 1;\n              *puVar6 = *puVar23;\n              puVar6[1] = puVar23[1];\n              puVar6[2] = puVar23[2];\n            }\n            iVar21 = ((int *)((int)puVar14 + (int)puVar2))[1];\n            if ((iVar21 != 4) && (iVar21 != *(int *)((int)puVar14 + (int)puVar2))) {\n              local_40 = 0;\n              local_3c = 0;\n              local_38 = 0;\n              if (*param_1 == 0) {\n                trap(7);\n              }\n              local_2c = (int *)(((iVar22 + 1) % *param_1) * 0xc + param_1[1]);\n              puVar14 = puVar1 + iVar22;\n              uVar10 = *puVar14;\n              uVar11 = puVar14[1];\n              uVar9 = FUN_80adbdc0(*puVar14);\n              uVar9 = FUN_80adb9d0(uVar9,DAT_80aeaac0);\n              uVar11 = FUN_80adbdc0(uVar10 - uVar11);\n              uVar11 = FUN_80adb9d0(uVar11,DAT_80aeaac0);\n              uVar9 = FUN_80adbbc0(uVar9,uVar11);\n              puVar14 = DAT_80aeaac4;\n              uVar9 = FUN_80adb9d0(uVar9,(uint)DAT_80aeaac4);\n              uVar11 = FUN_80adbe80(uVar9);\n              uVar9 = (int)uVar11 >> 0x1f;\n              if (*param_2 == 0x10000) {\n                local_40 = -param_2[3];\n              }\n              else if (*param_2 == 0xffff0000) {\n                local_40 = param_2[3];\n                uVar18 = uVar9;\n              }\n              else {\n                uVar15 = *local_2c - *puVar23;\n                uVar18 = (uVar9 ^ uVar11) - uVar9;\n                uVar17 = ((int)uVar15 >> 0x1f ^ uVar15) - ((int)uVar15 >> 0x1f);\n                uVar10 = uVar18 & 0xffff;\n                uVar18 = uVar18 >> 0x10;\n                uVar16 = uVar17 & 0xffff;\n                puVar14 = (uint *)(uVar17 >> 0x10);\n                iVar19 = -0x10000;\n                uVar10 = uVar16 * uVar18 + uVar10 * (int)puVar14 + (uVar10 * uVar16 >> 0x10) +\n                         uVar18 * (int)puVar14 * 0x10000 & 0x7fffffff;\n                uVar18 = (int)(uVar11 ^ uVar15) >> 0x1f;\n                local_40 = -uVar10;\n                if (-1 < (int)(uVar11 ^ uVar15)) {\n                  local_40 = uVar10;\n                }\n                local_40 = *puVar23 + local_40;\n              }\n              if (param_2[1] == 0x10000) {\n                local_3c = -param_2[3];\n              }\n              else if (param_2[1] == 0xffff0000) {\n                local_3c = param_2[3];\n                uVar18 = uVar9;\n              }\n              else {\n                uVar15 = local_2c[1] - puVar23[1];\n                uVar18 = (uVar9 ^ uVar11) - uVar9;\n                uVar17 = ((int)uVar15 >> 0x1f ^ uVar15) - ((int)uVar15 >> 0x1f);\n                uVar10 = uVar18 & 0xffff;\n                uVar18 = uVar18 >> 0x10;\n                uVar16 = uVar17 & 0xffff;\n                puVar14 = (uint *)(uVar17 >> 0x10);\n                iVar19 = -0x10000;\n                uVar10 = uVar16 * uVar18 + uVar10 * (int)puVar14 + (uVar10 * uVar16 >> 0x10) +\n                         uVar18 * (int)puVar14 * 0x10000 & 0x7fffffff;\n                uVar18 = (int)(uVar11 ^ uVar15) >> 0x1f;\n                local_3c = -uVar10;\n                if (-1 < (int)(uVar11 ^ uVar15)) {\n                  local_3c = uVar10;\n                }\n                local_3c = puVar23[1] + local_3c;\n              }\n              if (param_2[2] == 0x10000) {\n                uVar10 = -param_2[3];\n                uVar9 = uVar18;\n              }\n              else if (param_2[2] == 0xffff0000) {\n                uVar10 = param_2[3];\n              }\n              else {\n                uVar15 = local_2c[2] - puVar23[2];\n                uVar9 = (uVar9 ^ uVar11) - uVar9;\n                uVar10 = ((int)uVar15 >> 0x1f ^ uVar15) - ((int)uVar15 >> 0x1f);\n                uVar18 = uVar9 & 0xffff;\n                uVar9 = uVar9 >> 0x10;\n                uVar17 = uVar10 & 0xffff;\n                puVar14 = (uint *)(uVar10 >> 0x10);\n                iVar19 = -0x10000;\n                uVar18 = uVar17 * uVar9 + uVar18 * (int)puVar14 + (uVar18 * uVar17 >> 0x10) +\n                         uVar9 * (int)puVar14 * 0x10000 & 0x7fffffff;\n                uVar9 = (int)(uVar11 ^ uVar15) >> 0x1f;\n                uVar10 = -uVar18;\n                if (-1 < (int)(uVar11 ^ uVar15)) {\n                  uVar10 = uVar18;\n                }\n                uVar10 = puVar23[2] + uVar10;\n              }\n              puVar6 = (uint *)(local_30 + iVar20 * 3);\n              *puVar6 = local_40;\n              puVar6[1] = local_3c;\n              local_38 = uVar10;\n              goto LAB_80a3e120;\n            }\n          }\n          iVar22 = iVar22 + 1;\n          iVar21 = iVar22 * 2;\n        } while (iVar22 < *param_1);\n      }\n      piVar7 = (int *)FUN_80ad8970(8,puVar14,iVar19,uVar18);\n      *piVar7 = iVar20;\n      puVar8 = (undefined4 *)FUN_80ad8a30(iVar20 * 0xc,puVar14,iVar19,uVar18);\n      iVar19 = iVar20 + -1;\n      puVar12 = puVar8;\n      if (iVar20 != 0) {\n        do {\n          *puVar12 = 0;\n          puVar12[1] = 0;\n          puVar12[2] = 0;\n          iVar19 = iVar19 + -1;\n          puVar12 = puVar12 + 3;\n        } while (iVar19 != -1);\n      }\n      piVar7[1] = (int)puVar8;\n      FUN_80a0a05c((int *)piVar7[1],local_30,iVar20 * 0xc);\n      if (puVar1 != (undefined4 *)0x0) {\n        FUN_80ad8950(puVar1);\n      }\n      if (puVar2 != (undefined4 *)0x0) {\n        FUN_80ad8950(puVar2);\n      }\n      if (local_30 != (int *)0x0) {\n        FUN_80ad8950(local_30);\n      }\n    }\n  }\n  return;\n}\n\n",
+      "refs": [
+        "0x80a0a05c",
+        "0x80a3db1c",
+        "0x80a3db38",
+        "0x80a3db88",
+        "0x80a3dbac",
+        "0x80a3dbb4",
+        "0x80a3dbc0",
+        "0x80a3dbf8",
+        "0x80a3dc64",
+        "0x80a3dc7c",
+        "0x80a3dca0",
+        "0x80a3dcc4",
+        "0x80a3dcdc",
+        "0x80a3dcf0",
+        "0x80a3dd44",
+        "0x80a3dd8c",
+        "0x80a3ddd0",
+        "0x80a3de7c",
+        "0x80a3de9c",
+        "0x80a3df30",
+        "0x80a3df5c",
+        "0x80a3df7c",
+        "0x80a3e010",
+        "0x80a3e03c",
+        "0x80a3e05c",
+        "0x80a3e0f0",
+        "0x80a3e120",
+        "0x80a3e124",
+        "0x80a3e138",
+        "0x80a3e16c",
+        "0x80a3e184",
+        "0x80a3e1b0",
+        "0x80a3e1c4",
+        "0x80a3e1d8",
+        "0x80a44204",
+        "0x80ad8950",
+        "0x80ad8970",
+        "0x80ad8a30",
+        "0x80adb9d0",
+        "0x80adbbc0",
+        "0x80adbdc0",
+        "0x80adbe80",
+        "0x80aeaac0",
+        "0x80aeaac4"
+      ],
+      "caller_count": 0,
+      "callers": [],
+      "callee_count": 9,
+      "callees": [
+        {
+          "name": "FUN_80a0a05c",
+          "address": "80a0a05c"
+        },
+        {
+          "name": "FUN_80a44204",
+          "address": "80a44204"
+        },
+        {
+          "name": "FUN_80ad8950",
+          "address": "80ad8950"
+        },
+        {
+          "name": "FUN_80ad8970",
+          "address": "80ad8970"
+        },
+        {
+          "name": "FUN_80ad8a30",
+          "address": "80ad8a30"
+        },
+        {
+          "name": "FUN_80adb9d0",
+          "address": "80adb9d0"
+        },
+        {
+          "name": "FUN_80adbbc0",
+          "address": "80adbbc0"
+        },
+        {
+          "name": "FUN_80adbdc0",
+          "address": "80adbdc0"
+        },
+        {
+          "name": "FUN_80adbe80",
+          "address": "80adbe80"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a3e204": {
+      "name": "FUN_80a3e204",
+      "size": 2352,
+      "address": "80a3e204",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a3e204(int * param_1, uint * param_2, uint * param_3, uint param_4, int param_5)",
+      "entry_point": "80a3e204",
+      "body_start": "80a3e204",
+      "body_end": "80a3eb33",
+      "decompiled_code": "\nvoid FUN_80a3e204(int *param_1,uint *param_2,uint *param_3,uint param_4,int param_5)\n\n{\n  undefined4 *puVar1;\n  undefined4 *puVar2;\n  undefined4 uVar3;\n  int *piVar4;\n  int *piVar5;\n  undefined4 *puVar6;\n  undefined4 *puVar7;\n  uint uVar8;\n  uint uVar9;\n  uint uVar10;\n  int iVar11;\n  uint uVar12;\n  uint uVar13;\n  uint *puVar14;\n  int *piVar15;\n  uint uVar16;\n  uint uVar17;\n  int iVar18;\n  int iVar19;\n  int iVar20;\n  int iVar21;\n  uint *puVar22;\n  int local_60 [4];\n  int local_50 [2];\n  uint local_48;\n  uint local_44;\n  uint local_40;\n  int local_38;\n  int *local_34;\n  uint *local_30;\n  int *local_2c;\n  \n  iVar18 = *param_1;\n  iVar21 = iVar18 + 4;\n  local_60[2] = 0;\n  local_60[1] = 0;\n  local_60[0] = 0;\n  puVar14 = param_2;\n  puVar1 = (undefined4 *)FUN_80ad8a30(iVar21 * 4,param_2,param_3,param_4);\n  puVar2 = puVar1;\n  for (iVar19 = iVar18 + 3; iVar19 != -1; iVar19 = iVar19 + -1) {\n    *puVar2 = 0;\n    puVar2 = puVar2 + 1;\n  }\n  puVar2 = (undefined4 *)FUN_80ad8a30(iVar21 * 4,puVar14,param_3,param_4);\n  iVar19 = 0;\n  if (0 < *param_1) {\n    iVar20 = 0;\n    do {\n      param_3 = (uint *)(iVar19 * 0xc + param_1[1]);\n      puVar14 = param_2;\n      FUN_80a44204(local_50,param_2,param_3);\n      uVar8 = param_2[3];\n      *(uint *)((int)puVar1 + iVar20) = local_50[0] + uVar8;\n      iVar11 = iVar19 * 4;\n      if (param_5 < (int)(local_50[0] + uVar8)) {\n        uVar3 = 1;\n        iVar11 = iVar20;\nLAB_80a3e314:\n        *(undefined4 *)(iVar11 + (int)puVar2) = uVar3;\n      }\n      else {\n        if ((int)puVar1[iVar19] < -param_5) {\n          uVar3 = 2;\n          goto LAB_80a3e314;\n        }\n        puVar2[iVar19] = 4;\n      }\n      local_60[puVar2[iVar19]] = local_60[puVar2[iVar19]] + 1;\n      iVar19 = iVar19 + 1;\n      iVar20 = iVar19 * 4;\n    } while (iVar19 < *param_1);\n  }\n  puVar1[iVar19] = *puVar1;\n  puVar2[iVar19] = *puVar2;\n  if (local_60[0] == 0) {\n    piVar4 = (int *)FUN_80ad8970(8,puVar14,param_3,param_4);\n    iVar18 = *param_1;\n    *piVar4 = iVar18;\n    piVar5 = (int *)FUN_80ad8a30(iVar18 * 0xc,puVar14,param_3,param_4);\n    iVar19 = iVar18 + -1;\n    piVar15 = piVar5;\n    if (iVar18 != 0) {\n      do {\n        *piVar15 = 0;\n        piVar15[1] = 0;\n        piVar15[2] = 0;\n        iVar19 = iVar19 + -1;\n        piVar15 = piVar15 + 3;\n      } while (iVar19 != -1);\n      piVar4[1] = (int)piVar5;\n      goto LAB_80a3e43c;\n    }\n  }\n  else {\n    iVar19 = 0;\n    if (local_60[1] != 0) {\n      local_38 = 0;\n      local_34 = (int *)FUN_80ad8a30(iVar21 * 0xc,puVar14,param_3,param_4);\n      iVar20 = iVar18 + 3;\n      if (iVar21 != 0) {\n        param_4 = 0xffffffff;\n        piVar15 = local_34;\n        do {\n          *piVar15 = 0;\n          piVar15[1] = 0;\n          piVar15[2] = 0;\n          iVar20 = iVar20 + -1;\n          piVar15 = piVar15 + 3;\n        } while (iVar20 != -1);\n      }\n      local_30 = (uint *)FUN_80ad8a30(iVar21 * 0xc,puVar14,iVar20,param_4);\n      piVar15 = (int *)(iVar18 + 3);\n      if (iVar21 != 0) {\n        param_4 = 0xffffffff;\n        puVar22 = local_30;\n        do {\n          *puVar22 = 0;\n          puVar22[1] = 0;\n          puVar22[2] = 0;\n          piVar15 = (int *)((int)piVar15 + -1);\n          puVar22 = puVar22 + 3;\n        } while (piVar15 != (int *)0xffffffff);\n      }\n      iVar18 = 0;\n      if (0 < *param_1) {\n        iVar21 = 0;\n        do {\n          puVar22 = (uint *)((iVar21 + iVar18) * 4 + param_1[1]);\n          if (puVar2[iVar18] == 4) {\n            puVar14 = (uint *)(local_34 + iVar19 * 3);\n            *puVar14 = *puVar22;\n            puVar14[1] = puVar22[1];\n            puVar14[2] = puVar22[2];\n            puVar14 = local_30 + local_38 * 3;\n            *puVar14 = *puVar22;\n            puVar14[1] = puVar22[1];\n            uVar9 = puVar22[2];\n            uVar8 = param_4;\nLAB_80a3e9c4:\n            local_38 = local_38 + 1;\n            iVar19 = iVar19 + 1;\n            puVar14[2] = uVar9;\n            puVar14 = local_30;\n            param_4 = uVar8;\n          }\n          else {\n            if (puVar2[iVar18] == 1) {\n              puVar14 = (uint *)(local_34 + iVar19 * 3);\n              iVar19 = iVar19 + 1;\n              piVar15 = local_34;\nLAB_80a3e5dc:\n              *puVar14 = *puVar22;\n              puVar14[1] = puVar22[1];\n              puVar14[2] = puVar22[2];\n            }\n            else if (puVar2[iVar18] == 2) {\n              puVar14 = local_30 + local_38 * 3;\n              local_38 = local_38 + 1;\n              goto LAB_80a3e5dc;\n            }\n            puVar14 = (uint *)(iVar18 * 4);\n            iVar21 = ((int *)((int)puVar14 + (int)puVar2))[1];\n            if ((iVar21 != 4) && (iVar21 != *(int *)((int)puVar14 + (int)puVar2))) {\n              local_48 = 0;\n              local_44 = 0;\n              local_40 = 0;\n              if (*param_1 == 0) {\n                trap(7);\n              }\n              local_2c = (int *)(((iVar18 + 1) % *param_1) * 0xc + param_1[1]);\n              puVar14 = puVar1 + iVar18;\n              uVar9 = *puVar14;\n              uVar10 = puVar14[1];\n              uVar8 = FUN_80adbdc0(*puVar14);\n              uVar8 = FUN_80adb9d0(uVar8,DAT_80aeaac0);\n              uVar10 = FUN_80adbdc0(uVar9 - uVar10);\n              uVar10 = FUN_80adb9d0(uVar10,DAT_80aeaac0);\n              uVar8 = FUN_80adbbc0(uVar8,uVar10);\n              uVar8 = FUN_80adb9d0(uVar8,DAT_80aeaac4);\n              uVar10 = FUN_80adbe80(uVar8);\n              uVar8 = (int)uVar10 >> 0x1f;\n              if (*param_2 == 0x10000) {\n                local_48 = -param_2[3];\n              }\n              else if (*param_2 == 0xffff0000) {\n                local_48 = param_2[3];\n                param_4 = uVar8;\n              }\n              else {\n                uVar12 = *local_2c - *puVar22;\n                uVar9 = (uVar8 ^ uVar10) - uVar8;\n                uVar17 = ((int)uVar12 >> 0x1f ^ uVar12) - ((int)uVar12 >> 0x1f);\n                uVar13 = uVar9 & 0xffff;\n                uVar9 = uVar9 >> 0x10;\n                uVar16 = uVar17 & 0xffff;\n                uVar17 = uVar17 >> 0x10;\n                piVar15 = (int *)0xffff0000;\n                uVar9 = uVar16 * uVar9 + uVar13 * uVar17 + (uVar13 * uVar16 >> 0x10) +\n                        uVar9 * uVar17 * 0x10000 & 0x7fffffff;\n                param_4 = (int)(uVar10 ^ uVar12) >> 0x1f;\n                local_48 = -uVar9;\n                if (-1 < (int)(uVar10 ^ uVar12)) {\n                  local_48 = uVar9;\n                }\n                local_48 = *puVar22 + local_48;\n              }\n              if (param_2[1] == 0x10000) {\n                local_44 = -param_2[3];\n              }\n              else if (param_2[1] == 0xffff0000) {\n                local_44 = param_2[3];\n                param_4 = uVar8;\n              }\n              else {\n                uVar12 = local_2c[1] - puVar22[1];\n                uVar9 = (uVar8 ^ uVar10) - uVar8;\n                uVar17 = ((int)uVar12 >> 0x1f ^ uVar12) - ((int)uVar12 >> 0x1f);\n                uVar13 = uVar9 & 0xffff;\n                uVar9 = uVar9 >> 0x10;\n                uVar16 = uVar17 & 0xffff;\n                uVar17 = uVar17 >> 0x10;\n                piVar15 = (int *)0xffff0000;\n                uVar9 = uVar16 * uVar9 + uVar13 * uVar17 + (uVar13 * uVar16 >> 0x10) +\n                        uVar9 * uVar17 * 0x10000 & 0x7fffffff;\n                param_4 = (int)(uVar10 ^ uVar12) >> 0x1f;\n                local_44 = -uVar9;\n                if (-1 < (int)(uVar10 ^ uVar12)) {\n                  local_44 = uVar9;\n                }\n                local_44 = puVar22[1] + local_44;\n              }\n              if (param_2[2] == 0x10000) {\n                uVar9 = -param_2[3];\n                uVar8 = param_4;\n              }\n              else if (param_2[2] == 0xffff0000) {\n                uVar9 = param_2[3];\n              }\n              else {\n                uVar12 = local_2c[2] - puVar22[2];\n                uVar8 = (uVar8 ^ uVar10) - uVar8;\n                uVar13 = ((int)uVar12 >> 0x1f ^ uVar12) - ((int)uVar12 >> 0x1f);\n                uVar9 = uVar8 & 0xffff;\n                uVar8 = uVar8 >> 0x10;\n                uVar17 = uVar13 & 0xffff;\n                uVar13 = uVar13 >> 0x10;\n                piVar15 = (int *)0xffff0000;\n                uVar13 = uVar17 * uVar8 + uVar9 * uVar13 + (uVar9 * uVar17 >> 0x10) +\n                         uVar8 * uVar13 * 0x10000 & 0x7fffffff;\n                uVar8 = (int)(uVar10 ^ uVar12) >> 0x1f;\n                uVar9 = -uVar13;\n                if (-1 < (int)(uVar10 ^ uVar12)) {\n                  uVar9 = uVar13;\n                }\n                uVar9 = puVar22[2] + uVar9;\n              }\n              puVar14 = (uint *)(local_34 + iVar19 * 3);\n              *puVar14 = local_48;\n              puVar14[1] = local_44;\n              puVar14[2] = uVar9;\n              puVar14 = local_30 + local_38 * 3;\n              *puVar14 = local_48;\n              puVar14[1] = local_44;\n              local_40 = uVar9;\n              goto LAB_80a3e9c4;\n            }\n          }\n          iVar18 = iVar18 + 1;\n          iVar21 = iVar18 * 2;\n        } while (iVar18 < *param_1);\n      }\n      piVar4 = (int *)FUN_80ad8970(8,puVar14,piVar15,param_4);\n      *piVar4 = iVar19;\n      puVar6 = (undefined4 *)FUN_80ad8a30(iVar19 * 0xc,puVar14,piVar15,param_4);\n      iVar18 = iVar19 + -1;\n      if (iVar19 != 0) {\n        puVar14 = (uint *)0xffffffff;\n        puVar7 = puVar6;\n        do {\n          *puVar7 = 0;\n          puVar7[1] = 0;\n          puVar7[2] = 0;\n          iVar18 = iVar18 + -1;\n          puVar7 = puVar7 + 3;\n        } while (iVar18 != -1);\n      }\n      piVar4[1] = (int)puVar6;\n      piVar15 = (int *)FUN_80ad8970(8,puVar14,piVar15,param_4);\n      *piVar15 = local_38;\n      puVar7 = (undefined4 *)FUN_80ad8a30(local_38 * 0xc,puVar14,local_38,param_4);\n      iVar18 = local_38 + -1;\n      puVar6 = puVar7;\n      if (local_38 != 0) {\n        do {\n          *puVar6 = 0;\n          puVar6[1] = 0;\n          puVar6[2] = 0;\n          iVar18 = iVar18 + -1;\n          puVar6 = puVar6 + 3;\n        } while (iVar18 != -1);\n      }\n      piVar15[1] = (int)puVar7;\n      FUN_80a0a05c((int *)piVar4[1],local_34,iVar19 * 0xc);\n      FUN_80a0a05c((int *)piVar15[1],(int *)local_30,local_38 * 0xc);\n      if (puVar1 != (undefined4 *)0x0) {\n        FUN_80ad8950(puVar1);\n      }\n      if (puVar2 != (undefined4 *)0x0) {\n        FUN_80ad8950(puVar2);\n      }\n      if (local_34 != (int *)0x0) {\n        FUN_80ad8950(local_34);\n      }\n      if (local_30 == (uint *)0x0) {\n        return;\n      }\n      FUN_80ad8950(local_30);\n      return;\n    }\n    piVar4 = (int *)FUN_80ad8970(8,puVar14,param_3,param_4);\n    iVar18 = *param_1;\n    *piVar4 = iVar18;\n    piVar5 = (int *)FUN_80ad8a30(iVar18 * 0xc,puVar14,param_3,param_4);\n    iVar19 = iVar18 + -1;\n    piVar15 = piVar5;\n    if (iVar18 != 0) {\n      do {\n        *piVar15 = 0;\n        piVar15[1] = 0;\n        piVar15[2] = 0;\n        iVar19 = iVar19 + -1;\n        piVar15 = piVar15 + 3;\n      } while (iVar19 != -1);\n    }\n  }\n  piVar4[1] = (int)piVar5;\nLAB_80a3e43c:\n  FUN_80a0a05c(piVar5,(int *)param_1[1],*piVar4 * 0xc);\n  return;\n}\n\n",
+      "refs": [
+        "0x80a0a05c",
+        "0x80a3e284",
+        "0x80a3e2a0",
+        "0x80a3e2f0",
+        "0x80a3e314",
+        "0x80a3e31c",
+        "0x80a3e328",
+        "0x80a3e360",
+        "0x80a3e3c0",
+        "0x80a3e3e0",
+        "0x80a3e420",
+        "0x80a3e438",
+        "0x80a3e43c",
+        "0x80a3e45c",
+        "0x80a3e480",
+        "0x80a3e498",
+        "0x80a3e4bc",
+        "0x80a3e4d4",
+        "0x80a3e4e8",
+        "0x80a3e574",
+        "0x80a3e5a4",
+        "0x80a3e5dc",
+        "0x80a3e5f8",
+        "0x80a3e63c",
+        "0x80a3e6e8",
+        "0x80a3e708",
+        "0x80a3e79c",
+        "0x80a3e7c8",
+        "0x80a3e7e8",
+        "0x80a3e87c",
+        "0x80a3e8a8",
+        "0x80a3e8c8",
+        "0x80a3e95c",
+        "0x80a3e9c4",
+        "0x80a3e9c8",
+        "0x80a3e9dc",
+        "0x80a3ea10",
+        "0x80a3ea28",
+        "0x80a3ea6c",
+        "0x80a3ea84",
+        "0x80a3eacc",
+        "0x80a3eae0",
+        "0x80a3eaf4",
+        "0x80a3eb08",
+        "0x80a44204",
+        "0x80ad8950",
+        "0x80ad8970",
+        "0x80ad8a30",
+        "0x80adb9d0",
+        "0x80adbbc0",
+        "0x80adbdc0",
+        "0x80adbe80",
+        "0x80aeaac0",
+        "0x80aeaac4"
+      ],
+      "caller_count": 0,
+      "callers": [],
+      "callee_count": 9,
+      "callees": [
+        {
+          "name": "FUN_80a0a05c",
+          "address": "80a0a05c"
+        },
+        {
+          "name": "FUN_80a44204",
+          "address": "80a44204"
+        },
+        {
+          "name": "FUN_80ad8950",
+          "address": "80ad8950"
+        },
+        {
+          "name": "FUN_80ad8970",
+          "address": "80ad8970"
+        },
+        {
+          "name": "FUN_80ad8a30",
+          "address": "80ad8a30"
+        },
+        {
+          "name": "FUN_80adb9d0",
+          "address": "80adb9d0"
+        },
+        {
+          "name": "FUN_80adbbc0",
+          "address": "80adbbc0"
+        },
+        {
+          "name": "FUN_80adbdc0",
+          "address": "80adbdc0"
+        },
+        {
+          "name": "FUN_80adbe80",
+          "address": "80adbe80"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 3,
+  "requested": 3
+}

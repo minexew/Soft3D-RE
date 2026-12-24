@@ -1,0 +1,28 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x00119cc4
+# Existing name: OutputFileStream_Flush
+# Instruction count: 24
+0x00119cc4: mov r12,sp
+0x00119cc8: stmdb sp!,{r11,r12,lr,pc}
+0x00119ccc: sub r11,r12,#0x4
+0x00119cd0: sub sp,sp,#0x8
+0x00119cd4: str r0,[r11,#-0x10]
+0x00119cd8: ldr r3,[r11,#-0x10]
+0x00119cdc: ldr r3,[r3,#0x14]
+0x00119ce0: cmp r3,#0x0
+0x00119ce4: bne 0x00119cf4
+0x00119ce8: mov r3,#0x3
+0x00119cec: str r3,[r11,#-0x14]
+0x00119cf0: b 0x00119d18
+0x00119cf4: ldr r3,[r11,#-0x10]
+0x00119cf8: ldr r2,[r11,#-0x10]
+0x00119cfc: ldr r12,[r11,#-0x10]
+0x00119d00: ldr r0,[r3,#0x14]
+0x00119d04: ldr r1,[r2,#0x4]
+0x00119d08: ldr r2,[r12,#0x8]
+0x00119d0c: bl 0x000ab974
+0x00119d10: mov r3,#0x0
+0x00119d14: str r3,[r11,#-0x14]
+0x00119d18: ldr r0,[r11,#-0x14]
+0x00119d1c: sub sp,r11,#0xc
+0x00119d20: ldmia sp,{r11,sp,pc}

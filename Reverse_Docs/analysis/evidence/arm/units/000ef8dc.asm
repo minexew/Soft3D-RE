@@ -1,0 +1,36 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000ef8dc
+# Existing name: GameUnitManager_ResetBuckets
+# Instruction count: 32
+0x000ef8dc: mov r12,sp
+0x000ef8e0: stmdb sp!,{r11,r12,lr,pc}
+0x000ef8e4: sub r11,r12,#0x4
+0x000ef8e8: sub sp,sp,#0x8
+0x000ef8ec: str r0,[r11,#-0x10]
+0x000ef8f0: mov r3,#0x0
+0x000ef8f4: str r3,[r11,#-0x14]
+0x000ef8f8: ldr r3,[r11,#-0x14]
+0x000ef8fc: cmp r3,#0x7
+0x000ef900: bhi 0x000ef954
+0x000ef904: ldr r2,[r11,#-0x10]
+0x000ef908: ldr r3,[r11,#-0x14]
+0x000ef90c: mov r1,#0x38
+0x000ef910: mov r3,r3, lsl #0x3
+0x000ef914: add r3,r3,r2
+0x000ef918: add r2,r3,r1
+0x000ef91c: mov r3,#0x0
+0x000ef920: str r3,[r2,#0x0]
+0x000ef924: ldr r2,[r11,#-0x10]
+0x000ef928: ldr r3,[r11,#-0x14]
+0x000ef92c: mov r1,#0x3c
+0x000ef930: mov r3,r3, lsl #0x3
+0x000ef934: add r3,r3,r2
+0x000ef938: add r2,r3,r1
+0x000ef93c: mov r3,#0x0
+0x000ef940: str r3,[r2,#0x0]
+0x000ef944: ldr r3,[r11,#-0x14]
+0x000ef948: add r3,r3,#0x1
+0x000ef94c: str r3,[r11,#-0x14]
+0x000ef950: b 0x000ef8f8
+0x000ef954: sub sp,r11,#0xc
+0x000ef958: ldmia sp,{r11,sp,pc}

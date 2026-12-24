@@ -1,0 +1,174 @@
+{
+  "program": "/7days_a320.bin",
+  "raw_input": "Raw_Binaries/7days_a320.bin",
+  "base": "0x80a00000",
+  "target": "0x80a4b694",
+  "method": "Aligned little-endian MIPS opcode scan over every raw word; includes defined, orphaned, and undefined bytes. Candidate windows require both +0x28 and +0x2c LW offsets within 12 instructions of SLL 6 or SLL 7. Results are signature evidence, not new functions.",
+  "direct_playname_calls": [
+    {
+      "address": "80a4b5d4",
+      "kind": "jal",
+      "word": "0c292da5"
+    },
+    {
+      "address": "80aa39f8",
+      "kind": "jal",
+      "word": "0c292da5"
+    },
+    {
+      "address": "80ab5a2c",
+      "kind": "jal",
+      "word": "0c292da5"
+    },
+    {
+      "address": "80ab6814",
+      "kind": "jal",
+      "word": "0c292da5"
+    },
+    {
+      "address": "80ab7018",
+      "kind": "jal",
+      "word": "0c292da5"
+    },
+    {
+      "address": "80ab7af0",
+      "kind": "jal",
+      "word": "0c292da5"
+    },
+    {
+      "address": "80ab828c",
+      "kind": "jal",
+      "word": "0c292da5"
+    }
+  ],
+  "indirect_playname_candidates": [],
+  "playname_constant_formations": [],
+  "playname_pointer_words": [],
+  "field_load_count": 1526,
+  "shift_6_or_7_count": 154,
+  "field_pair_shift_candidates": [],
+  "nearby_code_gaps": [
+    {
+      "start": "80a4ab84",
+      "end": "80a4ab8f",
+      "size": 12,
+      "has_undefined_bytes": true,
+      "has_orphaned_instructions": false,
+      "before_function": "FUN_80a4a8e4",
+      "before_function_address": "80a4a8e4",
+      "after_function": "FUN_80a4ab90",
+      "after_function_address": "80a4ab90"
+    },
+    {
+      "start": "80a4be8c",
+      "end": "80a4be8f",
+      "size": 4,
+      "has_undefined_bytes": true,
+      "has_orphaned_instructions": false,
+      "before_function": "FUN_80a4bdfc",
+      "before_function_address": "80a4bdfc",
+      "after_function": "FUN_80a4be90",
+      "after_function_address": "80a4be90"
+    },
+    {
+      "start": "80a6012c",
+      "end": "80a6013b",
+      "size": 16,
+      "has_undefined_bytes": true,
+      "has_orphaned_instructions": false,
+      "before_function": "FUN_80a60034",
+      "before_function_address": "80a60034",
+      "after_function": "FUN_80a6013c",
+      "after_function_address": "80a6013c"
+    },
+    {
+      "start": "80a61304",
+      "end": "80a6130b",
+      "size": 8,
+      "has_undefined_bytes": true,
+      "has_orphaned_instructions": false,
+      "before_function": "FUN_80a612fc",
+      "before_function_address": "80a612fc",
+      "after_function": "FUN_80a6130c",
+      "after_function_address": "80a6130c"
+    },
+    {
+      "start": "80a61314",
+      "end": "80a613b3",
+      "size": 160,
+      "has_undefined_bytes": true,
+      "has_orphaned_instructions": false,
+      "before_function": "FUN_80a6130c",
+      "before_function_address": "80a6130c",
+      "after_function": "FUN_80a613b4",
+      "after_function_address": "80a613b4"
+    },
+    {
+      "start": "80a61e64",
+      "end": "80a61e6f",
+      "size": 12,
+      "has_undefined_bytes": true,
+      "has_orphaned_instructions": false,
+      "before_function": "FUN_80a61d38",
+      "before_function_address": "80a61d38",
+      "after_function": "FUN_80a61e70",
+      "after_function_address": "80a61e70"
+    },
+    {
+      "start": "80a61fe8",
+      "end": "80a6206f",
+      "size": 136,
+      "has_undefined_bytes": false,
+      "has_orphaned_instructions": true,
+      "before_function": "FUN_80a61f88",
+      "before_function_address": "80a61f88",
+      "after_function": "FUN_80a62070",
+      "after_function_address": "80a62070"
+    },
+    {
+      "start": "80a6534c",
+      "end": "80a6534f",
+      "size": 4,
+      "has_undefined_bytes": true,
+      "has_orphaned_instructions": false,
+      "before_function": "FUN_80a652b0",
+      "before_function_address": "80a652b0",
+      "after_function": "FUN_80a65350",
+      "after_function_address": "80a65350"
+    },
+    {
+      "start": "80a9eb58",
+      "end": "80a9eb77",
+      "size": 32,
+      "has_undefined_bytes": false,
+      "has_orphaned_instructions": true,
+      "before_function": "FUN_80a9e3d4",
+      "before_function_address": "80a9e3d4",
+      "after_function": "FUN_80a9eb78",
+      "after_function_address": "80a9eb78"
+    },
+    {
+      "start": "80a9fa8c",
+      "end": "80a9fa93",
+      "size": 8,
+      "has_undefined_bytes": false,
+      "has_orphaned_instructions": true,
+      "before_function": "FUN_80a9fa64",
+      "before_function_address": "80a9fa64",
+      "after_function": "FUN_80a9fa94",
+      "after_function_address": "80a9fa94"
+    },
+    {
+      "start": "80a9ff10",
+      "end": "80a9ff17",
+      "size": 8,
+      "has_undefined_bytes": true,
+      "has_orphaned_instructions": false,
+      "before_function": "FUN_80a9fe70",
+      "before_function_address": "80a9fe70",
+      "after_function": "FUN_80a9ff18",
+      "after_function_address": "80a9ff18"
+    }
+  ],
+  "gap_count": 394
+}

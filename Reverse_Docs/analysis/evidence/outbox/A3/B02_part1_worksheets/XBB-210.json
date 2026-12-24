@@ -1,0 +1,201 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-210",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0000f0c0",
+  "mips_addr": "0x80a4ab90",
+  "class_method": "Resource::Resource",
+  "proposed_name": "Resource_Ctor_Inlined",
+  "subsystem": "resource",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Resource vtable followed by AudioData vtable",
+      "0x40/0x20/0x20 narrow array clears"
+    ]
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": null,
+    "inline_site": "0x80a4ab90",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/0000f0c0.asm",
+    "arm_decompilation": ".agent_work/arm/0000f0c0.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-210_80a4ab90.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/0000f0c0.c",
+      ".agent_work/arm/0000f0c0.asm",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/arm/struct_layouts.txt",
+      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/resource_methods.json",
+      ".agent_work/arm/0000f0c0.c",
+      ".agent_work/arm/0000f0c0.asm",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/arm/struct_layouts.txt",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/a320/A3_XBB-009_80a70770.asm.json",
+      ".agent_work/a320/A3_XBB-210_sibling_80a4ac2c.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B02_part1_worksheets/XBB-210.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "ARM clear sizes 0x80/0x40/0x40",
+        "MIPS clear sizes 0x40/0x20/0x20",
+        "MIPS +0xa8 has no store"
+      ],
+      "callees": [
+        "base/IO/log ctors",
+        "FillMemory x3"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "ARM +0x28/+0xa8/+0xe8/+0x128",
+        "MIPS +0x28/+0x68/+0x88/+0xa8"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0000f104..0x0000f138 clears 0x80 at +0x28, 0x40 at +0xa8 and 0x40 at +0xe8; 0x0000f144 stores +0x128",
+          "mips": "0x80a4abd8..0x80a4ac04 clears 0x40 at +0x28, 0x20 at +0x68 and 0x20 at +0x88; full body has no +0xa8 store, while 0x80a4ac14/18 writes AudioData +0xac/+0xb0. Sibling 0x80a4ac2c repeats the same omission"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "ARM clear sizes 0x80/0x40/0x40",
+        "MIPS clear sizes 0x40/0x20/0x20",
+        "MIPS +0xa8 has no store"
+      ],
+      "callees": [
+        "inlined base/IO/log",
+        "memset x3"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "ARM +0x28/+0xa8/+0xe8/+0x128",
+        "MIPS +0x28/+0x68/+0x88/+0xa8"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0000f104..0x0000f138 clears 0x80 at +0x28, 0x40 at +0xa8 and 0x40 at +0xe8; 0x0000f144 stores +0x128",
+          "mips": "0x80a4abd8..0x80a4ac04 clears 0x40 at +0x28, 0x20 at +0x68 and 0x20 at +0x88; full body has no +0xa8 store, while 0x80a4ac14/18 writes AudioData +0xac/+0xb0. Sibling 0x80a4ac2c repeats the same omission"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Only the Resource inline range is compared; AudioData fields +0xac/+0xb0 are separate. Full-body store search contradicts A2’s proposed trailing-+0xa8-clear note; stale production types are not layout evidence.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Inline sites and duplicate bodies are identities, not reasons to create functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM Resource_Ctor constructs base/IO/log and zeroes path[64] at +0x28 (128 bytes), name[32] at +0xa8 (64), directory[32] at +0xe8 (64) and trailing word +0x128.",
+    "pinpointed_change": "MIPS uses half-sized narrow arrays and, unlike ARM +0x128 zero initialization, neither examined constructor stores trailing +0xa8. The later +0xac/+0xb0 stores are AudioData fields, not the Resource trailing word.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x0000f104..0x0000f138 clears 0x80 at +0x28, 0x40 at +0xa8 and 0x40 at +0xe8; 0x0000f144 stores +0x128",
+        "mips": "0x80a4abd8..0x80a4ac04 clears 0x40 at +0x28, 0x20 at +0x68 and 0x20 at +0x88; full body has no +0xa8 store, while 0x80a4ac14/18 writes AudioData +0xac/+0xb0. Sibling 0x80a4ac2c repeats the same omission"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed narrow Resource layout delta plus missing trailing-word store: both MIPS ctor bodies leave +0xa8 unwritten. Direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-210",
+      "claim": "ARM Resource_Ctor constructs base/IO/log and zeroes path[64] at +0x28 (128 bytes), name[32] at +0xa8 (64), directory[32] at +0xe8 (64) and trailing word +0x128.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resource_parsing_api.md",
+      "section": "Native method/layout behavior",
+      "arm_addr": "0x0000f0c0",
+      "mips_addr": "0x80a4ab90",
+      "evidence_refs": [
+        ".agent_work/arm/0000f0c0.asm",
+        ".agent_work/a320/A3_XBB-210_80a4ab90.asm.json",
+        ".agent_work/outbox/A3/B02_part1_worksheets/XBB-210.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; inline identities and pair deltas are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks/inline sites normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate bodies checked; no standalone/ONLY claim for inline identities."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra/raw instruction decoding used."
+    }
+  ]
+}

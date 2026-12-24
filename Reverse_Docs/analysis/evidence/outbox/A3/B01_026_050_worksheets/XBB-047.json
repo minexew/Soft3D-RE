@@ -1,0 +1,187 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-047",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x001191e8",
+  "mips_addr": "0x80a5ee40",
+  "class_method": "OutputStream_WriteFixedBE",
+  "proposed_name": "OutputStream_WriteFixedLE",
+  "subsystem": "Stream",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "WriteInt32 adjacent body and vector-helper callers",
+      "four little-endian byte stores"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/001191e8.asm",
+    "arm_decompilation": ".agent_work/arm/001191e8.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-047_80a5ee40.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/stream_methods_2.json",
+      ".agent_work/a320/native/80a5ebe0.asm.json",
+      "Reverse_Docs/engine/symbian3rd_streams.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl",
+      ".agent_work/arm/001191e8.c",
+      ".agent_work/arm/001191e8.asm",
+      ".agent_work/outbox/A1/arm_resource_claims.jsonl"
+    ],
+    "additional_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-047.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "4 bytes",
+        "16.16 fixed point"
+      ],
+      "callees": [
+        "Reserve"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "buffer +0x04",
+        "size +0x08",
+        "position +0x0c",
+        "capacity +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00119258..0x00119314 stores ASR 24/16/8/0",
+          "mips": "0x80a5eea4..0x80a5eee0 stores low/8/16/24"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "4 bytes",
+        "16.16 fixed point"
+      ],
+      "callees": [
+        "Reserve"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "buffer +0x04",
+        "size +0x08",
+        "position +0x0c",
+        "capacity +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00119258..0x00119314 stores ASR 24/16/8/0",
+          "mips": "0x80a5eea4..0x80a5eee0 stores low/8/16/24"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Independent compiled fixed body is checked separately from WriteInt32; byte order is the only semantic delta.",
+    "constant_rule": "Constants fully resolved; signedness and string width retained.",
+    "inlining": "Calls, inlined duplicate bodies and constructor chains checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM OutputStream_WriteFixedBE writes one big-endian 16.16 word with sentinel maintenance and Reserve error propagation.",
+    "pinpointed_change": "MIPS serializes fixed-point words little-endian; ARM big-endian.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00119258..0x00119314 stores ASR 24/16/8/0",
+        "mips": "0x80a5eea4..0x80a5eee0 stores low/8/16/24"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Correspondence upgraded to CONFIRMED by adjacent WriteInt32 role and exact four stores; LE fixed-point delta. Direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-047",
+      "claim": "ARM OutputStream_WriteFixedBE writes one big-endian 16.16 word with sentinel maintenance and Reserve error propagation.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_streams.md",
+      "section": "Output methods and file-stream constructor/flush behavior",
+      "arm_addr": "0x001191e8",
+      "mips_addr": "0x80a5ee40",
+      "evidence_refs": [
+        ".agent_work/arm/001191e8.asm",
+        ".agent_work/a320/A3_XBB-047_80a5ee40.asm.json",
+        ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-047.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native behavior; pair delta is evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/inlined duplicate bodies normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate constructors checked; no ONLY or absence claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

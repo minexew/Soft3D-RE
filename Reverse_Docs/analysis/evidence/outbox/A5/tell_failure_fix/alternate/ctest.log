@@ -1,0 +1,377 @@
+Internal ctest changing into directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk
+UpdateCTestConfiguration  from :/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/DartConfiguration.tcl
+Parse Config file:/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/DartConfiguration.tcl
+Parse Config file:/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/DartConfiguration.tcl
+Test project /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 8
+      Start  8: soft3d_engine
+
+8: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_engine_tests
+8: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_engine
+8: Test timeout computed to be: 1500
+test 1
+      Start  1: soft3d_filepak
+
+1: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_filepak_tests
+1: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_filepak
+1: Test timeout computed to be: 1500
+test 2
+      Start  2: soft3d_resmanager
+
+2: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_resmanager_tests
+2: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_resmanager
+2: Test timeout computed to be: 1500
+test 6
+      Start  6: soft3d_log
+
+6: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_log_tests
+6: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_log
+6: Test timeout computed to be: 1500
+8: engine and rendering tests passed
+1: PASS: s3dBase and engine propagation
+1: PASS: initial state and open failure
+1: PASS: selected SPK layout
+1: PASS: streaming archive
+1: PASS: memory-resident archive
+1: PASS: streaming read boundary bug
+1: PASS: memory-resident read boundary bug
+1: SKIP: real archive uses the Chinese layout
+1: PASS: real streaming archive
+1: SKIP: real archive uses the Chinese layout
+1: PASS: real memory-resident archive
+2: PASS: synthetic resources and cache semantics
+2: PASS: decoder nibble order
+2: SKIP: real archive uses the Chinese layout
+2: PASS: real archive resource loading
+ 1/38 Test  #8: soft3d_engine ....................   Passed    0.07 sec
+ 2/38 Test  #1: soft3d_filepak ...................   Passed    0.04 sec
+ 3/38 Test  #2: soft3d_resmanager ................   Passed    0.05 sec
+test 3
+      Start  3: soft3d_io
+
+3: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_io_tests
+3: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_io
+3: Test timeout computed to be: 1500
+test 7
+      Start  7: soft3d_vidimpl
+
+7: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_vidimpl_tests
+7: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_vidimpl
+7: Test timeout computed to be: 1500
+test 4
+      Start  4: soft3d_image
+
+4: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_image_tests
+4: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_image
+4: Test timeout computed to be: 1500
+ 4/38 Test  #6: soft3d_log .......................   Passed    0.10 sec
+ 5/38 Test  #3: soft3d_io ........................   Passed    0.07 sec
+ 6/38 Test  #7: soft3d_vidimpl ...................   Passed    0.04 sec
+test 5
+      Start  5: soft3d_stream
+
+5: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_stream_tests
+5: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_stream
+5: Test timeout computed to be: 1500
+test 9
+      Start  9: soft3d_script
+
+9: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_script_tests
+9: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_script
+9: Test timeout computed to be: 1500
+test 10
+      Start 10: soft3d_effects
+
+10: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_effect_tests
+10: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_effects
+10: Test timeout computed to be: 1500
+4: Image loader tests passed
+ 7/38 Test  #4: soft3d_image .....................   Passed    0.09 sec
+5: stream, state, IO, and diagnostic tests passed
+9: script tests passed
+ 8/38 Test  #5: soft3d_stream ....................   Passed    0.06 sec
+ 9/38 Test  #9: soft3d_script ....................   Passed    0.04 sec
+test 11
+      Start 11: soft3d_math
+
+11: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_math_tests
+11: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_math
+11: Test timeout computed to be: 1500
+test 12
+      Start 12: soft3d_geometry
+
+12: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_geometry_tests
+12: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_geometry
+12: Test timeout computed to be: 1500
+test 13
+      Start 13: soft3d_sdk_resource
+
+13: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_sdk_resource_tests
+13: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_sdk_resource
+13: Test timeout computed to be: 1500
+10: effect and object tests passed
+11: fixed-point math API tests passed
+12: geometry and point-cloud API tests passed
+10/38 Test #10: soft3d_effects ...................   Passed    0.04 sec
+11/38 Test #11: soft3d_math ......................   Passed    0.03 sec
+12/38 Test #12: soft3d_geometry ..................   Passed    0.01 sec
+test 14
+      Start 14: soft3d_sdk_utility
+
+14: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_sdk_utility_tests
+14: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_sdk_utility
+14: Test timeout computed to be: 1500
+test 15
+      Start 15: soft3d_sdk_consumer
+
+15: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_sdk_consumer_tests
+15: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_sdk_consumer
+15: Test timeout computed to be: 1500
+test 16
+      Start 16: soft3d_raster
+
+16: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_raster_tests
+16: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_raster
+16: Test timeout computed to be: 1500
+13: SKIP: real STX uses the Chinese archive
+13: stage-32 resource and renderer API tests passed
+14: stage-33 input, audio, dialog, and screen-geometry API tests passed
+15: standalone soft3d SDK consumer passed
+13/38 Test #13: soft3d_sdk_resource ..............   Passed    0.04 sec
+14/38 Test #14: soft3d_sdk_utility ...............   Passed    0.03 sec
+15/38 Test #15: soft3d_sdk_consumer ..............   Passed    0.02 sec
+test 17
+      Start 17: soft3d_shaders
+
+17: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_shader_tests
+17: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_shaders
+17: Test timeout computed to be: 1500
+test 18
+      Start 18: soft3d_input
+
+18: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_input_tests
+18: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_input
+18: Test timeout computed to be: 1500
+test 19
+      Start 19: soft3d_bsp
+
+19: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_bsp_tests
+19: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_bsp
+19: Test timeout computed to be: 1500
+17: presentation shader tests passed
+16/38 Test #17: soft3d_shaders ...................   Passed    0.14 sec
+test 20
+      Start 20: soft3d_units
+
+20: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_unit_tests
+20: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_units
+20: Test timeout computed to be: 1500
+18: input, timing, lifecycle, and FPS tests passed
+20: SKIP: real archive uses the Chinese layout
+20: Unit, state, and physics tests passed
+17/38 Test #18: soft3d_input .....................   Passed    0.10 sec
+18/38 Test #20: soft3d_units .....................   Passed    0.03 sec
+test 21
+      Start 21: soft3d_bsp_render
+
+21: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_bsp_render_tests
+21: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_bsp_render
+21: Test timeout computed to be: 1500
+test 22
+      Start 22: soft3d_spl
+
+22: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_spl_tests
+22: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_spl
+22: Test timeout computed to be: 1500
+19: SKIP: real archive uses the Chinese layout
+19: BSP tests passed
+22: SPL camera tests passed
+19/38 Test #19: soft3d_bsp .......................   Passed    0.12 sec
+20/38 Test #22: soft3d_spl .......................   Passed    0.04 sec
+test 23
+      Start 23: soft3d_font
+
+23: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_font_tests
+23: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_font
+23: Test timeout computed to be: 1500
+test 24
+      Start 24: soft3d_ui
+
+24: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_ui_tests
+24: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_ui
+24: Test timeout computed to be: 1500
+21: BSP render tests passed
+23: check failed at line 30
+21/38 Test #23: soft3d_font ......................***Failed    0.05 sec
+check failed at line 30
+
+test 25
+      Start 25: soft3d_menu
+
+25: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_menu_tests
+25: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_menu
+25: Test timeout computed to be: 1500
+24: check failed at line 572
+22/38 Test #21: soft3d_bsp_render ................   Passed    0.13 sec
+23/38 Test #24: soft3d_ui ........................***Failed    0.05 sec
+check failed at line 572
+
+test 26
+      Start 26: soft3d_audio
+
+26: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/soft3d_audio_tests
+26: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/soft3d_audio
+26: Test timeout computed to be: 1500
+test 27
+      Start 27: game_camera
+
+27: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_camera_tests
+27: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_camera
+27: Test timeout computed to be: 1500
+25: check failed at line 189
+16: raster and renderer tests passed
+24/38 Test #25: soft3d_menu ......................***Failed    0.13 sec
+check failed at line 189
+
+25/38 Test #26: soft3d_audio .....................   Passed    0.10 sec
+test 28
+      Start 28: game_data
+
+28: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_data_tests
+28: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_data
+28: Test timeout computed to be: 1500
+test 29
+      Start 29: game_scene
+
+29: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_scene_tests
+29: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_scene
+29: Test timeout computed to be: 1500
+26/38 Test #16: soft3d_raster ....................   Passed    0.45 sec
+test 30
+      Start 30: game_mapunits
+
+30: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_mapunit_tests
+30: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_mapunits
+30: Test timeout computed to be: 1500
+28: check failed at line 156
+27/38 Test #28: game_data ........................***Failed    0.02 sec
+check failed at line 156
+
+test 31
+      Start 31: game_triggers
+
+31: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_trigger_tests
+31: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_triggers
+31: Test timeout computed to be: 1500
+29: check failed at line 119
+28/38 Test #29: game_scene .......................***Failed    0.02 sec
+check failed at line 119
+
+test 32
+      Start 32: game_player
+
+32: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_player_tests
+32: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_player
+32: Test timeout computed to be: 1500
+30: check failed at line 93
+29/38 Test #30: game_mapunits ....................***Failed    0.01 sec
+check failed at line 93
+
+test 33
+      Start 33: game_enemy
+
+33: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_enemy_tests
+33: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_enemy
+33: Test timeout computed to be: 1500
+31: check failed at line 95
+30/38 Test #31: game_triggers ....................***Failed    0.02 sec
+check failed at line 95
+
+test 34
+      Start 34: game_ui
+
+34: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_ui_tests
+34: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_ui
+34: Test timeout computed to be: 1500
+32: check failed at line 101
+31/38 Test #32: game_player ......................***Failed    0.02 sec
+check failed at line 101
+
+test 35
+      Start 35: game_integration
+
+35: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_integration_tests
+35: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_integration
+35: Test timeout computed to be: 1500
+33: FAIL: check failed at line 121
+32/38 Test #33: game_enemy .......................***Failed    0.02 sec
+FAIL: check failed at line 121
+
+test 36
+      Start 36: game_save
+
+36: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_save_tests
+36: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_save
+36: Test timeout computed to be: 1500
+34: check failed at line 91
+33/38 Test #34: game_ui ..........................***Failed    0.02 sec
+check failed at line 91
+
+test 37
+      Start 37: game_license
+
+37: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/game_license_tests
+37: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/game_license
+37: Test timeout computed to be: 1500
+35: check failed at line 105
+34/38 Test #35: game_integration .................***Failed    0.02 sec
+check failed at line 105
+
+test 38
+      Start 38: seven_days_movie
+
+38: Test command: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/seven_days_movie_tests
+38: Working Directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk/test-work/seven_days_movie
+38: Test timeout computed to be: 1500
+36: check failed at line 56
+27: game camera tests passed
+35/38 Test #27: game_camera ......................   Passed    0.22 sec
+36/38 Test #36: game_save ........................***Failed    0.06 sec
+check failed at line 56
+
+37: check failed at line 149
+37/38 Test #37: game_license .....................***Failed    0.16 sec
+check failed at line 149
+
+38: check failed at line 293
+38/38 Test #38: seven_days_movie .................***Failed    4.07 sec
+check failed at line 293
+
+
+63% tests passed, 14 tests failed out of 38
+
+Total Test time (real) =   5.04 sec
+
+The following tests FAILED:
+	 23 - soft3d_font (Failed)
+	 24 - soft3d_ui (Failed)
+	 25 - soft3d_menu (Failed)
+	 28 - game_data (Failed)
+	 29 - game_scene (Failed)
+	 30 - game_mapunits (Failed)
+	 31 - game_triggers (Failed)
+	 32 - game_player (Failed)
+	 33 - game_enemy (Failed)
+	 34 - game_ui (Failed)
+	 35 - game_integration (Failed)
+	 36 - game_save (Failed)
+	 37 - game_license (Failed)
+	 38 - seven_days_movie (Failed)
+Errors while running CTest

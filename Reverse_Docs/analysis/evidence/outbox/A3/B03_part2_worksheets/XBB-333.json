@@ -1,0 +1,229 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-333",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0011bbac",
+  "mips_addr": "0x80a2a790",
+  "class_method": "Matrix4::Transpose3x3",
+  "proposed_name": "Matrix4_Transpose3x3",
+  "subsystem": "matrix",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Dry-run body transposes only upper-left indices in separate-output mode and preserves the other seven",
+      "In-place swaps include the intentional extra entries 7 and 13 at 0x80a2a7c8..0x80a2a7d8"
+    ],
+    "semantic_check": "The raw A320 body preserves entries 3/7/11/12/13/14/15 in separate-output mode and swaps (1,4),(2,8),(6,9) plus (7,13) in place."
+  },
+  "body_identity": {
+    "kind": "raw-undefined-body",
+    "containing_function_entry": null,
+    "inline_site": "0x80a2a790",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/0011bbac.asm",
+    "arm_decompilation": ".agent_work/arm/geometry/0011bbac.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-333_80a2a790.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/0011bbac.c",
+      ".agent_work/arm/geometry/0011bbac.asm",
+      ".agent_work/a320/geometry/gap_80a2a790.dryrun.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl",
+      "Reverse_Docs/engine/soft3d_geometry.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B03_part2_worksheets/XBB-333.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "nine transposed entries",
+        "seven preserved entries",
+        "extra swap 7/13"
+      ],
+      "callees": [
+        "raw undefined body reviewed with disassemble_bytes dry_run"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "matrix entries 0..15"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x0011bbac preserves the seven non-upper-left outputs and performs (1,4),(2,8),(6,9) plus (7,13) in place.",
+          "mips": "0x80a2a790..0x80a2a863 repeats those separate stores and in-place swaps, including extra entry 7/13 at 0x80a2a7c8..0x80a2a7d8, with 53 dry-run instructions."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "nine transposed entries",
+        "seven preserved entries",
+        "extra swap 7/13"
+      ],
+      "callees": [
+        "raw undefined body reviewed with disassemble_bytes dry_run"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "matrix entries 0..15"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x0011bbac preserves the seven non-upper-left outputs and performs (1,4),(2,8),(6,9) plus (7,13) in place.",
+          "mips": "0x80a2a790..0x80a2a863 repeats those separate stores and in-place swaps, including extra entry 7/13 at 0x80a2a7c8..0x80a2a7d8, with 53 dry-run instructions."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; table hashes, CFG and call neighborhoods are corroborative only.",
+    "constant_rule": "Matrix indices, shifts, thresholds and literal constants are resolved under ARM/MIPS rules before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The raw A320 body preserves entries 3/7/11/12/13/14/15 in separate-output mode and swaps (1,4),(2,8),(6,9) plus (7,13) in place.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x0011bbac preserves the seven non-upper-left outputs and performs (1,4),(2,8),(6,9) plus (7,13) in place.",
+        "mips": "0x80a2a790..0x80a2a863 repeats those separate stores and in-place swaps, including extra entry 7/13 at 0x80a2a7c8..0x80a2a7d8, with 53 dry-run instructions."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Same 3x3-only transpose and original alias-path quirk at the raw body; no function was created.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-333",
+      "claim": "Transpose3x3 separate output transposes only upper-left nine and preserves seven; in-place adds the intentional swap of entries 7 and 13.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-M02",
+      "arm_addr": "0x0011bbac",
+      "mips_addr": "0x80a2a790",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/0011bbac.asm",
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json",
+        ".agent_work/outbox/A3/B03_part2_worksheets/XBB-333.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; pair classification and remaining runtime ambiguities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "The in-place extra swap's final store at 0x80a2a7d8 is in the jump delay slot, and separate-output stores continue at 0x80a2a7dc rather than duplicating it."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "Calls, thunks, inline and raw sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and all LUI/ADDIU, LUI/ORI, literal and shift constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native word/component accesses retain width and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "mult/div HI/LO, mfhi/mflo, signedness and per-product versus accumulated arithmetic are normalized explicitly."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "The complete 212-byte raw body was read with disassemble_bytes dry_run=true. No Ghidra function was created, and inline/raw identity remains comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-333_80a2a790.asm.json"
+      ],
+      "notes": "Both programs are little-endian; no wrong-endian manual instruction decoding is used."
+    }
+  ]
+}

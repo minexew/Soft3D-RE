@@ -1,0 +1,238 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-362",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x001137d4",
+  "mips_addr": "0x80a4b5c0",
+  "class_method": "AudioManager::PlaySoundByIndex (GameState table)",
+  "proposed_name": "AudioManager_PlaySoundByIndex",
+  "subsystem": "sound-names",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "lw v0,0(a0) loads the manager table base at 0x80a4b5d0",
+      "sll a1,a1,0x6 at 0x80a4b5cc selects a 0x40 narrow slot before the direct call to 0x80a4b694"
+    ],
+    "semantic_check": "A320 preserves the manager+0 table load and direct PlaySoundByName call but scales by 0x40 for narrow slots. Its table content/index mapping is the separately validated A320 GameState replacement."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a4b5c0",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/sdt/001137d4.asm",
+    "arm_decompilation": ".agent_work/arm/sdt/001137d4.c",
+    "mips_disassembly": ".agent_work/a320/sdt/disasm_80a4b5c0.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/sdt/001137d4.c",
+      ".agent_work/arm/sdt/001137d4.asm",
+      ".agent_work/a320/sdt/disasm_80a4b5c0.json",
+      ".agent_work/a320/sdt/disasm_80a4b694.json",
+      ".agent_work/a320/sdt/core_candidates.json",
+      ".agent_work/a320/sdt/search_play_sound_by_name_calls.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A1/arm_sdt_claims.jsonl",
+      ".agent_work/outbox/A2/mips_sdt_matches.jsonl",
+      "Reverse_Docs/engine/symbian3rd_audio.md",
+      ".agent_work/a320/A3_SDT_playname_callsite_context.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/SDT_worksheets/XBB-362.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "ARM scale 0x80",
+        "A320 scale 0x40",
+        "manager table offset 0"
+      ],
+      "callees": [
+        "ARM PlaySoundByName 0x00113950",
+        "A320 PlaySoundByName 0x80a4b694"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "AudioManager+0 table",
+        "index-scaled narrow/wide name"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001137fc mov index<<7; 0x00113800 ldr table,[manager,#0]; 0x00113814 bl PlaySoundByName.",
+          "mips": "0x80a4b5cc sll a1,a1,0x6; 0x80a4b5d0 lw v0,0(a0); 0x80a4b5d4 jal PlaySoundByName; 0x80a4b5d8 _addu a1,a1,v0 in the call delay slot."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "ARM scale 0x80",
+        "A320 scale 0x40",
+        "manager table offset 0"
+      ],
+      "callees": [
+        "ARM PlaySoundByName 0x00113950",
+        "A320 PlaySoundByName 0x80a4b694"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "AudioManager+0 table",
+        "index-scaled narrow/wide name"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001137fc mov index<<7; 0x00113800 ldr table,[manager,#0]; 0x00113814 bl PlaySoundByName.",
+          "mips": "0x80a4b5cc sll a1,a1,0x6; 0x80a4b5d0 lw v0,0(a0); 0x80a4b5d4 jal PlaySoundByName; 0x80a4b5d8 _addu a1,a1,v0 in the call delay slot."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; resource payload sizes and structural fingerprints are supporting anchors only.",
+    "constant_rule": "Record endianness, offsets, slot widths, counts and literal sources are resolved independently of host layouts.",
+    "inlining": "Inline identities are comment-only; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "A320 preserves the manager+0 table load and direct PlaySoundByName call but scales by 0x40 for narrow slots. Its table content/index mapping is the separately validated A320 GameState replacement.",
+    "pinpointed_change": "The A320 name address uses index*0x40 instead of index*0x80; table ownership and the call remain the GameState path.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x001137fc mov index<<7; 0x00113800 ldr table,[manager,#0]; 0x00113814 bl PlaySoundByName.",
+        "mips": "0x80a4b5cc sll a1,a1,0x6; 0x80a4b5d0 lw v0,0(a0); 0x80a4b5d4 jal PlaySoundByName; 0x80a4b5d8 _addu a1,a1,v0 in the call delay slot."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed narrow-slot index-scaling DELTA; this wrapper is not evidence for the DialogManager-table XBB-357 identity.",
+    "next_step": null,
+    "absence_review": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-362",
+      "claim": "ARM GameState-table wrapper passes tableBase+nameIndex*0x80 to PlaySoundByName; reserved slot 0 precedes ui_select at index 1.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_audio.md",
+      "section": "AudioManager_PlaySoundByIndex GameState table",
+      "arm_addr": "0x001137d4",
+      "mips_addr": "0x80a4b5c0",
+      "evidence_refs": [
+        ".agent_work/arm/sdt/001137d4.asm",
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json",
+        ".agent_work/outbox/A3/SDT_worksheets/XBB-362.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and unresolved absence review are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "The table-base addition at 0x80a4b5d8 executes in the jal delay slot and is therefore complete before PlaySoundByName begins."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "Calls, tail edges, thunks and inline sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "Signed immediates, offsets, literal pointers and LUI/ADDIU versus LUI/ORI constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/word accesses retain width and signedness."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "No mult/div HI/LO equivalence is assumed; shifts and arithmetic are normalized by signedness and actual dataflow."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "Expected callers, inline/outlining, duplicates, thunks and moved bodies were checked; inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b5c0.json"
+      ],
+      "notes": "Both programs are little-endian; instruction decoding and explicitly big-endian record fields are not conflated."
+    }
+  ]
+}

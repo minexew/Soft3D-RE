@@ -1,0 +1,277 @@
+{
+  "program": "out.bin",
+  "functions": {
+    "0x00117298": {
+      "name": "Stream_CtorSize",
+      "size": 116,
+      "address": "00117298",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "Stream * __stdcall Stream_CtorSize(Stream * this, int size)",
+      "decompiled_code": "\n// Set the vtable and stored size. If size>0, allocate size bytes and clear only the first four\n// bytes. nPosition +0x0c is not written by this constructor. If size<=0, pBuffer +0x04 is also not\n// written; both fields retain whatever contents were already in the caller-provided storage rather\n// than receiving empty-stream defaults.\n\nStream * Stream_CtorSize(Stream *this,int size)\n\n{\n  void *pvVar1;\n  \n  this->pVtable = PTR_vtable_Stream_functions_0011730c;\n  this->nSize = size;\n  if (0 < this->nSize) {\n    pvVar1 = AllocateMemory(size);\n    this->pBuffer = pvVar1;\n    FillMemory(this->pBuffer,0,4);\n  }\n  return this;\n}\n\n",
+      "plate_comment": "Set the vtable and stored size. If size>0, allocate size bytes and clear only the first four bytes. nPosition +0x0c is not written by this constructor. If size<=0, pBuffer +0x04 is also not written; both fields retain whatever contents were already in the caller-provided storage rather than receiving empty-stream defaults.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "00117298",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Set the vtable and stored size. If size>0, allocate size bytes and clear only the first four bytes. nPosition +0x0c is not written by this constructor. If size<=0, pBuffer +0x04 is also not written; both fields retain whatever contents were already in the caller-provided storage rather than receiving empty-stream defaults."
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:230",
+        "epoch": "f9cca9e6",
+        "modification_number": 230,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x0011851c": {
+      "name": "InputFileStream_Ctor",
+      "size": 308,
+      "address": "0011851c",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "InputFileStream * __stdcall InputFileStream_Ctor(InputFileStream * this, wchar16 * path, void * engine)",
+      "decompiled_code": "\n// Open rb and buffer the entire file. Stored size equals file size, making the last file byte a\n// sentinel. The base chain does not initialize pBuffer or nPosition at size zero and never writes\n// nPosition. Open failure leaves nSize=0, so GetSize=-1 and IsValid=true, while pBuffer/nPosition\n// retain their prior storage contents. Tell failure stores and retains nSize=-1, so GetSize=-2,\n// closes the file, and likewise does not initialize buffer/cursor. Allocation and read results are\n// unchecked; no deterministic read result is asserted for these states.\n\nInputFileStream * InputFileStream_Ctor(InputFileStream *this,wchar16 *path,void *engine)\n\n{\n  InputFileStream *pIVar1;\n  uint uVar2;\n  void *pvVar3;\n  wchar16 awStack_b8 [64];\n  s3dIO sStack_38;\n  void *local_24;\n  wchar16 *local_20;\n  InputFileStream *local_1c;\n  \n  local_24 = engine;\n  local_20 = path;\n  local_1c = this;\n  InputDataStream_CtorFromMemory((InputDataStream *)this,(void *)0x0,0);\n  local_1c->pVtable = PTR_vtable_InputFileStream_functions_00118684;\n  S3dIO_Ctor(&sStack_38);\n  S3dBase_SetEngine(&sStack_38.base,local_24);\n  CopyWideString(awStack_b8,local_20);\n  ResolveGamePath(awStack_b8);\n  uVar2 = OpenIoFile(&sStack_38,awStack_b8,(wchar16 *)PTR_DAT_00118688);\n  if (uVar2 != 0) {\n    SeekIoFile(&sStack_38,0,2);\n    pIVar1 = local_1c;\n    uVar2 = TellIoFile(&sStack_38);\n    pIVar1->nSize = uVar2;\n    if (local_1c->nSize == -1) {\n      CloseIoFile(&sStack_38);\n      S3dIO_Dtor(&sStack_38);\n      return local_1c;\n    }\n    SeekIoFile(&sStack_38,0,0);\n    pIVar1 = local_1c;\n    pvVar3 = AllocateMemory(local_1c->nSize);\n    pIVar1->pBuffer = pvVar3;\n    ReadIoFile(&sStack_38,local_1c->pBuffer,local_1c->nSize);\n    CloseIoFile(&sStack_38);\n  }\n  S3dIO_Dtor(&sStack_38);\n  return local_1c;\n}\n\n",
+      "plate_comment": "Open rb and buffer the entire file. Stored size equals file size, making the last file byte a sentinel. The base chain does not initialize pBuffer or nPosition at size zero and never writes nPosition. Open failure leaves nSize=0, so GetSize=-1 and IsValid=true, while pBuffer/nPosition retain their prior storage contents. Tell failure stores and retains nSize=-1, so GetSize=-2, closes the file, and likewise does not initialize buffer/cursor. Allocation and read results are unchecked; no deterministic read result is asserted for these states.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "0011851c",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Open rb and buffer the entire file. Stored size equals file size, making the last file byte a sentinel. The base chain does not initialize pBuffer or nPosition at size zero and never writes nPosition. Open failure leaves nSize=0, so GetSize=-1 and IsValid=true, while pBuffer/nPosition retain their prior storage contents. Tell failure stores and retains nSize=-1, so GetSize=-2, closes the file, and likewise does not initialize buffer/cursor. Allocation and read results are unchecked; no deterministic read result is asserted for these states."
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:230",
+        "epoch": "f9cca9e6",
+        "modification_number": 230,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x001183ac": {
+      "name": "InputFileStream_CtorDuplicate",
+      "size": 308,
+      "address": "001183ac",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "InputFileStream * __stdcall InputFileStream_CtorDuplicate(InputFileStream * this, wchar16 * path, void * engine)",
+      "decompiled_code": "\n// Duplicate whole-file constructor: open rb, take file length as sentinel-inclusive size, read all\n// bytes, and close immediately. It has the same initialization/failure states as the primary:\n// nPosition is not written on any constructor path; open failure retains size=0 with buffer/cursor\n// untouched; Tell failure stores and retains size=-1 (GetSize=-2). Buffer and cursor retain their\n// prior storage contents, and no deterministic read result is asserted for those states.\n\nInputFileStream * InputFileStream_CtorDuplicate(InputFileStream *this,wchar16 *path,void *engine)\n\n{\n  InputFileStream *pIVar1;\n  uint uVar2;\n  void *pvVar3;\n  wchar16 awStack_b8 [64];\n  s3dIO sStack_38;\n  void *local_24;\n  wchar16 *local_20;\n  InputFileStream *local_1c;\n  \n  local_24 = engine;\n  local_20 = path;\n  local_1c = this;\n  InputDataStream_CtorFromMemory((InputDataStream *)this,(void *)0x0,0);\n  local_1c->pVtable = PTR_vtable_InputFileStream_functions_00118514;\n  S3dIO_Ctor(&sStack_38);\n  S3dBase_SetEngine(&sStack_38.base,local_24);\n  CopyWideString(awStack_b8,local_20);\n  ResolveGamePath(awStack_b8);\n  uVar2 = OpenIoFile(&sStack_38,awStack_b8,(wchar16 *)PTR_DAT_00118518);\n  if (uVar2 != 0) {\n    SeekIoFile(&sStack_38,0,2);\n    pIVar1 = local_1c;\n    uVar2 = TellIoFile(&sStack_38);\n    pIVar1->nSize = uVar2;\n    if (local_1c->nSize == -1) {\n      CloseIoFile(&sStack_38);\n      S3dIO_Dtor(&sStack_38);\n      return local_1c;\n    }\n    SeekIoFile(&sStack_38,0,0);\n    pIVar1 = local_1c;\n    pvVar3 = AllocateMemory(local_1c->nSize);\n    pIVar1->pBuffer = pvVar3;\n    ReadIoFile(&sStack_38,local_1c->pBuffer,local_1c->nSize);\n    CloseIoFile(&sStack_38);\n  }\n  S3dIO_Dtor(&sStack_38);\n  return local_1c;\n}\n\n",
+      "plate_comment": "Duplicate whole-file constructor: open rb, take file length as sentinel-inclusive size, read all bytes, and close immediately. It has the same initialization/failure states as the primary: nPosition is not written on any constructor path; open failure retains size=0 with buffer/cursor untouched; Tell failure stores and retains size=-1 (GetSize=-2). Buffer and cursor retain their prior storage contents, and no deterministic read result is asserted for those states.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "001183ac",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Duplicate whole-file constructor: open rb, take file length as sentinel-inclusive size, read all bytes, and close immediately. It has the same initialization/failure states as the primary: nPosition is not written on any constructor path; open failure retains size=0 with buffer/cursor untouched; Tell failure stores and retains size=-1 (GetSize=-2). Buffer and cursor retain their prior storage contents, and no deterministic read result is asserted for those states."
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:230",
+        "epoch": "f9cca9e6",
+        "modification_number": 230,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x001197c8": {
+      "name": "OutputFileStream_Ctor",
+      "size": 336,
+      "address": "001197c8",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "OutputFileStream * __stdcall OutputFileStream_Ctor(OutputFileStream * this, wchar16 * path, void * engine)",
+      "decompiled_code": "\n// Verified OutputFileStream constructor body.\n// Full ordinary body ends at 0x00119933. The former SoundInstance_StopFragment/FUN_001198e4 entries\n// were false interior functions. IO is allocated before the wb open attempt and open flag +0x18\n// records the result. On open failure, the IO deleting destructor is called and pFile +0x14 is set\n// to null; success retains the owner. Consequently failed-open Flush returns 3 through its null-IO\n// branch.\n\nOutputFileStream * OutputFileStream_Ctor(OutputFileStream *this,wchar16 *path,void *engine)\n\n{\n  OutputFileStream *pOVar1;\n  s3dIO *this_00;\n  uint uVar2;\n  wchar16 awStack_a8 [66];\n  void *local_24;\n  wchar16 *local_20;\n  OutputFileStream *local_1c;\n  \n  local_24 = engine;\n  local_20 = path;\n  local_1c = this;\n  OutputDataStream_CtorDefault((OutputDataStream *)this);\n  pOVar1 = local_1c;\n  local_1c->pVtable = PTR_vtable_OutputFileStream_functions_00119934;\n  this_00 = operator_new(0xc);\n  if (this_00 != (s3dIO *)0x0) {\n    S3dIO_Ctor(this_00);\n  }\n  pOVar1->pFile = this_00;\n  (**(code **)((local_1c->pFile->base).vtable + 8))(local_1c->pFile,local_24);\n  CopyWideString(awStack_a8,local_20);\n  ResolveGamePath(awStack_a8);\n  uVar2 = OpenIoFile(local_1c->pFile,awStack_a8,(wchar16 *)PTR_DAT_00119938);\n  if (uVar2 == 0) {\n    local_1c->nOpen = 0;\n    if (local_1c->pFile != (s3dIO *)0x0) {\n      if (local_1c->pFile != (s3dIO *)0x0) {\n        (**(code **)((local_1c->pFile->base).vtable + 4))(local_1c->pFile);\n      }\n      local_1c->pFile = (s3dIO *)0x0;\n    }\n  }\n  else {\n    local_1c->nOpen = 1;\n  }\n  return local_1c;\n}\n\n",
+      "plate_comment": "Verified OutputFileStream constructor body.\nFull ordinary body ends at 0x00119933. The former SoundInstance_StopFragment/FUN_001198e4 entries were false interior functions. IO is allocated before the wb open attempt and open flag +0x18 records the result. On open failure, the IO deleting destructor is called and pFile +0x14 is set to null; success retains the owner. Consequently failed-open Flush returns 3 through its null-IO branch.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "001197c8",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Verified OutputFileStream constructor body.\nFull ordinary body ends at 0x00119933. The former SoundInstance_StopFragment/FUN_001198e4 entries were false interior functions. IO is allocated before the wb open attempt and open flag +0x18 records the result. On open failure, the IO deleting destructor is called and pFile +0x14 is set to null; success retains the owner. Consequently failed-open Flush returns 3 through its null-IO branch."
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:230",
+        "epoch": "f9cca9e6",
+        "modification_number": 230,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x00119654": {
+      "name": "OutputFileStream_CtorDuplicate",
+      "size": 336,
+      "address": "00119654",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "OutputFileStream * __stdcall OutputFileStream_CtorDuplicate(OutputFileStream * this, wchar16 * path, void * engine)",
+      "decompiled_code": "\n// Duplicate output-file constructor; open wb and retain an s3dIO owner for explicit Flush only on\n// success. On open failure, nOpen=0, the IO owner is deleted, and pFile +0x14 is set to null,\n// matching the primary constructor. Failed-open Flush therefore returns 3 and does not call\n// WriteIoFile.\n\nOutputFileStream * OutputFileStream_CtorDuplicate(OutputFileStream *this,wchar16 *path,void *engine)\n\n{\n  OutputFileStream *pOVar1;\n  s3dIO *this_00;\n  uint uVar2;\n  wchar16 awStack_a8 [66];\n  void *local_24;\n  wchar16 *local_20;\n  OutputFileStream *local_1c;\n  \n  local_24 = engine;\n  local_20 = path;\n  local_1c = this;\n  OutputDataStream_CtorDefault((OutputDataStream *)this);\n  pOVar1 = local_1c;\n  local_1c->pVtable = PTR_vtable_OutputFileStream_functions_001197c0;\n  this_00 = operator_new(0xc);\n  if (this_00 != (s3dIO *)0x0) {\n    S3dIO_Ctor(this_00);\n  }\n  pOVar1->pFile = this_00;\n  (**(code **)((local_1c->pFile->base).vtable + 8))(local_1c->pFile,local_24);\n  CopyWideString(awStack_a8,local_20);\n  ResolveGamePath(awStack_a8);\n  uVar2 = OpenIoFile(local_1c->pFile,awStack_a8,(wchar16 *)PTR_DAT_001197c4);\n  if (uVar2 == 0) {\n    local_1c->nOpen = 0;\n    if (local_1c->pFile != (s3dIO *)0x0) {\n      if (local_1c->pFile != (s3dIO *)0x0) {\n        (**(code **)((local_1c->pFile->base).vtable + 4))(local_1c->pFile);\n      }\n      local_1c->pFile = (s3dIO *)0x0;\n    }\n  }\n  else {\n    local_1c->nOpen = 1;\n  }\n  return local_1c;\n}\n\n",
+      "plate_comment": "Duplicate output-file constructor; open wb and retain an s3dIO owner for explicit Flush only on success. On open failure, nOpen=0, the IO owner is deleted, and pFile +0x14 is set to null, matching the primary constructor. Failed-open Flush therefore returns 3 and does not call WriteIoFile.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "00119654",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Duplicate output-file constructor; open wb and retain an s3dIO owner for explicit Flush only on success. On open failure, nOpen=0, the IO owner is deleted, and pFile +0x14 is set to null, matching the primary constructor. Failed-open Flush therefore returns 3 and does not call WriteIoFile."
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:230",
+        "epoch": "f9cca9e6",
+        "modification_number": 230,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x00119cc4": {
+      "name": "OutputFileStream_Flush",
+      "size": 96,
+      "address": "00119cc4",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "int __stdcall OutputFileStream_Flush(OutputFileStream * this)",
+      "decompiled_code": "\n// Verified output file flush sentinel behavior.\n// Tests only IO pointer +0x14, not open flag +0x18. Null IO returns 3. Non-null IO writes stored\n// size including the sentinel, ignores the write result, and returns zero. Both native constructors\n// delete and null pFile on open failure, so failed-open objects take the status-3 path and do not\n// call WriteIoFile.\n\nint OutputFileStream_Flush(OutputFileStream *this)\n\n{\n  int local_18;\n  \n  if (this->pFile == (s3dIO *)0x0) {\n    local_18 = 3;\n  }\n  else {\n    WriteIoFile(this->pFile,this->pBuffer,this->nSize);\n    local_18 = 0;\n  }\n  return local_18;\n}\n\n",
+      "plate_comment": "Verified output file flush sentinel behavior.\nTests only IO pointer +0x14, not open flag +0x18. Null IO returns 3. Non-null IO writes stored size including the sentinel, ignores the write result, and returns zero. Both native constructors delete and null pFile on open failure, so failed-open objects take the status-3 path and do not call WriteIoFile.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "00119cc4",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Verified output file flush sentinel behavior.\nTests only IO pointer +0x14, not open flag +0x18. Null IO returns 3. Non-null IO writes stored size including the sentinel, ignores the write result, and returns zero. Both native constructors delete and null pFile on open failure, so failed-open objects take the status-3 path and do not call WriteIoFile."
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:230",
+        "epoch": "f9cca9e6",
+        "modification_number": 230,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 6,
+  "requested": 6
+}

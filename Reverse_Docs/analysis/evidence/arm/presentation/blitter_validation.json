@@ -1,0 +1,59 @@
+{
+  "status": "PASSED",
+  "program": "/7days.bin",
+  "rows": 13,
+  "confidence": {
+    "CONFIRMED": 13
+  },
+  "support_targets": 13,
+  "targeted_arithmetic_evidence": 5,
+  "native_c_asm_pairs_verified": 17,
+  "existing_blend50_asm_verified": true,
+  "evidence_refs_checked": 86,
+  "shared_schema_keys": [
+    "id",
+    "arm_addr",
+    "mips_addr",
+    "class_method",
+    "proposed_name",
+    "subsystem",
+    "match",
+    "class",
+    "direction",
+    "evidence_refs",
+    "portable_impact",
+    "actions_applied",
+    "status",
+    "owner",
+    "notes"
+  ],
+  "descriptor": {
+    "address": "0x0015b9d8",
+    "slots": 26,
+    "bytes": 208,
+    "sha256": "b52a223551734f178d9906579f3d788c901548e50b5bfa7de76ab7bdb4324de9",
+    "full_slot_map_verified": true,
+    "all_auxiliary_zero": true
+  },
+  "special_checks": [
+    "Clear positive-count pixel 0 preservation",
+    "active target +0x12c/auxiliary +0x130 and BLX",
+    "scaled-secondary fixed-X comparison before sampled palette index"
+  ],
+  "native_edits": 0,
+  "initial_token": "1797243878478:f9cca9e6:231",
+  "final_token": "1797243878478:f9cca9e6:231",
+  "unsaved_changes": false,
+  "unresolved_boundaries": [
+    "zero/negative dimensions and counts",
+    "zero scale divisors",
+    "malformed rectangles/memory",
+    "invalid pointers and external runtime outcomes"
+  ],
+  "artifact_sha256": {
+    "arm_blitter_claims.jsonl": "7fdaca894f711daf083edca368ec03787179062d484b3e5580c4293ed294d072",
+    "arm_blitter_claims.md": "6a3da9afb56532c8f2227d3dbc8e68c8df5d5f7d924f8108a38b127d95ac9c67",
+    "arm_blitter_index.tsv": "3ad89df5ce30472818fb42e1befaeec9607c082c5e3e623ca681d62d7a37219a",
+    "blitter_requests.md": "6bac3e6407dee063352df402b9758bf65a3f546f0d594af6521a99baa9737a35"
+  }
+}

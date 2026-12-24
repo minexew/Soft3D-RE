@@ -1,0 +1,268 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-536",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0003276c",
+  "mips_addr": "0x80ae5c2c",
+  "class_method": "Things::LoadState",
+  "proposed_name": "Things_LoadState",
+  "subsystem": "things",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "VisUnit_LoadState is followed by alternate model/animation presence and names",
+      "destroying/duration/timer/serialized word use Read*LE including signed16 at +0x670/+0x672",
+      "narrow strings replace ARM wide strings"
+    ],
+    "semantic_check": "Things_LoadState calls VisUnit_LoadState, then reads alternate model and animation presence/name/directory records, destroying int32, signed16 duration/timer and the opaque word +0x67c, leaving transient leaf +0x680 outside the record. A320 uses little-endian fields and narrow strings instead of ARM big-endian/wide input."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80ae5c2c",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/0003276c.asm",
+    "arm_decompilation": ".agent_work/arm/units/0003276c.c",
+    "mips_disassembly": ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/0003276c.c",
+      ".agent_work/arm/units/0003276c.asm",
+      ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+      ".agent_work/a320/units/supplement/A2-US-001_function.json",
+      ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+      ".agent_work/arm/units/support_collection_summary.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-536.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-536.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "LE versus BE",
+        "narrow versus wide",
+        "signed16 duration/timer",
+        "+0x67c not +0x680"
+      ],
+      "callees": [
+        "VisUnit_LoadState",
+        "Things_LoadAlternateModel",
+        "Things_LoadAlternateAnimation"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "destroying +0x66c",
+        "duration +0x670",
+        "timer +0x672",
+        "serialized +0x67c",
+        "transient leaf +0x680"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x0003278c calls VisUnit_LoadState; 0x000327a4..0x000327f4 reads model presence/names and 0x00032804..0x00032854 animation records; 0x0003286c/0x00032880/0x00032898 reads destroying/signed16 duration/signed16 timer and 0x000328b0 reads +0x67c with BE/wide helpers.",
+          "mips": "0x80ae5c48 calls the visual base loader; 0x80ae5c58..0x80ae5c98 restores the model and 0x80ae5ca4..0x80ae5ce8 animation with narrow strings; 0x80ae5cf4 reads +0x66c, 0x80ae5d00/0x80ae5d0c signed16 +0x670/+0x672 and 0x80ae5d18 reads +0x67c with LE helpers."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "LE versus BE",
+        "narrow versus wide",
+        "signed16 duration/timer",
+        "+0x67c not +0x680"
+      ],
+      "callees": [
+        "VisUnit_LoadState",
+        "Things_LoadAlternateModel",
+        "Things_LoadAlternateAnimation"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "destroying +0x66c",
+        "duration +0x670",
+        "timer +0x672",
+        "serialized +0x67c",
+        "transient leaf +0x680"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x0003278c calls VisUnit_LoadState; 0x000327a4..0x000327f4 reads model presence/names and 0x00032804..0x00032854 animation records; 0x0003286c/0x00032880/0x00032898 reads destroying/signed16 duration/signed16 timer and 0x000328b0 reads +0x67c with BE/wide helpers.",
+          "mips": "0x80ae5c48 calls the visual base loader; 0x80ae5c58..0x80ae5c98 restores the model and 0x80ae5ca4..0x80ae5ce8 animation with narrow strings; 0x80ae5cf4 reads +0x66c, 0x80ae5d00/0x80ae5d0c signed16 +0x670/+0x672 and 0x80ae5d18 reads +0x67c with LE helpers."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, navigation bounds, state strides and trace fractions are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Things_LoadState calls VisUnit_LoadState, then reads alternate model and animation presence/name/directory records, destroying int32, signed16 duration/timer and the opaque word +0x67c, leaving transient leaf +0x680 outside the record. A320 uses little-endian fields and narrow strings instead of ARM big-endian/wide input.",
+    "pinpointed_change": "A320 changes the serialized representation to little-endian numbers and narrow strings while retaining record order, signed16 timing and +0x67c ownership.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x0003278c calls VisUnit_LoadState; 0x000327a4..0x000327f4 reads model presence/names and 0x00032804..0x00032854 animation records; 0x0003286c/0x00032880/0x00032898 reads destroying/signed16 duration/signed16 timer and 0x000328b0 reads +0x67c with BE/wide helpers.",
+        "mips": "0x80ae5c48 calls the visual base loader; 0x80ae5c58..0x80ae5c98 restores the model and 0x80ae5ca4..0x80ae5ce8 animation with narrow strings; 0x80ae5cf4 reads +0x66c, 0x80ae5d00/0x80ae5d0c signed16 +0x670/+0x672 and 0x80ae5d18 reads +0x67c with LE helpers."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "Malformed/truncated records, failed resource loads and invalid pointers remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "Things_LoadState calls VisUnit_LoadState, then reads alternate model and animation presence/name/directory records, destroying int32, signed16 duration/timer and the opaque word +0x67c, leaving transient leaf +0x680 outside the record. A320 uses little-endian fields and narrow strings instead of ARM big-endian/wide input.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-536",
+      "claim": "ARM Things_LoadState uses big-endian/wide alternate and destruction records; A320 retains that order with little-endian/narrow records.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "Things",
+      "arm_addr": "0x0003276c",
+      "mips_addr": "0x80ae5c2c",
+      "evidence_refs": [
+        ".agent_work/arm/units/0003276c.asm",
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-536.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including state stores, saved-next operations, query arguments and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including navigation bounds, state strides and trace fractions."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; field/result accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "mult/div HI/LO, fixed-point distance/projection/fraction arithmetic and helper dataflow are normalized before comparison: Things_LoadState calls VisUnit_LoadState, then reads alternate model and animation presence/name/directory records, destroying int32, signed16 duration/timer and the opaque word +0x67c, leaving transient leaf +0x680 outside the record. A320 uses little-endian fields and narrow strings instead of ARM big-endian/wide input."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for hearing, navigation, state and plane tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime helpers remain runtime evidence and malformed-data outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only, including Player's seventh StateSet argument."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-001_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes and native fields are decoded with target endianness while ARM BE/wide versus A320 LE/narrow persistence is compared separately."
+    }
+  ]
+}

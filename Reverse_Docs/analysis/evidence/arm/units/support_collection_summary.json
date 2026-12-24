@@ -1,0 +1,1261 @@
+[
+  {
+    "address": "0003276c",
+    "name": "Things_LoadState",
+    "signature": "void __stdcall Things_LoadState(Things * this, InputStream * stream)",
+    "body_end": "000328bb",
+    "instruction_count": 84,
+    "callers": [
+      {
+        "name": "Breakable_LoadState",
+        "address": "00082918"
+      },
+      {
+        "name": "Pickable_LoadState",
+        "address": "0003fa94"
+      },
+      {
+        "name": "Pushable_LoadState",
+        "address": "000325ac"
+      }
+    ],
+    "callees": [
+      {
+        "name": "InputStream_ReadByte",
+        "address": "00117cd8"
+      },
+      {
+        "name": "InputStream_ReadInt16BE",
+        "address": "00117d60"
+      },
+      {
+        "name": "InputStream_ReadInt32BE",
+        "address": "00117e18"
+      },
+      {
+        "name": "InputStream_ReadWideString",
+        "address": "00117f18"
+      },
+      {
+        "name": "Things_LoadAlternateModel",
+        "address": "000db9e0"
+      },
+      {
+        "name": "Things_SetAlternateAnimation",
+        "address": "000dbb70"
+      },
+      {
+        "name": "VisUnit_LoadState",
+        "address": "00025eac"
+      }
+    ],
+    "refs": [
+      "0x00025eac",
+      "0x000327f8",
+      "0x00032858",
+      "0x000db9e0",
+      "0x000dbb70",
+      "0x00117cd8",
+      "0x00117d60",
+      "0x00117e18",
+      "0x00117f18"
+    ],
+    "mnemonics": {
+      "add": 7,
+      "beq": 2,
+      "bl": 13,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 18,
+      "ldrsb": 2,
+      "mov": 18,
+      "stmdb": 1,
+      "str": 2,
+      "strb": 1,
+      "sub": 17
+    },
+    "load_store_offsets": {
+      "-0x10": 8,
+      "-0x14": 12,
+      "-0x15": 3
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003276c.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003276c.asm",
+    "refreshed": true
+  },
+  {
+    "address": "000dbac0",
+    "name": "Things_SetAnimationByName",
+    "signature": "int __stdcall Things_SetAnimationByName(Things * this, wchar16 * name, wchar16 * directory)",
+    "body_end": "000dbb6f",
+    "instruction_count": 44,
+    "callers": [],
+    "callees": [
+      {
+        "name": "ResManager_GetResource",
+        "address": "000e4e78"
+      }
+    ],
+    "refs": [
+      "0x000dbb3c",
+      "0x000dbb64",
+      "0x000e4e78"
+    ],
+    "mnemonics": {
+      "add": 2,
+      "b": 1,
+      "beq": 1,
+      "bl": 1,
+      "blx": 2,
+      "cmp": 1,
+      "ldmia": 1,
+      "ldr": 16,
+      "mov": 10,
+      "stmdb": 1,
+      "str": 5,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 7,
+      "-0x14": 3,
+      "-0x18": 2,
+      "-0x1c": 2,
+      "0x0": 5,
+      "0x70": 1,
+      "0x78": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/000dbac0.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/000dbac0.asm",
+    "refreshed": true
+  },
+  {
+    "address": "00076698",
+    "name": "Creature_Ctor",
+    "signature": "Creature * __stdcall Creature_Ctor(Creature * this, s3dResManager * resources, int cacheLevel, Renderer * renderer, AudioManager * audio, Bsp * bsp)",
+    "body_end": "000767cf",
+    "instruction_count": 78,
+    "callers": [
+      {
+        "name": "Enemy_Ctor",
+        "address": "000723a0"
+      },
+      {
+        "name": "Player_Ctor",
+        "address": "0003867c"
+      },
+      {
+        "name": "Player_CtorDuplicate",
+        "address": "00038234"
+      }
+    ],
+    "callees": [
+      {
+        "name": "CreatureState_Init",
+        "address": "00077b8c"
+      },
+      {
+        "name": "FixedVec3_Set",
+        "address": "00010ff0"
+      },
+      {
+        "name": "FixedVec3_Zero",
+        "address": "00013860"
+      },
+      {
+        "name": "Fixed_Set",
+        "address": "00010d98"
+      },
+      {
+        "name": "PhysicUnit_Ctor",
+        "address": "000e5f10"
+      }
+    ],
+    "refs": [
+      "0x000000da<0x00139e60",
+      "0x00008000",
+      "0x00010d98",
+      "0x00010ff0",
+      "0x00013860",
+      "0x000767d0",
+      "0x00076964<0x00141e60",
+      "0x00077b8c",
+      "0x000e5f10",
+      "0x00139e60",
+      "0x00141e60<0x000767d0"
+    ],
+    "mnemonics": {
+      "add": 7,
+      "bl": 8,
+      "ldmia": 1,
+      "ldr": 23,
+      "mov": 18,
+      "stmdb": 1,
+      "str": 14,
+      "sub": 6
+    },
+    "load_store_offsets": {
+      "-0x10": 15,
+      "-0x14": 2,
+      "-0x18": 2,
+      "-0x1c": 2,
+      "-0x20": 1,
+      "-0x24": 1,
+      "-0x28": 1,
+      "0x0": 2,
+      "0x4": 3,
+      "0x6b8": 1,
+      "0x6bc": 1,
+      "0x6c0": 1,
+      "0x6c4": 1,
+      "0x6c8": 1,
+      "0x6d0": 1,
+      "0x8": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00076698.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00076698.asm",
+    "refreshed": true
+  },
+  {
+    "address": "00076c94",
+    "name": "Creature_NavigateTo",
+    "signature": "bool __stdcall Creature_NavigateTo(Creature * this, Vec3 * target, Fixed radius)",
+    "body_end": "00077817",
+    "instruction_count": 737,
+    "callers": [
+      {
+        "name": "Player_NavigateTo",
+        "address": "00038ffc"
+      }
+    ],
+    "callees": [
+      {
+        "name": "BspTraceResult_Assign",
+        "address": "0003e608"
+      },
+      {
+        "name": "Bsp_FindNearestPathNode",
+        "address": "00106dd8"
+      },
+      {
+        "name": "Bsp_GetPathNode",
+        "address": "00077c4c"
+      },
+      {
+        "name": "Bsp_Trace",
+        "address": "00011378"
+      },
+      {
+        "name": "FixedAbs",
+        "address": "0001155c"
+      },
+      {
+        "name": "FixedAddAssign",
+        "address": "00013af4"
+      },
+      {
+        "name": "FixedGreaterEqual",
+        "address": "00013ab4"
+      },
+      {
+        "name": "FixedLess",
+        "address": "0001de6c"
+      },
+      {
+        "name": "FixedMultiply",
+        "address": "00011158"
+      },
+      {
+        "name": "FixedVec3_AddAssign",
+        "address": "00013be0"
+      },
+      {
+        "name": "FixedVec3_Copy",
+        "address": "00010f08"
+      },
+      {
+        "name": "FixedVec3_CopyCtor",
+        "address": "000112c4"
+      },
+      {
+        "name": "FixedVec3_DistanceSquared",
+        "address": "001296f4"
+      },
+      {
+        "name": "FixedVec3_Normalize",
+        "address": "00127b90"
+      },
+      {
+        "name": "FixedVec3_Scale",
+        "address": "000110d8"
+      },
+      {
+        "name": "FixedVec3_ScaleAssign",
+        "address": "00013c7c"
+      },
+      {
+        "name": "FixedVec3_Subtract",
+        "address": "00011054"
+      },
+      {
+        "name": "FixedVec3_ZeroDuplicate",
+        "address": "00011750"
+      },
+      {
+        "name": "Fixed_Copy",
+        "address": "00010d60"
+      },
+      {
+        "name": "Fixed_Set",
+        "address": "00010d98"
+      },
+      {
+        "name": "Fixed_SubtractAssign",
+        "address": "000117d4"
+      },
+      {
+        "name": "ObjectBounds_CopyCtor",
+        "address": "00011278"
+      }
+    ],
+    "refs": [
+      "0x00008000",
+      "0x00010000",
+      "0x00010d60",
+      "0x00010d98",
+      "0x00010f08",
+      "0x00011054",
+      "0x000110d8",
+      "0x00011158",
+      "0x00011278",
+      "0x000112c4",
+      "0x00011378",
+      "0x0001155c",
+      "0x00011750",
+      "0x000117d4",
+      "0x00013ab4",
+      "0x00013af4",
+      "0x00013be0",
+      "0x00013c7c",
+      "0x0001de6c",
+      "0x0003e608",
+      "0x00076d74",
+      "0x00076ea0",
+      "0x00076fd8",
+      "0x000770ec",
+      "0x00077184",
+      "0x000771c0",
+      "0x0007728c",
+      "0x0007733c",
+      "0x000773c8",
+      "0x000773d4",
+      "0x00077404",
+      "0x00077470",
+      "0x0007748c",
+      "0x000774d0",
+      "0x00077574",
+      "0x00077594",
+      "0x00077690",
+      "0x000777b0",
+      "0x00077804",
+      "0x00077c4c",
+      "0x00106dd8",
+      "0x00127b90",
+      "0x001296f4"
+    ],
+    "mnemonics": {
+      "add": 100,
+      "and": 1,
+      "b": 11,
+      "bcs": 1,
+      "beq": 8,
+      "bl": 103,
+      "ble": 1,
+      "blt": 2,
+      "bne": 11,
+      "cmp": 23,
+      "ldmia": 1,
+      "ldr": 146,
+      "ldrb": 3,
+      "ldrh": 6,
+      "mov": 158,
+      "mvn": 2,
+      "stmdb": 1,
+      "str": 34,
+      "strb": 5,
+      "strh": 2,
+      "sub": 118
+    },
+    "load_store_offsets": {
+      "-0x114": 10,
+      "-0x118": 4,
+      "-0x128": 1,
+      "-0x135": 5,
+      "-0x13c": 5,
+      "-0x140": 9,
+      "-0x18": 88,
+      "-0x180": 1,
+      "-0x188": 1,
+      "-0x190": 1,
+      "-0x198": 9,
+      "-0x1a4": 3,
+      "-0x1c": 12,
+      "-0x20": 1,
+      "-0x38": 3,
+      "-0x3c": 1,
+      "-0x80": 3,
+      "-0xc8": 1,
+      "0x0": 12,
+      "0x10": 1,
+      "0x114": 6,
+      "0x12": 1,
+      "0x2": 1,
+      "0x6b8": 4,
+      "0x6bc": 3,
+      "0x6c0": 4,
+      "0x6d0": 1,
+      "0xc": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00076c94.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00076c94.asm",
+    "refreshed": true
+  },
+  {
+    "address": "00076aec",
+    "name": "Creature_HearSound",
+    "signature": "bool __stdcall Creature_HearSound(Creature * this, Vec3 * source, Fixed range, int soundId)",
+    "body_end": "00076c93",
+    "instruction_count": 106,
+    "callers": [
+      {
+        "name": "GameSI_EnemyHearSound",
+        "address": "0006ac1c"
+      },
+      {
+        "name": "GameSI_PlayerHearEnemy",
+        "address": "000680c0"
+      },
+      {
+        "name": "GameSI_PlayerHearSound",
+        "address": "00067da8"
+      },
+      {
+        "name": "GameSI_PlayerHearThing",
+        "address": "00068174"
+      }
+    ],
+    "callees": [
+      {
+        "name": "CalculateFixedPointDistance",
+        "address": "00129824"
+      },
+      {
+        "name": "FixedLess",
+        "address": "0001de6c"
+      },
+      {
+        "name": "FixedVec3_Copy",
+        "address": "00010f08"
+      },
+      {
+        "name": "FixedVec3_Equal",
+        "address": "00011454"
+      },
+      {
+        "name": "Fixed_Copy",
+        "address": "00010d60"
+      },
+      {
+        "name": "Fixed_Set",
+        "address": "00010d98"
+      }
+    ],
+    "refs": [
+      "0x00010d60",
+      "0x00010d98",
+      "0x00010f08",
+      "0x00011454",
+      "0x0001de6c",
+      "0x00076b74",
+      "0x00076b8c",
+      "0x00076bb4",
+      "0x00076bd0",
+      "0x00076bf0",
+      "0x00076c80",
+      "0x00076c88",
+      "0x00129824"
+    ],
+    "mnemonics": {
+      "add": 9,
+      "b": 4,
+      "beq": 3,
+      "bl": 11,
+      "blt": 2,
+      "bne": 2,
+      "cmp": 7,
+      "ldmia": 1,
+      "ldr": 23,
+      "mov": 19,
+      "mvn": 1,
+      "stmdb": 1,
+      "str": 12,
+      "sub": 11
+    },
+    "load_store_offsets": {
+      "-0x10": 12,
+      "-0x14": 5,
+      "-0x18": 1,
+      "-0x1c": 5,
+      "-0x20": 2,
+      "-0x30": 6,
+      "0x6ec": 4
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00076aec.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00076aec.asm",
+    "refreshed": true
+  },
+  {
+    "address": "00077a18",
+    "name": "Creature_IsWithinRadius",
+    "signature": "bool __stdcall Creature_IsWithinRadius(Creature * this, Vec3 * center, Vec3 * unused)",
+    "body_end": "00077a83",
+    "instruction_count": 27,
+    "callers": [],
+    "callees": [
+      {
+        "name": "CalculateFixedPointDistance",
+        "address": "00129824"
+      },
+      {
+        "name": "FixedLessEqual",
+        "address": "00011654"
+      }
+    ],
+    "refs": [
+      "0x00011654",
+      "0x00129824"
+    ],
+    "mnemonics": {
+      "add": 2,
+      "b": 1,
+      "beq": 1,
+      "bl": 2,
+      "cmp": 1,
+      "ldmia": 1,
+      "ldr": 4,
+      "mov": 5,
+      "stmdb": 1,
+      "str": 5,
+      "sub": 4
+    },
+    "load_store_offsets": {
+      "-0x10": 2,
+      "-0x14": 3,
+      "-0x18": 1,
+      "-0x1c": 3
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00077a18.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00077a18.asm",
+    "refreshed": true
+  },
+  {
+    "address": "00077818",
+    "name": "Creature_SnapToGround",
+    "signature": "void __stdcall Creature_SnapToGround(Creature * this)",
+    "body_end": "000778ef",
+    "instruction_count": 54,
+    "callers": [
+      {
+        "name": "BullyDay3_UpdateQte",
+        "address": "0008e084"
+      },
+      {
+        "name": "GameSI_TeleportPlayer",
+        "address": "00067ba4"
+      },
+      {
+        "name": "Player_ResetForMap",
+        "address": "000395dc"
+      },
+      {
+        "name": "Worm_UpdateAttack",
+        "address": "00010864"
+      }
+    ],
+    "callees": [
+      {
+        "name": "BspTraceResult_Assign",
+        "address": "0003e608"
+      },
+      {
+        "name": "Bsp_Trace",
+        "address": "00011378"
+      },
+      {
+        "name": "FixedVec3_Copy",
+        "address": "00010f08"
+      },
+      {
+        "name": "FixedVec3_CopyCtor",
+        "address": "000112c4"
+      },
+      {
+        "name": "Fixed_Set",
+        "address": "00010d98"
+      },
+      {
+        "name": "Fixed_SubtractAssign",
+        "address": "000117d4"
+      }
+    ],
+    "refs": [
+      "0x00010d98",
+      "0x00010f08",
+      "0x000112c4",
+      "0x00011378",
+      "0x000117d4",
+      "0x0003e608",
+      "0x000778d0"
+    ],
+    "mnemonics": {
+      "add": 9,
+      "bl": 7,
+      "bne": 1,
+      "cmp": 1,
+      "ldmia": 1,
+      "ldr": 12,
+      "mov": 10,
+      "stmdb": 1,
+      "str": 2,
+      "sub": 10
+    },
+    "load_store_offsets": {
+      "-0x10": 11,
+      "0x0": 1,
+      "0x114": 1,
+      "0xf0": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00077818.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00077818.asm",
+    "refreshed": true
+  },
+  {
+    "address": "0003e884",
+    "name": "StateMachine_Player_Reset",
+    "signature": "void __stdcall StateMachine_Player_Reset(StateMachine_Player * this)",
+    "body_end": "0003e8ff",
+    "instruction_count": 31,
+    "callers": [
+      {
+        "name": "Player_LoadState",
+        "address": "0003d278"
+      },
+      {
+        "name": "Player_Reset",
+        "address": "00039084"
+      },
+      {
+        "name": "Player_ResetForMap",
+        "address": "000395dc"
+      }
+    ],
+    "callees": [
+      {
+        "name": "StateMachine_Player_EnterChain",
+        "address": "0003e93c"
+      },
+      {
+        "name": "StateMachine_Player_ExitChain",
+        "address": "0003ea30"
+      }
+    ],
+    "refs": [
+      "0x0003e8b8",
+      "0x0003e93c",
+      "0x0003ea30"
+    ],
+    "mnemonics": {
+      "beq": 1,
+      "bl": 2,
+      "blx": 1,
+      "cmp": 1,
+      "ldmia": 1,
+      "ldr": 16,
+      "mov": 2,
+      "stmdb": 1,
+      "str": 2,
+      "sub": 4
+    },
+    "load_store_offsets": {
+      "-0x18": 10,
+      "0x0": 2,
+      "0x10": 2,
+      "0x4": 4
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e884.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e884.asm",
+    "refreshed": true
+  },
+  {
+    "address": "0003e93c",
+    "name": "StateMachine_Player_EnterChain",
+    "signature": "void __stdcall StateMachine_Player_EnterChain(StateMachine_Player * this, State_Player * state)",
+    "body_end": "0003e9ab",
+    "instruction_count": 28,
+    "callers": [
+      {
+        "name": "Player_BeginHide",
+        "address": "0003cf38"
+      },
+      {
+        "name": "Player_BeginQTE",
+        "address": "0003cd94"
+      },
+      {
+        "name": "Player_EnterFPS",
+        "address": "0003d1bc"
+      },
+      {
+        "name": "Player_ExitHide",
+        "address": "0003de80"
+      },
+      {
+        "name": "Player_LoadAdultModel",
+        "address": "0003ad28"
+      },
+      {
+        "name": "Player_LoadYoungModel",
+        "address": "0003aaa4"
+      },
+      {
+        "name": "Player_SetNavigationEnabled",
+        "address": "0003cbbc"
+      },
+      {
+        "name": "Player_StartHeavyAttack",
+        "address": "0003dfb4"
+      },
+      {
+        "name": "Player_StartLightAttack",
+        "address": "0003dff8"
+      },
+      {
+        "name": "StateMachine_Player_EnterChain",
+        "address": "0003e93c"
+      },
+      {
+        "name": "StateMachine_Player_Reset",
+        "address": "0003e884"
+      },
+      {
+        "name": "StateMachine_Player_Update",
+        "address": "0003e9ac"
+      }
+    ],
+    "callees": [
+      {
+        "name": "StateMachine_Player_EnterChain",
+        "address": "0003e93c"
+      },
+      {
+        "name": "State_Player_GetNext",
+        "address": "0003ea9c"
+      }
+    ],
+    "refs": [
+      "0x0003e93c",
+      "0x0003e978",
+      "0x0003ea9c"
+    ],
+    "mnemonics": {
+      "beq": 1,
+      "bl": 2,
+      "blx": 1,
+      "cmp": 1,
+      "ldmia": 1,
+      "ldr": 11,
+      "mov": 2,
+      "stmdb": 1,
+      "str": 4,
+      "sub": 4
+    },
+    "load_store_offsets": {
+      "-0x10": 4,
+      "-0x14": 5,
+      "-0x18": 3,
+      "0x0": 2,
+      "0x4": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e93c.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e93c.asm",
+    "refreshed": true
+  },
+  {
+    "address": "0003e900",
+    "name": "StateMachine_Player_Exit",
+    "signature": "void __stdcall StateMachine_Player_Exit(StateMachine_Player * this)",
+    "body_end": "0003e93b",
+    "instruction_count": 15,
+    "callers": [
+      {
+        "name": "Player_LoadAdultModel",
+        "address": "0003ad28"
+      },
+      {
+        "name": "Player_LoadYoungModel",
+        "address": "0003aaa4"
+      },
+      {
+        "name": "Player_SetNavigationEnabled",
+        "address": "0003cbbc"
+      }
+    ],
+    "callees": [
+      {
+        "name": "StateMachine_Player_ExitChain",
+        "address": "0003ea30"
+      }
+    ],
+    "refs": [
+      "0x0003e934",
+      "0x0003ea30"
+    ],
+    "mnemonics": {
+      "beq": 1,
+      "bl": 1,
+      "cmp": 1,
+      "ldmia": 1,
+      "ldr": 5,
+      "mov": 1,
+      "stmdb": 1,
+      "str": 1,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 4,
+      "0x4": 2
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e900.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e900.asm",
+    "refreshed": true
+  },
+  {
+    "address": "0003e9ac",
+    "name": "StateMachine_Player_Update",
+    "signature": "void __stdcall StateMachine_Player_Update(StateMachine_Player * this)",
+    "body_end": "0003ea2f",
+    "instruction_count": 33,
+    "callers": [
+      {
+        "name": "Player_Update",
+        "address": "0003b4a4"
+      }
+    ],
+    "callees": [
+      {
+        "name": "StateMachine_Player_EnterChain",
+        "address": "0003e93c"
+      },
+      {
+        "name": "StateMachine_Player_ExitChain",
+        "address": "0003ea30"
+      },
+      {
+        "name": "StateMachine_Player_FindTransition",
+        "address": "0003eac4"
+      },
+      {
+        "name": "StateMachine_Player_SetPendingState",
+        "address": "0003eb54"
+      }
+    ],
+    "refs": [
+      "0x0003e93c",
+      "0x0003ea28",
+      "0x0003ea30",
+      "0x0003eac4",
+      "0x0003eb54"
+    ],
+    "mnemonics": {
+      "beq": 2,
+      "bl": 4,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 15,
+      "mov": 2,
+      "stmdb": 1,
+      "str": 3,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 10,
+      "-0x14": 3,
+      "0x4": 2,
+      "0xc": 3
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e9ac.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e9ac.asm",
+    "refreshed": true
+  },
+  {
+    "address": "0003eac4",
+    "name": "StateMachine_Player_FindTransition",
+    "signature": "State_Player * __stdcall StateMachine_Player_FindTransition(StateMachine_Player * this, State_Player * state)",
+    "body_end": "0003eb53",
+    "instruction_count": 36,
+    "callers": [
+      {
+        "name": "StateMachine_Player_FindTransition",
+        "address": "0003eac4"
+      },
+      {
+        "name": "StateMachine_Player_Update",
+        "address": "0003e9ac"
+      }
+    ],
+    "callees": [
+      {
+        "name": "StateMachine_Player_FindTransition",
+        "address": "0003eac4"
+      },
+      {
+        "name": "State_Player_GetNext",
+        "address": "0003ea9c"
+      }
+    ],
+    "refs": [
+      "0x0003ea9c",
+      "0x0003eac4",
+      "0x0003eb0c",
+      "0x0003eb44"
+    ],
+    "mnemonics": {
+      "add": 1,
+      "beq": 1,
+      "bl": 2,
+      "blx": 1,
+      "bne": 1,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 11,
+      "mov": 5,
+      "stmdb": 1,
+      "str": 6,
+      "sub": 4
+    },
+    "load_store_offsets": {
+      "-0x10": 3,
+      "-0x14": 4,
+      "-0x18": 5,
+      "-0x1c": 3,
+      "0x0": 2
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003eac4.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003eac4.asm",
+    "refreshed": true
+  },
+  {
+    "address": "0003ea30",
+    "name": "StateMachine_Player_ExitChain",
+    "signature": "void __stdcall StateMachine_Player_ExitChain(StateMachine_Player * this, State_Player * state)",
+    "body_end": "0003ea9b",
+    "instruction_count": 27,
+    "callers": [
+      {
+        "name": "StateMachine_Player_Exit",
+        "address": "0003e900"
+      },
+      {
+        "name": "StateMachine_Player_ExitChain",
+        "address": "0003ea30"
+      },
+      {
+        "name": "StateMachine_Player_Reset",
+        "address": "0003e884"
+      },
+      {
+        "name": "StateMachine_Player_Update",
+        "address": "0003e9ac"
+      }
+    ],
+    "callees": [
+      {
+        "name": "StateMachine_Player_ExitChain",
+        "address": "0003ea30"
+      },
+      {
+        "name": "State_Player_GetNext",
+        "address": "0003ea9c"
+      }
+    ],
+    "refs": [
+      "0x0003ea30",
+      "0x0003ea94",
+      "0x0003ea9c"
+    ],
+    "mnemonics": {
+      "add": 1,
+      "beq": 1,
+      "bl": 2,
+      "blx": 1,
+      "cmp": 1,
+      "ldmia": 1,
+      "ldr": 9,
+      "mov": 3,
+      "stmdb": 1,
+      "str": 3,
+      "sub": 4
+    },
+    "load_store_offsets": {
+      "-0x10": 3,
+      "-0x14": 4,
+      "-0x18": 3,
+      "0x0": 2
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003ea30.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003ea30.asm",
+    "refreshed": true
+  },
+  {
+    "address": "00032194",
+    "name": "PlayerStateSet_RegisterState",
+    "signature": "void __stdcall PlayerStateSet_RegisterState(PlayerStateSet * this, int index, State_Player * state)",
+    "body_end": "000321d7",
+    "instruction_count": 17,
+    "callers": [],
+    "callees": [],
+    "refs": [],
+    "mnemonics": {
+      "add": 2,
+      "ldmia": 1,
+      "ldr": 3,
+      "mov": 3,
+      "stmdb": 1,
+      "str": 4,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 2,
+      "-0x14": 2,
+      "-0x18": 2,
+      "0x0": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00032194.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00032194.asm",
+    "refreshed": true
+  },
+  {
+    "address": "00031058",
+    "name": "PlayerStateSet_Ctor",
+    "signature": "PlayerStateSet * __stdcall PlayerStateSet_Ctor(PlayerStateSet * this)",
+    "body_end": "000311bb",
+    "instruction_count": 89,
+    "callers": [
+      {
+        "name": "Scene_Ctor",
+        "address": "0002a0f4"
+      },
+      {
+        "name": "Scene_CtorDuplicate",
+        "address": "00029abc"
+      }
+    ],
+    "callees": [
+      {
+        "name": "PlayerStateSet_CAttackA1_Ctor",
+        "address": "000315bc"
+      },
+      {
+        "name": "PlayerStateSet_CAttackA2_Ctor",
+        "address": "00031580"
+      },
+      {
+        "name": "PlayerStateSet_CAttackA3_Ctor",
+        "address": "00031544"
+      },
+      {
+        "name": "PlayerStateSet_CAttackB1_Ctor",
+        "address": "00031508"
+      },
+      {
+        "name": "PlayerStateSet_CAttackB2_Ctor",
+        "address": "000314cc"
+      },
+      {
+        "name": "PlayerStateSet_CAttackB3_Ctor",
+        "address": "00031490"
+      },
+      {
+        "name": "PlayerStateSet_CAttackC1_Ctor",
+        "address": "00031454"
+      },
+      {
+        "name": "PlayerStateSet_CAttackC2_Ctor",
+        "address": "00031418"
+      },
+      {
+        "name": "PlayerStateSet_CAttackC3_Ctor",
+        "address": "000313dc"
+      },
+      {
+        "name": "PlayerStateSet_CDie_Ctor",
+        "address": "000312b0"
+      },
+      {
+        "name": "PlayerStateSet_CFPS_Ctor",
+        "address": "000311c0"
+      },
+      {
+        "name": "PlayerStateSet_CHide_Ctor",
+        "address": "000311fc"
+      },
+      {
+        "name": "PlayerStateSet_CHurt2_Ctor",
+        "address": "00031364"
+      },
+      {
+        "name": "PlayerStateSet_CHurt3_Ctor",
+        "address": "00031328"
+      },
+      {
+        "name": "PlayerStateSet_CHurt4_Ctor",
+        "address": "000312ec"
+      },
+      {
+        "name": "PlayerStateSet_CHurt_Ctor",
+        "address": "000313a0"
+      },
+      {
+        "name": "PlayerStateSet_CPush_Ctor",
+        "address": "00031274"
+      },
+      {
+        "name": "PlayerStateSet_CQTE_Ctor",
+        "address": "00031238"
+      },
+      {
+        "name": "PlayerStateSet_CRun_Ctor",
+        "address": "000315f8"
+      },
+      {
+        "name": "PlayerStateSet_CStand_Ctor",
+        "address": "00031634"
+      },
+      {
+        "name": "StateSet_Player_Ctor",
+        "address": "00031670"
+      }
+    ],
+    "refs": [
+      "0x000311bc",
+      "0x000311c0",
+      "0x000311fc",
+      "0x00031238",
+      "0x00031274",
+      "0x000312b0",
+      "0x000312ec",
+      "0x00031328",
+      "0x00031364",
+      "0x000313a0",
+      "0x000313dc",
+      "0x00031418",
+      "0x00031454",
+      "0x00031490",
+      "0x000314cc",
+      "0x00031508",
+      "0x00031544",
+      "0x00031580",
+      "0x000315bc",
+      "0x000315f8",
+      "0x00031634",
+      "0x00031670",
+      "0x00032c24<0x0013d318",
+      "0x0013d318<0x000311bc"
+    ],
+    "mnemonics": {
+      "add": 35,
+      "bl": 21,
+      "ldmia": 1,
+      "ldr": 24,
+      "mov": 2,
+      "stmdb": 1,
+      "str": 2,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 24,
+      "0x0": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00031058.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00031058.asm",
+    "refreshed": true
+  },
+  {
+    "address": "00032c24",
+    "name": "PlayerStateSet_GetInitialState",
+    "signature": "State_Player * __stdcall PlayerStateSet_GetInitialState(PlayerStateSet * this, Player * owner)",
+    "body_end": "00032c4f",
+    "instruction_count": 11,
+    "callers": [],
+    "callees": [],
+    "refs": [],
+    "mnemonics": {
+      "ldmia": 1,
+      "ldr": 2,
+      "mov": 2,
+      "stmdb": 1,
+      "str": 2,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 2,
+      "-0x14": 1,
+      "0x4": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00032c24.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00032c24.asm",
+    "refreshed": true
+  },
+  {
+    "address": "0003e730",
+    "name": "StateMachine_Player_Ctor",
+    "signature": "StateMachine_Player * __stdcall StateMachine_Player_Ctor(StateMachine_Player * this, StateSet_Player * states)",
+    "body_end": "0003e793",
+    "instruction_count": 25,
+    "callers": [
+      {
+        "name": "Player_Ctor",
+        "address": "0003867c"
+      },
+      {
+        "name": "Player_CtorDuplicate",
+        "address": "00038234"
+      }
+    ],
+    "callees": [],
+    "refs": [
+      "0x0003e794",
+      "0x0003ed24<0x0013dd58",
+      "0x0013dd58<0x0003e794"
+    ],
+    "mnemonics": {
+      "ldmia": 1,
+      "ldr": 8,
+      "mov": 5,
+      "stmdb": 1,
+      "str": 7,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 7,
+      "-0x14": 2,
+      "0x0": 1,
+      "0x10": 1,
+      "0x4": 1,
+      "0x8": 1,
+      "0xc": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e730.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/0003e730.asm",
+    "refreshed": true
+  }
+]

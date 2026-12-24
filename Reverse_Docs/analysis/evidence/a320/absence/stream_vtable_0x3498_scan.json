@@ -1,0 +1,250 @@
+{
+  "program": "7days_a320.bin",
+  "matches": [
+    {
+      "address": {
+        "address": "80a10260"
+      },
+      "function": "FUN_80a10050",
+      "mnemonic": "sw",
+      "operands": "zero, 0x3498(a0)",
+      "length": 4,
+      "bytes": "983480ac"
+    },
+    {
+      "address": {
+        "address": "80a5db3c"
+      },
+      "function": "FUN_80a5db28",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80a5db80"
+      },
+      "function": "FUN_80a5db6c",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80a5dbc4"
+      },
+      "function": "FUN_80a5dbb0",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80a5f394"
+      },
+      "function": "FUN_80a5f334",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80a5f424"
+      },
+      "function": "FUN_80a5f3c4",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80a5f4b4"
+      },
+      "function": "FUN_80a5f454",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80a7a010"
+      },
+      "function": "FUN_80a79f28",
+      "mnemonic": "sw",
+      "operands": "zero, 0x3498(s1)",
+      "length": 4,
+      "bytes": "983420ae"
+    },
+    {
+      "address": {
+        "address": "80a7a13c"
+      },
+      "function": "FUN_80a7a02c",
+      "mnemonic": "lw",
+      "operands": "v0, 0x3498(s1)",
+      "length": 4,
+      "bytes": "9834228e"
+    },
+    {
+      "address": {
+        "address": "80a7a160"
+      },
+      "function": "FUN_80a7a02c",
+      "mnemonic": "lw",
+      "operands": "v0, 0x3498(s1)",
+      "length": 4,
+      "bytes": "9834228e"
+    },
+    {
+      "address": {
+        "address": "80a7a2b8"
+      },
+      "function": "FUN_80a7a22c",
+      "mnemonic": "lw",
+      "operands": "v0, 0x3498(s1)",
+      "length": 4,
+      "bytes": "9834228e"
+    },
+    {
+      "address": {
+        "address": "80a7a2dc"
+      },
+      "function": "FUN_80a7a22c",
+      "mnemonic": "lw",
+      "operands": "v0, 0x3498(s1)",
+      "length": 4,
+      "bytes": "9834228e"
+    },
+    {
+      "address": {
+        "address": "80a7a40c"
+      },
+      "function": "FUN_80a7a3f0",
+      "mnemonic": "lw",
+      "operands": "v0, 0x3498(a0)",
+      "length": 4,
+      "bytes": "9834828c"
+    },
+    {
+      "address": {
+        "address": "80a7a430"
+      },
+      "function": "FUN_80a7a3f0",
+      "mnemonic": "lw",
+      "operands": "v0, 0x3498(s1)",
+      "length": 4,
+      "bytes": "9834228e"
+    },
+    {
+      "address": {
+        "address": "80a7a7f8"
+      },
+      "function": "FUN_80a7a79c",
+      "mnemonic": "lw",
+      "operands": "v0, 0x3498(s1)",
+      "length": 4,
+      "bytes": "9834228e"
+    },
+    {
+      "address": {
+        "address": "80a7a834"
+      },
+      "function": "FUN_80a7a79c",
+      "mnemonic": "lw",
+      "operands": "v0, 0x3498(s1)",
+      "length": 4,
+      "bytes": "9834228e"
+    },
+    {
+      "address": {
+        "address": "80ae3548"
+      },
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80ae35b0"
+      },
+      "function": "FUN_80ae3578",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80ae3648"
+      },
+      "function": "FUN_80ae35e8",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80ae36dc"
+      },
+      "function": "FUN_80ae367c",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80ae379c"
+      },
+      "function": "FUN_80ae3718",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80ae3858"
+      },
+      "function": "FUN_80ae37d0",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80ae38ac"
+      },
+      "function": "FUN_80ae3898",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    },
+    {
+      "address": {
+        "address": "80ae38f0"
+      },
+      "function": "FUN_80ae38dc",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3498",
+      "length": 4,
+      "bytes": "98344224"
+    }
+  ],
+  "match_count": 24,
+  "instructions_scanned": 226742,
+  "truncated": false,
+  "scope": "program",
+  "mnemonic_filter": "",
+  "operand_filter": "0x3498"
+}

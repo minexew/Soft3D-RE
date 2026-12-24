@@ -1,0 +1,276 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-422",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000ce8a4",
+  "mips_addr": "0x80a0d058",
+  "class_method": "Texture::PrepareClippedDraw",
+  "proposed_name": "Texture_PrepareClippedDraw_Inlined",
+  "subsystem": "scaled",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ARM unscaled setup clips source/destination edges and prepares primary/detail source pointers plus a four-byte target",
+      "A320 BlitUnscaled repeats clipping, source-left/top advancement, target at 0x80a0d110, primary at 0x80a0d154, secondary at 0x80a0d16c, then mode dispatch"
+    ],
+    "semantic_check": "A320 ScreenBlitter_BlitUnscaled inlines the ARM unscaled preparation: integer source/destination clipping, source-left/top advancement, target setup at 0x80a0d110, primary source pointer at 0x80a0d154, optional secondary pointer at 0x80a0d16c, then mode dispatch. No scale-ratio preparation or standalone helper identity is introduced."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a0cff8",
+    "inline_site": "0x80a0d058",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/absence/000ce8a4.asm",
+    "arm_decompilation": ".agent_work/arm/absence/000ce8a4.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000ce8a4.c",
+      ".agent_work/arm/raster/000ce8a4.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/outbox/A2/mips_raster_matches.md",
+      ".agent_work/a320/raster/clipped_draw_gap_probes.json",
+      ".agent_work/arm/absence/000ce8a4.c",
+      ".agent_work/arm/absence/000ce8a4.asm",
+      ".agent_work/arm/absence/000d49c8.c",
+      ".agent_work/arm/absence/000d49c8.asm",
+      ".agent_work/arm/absence/000d32c8.c",
+      ".agent_work/arm/absence/000d32c8.asm",
+      ".agent_work/arm/absence/000d53c0.c",
+      ".agent_work/arm/absence/000d53c0.asm",
+      ".agent_work/arm/absence/000d4568.c",
+      ".agent_work/arm/absence/screenblitter_descriptors.json",
+      ".agent_work/arm/absence/call_windows.json",
+      ".agent_work/arm/absence/absence_patterns.json",
+      ".agent_work/outbox/A1/arm_absence_support.jsonl",
+      ".agent_work/a320/absence/clipped_blit_candidates.json",
+      ".agent_work/a320/absence/clipped_blit_disasm_80a0cff8.json",
+      ".agent_work/a320/absence/clipped_blit_xrefs.json",
+      ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+      ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/ABS_worksheets/XBB-422.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/ABS_worksheets/XBB-422.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "four-byte target pixels",
+        "integer source/destination clipping"
+      ],
+      "callees": [
+        "GetTexturePixels",
+        "mode setup/dispatch"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "primary source +0x28",
+        "secondary source +0x24",
+        "target +0x20",
+        "clip/source state"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000ce8a4 has four integer clipping paths and source/target stores; ScreenBlitter_BlitUnscaled inlines analogous setup before descriptor/mode dispatch at 0x000d4c30/0x000d4ca4.",
+          "mips": "0x80a0d058 begins the clipping/setup region; 0x80a0d110 stores the four-byte target, 0x80a0d154 primary and 0x80a0d16c secondary source pointers, followed by setup/mode dispatch through 0x80a0d1c4."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "four-byte target pixels",
+        "integer source/destination clipping"
+      ],
+      "callees": [
+        "GetTexturePixels",
+        "mode setup/dispatch"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "primary source +0x28",
+        "secondary source +0x24",
+        "target +0x20",
+        "clip/source state"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000ce8a4 has four integer clipping paths and source/target stores; ScreenBlitter_BlitUnscaled inlines analogous setup before descriptor/mode dispatch at 0x000d4c30/0x000d4ca4.",
+          "mips": "0x80a0d058 begins the clipping/setup region; 0x80a0d110 stores the four-byte target, 0x80a0d154 primary and 0x80a0d16c secondary source pointers, followed by setup/mode dispatch through 0x80a0d1c4."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Exact instructions determine behavior; call neighborhoods and structural fingerprints are corroborative only.",
+    "constant_rule": "Signed offsets, fixed constants, masks, widths and pointer scales are resolved under ARM/MIPS rules.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "A320 ScreenBlitter_BlitUnscaled inlines the ARM unscaled preparation: integer source/destination clipping, source-left/top advancement, target setup at 0x80a0d110, primary source pointer at 0x80a0d154, optional secondary pointer at 0x80a0d16c, then mode dispatch. No scale-ratio preparation or standalone helper identity is introduced.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000ce8a4 has four integer clipping paths and source/target stores; ScreenBlitter_BlitUnscaled inlines analogous setup before descriptor/mode dispatch at 0x000d4c30/0x000d4ca4.",
+        "mips": "0x80a0d058 begins the clipping/setup region; 0x80a0d110 stores the four-byte target, 0x80a0d154 primary and 0x80a0d16c secondary source pointers, followed by setup/mode dispatch through 0x80a0d1c4."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "The scoped verdict covers preparation and dispatch; individual raster mode loops are separate identities."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Same unscaled clipping and pointer setup in the inline blit path. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-422",
+      "claim": "Texture PrepareClippedDraw is internal unscaled setup with integer clipping and computed source/detail/target pointers, not a separate public draw entrypoint.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Sprite and target-span APIs",
+      "arm_addr": "0x000ce8a4",
+      "mips_addr": "0x80a0d058",
+      "evidence_refs": [
+        ".agent_work/arm/absence/000ce8a4.asm",
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A3/ABS_worksheets/XBB-422.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "All ordinary branch/jump delay slots are bound to their sites; underscore-marked slots are not moved into target blocks, and jal returns are PC+8."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Instruction streams are authoritative; Ghidra lifting is respected and decompiler ABI/type artifacts are excluded from semantic conclusions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Calls, tail edges, inline sites and raw bodies are normalized without bal/bgezal, t9/PIC or phantom-function artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including fixed-point and pointer constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native loads/stores retain access width, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Arithmetic/helper dataflow is normalized by signedness and HI/LO use where present: A320 ScreenBlitter_BlitUnscaled inlines the ARM unscaled preparation: integer source/destination clipping, source-left/top advancement, target setup at 0x80a0d110, primary source pointer at 0x80a0d154, optional secondary pointer at 0x80a0d16c, then mode dispatch. No scale-ratio preparation or standalone helper identity is introduced."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness and actual dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "zero-register writes/discards and move/nop/li/la/clear pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime/soft-float helpers are identified by role and not treated as new shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "A1/A2 expected-call-site, inline/outlining, tail-merge/thunk and moved/raw-body searches were reviewed; inline/raw identities remain comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-422_80a0d058.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, halfwords and words are decoded with the target endianness."
+    }
+  ]
+}

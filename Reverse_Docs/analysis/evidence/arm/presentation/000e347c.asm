@@ -1,0 +1,25 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000e347c
+# Existing name: FadeShader_Complete
+# Instruction count: 21
+0x000e347c: mov r12,sp
+0x000e3480: stmdb sp!,{r11,r12,lr,pc}
+0x000e3484: sub r11,r12,#0x4
+0x000e3488: sub sp,sp,#0x8
+0x000e348c: str r0,[r11,#-0x10]
+0x000e3490: ldr r2,[r11,#-0x10]
+0x000e3494: mov r3,#0x1
+0x000e3498: str r3,[r2,#0x24]
+0x000e349c: ldr r2,[r11,#-0x10]
+0x000e34a0: mov r3,#0x0
+0x000e34a4: str r3,[r2,#0x20]
+0x000e34a8: ldr r3,[r11,#-0x10]
+0x000e34ac: ldr r3,[r3,#0x28]
+0x000e34b0: cmp r3,#0x0
+0x000e34b4: bne 0x000e34c8
+0x000e34b8: ldr r3,[r11,#-0x10]
+0x000e34bc: ldr r0,[r3,#0x14]
+0x000e34c0: mov r1,#0x0
+0x000e34c4: bl 0x00031d8c
+0x000e34c8: sub sp,r11,#0xc
+0x000e34cc: ldmia sp,{r11,sp,pc}

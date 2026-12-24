@@ -1,0 +1,272 @@
+{
+  "ResourceCacheNode": {
+    "program": "out.bin",
+    "name": "ResourceCacheNode",
+    "size": 264,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "uint",
+        "name": "dwHash"
+      },
+      {
+        "offset": 4,
+        "size": 128,
+        "type": "wchar16[64]",
+        "name": "aKey"
+      },
+      {
+        "offset": 256,
+        "size": 4,
+        "type": "void *",
+        "name": "pResource"
+      },
+      {
+        "offset": 260,
+        "size": 4,
+        "type": "ResourceCacheNode *",
+        "name": "pNext"
+      }
+    ]
+  },
+  "Resource": {
+    "program": "out.bin",
+    "name": "Resource",
+    "size": 280,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 20,
+        "type": "undefined1[20]",
+        "name": "aBaseIoLog"
+      },
+      {
+        "offset": 20,
+        "size": 128,
+        "type": "wchar16[64]",
+        "name": "aFullPath"
+      },
+      {
+        "offset": 148,
+        "size": 64,
+        "type": "wchar16[32]",
+        "name": "aFileName"
+      },
+      {
+        "offset": 212,
+        "size": 64,
+        "type": "wchar16[32]",
+        "name": "aDirectory"
+      },
+      {
+        "offset": 276,
+        "size": 4,
+        "type": "uint",
+        "name": "dwUnknown128"
+      }
+    ]
+  },
+  "AudioData": {
+    "program": "out.bin",
+    "name": "AudioData",
+    "size": 288,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 280,
+        "type": "Resource",
+        "name": "base"
+      },
+      {
+        "offset": 280,
+        "size": 4,
+        "type": "uint",
+        "name": "dwPcmSampleCount"
+      },
+      {
+        "offset": 284,
+        "size": 4,
+        "type": "short *",
+        "name": "pPcmBuffer"
+      }
+    ]
+  },
+  "s3dBase": {
+    "program": "out.bin",
+    "name": "s3dBase",
+    "size": 8,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "pointer32",
+        "name": "vtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "pointer32",
+        "name": "engine"
+      }
+    ]
+  },
+  "s3dIO": {
+    "program": "out.bin",
+    "name": "s3dIO",
+    "size": 12,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 8,
+        "type": "s3dBase",
+        "name": "base"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "pointer32",
+        "name": "platformFile"
+      }
+    ]
+  },
+  "s3dLog": {
+    "program": "out.bin",
+    "name": "s3dLog",
+    "size": 20,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 8,
+        "type": "s3dBase",
+        "name": "base"
+      },
+      {
+        "offset": 8,
+        "size": 12,
+        "type": "s3dIO",
+        "name": "io"
+      }
+    ]
+  },
+  "Stream": {
+    "program": "out.bin",
+    "name": "Stream",
+    "size": 16,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      }
+    ]
+  },
+  "InputFileStream": {
+    "program": "out.bin",
+    "name": "InputFileStream",
+    "size": 16,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      }
+    ]
+  },
+  "OutputFileStream": {
+    "program": "out.bin",
+    "name": "OutputFileStream",
+    "size": 28,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      },
+      {
+        "offset": 16,
+        "size": 4,
+        "type": "int",
+        "name": "nCapacity"
+      },
+      {
+        "offset": 20,
+        "size": 4,
+        "type": "s3dIO *",
+        "name": "pFile"
+      },
+      {
+        "offset": 24,
+        "size": 4,
+        "type": "int",
+        "name": "nOpen"
+      }
+    ]
+  }
+}

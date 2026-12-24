@@ -1,0 +1,280 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-290",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000114dc",
+  "mips_addr": "0x80a3d720",
+  "class_method": "Fixed::Equal",
+  "proposed_name": "FixedEqual_Inlined",
+  "subsystem": "scalar",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ARM clip interpolation compares plane components with +1.0 and -1.0 through FixedEqual",
+      "A320 performs the same +1.0 comparison using lw/lui/xor/sltiu at 0x80a3d720..0x80a3d72c"
+    ],
+    "semantic_check": "The complete A320 clip body repeats exact +1.0/-1.0 comparisons in X/Y/Z order: X at 0x80a3d720/0x80a3d748, Y at 0x80a3d800/0x80a3d828, Z at 0x80a3d8e0/0x80a3d908. Each +1 branch selects -distance, each -1 branch selects +distance, and every other value enters the corresponding interpolation path. ARM FixedEqual returns one exactly for equal pointed-to words and its clip callers use the same six comparisons."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a3d3c0",
+    "inline_site": "0x80a3d720",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/absence/000114dc.asm",
+    "arm_decompilation": ".agent_work/arm/absence/000114dc.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/000114dc.c",
+      ".agent_work/arm/geometry/000114dc.asm",
+      ".agent_work/a320/geometry/clip_positive_80a3d2c0.asm.json",
+      ".agent_work/a320/geometry/comparison_inline_candidates.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl",
+      ".agent_work/arm/absence/000114dc.c",
+      ".agent_work/arm/absence/000114dc.asm",
+      ".agent_work/arm/absence/0012dbd4.c",
+      ".agent_work/arm/absence/0012dbd4.asm",
+      ".agent_work/arm/absence/0012e56c.c",
+      ".agent_work/arm/absence/0012e56c.asm",
+      ".agent_work/arm/absence/0012ef20.c",
+      ".agent_work/arm/absence/0012ef20.asm",
+      ".agent_work/arm/absence/call_windows.json",
+      ".agent_work/arm/absence/absence_patterns.json",
+      ".agent_work/outbox/A1/arm_absence_support.jsonl",
+      ".agent_work/a320/absence/fixed_equal_clipper_candidates.json",
+      ".agent_work/a320/absence/fixed_equal_disasm_80a3d6e0.json",
+      ".agent_work/a320/absence/complete_sltiu_scan.json",
+      ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+      ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+      ".agent_work/outbox/A3/ABS_worksheets/XBB-290.json",
+      ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/ABS_worksheets/XBB-290.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "+1.0 = 0x00010000",
+        "-1.0 = 0xffff0000"
+      ],
+      "callees": [
+        "fixed interpolation helpers in non-axis branches"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "plane X/Y/Z +0x00/+0x04/+0x08",
+        "distance +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000114fc..0x0001150c loads both words, CMP followed by MOVNE=0/MOVEQ=1; A1 caller windows show six +1/-1 comparisons per clip body in X/Y/Z order.",
+          "mips": "0x80a3d720..0x80a3d72c lw/lui 0x1/xor/sltiu implements X==0x10000; 0x80a3d748..0x80a3d750 implements X==0xffff0000. Equivalent pairs cover Y at 0x80a3d800/0x80a3d828 and Z at 0x80a3d8e0/0x80a3d908."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "+1.0 = 0x00010000",
+        "-1.0 = 0xffff0000"
+      ],
+      "callees": [
+        "fixed interpolation helpers in non-axis branches"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "plane X/Y/Z +0x00/+0x04/+0x08",
+        "distance +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000114fc..0x0001150c loads both words, CMP followed by MOVNE=0/MOVEQ=1; A1 caller windows show six +1/-1 comparisons per clip body in X/Y/Z order.",
+          "mips": "0x80a3d720..0x80a3d72c lw/lui 0x1/xor/sltiu implements X==0x10000; 0x80a3d748..0x80a3d750 implements X==0xffff0000. Equivalent pairs cover Y at 0x80a3d800/0x80a3d828 and Z at 0x80a3d8e0/0x80a3d908."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Exact instructions determine behavior; call neighborhoods and structural fingerprints are corroborative only.",
+    "constant_rule": "Signed offsets, fixed constants, masks, widths and pointer scales are resolved under ARM/MIPS rules.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The complete A320 clip body repeats exact +1.0/-1.0 comparisons in X/Y/Z order: X at 0x80a3d720/0x80a3d748, Y at 0x80a3d800/0x80a3d828, Z at 0x80a3d8e0/0x80a3d908. Each +1 branch selects -distance, each -1 branch selects +distance, and every other value enters the corresponding interpolation path. ARM FixedEqual returns one exactly for equal pointed-to words and its clip callers use the same six comparisons.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000114fc..0x0001150c loads both words, CMP followed by MOVNE=0/MOVEQ=1; A1 caller windows show six +1/-1 comparisons per clip body in X/Y/Z order.",
+        "mips": "0x80a3d720..0x80a3d72c lw/lui 0x1/xor/sltiu implements X==0x10000; 0x80a3d748..0x80a3d750 implements X==0xffff0000. Equivalent pairs cover Y at 0x80a3d800/0x80a3d828 and Z at 0x80a3d8e0/0x80a3d908."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Fixed-point interpolation helper behavior is a shared dependency; the scoped equality and axis-selection branches are fully matched."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Same exact equality and all repeated two-sided X/Y/Z clip branches. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-290",
+      "claim": "FixedEqual is exact word equality; each clip body compares X/Y/Z against +1 and -1, with distance shortcuts and interpolation otherwise.",
+      "verdict": "CONFIRMED",
+      "doc_path": ".agent_work/outbox/A1/arm_absence_support.jsonl",
+      "section": "A1-ABS-012",
+      "arm_addr": "0x000114dc",
+      "mips_addr": "0x80a3d720",
+      "evidence_refs": [
+        ".agent_work/arm/absence/000114dc.asm",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json",
+        ".agent_work/outbox/A3/ABS_worksheets/XBB-290.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "All ordinary branch/jump delay slots are bound to their sites; underscore-marked slots are not moved into target blocks, and jal returns are PC+8."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "Instruction streams are authoritative; Ghidra lifting is respected and decompiler ABI/type artifacts are excluded from semantic conclusions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "Calls, tail edges, inline sites and raw bodies are normalized without bal/bgezal, t9/PIC or phantom-function artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including fixed-point and pointer constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native loads/stores retain access width, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "Arithmetic/helper dataflow is normalized by signedness and HI/LO use where present: The complete A320 clip body repeats exact +1.0/-1.0 comparisons in X/Y/Z order: X at 0x80a3d720/0x80a3d748, Y at 0x80a3d800/0x80a3d828, Z at 0x80a3d8e0/0x80a3d908. Each +1 branch selects -distance, each -1 branch selects +distance, and every other value enters the corresponding interpolation path. ARM FixedEqual returns one exactly for equal pointed-to words and its clip callers use the same six comparisons."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness and actual dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "zero-register writes/discards and move/nop/li/la/clear pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime/soft-float helpers are identified by role and not treated as new shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "A1/A2 expected-call-site, inline/outlining, tail-merge/thunk and moved/raw-body searches were reviewed; inline/raw identities remain comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-290_80a3d720.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+        ".agent_work/a320/A3_XBB-290_containing_80a3d3c0.asm.json"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, halfwords and words are decoded with the target endianness."
+    }
+  ]
+}

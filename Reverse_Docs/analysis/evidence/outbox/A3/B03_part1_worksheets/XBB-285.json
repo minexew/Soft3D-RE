@@ -1,0 +1,231 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-285",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00011158",
+  "mips_addr": "0x80a443c4",
+  "class_method": "Fixed::Multiply",
+  "proposed_name": "FixedMultiply_Inlined",
+  "subsystem": "scalar",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ARM Cross calls FixedMultiply; MIPS Cross starts its first inline product at 0x80a443c4",
+      "ARM SMULL extraction is replaced by absolute-value 16-bit-limb products and sign restoration"
+    ],
+    "semantic_check": "Both sites form signed 16.16 products in Cross. ARM extracts bits 16..47 directly; MIPS folds absolute-value 16-bit limbs, clears bit 31, then restores the operand sign."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a4438c",
+    "inline_site": "0x80a443c4",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/00011158.asm",
+    "arm_decompilation": ".agent_work/arm/geometry/00011158.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-285_80a443c4.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/00011158.c",
+      ".agent_work/arm/geometry/00011158.asm",
+      ".agent_work/a320/geometry/cross3_80a4438c.asm.json",
+      ".agent_work/a320/geometry/mult_full.json",
+      ".agent_work/a320/geometry/mflo_full.json",
+      ".agent_work/a320/geometry/mfhi_candidates.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl"
+    ],
+    "additional_evidence": [
+      "Reverse_Docs/engine/soft3d_geometry.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B03_part1_worksheets/XBB-285.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "16.16 extraction shift 16",
+        "MIPS post-fold magnitude mask 0x7fffffff"
+      ],
+      "callees": [
+        "ARM Fixed_Set",
+        "MIPS inlined Cross product sequence"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "Cross input/output vector components"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00011180 smull r6,r7,r2,r3; 0x00011184 mov r6,r6,lsr #0x10; 0x00011188 orr r6,r6,r7,lsl #0x10.",
+          "mips": "0x80a443c4 mult t1,v1; 0x80a443c8 madd t0,a3; 0x80a443cc mflo a0; 0x80a443f0 lui v1,0x7fff; 0x80a443f4 ori v1,v1,0xffff; 0x80a443f8 and a0,a0,v1; 0x80a443fc subu v1,zero,a0; 0x80a44400 xor t2,t2,t3; 0x80a44404 movn a0,v1,t2."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "16.16 extraction shift 16",
+        "MIPS post-fold magnitude mask 0x7fffffff"
+      ],
+      "callees": [
+        "ARM Fixed_Set",
+        "MIPS inlined Cross product sequence"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "Cross input/output vector components"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00011180 smull r6,r7,r2,r3; 0x00011184 mov r6,r6,lsr #0x10; 0x00011188 orr r6,r6,r7,lsl #0x10.",
+          "mips": "0x80a443c4 mult t1,v1; 0x80a443c8 madd t0,a3; 0x80a443cc mflo a0; 0x80a443f0 lui v1,0x7fff; 0x80a443f4 ori v1,v1,0xffff; 0x80a443f8 and a0,a0,v1; 0x80a443fc subu v1,zero,a0; 0x80a44400 xor t2,t2,t3; 0x80a44404 movn a0,v1,t2."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls, and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; hashes, CFG, and call-neighborhood fingerprints are corroborative only.",
+    "constant_rule": "Immediates and 32-bit constants are resolved under ARM/MIPS rules before comparison.",
+    "inlining": "Inline and duplicate instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both sites form signed 16.16 products in Cross. ARM extracts bits 16..47 directly; MIPS folds absolute-value 16-bit limbs, clears bit 31, then restores the operand sign.",
+    "pinpointed_change": "MIPS replaces signed SMULL extraction with absolute-value limb multiplication and a post-fold 0x7fffffff mask before sign restoration. For INT32_MAX*INT32_MAX, ARM returns 0xffff0000 while the decoded MIPS network returns 0x7fff0000; INT32_MIN*0x10000 returns 0x80000000 on ARM and zero on MIPS. The earlier 46341*46341 product check returns 0x00008000 on both because the mask is after limb folding.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00011180 smull r6,r7,r2,r3; 0x00011184 mov r6,r6,lsr #0x10; 0x00011188 orr r6,r6,r7,lsl #0x10.",
+        "mips": "0x80a443c4 mult t1,v1; 0x80a443c8 madd t0,a3; 0x80a443cc mflo a0; 0x80a443f0 lui v1,0x7fff; 0x80a443f4 ori v1,v1,0xffff; 0x80a443f8 and a0,a0,v1; 0x80a443fc subu v1,zero,a0; 0x80a44400 xor t2,t2,t3; 0x80a44404 movn a0,v1,t2."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "REWRITE",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed non-ABI multiply rewrite: the A320 post-fold mask changes returned bits. Direction remains unknown without chronology.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-285",
+      "claim": "SMULL followed by LSR/OR selects product bits 16–47 with wrapping.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-S01",
+      "arm_addr": "0x00011158",
+      "mips_addr": "0x80a443c4",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/00011158.asm",
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json",
+        ".agent_work/outbox/A3/B03_part1_worksheets/XBB-285.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; pair classification and inline identity are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "MIPS delay slots are bound to their branch/jump sites; leading '_' instructions are not imported into target blocks, and no likely-branch nullification is ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "Cached instruction streams were reviewed directly; Ghidra delay-slot lifting was respected and decompiler ABI artifacts were excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "Calls, thunks, and inline sites are normalized; no bal/bgezal-zero PC anchor, t9 PIC/gp setup, or jalr convention creates a phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and all relevant lui+ori/lui+addiu or literal constants were resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used to infer fields at this identity; ordinary accesses retain width, signedness, and offset."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "Signed ARM smull is compared against MIPS mult/madd/mflo plus low-word mul; HI/LO dataflow, limb shifts, mask, and final movn sign restoration were followed explicitly."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "MIPS slt/sltu and branches are interpreted with their own signedness and polarity, without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "zero-register discard/move/nop/li/la pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "The target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU or soft-float helper is reclassified as shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "Expected call sites, inlining/outlining, duplicates, and candidate caches were checked; no standalone body or ONLY claim is made for an inline identity."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are normalized as ABI details."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-285_80a443c4.asm.json"
+      ],
+      "notes": "Both programs are little-endian; Ghidra instruction decoding is used without wrong-endian manual decoding."
+    }
+  ]
+}

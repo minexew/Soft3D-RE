@@ -1,0 +1,259 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-468",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000db5e0",
+  "mips_addr": "0x80a75f40",
+  "class_method": "Things::Ctor",
+  "proposed_name": "Things_Ctor",
+  "subsystem": "things",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "PhysicUnit_Ctor call is followed by Things vtable 0x80ae58b8 and type=4",
+      "physics flags +0x90=0x1e0 and destruction/alternate state is cleared"
+    ],
+    "semantic_check": "Things primary constructor follows PhysicUnit_Ctor with Things vtable 0x80ae58b8 and type=4, placedOnGround=true, destroying=false, null alternate object/animation/current leaf, and physics flags 0x1e0."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a75f40",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/000db5e0.asm",
+    "arm_decompilation": ".agent_work/arm/units/000db5e0.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/000db5e0.c",
+      ".agent_work/arm/units/000db5e0.asm",
+      ".agent_work/arm/units/xrefs_to.json",
+      ".agent_work/arm/units/rtti_vtable_slots.json",
+      ".agent_work/arm/units/native_struct_layouts.json",
+      ".agent_work/a320/units/A2-U-045_disasm.json",
+      ".agent_work/a320/units/A2-U-045_function.json",
+      ".agent_work/a320/units/rtti_vtables_decoded.json",
+      ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+      ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_part2_worksheets/XBB-468.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_part2_worksheets/XBB-468.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "layout 0x684",
+        "type 4",
+        "flags 0x1e0"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "placed +0x668",
+        "destroying +0x66c",
+        "alternate +0x674/+0x678",
+        "leaf +0x680"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000db5e0 sets the same vtable, 0x684 layout, flags and alternate defaults.",
+          "mips": "0x80a75f64..0x80a75f94 installs vtable, placed/destroying/alternate defaults, flags 0x1e0 and type 4."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "layout 0x684",
+        "type 4",
+        "flags 0x1e0"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "placed +0x668",
+        "destroying +0x66c",
+        "alternate +0x674/+0x678",
+        "leaf +0x680"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000db5e0 sets the same vtable, 0x684 layout, flags and alternate defaults.",
+          "mips": "0x80a75f64..0x80a75f94 installs vtable, placed/destroying/alternate defaults, flags 0x1e0 and type 4."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, bucket scales, message strides and persistence helper identities are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Things primary constructor follows PhysicUnit_Ctor with Things vtable 0x80ae58b8 and type=4, placedOnGround=true, destroying=false, null alternate object/animation/current leaf, and physics flags 0x1e0.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000db5e0 sets the same vtable, 0x684 layout, flags and alternate defaults.",
+        "mips": "0x80a75f64..0x80a75f94 installs vtable, placed/destroying/alternate defaults, flags 0x1e0 and type 4."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Invalid counts/indices, null objects, allocation failures and malformed stack/memory results remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Things primary constructor follows PhysicUnit_Ctor with Things vtable 0x80ae58b8 and type=4, placedOnGround=true, destroying=false, null alternate object/animation/current leaf, and physics flags 0x1e0.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-468",
+      "claim": "Things primary construction sets vtable/type/flags and empty destruction/alternate state.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "Things",
+      "arm_addr": "0x000db5e0",
+      "mips_addr": "0x80a75f40",
+      "evidence_refs": [
+        ".agent_work/arm/units/000db5e0.asm",
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A3/B05_part2_worksheets/XBB-468.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including saved-next loads, stores and argument setup; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities are preserved."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including bucket scaling and field offsets."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "mult/div HI/LO, shifts, count scaling and fixed helper dataflow are normalized where present; persistence encoding is compared by actual writer/reader identity: Things primary constructor follows PhysicUnit_Ctor with Things vtable 0x80ae58b8 and type=4, placedOnGround=true, destroying=false, null alternate object/animation/current leaf, and physics flags 0x1e0."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for bounds, IDs, counters and bucket indices, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers are identified by role and not promoted to shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-468_80a75f40.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, signed16 fields and persistence helpers are decoded with target endianness, while ARM/A320 stream byte order is compared explicitly."
+    }
+  ]
+}

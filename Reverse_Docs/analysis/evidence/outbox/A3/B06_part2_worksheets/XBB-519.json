@@ -1,0 +1,263 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-519",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e3f00",
+  "mips_addr": "0x80a71704",
+  "class_method": "BlindShader::Render",
+  "proposed_name": "BlindShader_Render",
+  "subsystem": "blind-shader",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "scale uses (height-1) and coordinate Y only, with fixed-point channel attenuation",
+      "destination is a linear 16-bit store with no enabled/alternate-X path"
+    ],
+    "semantic_check": "BlindShader_Render uses scale=1/(height-1), fixed multiplication, integer truncation and explicit eight-bit masking before RGB565 packing. A320 attenuates by Y only and writes linear RGB565; ARM chooses outer Y for orientation one and inner X otherwise while retaining the height-1 denominator and oriented halfword traversal."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a71704",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000e3f00.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000e3f00.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000e3f00.c",
+      ".agent_work/arm/presentation/000e3f00.asm",
+      ".agent_work/arm/presentation/xrefs_to.json",
+      ".agent_work/arm/presentation/shader_vtable_slots.json",
+      ".agent_work/a320/presentation/A2-V-046_disasm.json",
+      ".agent_work/a320/presentation/A2-V-046_function.json",
+      ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+      ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+      "Reverse_Docs/engine/symbian3rd_shaders.md",
+      ".agent_work/outbox/A3/B06_part2_worksheets/XBB-519.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_part2_worksheets/XBB-519.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "height-1 denominator",
+        "fixed multiply/truncate",
+        "eight-bit mask",
+        "Y-only A320"
+      ],
+      "callees": [
+        "FixedDivide",
+        "FixedMultiply"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "width +0x04",
+        "height +0x08",
+        "enabled +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e3f94/0x000e41ec computes the shared scale for orientation-specific Y/X paths; 0x000e40e0..0x000e40f4 masks channels to eight bits and 0x000e4114/0x000e412c writes two destination bytes.",
+          "mips": "0x80a71704 derives the (height-1) denominator, uses only the Y coordinate for fixed attenuation, truncates/masks channels and advances a linear 16-bit destination without an enabled/alternate-X branch."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "height-1 denominator",
+        "fixed multiply/truncate",
+        "eight-bit mask",
+        "Y-only A320"
+      ],
+      "callees": [
+        "FixedDivide",
+        "FixedMultiply"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "width +0x04",
+        "height +0x08",
+        "enabled +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e3f94/0x000e41ec computes the shared scale for orientation-specific Y/X paths; 0x000e40e0..0x000e40f4 masks channels to eight bits and 0x000e4114/0x000e412c writes two destination bytes.",
+          "mips": "0x80a71704 derives the (height-1) denominator, uses only the Y coordinate for fixed attenuation, truncates/masks channels and advances a linear 16-bit destination without an enabled/alternate-X branch."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, range/orientation constants and loop bounds are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "BlindShader_Render uses scale=1/(height-1), fixed multiplication, integer truncation and explicit eight-bit masking before RGB565 packing. A320 attenuates by Y only and writes linear RGB565; ARM chooses outer Y for orientation one and inner X otherwise while retaining the height-1 denominator and oriented halfword traversal.",
+    "pinpointed_change": "A320 removes ARM orientation-specific X attenuation/traversal and uses Y-only linear RGB565 presentation while retaining fixed arithmetic and eight-bit wrapping.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000e3f94/0x000e41ec computes the shared scale for orientation-specific Y/X paths; 0x000e40e0..0x000e40f4 masks channels to eight bits and 0x000e4114/0x000e412c writes two destination bytes.",
+        "mips": "0x80a71704 derives the (height-1) denominator, uses only the Y coordinate for fixed attenuation, truncates/masks channels and advances a linear 16-bit destination without an enabled/alternate-X branch."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "Height one reaches fixed division with a zero denominator; its external outcome remains UNVERIFIED."
+  },
+  "verdict": {
+    "class": "REWRITE",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "BlindShader_Render uses scale=1/(height-1), fixed multiplication, integer truncation and explicit eight-bit masking before RGB565 packing. A320 attenuates by Y only and writes linear RGB565; ARM chooses outer Y for orientation one and inner X otherwise while retaining the height-1 denominator and oriented halfword traversal.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-519",
+      "claim": "ARM BlindShader_Render has orientation-specific Y/X attenuation with height-1 scale; A320 uses Y-only attenuation and linear RGB565 output.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_shaders.md",
+      "section": "BlindShader",
+      "arm_addr": "0x000e3f00",
+      "mips_addr": "0x80a71704",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000e3f00.asm",
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A3/B06_part2_worksheets/XBB-519.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including enabled/reset/argument stores and saved-next operations; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including range, orientation and loop constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; source/destination byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "mult/div HI/LO, channel arithmetic, clamps and fixed helper dataflow are normalized before comparison: BlindShader_Render uses scale=1/(height-1), fixed multiplication, integer truncation and explicit eight-bit masking before RGB565 packing. A320 attenuates by Y only and writes linear RGB565; ARM chooses outer Y for orientation one and inner X otherwise while retaining the height-1 denominator and oriented halfword traversal."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for depth, counters, elapsed time and mode checks, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers remain runtime evidence and external zero-divisor outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-519_80a71704.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, RGB565 halfwords and 0x00RRGGBB words are decoded with target endianness and output representation is compared separately."
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-400",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000cdcb8",
+  "mips_addr": "0x80a1200c",
+  "class_method": "Raster::ComputeAttributeDeltas",
+  "proposed_name": "Raster_ComputeAttributeDeltas",
+  "subsystem": "raster",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Both derive reciprocal-depth, U, V, and intensity gradients from the same triangle fields",
+      "ARM normalizes through the reciprocal table and 64-bit products; MIPS divides 0x10000000 by area and uses 32-bit determinant/limb arithmetic"
+    ],
+    "semantic_check": "Both compute affine X/Y deltas for reciprocal depth, U, V and intensity, with depth/UV >>6 and intensity-specific shifts, and store eight gradients. ARM normalizes signed area through the reciprocal table and uses 64-bit products with shift 18-normalization; A320 divides 0x10000000 directly by area and uses 32-bit determinant/multiply-plus-limb networks."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a1200c",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000cdcb8.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000cdcb8.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000cdcb8.c",
+      ".agent_work/arm/raster/000cdcb8.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/arm/raster/reciprocal_table_prefix.json",
+      ".agent_work/a320/raster/early_candidates_b.json",
+      ".agent_work/a320/raster/near_billboard_projection_candidates.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part2_worksheets/XBB-400.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part2_worksheets/XBB-400.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "A320 numerator 0x10000000",
+        "depth/UV shifts >>6",
+        "intensity shifts >>4/>>8 on ARM and final >>12 on A320"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "original area +0x1f4",
+        "X deltas +0x35d8..+0x35e4",
+        "Y deltas +0x35e8..+0x35f4"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000cdcb8 calls Fixed_GetReciprocalTable; 0x000cdd38..0x000cdd44 performs table load and RSBNE sign handling, followed by 64-bit fixed shift networks and eight stores.",
+          "mips": "0x80a1203c lui t3,0x1000 forms 0x10000000; 0x80a12044 div t3,v0 divides by original area; 0x80a12078..0x80a12084 forms a 32-bit determinant, with limb/sign extraction and eight stores at 0x80a120f8/0x80a1217c/0x80a1221c/0x80a122a0/0x80a12340/0x80a123c4/0x80a1245c/0x80a124dc."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "A320 numerator 0x10000000",
+        "depth/UV shifts >>6",
+        "intensity shifts >>4/>>8 on ARM and final >>12 on A320"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "original area +0x1f4",
+        "X deltas +0x35d8..+0x35e4",
+        "Y deltas +0x35e8..+0x35f4"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000cdcb8 calls Fixed_GetReciprocalTable; 0x000cdd38..0x000cdd44 performs table load and RSBNE sign handling, followed by 64-bit fixed shift networks and eight stores.",
+          "mips": "0x80a1203c lui t3,0x1000 forms 0x10000000; 0x80a12044 div t3,v0 divides by original area; 0x80a12078..0x80a12084 forms a 32-bit determinant, with limb/sign extraction and eight stores at 0x80a120f8/0x80a1217c/0x80a1221c/0x80a122a0/0x80a12340/0x80a123c4/0x80a1245c/0x80a124dc."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, RTTI, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Depth masks, thresholds, alpha bounds, strides, sentinel and scale constants are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both compute affine X/Y deltas for reciprocal depth, U, V and intensity, with depth/UV >>6 and intensity-specific shifts, and store eight gradients. ARM normalizes signed area through the reciprocal table and uses 64-bit products with shift 18-normalization; A320 divides 0x10000000 directly by area and uses 32-bit determinant/multiply-plus-limb networks.",
+    "pinpointed_change": "A320 replaces ARM reciprocal-table/64-bit normalization with direct area division and 32-bit determinant/limb arithmetic, changing rounding and overflow behavior of the attribute gradients.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000cdcb8 calls Fixed_GetReciprocalTable; 0x000cdd38..0x000cdd44 performs table load and RSBNE sign handling, followed by 64-bit fixed shift networks and eight stores.",
+        "mips": "0x80a1203c lui t3,0x1000 forms 0x10000000; 0x80a12044 div t3,v0 divides by original area; 0x80a12078..0x80a12084 forms a 32-bit determinant, with limb/sign extraction and eight stores at 0x80a120f8/0x80a1217c/0x80a1221c/0x80a122a0/0x80a12340/0x80a123c4/0x80a1245c/0x80a124dc."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "No build-order chronology was supplied. Zero area and extreme normalization inputs remain boundary cases and are not generalized to valid-triangle behavior."
+  },
+  "verdict": {
+    "class": "REWRITE",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "Both compute affine X/Y deltas for reciprocal depth, U, V and intensity, with depth/UV >>6 and intensity-specific shifts, and store eight gradients. ARM normalizes signed area through the reciprocal table and uses 64-bit products with shift 18-normalization; A320 divides 0x10000000 directly by area and uses 32-bit determinant/multiply-plus-limb networks.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-400",
+      "claim": "ARM ComputeAttributeDeltas uses reciprocal-table area normalization, 64-bit fixed products and eight affine depth/UV/intensity gradient stores.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Fixed-point triangle and span walking",
+      "arm_addr": "0x000cdcb8",
+      "mips_addr": "0x80a1200c",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000cdcb8.asm",
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A3/B04_part2_worksheets/XBB-400.json"
+      ],
+      "notes": "Native instructions confirm the scoped claim; pair classification, version differences and boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "All ordinary and likely branch/jump delay slots are bound to their sites; stores, arithmetic and argument setup in slots execute with correct control flow and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Direct/indirect calls, descriptor callbacks and inline/raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; no function was created."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including masks, depth thresholds, scale constants, sentinel and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, determinant/limb arithmetic and divide helper dataflow are normalized before comparison: Both compute affine X/Y deltas for reciprocal depth, U, V and intensity, with depth/UV >>6 and intensity-specific shifts, and store eight gradients. ARM normalizes signed area through the reciprocal table and uses 64-bit products with shift 18-normalization; A320 divides 0x10000000 directly by area and uses 32-bit determinant/multiply-plus-limb networks."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and ARM signed/unsigned branches are interpreted by actual depth/alpha/error signedness, never by branch-shape or ARM-flag intuition alone."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are treated as runtime support and their observable behavior is evaluated separately."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Expected callers, descriptor tables, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-400_80a1200c.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Both programs are little-endian; descriptor words, instruction bytes, RGB/depth halfwords and packed pixels are decoded with target endianness."
+    }
+  ]
+}

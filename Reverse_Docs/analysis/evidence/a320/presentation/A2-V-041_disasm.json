@@ -1,0 +1,22 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a716e0",
+      "instruction": "lw v0,0x20(a0)"
+    },
+    {
+      "address": "80a716e4",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a716e8",
+      "instruction": "_sltu v0,zero,v0"
+    }
+  ],
+  "count": 3,
+  "resolved_function": {
+    "name": "FUN_80a716e0",
+    "address": "80a716e0"
+  }
+}

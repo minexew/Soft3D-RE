@@ -1,0 +1,267 @@
+{
+  "source_cache": ".agent_work/a320/blitter/functions_primary.json",
+  "requested_address": "0x80a0cf98",
+  "containing_function": "0x80a0cf98",
+  "inline_site": false,
+  "function": {
+    "name": "FUN_80a0cf98",
+    "size": 96,
+    "address": "80a0cf98",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a0cf98(int * param_1, uint param_2, uint param_3, uint param_4)",
+    "classification": "leaf",
+    "return_type": "undefined",
+    "return_type_resolved": false,
+    "return_type_warning": "Return type is 'undefined' -- verify the return register at RET. Do not trust a decompiler 'void'.",
+    "entry_point": "80a0cf98",
+    "body_start": "80a0cf98",
+    "body_end": "80a0cff7",
+    "decompiled_code": "\nvoid FUN_80a0cf98(int *param_1,uint param_2,uint param_3,uint param_4)\n\n{\n  int iVar1;\n  uint *puVar2;\n  \n  iVar1 = *param_1 * param_1[1];\n  puVar2 = (uint *)(iVar1 * 4 + param_1[2]);\n  while (iVar1 = iVar1 + -1, iVar1 != 0) {\n    puVar2 = puVar2 + -1;\n    *puVar2 = (param_2 & 0xf8) << 8 | (param_3 & 0xfc) << 3 | (param_4 & 0xff) >> 3;\n  }\n  return;\n}\n\n",
+    "decompiler_symbols": [
+      {
+        "name": "param_1",
+        "type": "int *",
+        "storage": "a0:4"
+      },
+      {
+        "name": "param_2",
+        "type": "uint",
+        "storage": "a1:4"
+      },
+      {
+        "name": "param_3",
+        "type": "uint",
+        "storage": "a2:4"
+      },
+      {
+        "name": "param_4",
+        "type": "uint",
+        "storage": "a3:4"
+      },
+      {
+        "name": "puVar2",
+        "type": "uint *",
+        "storage": "a1:4"
+      },
+      {
+        "name": "iVar1",
+        "type": "int",
+        "storage": "HASH:00000000:4"
+      }
+    ],
+    "comments": [],
+    "labels": [],
+    "tags": [],
+    "refs": [
+      "0x80a0cff0"
+    ],
+    "jump_targets": [
+      "80a0cfdc",
+      "80a0cfe0",
+      "80a0cff0"
+    ],
+    "parameters": [
+      {
+        "ordinal": 0,
+        "name": "param_1",
+        "type": "int *",
+        "storage": "a0:4"
+      },
+      {
+        "ordinal": 1,
+        "name": "param_2",
+        "type": "uint",
+        "storage": "a1:4"
+      },
+      {
+        "ordinal": 2,
+        "name": "param_3",
+        "type": "uint",
+        "storage": "a2:4"
+      },
+      {
+        "ordinal": 3,
+        "name": "param_4",
+        "type": "uint",
+        "storage": "a3:4"
+      }
+    ],
+    "locals": [
+      {
+        "name": "param_1",
+        "type": "int *",
+        "storage": "a0:4",
+        "is_phantom": false,
+        "in_decompiled_code": true
+      },
+      {
+        "name": "param_2",
+        "type": "uint",
+        "storage": "a1:4",
+        "is_phantom": false,
+        "in_decompiled_code": true
+      },
+      {
+        "name": "param_3",
+        "type": "uint",
+        "storage": "a2:4",
+        "is_phantom": false,
+        "in_decompiled_code": true
+      },
+      {
+        "name": "param_4",
+        "type": "uint",
+        "storage": "a3:4",
+        "is_phantom": false,
+        "in_decompiled_code": true
+      },
+      {
+        "name": "puVar2",
+        "type": "uint *",
+        "storage": "a1:4",
+        "is_phantom": false,
+        "in_decompiled_code": true
+      },
+      {
+        "name": "iVar1",
+        "type": "int",
+        "is_phantom": false,
+        "in_decompiled_code": true
+      }
+    ],
+    "caller_count": 1,
+    "callers": [
+      {
+        "name": "FUN_80abe70c",
+        "address": "80abe70c"
+      }
+    ],
+    "callee_count": 0,
+    "callees": [],
+    "xrefs": [
+      {
+        "from": "80abe81c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FUN_80abe70c"
+      }
+    ],
+    "disassembly": [
+      {
+        "address": "80a0cf98",
+        "instruction": "andi a3, a3, 0xff"
+      },
+      {
+        "address": "80a0cf9c",
+        "instruction": "sll a1, a1, 0x8"
+      },
+      {
+        "address": "80a0cfa0",
+        "instruction": "andi a1, a1, 0xf800"
+      },
+      {
+        "address": "80a0cfa4",
+        "instruction": "sll a2, a2, 0x3"
+      },
+      {
+        "address": "80a0cfa8",
+        "instruction": "andi a2, a2, 0x7e0"
+      },
+      {
+        "address": "80a0cfac",
+        "instruction": "or a1, a1, a2"
+      },
+      {
+        "address": "80a0cfb0",
+        "instruction": "srl a3, a3, 0x3"
+      },
+      {
+        "address": "80a0cfb4",
+        "instruction": "or a2, a1, a3"
+      },
+      {
+        "address": "80a0cfb8",
+        "instruction": "lw v1, 0x0(a0)"
+      },
+      {
+        "address": "80a0cfbc",
+        "instruction": "lw v0, 0x4(a0)"
+      },
+      {
+        "address": "80a0cfc0",
+        "instruction": "mul v1, v1, v0"
+      },
+      {
+        "address": "80a0cfc4",
+        "instruction": "sll a1, v1, 0x2"
+      },
+      {
+        "address": "80a0cfc8",
+        "instruction": "lw v0, 0x8(a0)"
+      },
+      {
+        "address": "80a0cfcc",
+        "instruction": "addu a1, a1, v0"
+      },
+      {
+        "address": "80a0cfd0",
+        "instruction": "addiu v1, v1, -0x1"
+      },
+      {
+        "address": "80a0cfd4",
+        "instruction": "beq v1, zero, 0x80a0cff0"
+      },
+      {
+        "address": "80a0cfd8",
+        "instruction": "_addiu a1, a1, -0x4"
+      },
+      {
+        "address": "80a0cfdc",
+        "instruction": "andi v0, a2, 0xffff"
+      },
+      {
+        "address": "80a0cfe0",
+        "instruction": "sw v0, 0x0(a1)"
+      },
+      {
+        "address": "80a0cfe4",
+        "instruction": "addiu v1, v1, -0x1"
+      },
+      {
+        "address": "80a0cfe8",
+        "instruction": "bne v1, zero, 0x80a0cfe0"
+      },
+      {
+        "address": "80a0cfec",
+        "instruction": "_addiu a1, a1, -0x4"
+      },
+      {
+        "address": "80a0cff0",
+        "instruction": "jr ra"
+      },
+      {
+        "address": "80a0cff4",
+        "instruction": "_nop"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2607",
+      "epoch": "30aee2ce",
+      "modification_number": 2607,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-356",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00112fe0",
+  "mips_addr": "0x80a4b0dc",
+  "class_method": "AudioManager::AudioManager",
+  "proposed_name": "AudioManager_Ctor",
+  "subsystem": "sound-names",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "sw zero,0(a0) at 0x80a4b0f0 initializes the sound-name table pointer to null as on ARM",
+      "Volume/player/scheduling initialization and the active Engine constructor callers match the ARM role"
+    ],
+    "semantic_check": "Both constructors store null at manager+0 and initialize resource/player, music/effect volumes and scheduling. The later GameState setter is a separate operation."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a4b0dc",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/sdt/00112fe0.asm",
+    "arm_decompilation": ".agent_work/arm/sdt/00112fe0.c",
+    "mips_disassembly": ".agent_work/a320/sdt/disasm_80a4b0dc.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/sdt/00112fe0.c",
+      ".agent_work/arm/sdt/00112fe0.asm",
+      ".agent_work/a320/sdt/disasm_80a4b0dc.json",
+      ".agent_work/a320/sdt/disasm_80a4b000.json",
+      ".agent_work/a320/sdt/constructor_and_audio_candidates.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A1/arm_sdt_claims.jsonl",
+      ".agent_work/outbox/A2/mips_sdt_matches.jsonl",
+      "Reverse_Docs/engine/symbian3rd_audio.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/SDT_worksheets/XBB-356.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "null table pointer",
+        "volume 0xff",
+        "fixed music-fade 0xff0000"
+      ],
+      "callees": [
+        "player allocation/initialization",
+        "volume setters",
+        "schedule clear"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "AudioManager+0 table",
+        "+0x30 resources",
+        "+0x34 active resource"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00112ffc..0x00113000 stores zero at manager+0; the remaining body initializes player/volumes/scheduling.",
+          "mips": "0x80a4b0f0 sw zero,0(a0); subsequent stores and calls initialize the same manager roles."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "null table pointer",
+        "volume 0xff",
+        "fixed music-fade 0xff0000"
+      ],
+      "callees": [
+        "player allocation/initialization",
+        "volume setters",
+        "schedule clear"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "AudioManager+0 table",
+        "+0x30 resources",
+        "+0x34 active resource"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00112ffc..0x00113000 stores zero at manager+0; the remaining body initializes player/volumes/scheduling.",
+          "mips": "0x80a4b0f0 sw zero,0(a0); subsequent stores and calls initialize the same manager roles."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; resource payload sizes and structural fingerprints are supporting anchors only.",
+    "constant_rule": "Record endianness, offsets, slot widths, counts and literal sources are resolved independently of host layouts.",
+    "inlining": "Inline identities are comment-only; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both constructors store null at manager+0 and initialize resource/player, music/effect volumes and scheduling. The later GameState setter is a separate operation.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00112ffc..0x00113000 stores zero at manager+0; the remaining body initializes player/volumes/scheduling.",
+        "mips": "0x80a4b0f0 sw zero,0(a0); subsequent stores and calls initialize the same manager roles."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Same null table initialization and constructor semantics; later table replacement is outside this pair's delta.",
+    "next_step": null,
+    "absence_review": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-356",
+      "claim": "AudioManager_Ctor initializes manager+0 sound-name table pointer to null and initializes volumes/player/scheduling; GameEngine later installs the table.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_audio.md",
+      "section": "High-level AudioManager construction",
+      "arm_addr": "0x00112fe0",
+      "mips_addr": "0x80a4b0dc",
+      "evidence_refs": [
+        ".agent_work/arm/sdt/00112fe0.asm",
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json",
+        ".agent_work/outbox/A3/SDT_worksheets/XBB-356.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and unresolved absence review are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "Delay slots are bound to their branch/jump sites; leading underscores are not target-block instructions, and likely nullification is not ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "Calls, tail edges, thunks and inline sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "Signed immediates, offsets, literal pointers and LUI/ADDIU versus LUI/ORI constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/word accesses retain width and signedness."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "No mult/div HI/LO equivalence is assumed; shifts and arithmetic are normalized by signedness and actual dataflow."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "The zero register supplies the null table store; move/clear pseudo-ops are normalized without inventing extra initialization."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "Expected callers, inline/outlining, duplicates, thunks and moved bodies were checked; inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b0dc.json"
+      ],
+      "notes": "Both programs are little-endian; instruction decoding and explicitly big-endian record fields are not conflated."
+    }
+  ]
+}

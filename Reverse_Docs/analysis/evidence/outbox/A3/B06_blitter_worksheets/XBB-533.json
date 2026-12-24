@@ -1,0 +1,271 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-533",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000d32c8",
+  "mips_addr": "0x80a0f0bc",
+  "class_method": "ScreenBlitter::UnscaledSecondary",
+  "proposed_name": "ScreenBlitter_UnscaledSecondary",
+  "subsystem": "blitter-secondary",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "descriptor slot 24 target 0x80a0f0bc; palette lookup at 0x80a0f0f8..0x80a0f110 precedes secondary alpha load at 0x80a0f11c",
+      "alpha<=1 branches past pixelHigh/blending; alpha>1 performs the 32-bit OR at 0x80a0f144 before inline alpha handling",
+      "target advances width*4 and both source streams advance texture width at 0x80a0f1f0..0x80a0f224"
+    ],
+    "semantic_check": "Descriptor 24 UnscaledSecondary uses prepared width/height and pointers without further clipping. Palette lookup occurs before secondary alpha load on every pixel, including alpha 0/1. Alpha<=1 skips pixelHigh OR and blending; alpha>1 first ORs target with pixelHigh, then applies secondary-alpha blending. Each row advances target by targetWidth*4 and both source streams by sourceWidth."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a0f0bc",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000d32c8.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000d32c8.c",
+    "mips_disassembly": ".agent_work/a320/blitter/A2-B-011_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000d32c8.c",
+      ".agent_work/arm/presentation/000d32c8.asm",
+      ".agent_work/arm/presentation/support_xrefs.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.bin",
+      ".agent_work/arm/presentation/000c80bc.c",
+      ".agent_work/arm/presentation/000c80bc.asm",
+      ".agent_work/a320/blitter/A2-B-011_disasm.json",
+      ".agent_work/a320/blitter/A2-B-011_function.json",
+      ".agent_work/a320/blitter/descriptor_table_decoded.json",
+      ".agent_work/a320/blitter/blend_secondary_unscaled_window.json",
+      ".agent_work/a320/blitter/field_layout.json",
+      ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+      "Reverse_Docs/formats/sdt_format.md",
+      ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-533.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-533.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "descriptor slot 24",
+        "palette before alpha",
+        "alpha>1 high/blend",
+        "two source strides"
+      ],
+      "callees": [
+        "ScreenBlitter_GetPaletteColor",
+        "ScreenBlitter_BlendSecondaryAlpha"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "primary +0x28",
+        "secondary +0x24",
+        "target +0x20",
+        "pixelHigh +0x58"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d32c8 performs palette lookup at 0x000d3380 before alpha load/test at 0x000d33f8..0x000d3418; conditional OR is at 0x000d344c..0x000d3454 and helper call at 0x000d3478, with row updates at 0x000d348c..0x000d34e4.",
+          "mips": "0x80a0f0f8..0x80a0f110 performs palette lookup before alpha load at 0x80a0f11c; alpha<2 branches at 0x80a0f124, otherwise 0x80a0f144 stores the 32-bit high OR and 0x80a0f150..0x80a0f1e0 expands the alpha helper; 0x80a0f1f0..0x80a0f224 advances all streams."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "descriptor slot 24",
+        "palette before alpha",
+        "alpha>1 high/blend",
+        "two source strides"
+      ],
+      "callees": [
+        "ScreenBlitter_GetPaletteColor",
+        "ScreenBlitter_BlendSecondaryAlpha"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "primary +0x28",
+        "secondary +0x24",
+        "target +0x20",
+        "pixelHigh +0x58"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d32c8 performs palette lookup at 0x000d3380 before alpha load/test at 0x000d33f8..0x000d3418; conditional OR is at 0x000d344c..0x000d3454 and helper call at 0x000d3478, with row updates at 0x000d348c..0x000d34e4.",
+          "mips": "0x80a0f0f8..0x80a0f110 performs palette lookup before alpha load at 0x80a0f11c; alpha<2 branches at 0x80a0f124, otherwise 0x80a0f144 stores the 32-bit high OR and 0x80a0f150..0x80a0f1e0 expands the alpha helper; 0x80a0f1f0..0x80a0f224 advances all streams."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, scales, masks and clipping/source-order constants are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Descriptor 24 UnscaledSecondary uses prepared width/height and pointers without further clipping. Palette lookup occurs before secondary alpha load on every pixel, including alpha 0/1. Alpha<=1 skips pixelHigh OR and blending; alpha>1 first ORs target with pixelHigh, then applies secondary-alpha blending. Each row advances target by targetWidth*4 and both source streams by sourceWidth.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000d32c8 performs palette lookup at 0x000d3380 before alpha load/test at 0x000d33f8..0x000d3418; conditional OR is at 0x000d344c..0x000d3454 and helper call at 0x000d3478, with row updates at 0x000d348c..0x000d34e4.",
+        "mips": "0x80a0f0f8..0x80a0f110 performs palette lookup before alpha load at 0x80a0f11c; alpha<2 branches at 0x80a0f124, otherwise 0x80a0f144 stores the 32-bit high OR and 0x80a0f150..0x80a0f1e0 expands the alpha helper; 0x80a0f1f0..0x80a0f224 advances all streams."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Zero/negative dimensions, invalid palette/alpha accesses and malformed source/target memory remain UNVERIFIED."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Descriptor 24 UnscaledSecondary uses prepared width/height and pointers without further clipping. Palette lookup occurs before secondary alpha load on every pixel, including alpha 0/1. Alpha<=1 skips pixelHigh OR and blending; alpha>1 first ORs target with pixelHigh, then applies secondary-alpha blending. Each row advances target by targetWidth*4 and both source streams by sourceWidth.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-533",
+      "claim": "UnscaledSecondary preserves palette-before-alpha ordering, alpha>1 high/blend gating and dual-source row advancement.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/sdt_format.md",
+      "section": "Secondary alpha textures",
+      "arm_addr": "0x000d32c8",
+      "mips_addr": "0x80a0f0bc",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000d32c8.asm",
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-533.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including clipping/source updates and full/halfword result stores; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, descriptor dispatch, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; descriptor slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including source edges, scales, masks and float constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word loads and stores retain exact width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "mult/madd/mflo, inline fixed products, masked channel arithmetic and soft-float helper dataflow are normalized before comparison: Descriptor 24 UnscaledSecondary uses prepared width/height and pointers without further clipping. Palette lookup occurs before secondary alpha load on every pixel, including alpha 0/1. Alpha<=1 skips pixelHigh OR and blending; alpha>1 first ORs target with pixelHigh, then applies secondary-alpha blending. Each row advances target by targetWidth*4 and both source streams by sourceWidth."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for clipping, alpha and loop tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float helpers remain runtime evidence and zero-divisor/malformed-memory outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Expected callers, descriptors, inline expansions and raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-011_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, palette entries, RGB565 halfwords and 32-bit target words are decoded with target endianness and store width is compared separately."
+    }
+  ]
+}

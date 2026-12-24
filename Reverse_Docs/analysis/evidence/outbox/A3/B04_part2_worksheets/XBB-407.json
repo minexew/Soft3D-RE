@@ -1,0 +1,252 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-407",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000beb58",
+  "mips_addr": "0x80a16dd4",
+  "class_method": "Raster::InnerLoop52_WriteFlatBlend50",
+  "proposed_name": "Raster_InnerLoop52_WriteFlatBlend50",
+  "subsystem": "selector",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Selectors 52 and 54 independently resolve to 0x80a16dd4",
+      "Depth write plus flat RGB565 half-blend matches the ARM target"
+    ],
+    "semantic_check": "Selectors 52 and 54 alias write-only flat blending. They blend old RGB with flat color and write the full pixel as ((depth&0x00ffffff)>>8)<<16|blendedRGB, with no depth comparison."
+  },
+  "body_identity": {
+    "kind": "raw-descriptor-body",
+    "containing_function_entry": "0x80a16dd4",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000beb58.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000beb58.c",
+    "mips_disassembly": ".agent_work/a320/raster/dryrun_80a16dd4.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000beb58.c",
+      ".agent_work/arm/raster/000beb58.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/arm/raster/descriptor_table_0x0015b650.json",
+      ".agent_work/arm/raster/descriptor_table_0x0015b650.bin",
+      ".agent_work/a320/raster/dryrun_80a16dd4.json",
+      ".agent_work/a320/raster/descriptor_table_0x80aeb330.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part2_worksheets/XBB-407.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part2_worksheets/XBB-407.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "descriptor aliases 52/54",
+        "packed mask 0xffff0000 equivalent to ((depth&0x00ffffff)>>8)<<16"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "scan depth +0x08",
+        "full destination word"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000beca8..0x000becb4 constructs the masked packed-depth word and writes it with blended RGB.",
+          "mips": "0x80a16e48..0x80a16e50 applies 0xffff0000 to depth<<8; 0x80a16e54..0x80a16e70 blends RGB and 0x80a16e74 writes the complete word unconditionally."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "descriptor aliases 52/54",
+        "packed mask 0xffff0000 equivalent to ((depth&0x00ffffff)>>8)<<16"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "scan depth +0x08",
+        "full destination word"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000beca8..0x000becb4 constructs the masked packed-depth word and writes it with blended RGB.",
+          "mips": "0x80a16e48..0x80a16e50 applies 0xffff0000 to depth<<8; 0x80a16e54..0x80a16e70 blends RGB and 0x80a16e74 writes the complete word unconditionally."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, RTTI, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Depth masks, thresholds, alpha bounds, strides, sentinel and scale constants are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Selectors 52 and 54 alias write-only flat blending. They blend old RGB with flat color and write the full pixel as ((depth&0x00ffffff)>>8)<<16|blendedRGB, with no depth comparison.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000beca8..0x000becb4 constructs the masked packed-depth word and writes it with blended RGB.",
+        "mips": "0x80a16e48..0x80a16e50 applies 0xffff0000 to depth<<8; 0x80a16e54..0x80a16e70 blends RGB and 0x80a16e74 writes the complete word unconditionally."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Shared runtime helpers and malformed-input memory behavior remain outside this scoped pair; no additional pair-level ambiguity was found."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Selectors 52 and 54 alias write-only flat blending. They blend old RGB with flat color and write the full pixel as ((depth&0x00ffffff)>>8)<<16|blendedRGB, with no depth comparison. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-407",
+      "claim": "Selectors 52/54 use masked packed depth and unconditional full-word flat blending.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Scanline selector table",
+      "arm_addr": "0x000beb58",
+      "mips_addr": "0x80a16dd4",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000beb58.asm",
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A3/B04_part2_worksheets/XBB-407.json"
+      ],
+      "notes": "Native instructions confirm the scoped claim; pair classification, version differences and boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "All ordinary and likely branch/jump delay slots are bound to their sites; stores, arithmetic and argument setup in slots execute with correct control flow and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Direct/indirect calls, descriptor callbacks and inline/raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; no function was created."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including masks, depth thresholds, scale constants, sentinel and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, determinant/limb arithmetic and divide helper dataflow are normalized before comparison: Selectors 52 and 54 alias write-only flat blending. They blend old RGB with flat color and write the full pixel as ((depth&0x00ffffff)>>8)<<16|blendedRGB, with no depth comparison."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and ARM signed/unsigned branches are interpreted by actual depth/alpha/error signedness, never by branch-shape or ARM-flag intuition alone."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are treated as runtime support and their observable behavior is evaluated separately."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Expected callers, descriptor tables, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a16dd4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Both programs are little-endian; descriptor words, instruction bytes, RGB/depth halfwords and packed pixels are decoded with target endianness."
+    }
+  ]
+}

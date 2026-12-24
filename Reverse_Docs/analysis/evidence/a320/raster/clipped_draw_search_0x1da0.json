@@ -1,0 +1,21 @@
+{
+  "program": "7days_a320.bin",
+  "matches": [
+    {
+      "address": {
+        "address": "80a7cbac"
+      },
+      "function": "FUN_80a7c450",
+      "mnemonic": "_addiu",
+      "operands": "a0, s0, 0x1da0",
+      "length": 4,
+      "bytes": "a01d0426"
+    }
+  ],
+  "match_count": 1,
+  "instructions_scanned": 226742,
+  "truncated": false,
+  "scope": "program",
+  "mnemonic_filter": "",
+  "operand_filter": "0x1da0"
+}

@@ -1,0 +1,252 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-485",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000f2c8c",
+  "mips_addr": "0x80a65fd4",
+  "class_method": "Engine::StartGameEngineTimer",
+  "proposed_name": "StartGameEngineTimer",
+  "subsystem": "timing",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "target FPS is stored at +0x14 and unsigned 1000000/fps at +0x1c",
+      "17 FPS yields 58823 microseconds"
+    ],
+    "semantic_check": "StartGameEngineTimer logs target rate, stores targetFps at +0x14 and unsigned 1000000/targetFps at +0x1c. Target 17 yields 58823 microseconds. Target zero reaches external division behavior, which remains UNVERIFIED."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a65fd4",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000f2c8c.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000f2c8c.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000f2c8c.c",
+      ".agent_work/arm/presentation/000f2c8c.asm",
+      ".agent_work/arm/presentation/xrefs_to.json",
+      ".agent_work/arm/presentation/native_struct_layouts.json",
+      ".agent_work/arm/presentation/symbol_resolutions.json",
+      ".agent_work/a320/presentation/A2-V-012_disasm.json",
+      ".agent_work/a320/presentation/A2-V-012_function.json",
+      ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+      ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+      "Reverse_Docs/engine/gameengine_api.md",
+      ".agent_work/outbox/A3/B06_part1_worksheets/XBB-485.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_part1_worksheets/XBB-485.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "1000000",
+        "17 FPS -> 58823 us"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "FPS +0x14",
+        "interval +0x1c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000f2c8c uses numerator 0xf4240 and unsigned imported division at 0x000f2ccc.",
+          "mips": "0x80a65ff8 stores FPS; 0x80a65ffc..0x80a66008 forms 1000000 and divu; 0x80a66018 stores interval. Zero FPS reaches break 0x7 locally but does not establish ARM's external outcome."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "1000000",
+        "17 FPS -> 58823 us"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "FPS +0x14",
+        "interval +0x1c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000f2c8c uses numerator 0xf4240 and unsigned imported division at 0x000f2ccc.",
+          "mips": "0x80a65ff8 stores FPS; 0x80a65ffc..0x80a66008 forms 1000000 and divu; 0x80a66018 stores interval. Zero FPS reaches break 0x7 locally but does not establish ARM's external outcome."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, range/orientation constants and loop bounds are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "StartGameEngineTimer logs target rate, stores targetFps at +0x14 and unsigned 1000000/targetFps at +0x1c. Target 17 yields 58823 microseconds. Target zero reaches external division behavior, which remains UNVERIFIED.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000f2c8c uses numerator 0xf4240 and unsigned imported division at 0x000f2ccc.",
+        "mips": "0x80a65ff8 stores FPS; 0x80a65ffc..0x80a66008 forms 1000000 and divu; 0x80a66018 stores interval. Zero FPS reaches break 0x7 locally but does not establish ARM's external outcome."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "External zero-divisor behavior remains UNVERIFIED and is not converted into a SAME or DELTA result."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "StartGameEngineTimer logs target rate, stores targetFps at +0x14 and unsigned 1000000/targetFps at +0x1c. Target 17 yields 58823 microseconds. Target zero reaches external division behavior, which remains UNVERIFIED.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-485",
+      "claim": "StartGameEngineTimer stores FPS and unsigned one-million/FPS interval; zero-divisor outcome is unresolved.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/gameengine_api.md",
+      "section": "Frame lifecycle",
+      "arm_addr": "0x000f2c8c",
+      "mips_addr": "0x80a65fd4",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000f2c8c.asm",
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A3/B06_part1_worksheets/XBB-485.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including enabled/reset/argument stores and saved-next operations; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including range, orientation and loop constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; source/destination byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "mult/div HI/LO, channel arithmetic, clamps and fixed helper dataflow are normalized before comparison: StartGameEngineTimer logs target rate, stores targetFps at +0x14 and unsigned 1000000/targetFps at +0x1c. Target 17 yields 58823 microseconds. Target zero reaches external division behavior, which remains UNVERIFIED."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for depth, counters, elapsed time and mode checks, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers remain runtime evidence and external zero-divisor outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-485_80a65fd4.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, RGB565 halfwords and 0x00RRGGBB words are decoded with target endianness and output representation is compared separately."
+    }
+  ]
+}

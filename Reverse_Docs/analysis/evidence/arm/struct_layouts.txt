@@ -1,0 +1,674 @@
+{
+  "s3dFilePak": {
+    "program": "out.bin",
+    "name": "s3dFilePak",
+    "size": 72,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 8,
+        "type": "s3dBase",
+        "name": "base"
+      },
+      {
+        "offset": 8,
+        "size": 12,
+        "type": "s3dIO",
+        "name": "file"
+      },
+      {
+        "offset": 20,
+        "size": 4,
+        "type": "uint",
+        "name": "dwArchiveSize"
+      },
+      {
+        "offset": 24,
+        "size": 4,
+        "type": "pointer32",
+        "name": "allocationBase"
+      },
+      {
+        "offset": 28,
+        "size": 2,
+        "type": "short",
+        "name": "nEntryCount"
+      },
+      {
+        "offset": 30,
+        "size": 2,
+        "type": "short",
+        "name": "nSelectedEntryIndex"
+      },
+      {
+        "offset": 32,
+        "size": 4,
+        "type": "PakEntry *",
+        "name": "pEntryTable"
+      },
+      {
+        "offset": 36,
+        "size": 4,
+        "type": "pointer32",
+        "name": "selectedEntryStart"
+      },
+      {
+        "offset": 40,
+        "size": 4,
+        "type": "pointer32",
+        "name": "selectedEntryEnd"
+      },
+      {
+        "offset": 44,
+        "size": 4,
+        "type": "pointer32",
+        "name": "currentPosition"
+      },
+      {
+        "offset": 48,
+        "size": 4,
+        "type": "uint",
+        "name": "dwMemoryResident"
+      },
+      {
+        "offset": 52,
+        "size": 20,
+        "type": "s3dLog",
+        "name": "log"
+      }
+    ]
+  },
+  "PakEntry": {
+    "program": "out.bin",
+    "name": "PakEntry",
+    "size": 68,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 64,
+        "type": "char[64]",
+        "name": "aName"
+      },
+      {
+        "offset": 64,
+        "size": 4,
+        "type": "uint",
+        "name": "dwDataOffset"
+      }
+    ]
+  },
+  "ResourceCache": {
+    "program": "out.bin",
+    "name": "ResourceCache",
+    "size": 8,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "uint",
+        "name": "dwBucketCount"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "ResourceCacheNode *",
+        "name": "pBuckets"
+      }
+    ]
+  },
+  "ResourceCacheNode": {
+    "program": "out.bin",
+    "name": "ResourceCacheNode",
+    "size": 264,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "uint",
+        "name": "dwHash"
+      },
+      {
+        "offset": 4,
+        "size": 128,
+        "type": "wchar16[64]",
+        "name": "aKey"
+      },
+      {
+        "offset": 256,
+        "size": 4,
+        "type": "void *",
+        "name": "pResource"
+      },
+      {
+        "offset": 260,
+        "size": 4,
+        "type": "ResourceCacheNode *",
+        "name": "pNext"
+      }
+    ]
+  },
+  "Resource": {
+    "program": "out.bin",
+    "name": "Resource",
+    "size": 280,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 20,
+        "type": "undefined1[20]",
+        "name": "aBaseIoLog"
+      },
+      {
+        "offset": 20,
+        "size": 128,
+        "type": "wchar16[64]",
+        "name": "aFullPath"
+      },
+      {
+        "offset": 148,
+        "size": 64,
+        "type": "wchar16[32]",
+        "name": "aFileName"
+      },
+      {
+        "offset": 212,
+        "size": 64,
+        "type": "wchar16[32]",
+        "name": "aDirectory"
+      },
+      {
+        "offset": 276,
+        "size": 4,
+        "type": "uint",
+        "name": "dwUnknown128"
+      }
+    ]
+  },
+  "ResManager": {
+    "lookup_error": "get_struct_layout failed: {'error': 'Structure not found: ResManager'}"
+  },
+  "Stream": {
+    "program": "out.bin",
+    "name": "Stream",
+    "size": 16,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      }
+    ]
+  },
+  "InputStream": {
+    "program": "out.bin",
+    "name": "InputStream",
+    "size": 16,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      }
+    ]
+  },
+  "InputDataStream": {
+    "program": "out.bin",
+    "name": "InputDataStream",
+    "size": 16,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      }
+    ]
+  },
+  "InputFileStream": {
+    "program": "out.bin",
+    "name": "InputFileStream",
+    "size": 16,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      }
+    ]
+  },
+  "OutputStream": {
+    "program": "out.bin",
+    "name": "OutputStream",
+    "size": 20,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      },
+      {
+        "offset": 16,
+        "size": 4,
+        "type": "int",
+        "name": "nCapacity"
+      }
+    ]
+  },
+  "OutputDataStream": {
+    "program": "out.bin",
+    "name": "OutputDataStream",
+    "size": 20,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      },
+      {
+        "offset": 16,
+        "size": 4,
+        "type": "int",
+        "name": "nCapacity"
+      }
+    ]
+  },
+  "OutputFileStream": {
+    "program": "out.bin",
+    "name": "OutputFileStream",
+    "size": 28,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "void *",
+        "name": "pBuffer"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nSize"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nPosition"
+      },
+      {
+        "offset": 16,
+        "size": 4,
+        "type": "int",
+        "name": "nCapacity"
+      },
+      {
+        "offset": 20,
+        "size": 4,
+        "type": "s3dIO *",
+        "name": "pFile"
+      },
+      {
+        "offset": 24,
+        "size": 4,
+        "type": "int",
+        "name": "nOpen"
+      }
+    ]
+  },
+  "Texture": {
+    "program": "out.bin",
+    "name": "Texture",
+    "size": 88,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 8,
+        "type": "s3dBase",
+        "name": "base"
+      },
+      {
+        "offset": 8,
+        "size": 12,
+        "type": "s3dIO",
+        "name": "io"
+      },
+      {
+        "offset": 20,
+        "size": 20,
+        "type": "s3dLog",
+        "name": "log"
+      },
+      {
+        "offset": 40,
+        "size": 4,
+        "type": "uint",
+        "name": "dwWidth"
+      },
+      {
+        "offset": 44,
+        "size": 4,
+        "type": "uint",
+        "name": "dwHeight"
+      },
+      {
+        "offset": 48,
+        "size": 4,
+        "type": "int",
+        "name": "nFixedWidth"
+      },
+      {
+        "offset": 52,
+        "size": 4,
+        "type": "int",
+        "name": "nFixedHeight"
+      },
+      {
+        "offset": 56,
+        "size": 4,
+        "type": "int",
+        "name": "nWidthLog2"
+      },
+      {
+        "offset": 60,
+        "size": 2,
+        "type": "ushort",
+        "name": "wType"
+      },
+      {
+        "offset": 62,
+        "size": 2,
+        "type": "ushort",
+        "name": "wPadding3e"
+      },
+      {
+        "offset": 64,
+        "size": 4,
+        "type": "uint",
+        "name": "dwPixelSize"
+      },
+      {
+        "offset": 68,
+        "size": 1,
+        "type": "byte",
+        "name": "bBytesPerPixel"
+      },
+      {
+        "offset": 69,
+        "size": 1,
+        "type": "byte",
+        "name": "bHasTransparentColor"
+      },
+      {
+        "offset": 70,
+        "size": 1,
+        "type": "byte",
+        "name": "bTransparentColor"
+      },
+      {
+        "offset": 71,
+        "size": 1,
+        "type": "byte",
+        "name": "bPadding47"
+      },
+      {
+        "offset": 72,
+        "size": 4,
+        "type": "void *",
+        "name": "pPixelsAllocation"
+      },
+      {
+        "offset": 76,
+        "size": 4,
+        "type": "void *",
+        "name": "pPixels"
+      },
+      {
+        "offset": 80,
+        "size": 4,
+        "type": "uint",
+        "name": "dwPaletteSize"
+      },
+      {
+        "offset": 84,
+        "size": 4,
+        "type": "void *",
+        "name": "pPalette"
+      }
+    ]
+  },
+  "AudioData": {
+    "program": "out.bin",
+    "name": "AudioData",
+    "size": 288,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 280,
+        "type": "Resource",
+        "name": "base"
+      },
+      {
+        "offset": 280,
+        "size": 4,
+        "type": "uint",
+        "name": "dwPcmSampleCount"
+      },
+      {
+        "offset": 284,
+        "size": 4,
+        "type": "short *",
+        "name": "pPcmBuffer"
+      }
+    ]
+  },
+  "Animation": {
+    "program": "out.bin",
+    "name": "Animation",
+    "size": 376,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 300,
+        "type": "undefined1[300]",
+        "name": "aResource"
+      },
+      {
+        "offset": 300,
+        "size": 24,
+        "type": "int[6]",
+        "name": "aFirstBounds"
+      },
+      {
+        "offset": 324,
+        "size": 24,
+        "type": "int[6]",
+        "name": "aSecondBounds"
+      },
+      {
+        "offset": 348,
+        "size": 4,
+        "type": "uint",
+        "name": "dwBoundingVolumeCount"
+      },
+      {
+        "offset": 352,
+        "size": 4,
+        "type": "int",
+        "name": "nStartTime"
+      },
+      {
+        "offset": 356,
+        "size": 4,
+        "type": "int",
+        "name": "nEndTime"
+      },
+      {
+        "offset": 360,
+        "size": 4,
+        "type": "int",
+        "name": "nMorphCount"
+      },
+      {
+        "offset": 364,
+        "size": 2,
+        "type": "short",
+        "name": "nTrackCount"
+      },
+      {
+        "offset": 366,
+        "size": 2,
+        "type": "short",
+        "name": "nMorphTargetCount"
+      },
+      {
+        "offset": 368,
+        "size": 4,
+        "type": "SaiTrack *",
+        "name": "pTracks"
+      },
+      {
+        "offset": 372,
+        "size": 4,
+        "type": "SaiMorph *",
+        "name": "pMorphs"
+      }
+    ]
+  },
+  "ObjectRes": {
+    "lookup_error": "get_struct_layout failed: {'error': 'Structure not found: ObjectRes'}"
+  }
+}

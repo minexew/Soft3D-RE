@@ -1,0 +1,343 @@
+{
+  "program": "out.bin",
+  "references_by_address": {
+    "0x0000edbc": [
+      {
+        "from_address": "0000db18",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "0000db44",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "0000dc00",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyClientSession_DtorDuplicate"
+      },
+      {
+        "from_address": "0000dc2c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyClientSession_DtorDuplicate"
+      },
+      {
+        "from_address": "0013aee8",
+        "type": "DATA"
+      }
+    ],
+    "0x0000f850": [
+      {
+        "from_address": "0013aeec",
+        "type": "DATA"
+      }
+    ],
+    "0x000e5868": [
+      {
+        "from_address": "000e53b4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ResManager_ClearCache"
+      }
+    ],
+    "0x000e5924": [
+      {
+        "from_address": "000e547c",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "000e5490",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ResManager_ClearCache"
+      }
+    ],
+    "0x000e5a24": [
+      {
+        "from_address": "000e53e4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ResManager_ClearCache"
+      }
+    ],
+    "0x000e5a4c": [
+      {
+        "from_address": "000e53fc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ResManager_ClearCache"
+      }
+    ],
+    "0x000e5cac": [
+      {
+        "from_address": "000e59f8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "CollectCacheResourcePointers"
+      }
+    ],
+    "0x000e5d54": [
+      {
+        "from_address": "000e5af4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointerVector_AtDuplicate3"
+      },
+      {
+        "from_address": "000e5d0c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointerVector_PushBackDuplicate2"
+      }
+    ],
+    "0x000ab69c": [
+      {
+        "from_address": "0006f404",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameEngine_LoadConfigSdt"
+      },
+      {
+        "from_address": "0009ec30",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ImageLoader_LoadTGA"
+      },
+      {
+        "from_address": "0009fc7c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "S3dFilePak_Open"
+      },
+      {
+        "from_address": "000d865c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Texture_LoadStxFile"
+      },
+      {
+        "from_address": "000df334",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "StringManager_LoadSbnFontFromFile"
+      },
+      {
+        "from_address": "000f5030",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "000f675c",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "0010bb68",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "00118444",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "InputFileStream_CtorDuplicate"
+      },
+      {
+        "from_address": "001185b4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "InputFileStream_Ctor"
+      },
+      {
+        "from_address": "001186dc",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "001187c4",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "001352e0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "SimpleScript_LoadArchive"
+      }
+    ],
+    "0x000114dc": [
+      {
+        "from_address": "0001147c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FixedVec3_Equal"
+      },
+      {
+        "from_address": "0001149c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FixedVec3_Equal"
+      },
+      {
+        "from_address": "000114bc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FixedVec3_Equal"
+      },
+      {
+        "from_address": "00045924",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddEnemy"
+      },
+      {
+        "from_address": "0004594c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddEnemy"
+      },
+      {
+        "from_address": "0007ce74",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "CameraController_StartPath"
+      },
+      {
+        "from_address": "0007ec44",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "CameraController_UpdatePath"
+      },
+      {
+        "from_address": "0007eebc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "CameraController_UpdatePath"
+      },
+      {
+        "from_address": "000e72f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PhysicUnit_MoveSlide"
+      },
+      {
+        "from_address": "00108a50",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Bsp_ClipLeaf"
+      },
+      {
+        "from_address": "0012e150",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveInPlace"
+      },
+      {
+        "from_address": "0012e1a8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveInPlace"
+      },
+      {
+        "from_address": "0012e240",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveInPlace"
+      },
+      {
+        "from_address": "0012e2a0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveInPlace"
+      },
+      {
+        "from_address": "0012e350",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveInPlace"
+      },
+      {
+        "from_address": "0012e3b0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveInPlace"
+      },
+      {
+        "from_address": "0012eb0c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveAllocBroken"
+      },
+      {
+        "from_address": "0012eb64",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveAllocBroken"
+      },
+      {
+        "from_address": "0012ebfc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveAllocBroken"
+      },
+      {
+        "from_address": "0012ec5c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveAllocBroken"
+      },
+      {
+        "from_address": "0012ed0c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveAllocBroken"
+      },
+      {
+        "from_address": "0012ed6c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipPositiveAllocBroken"
+      },
+      {
+        "from_address": "0012f63c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipBothAllocBroken"
+      },
+      {
+        "from_address": "0012f694",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipBothAllocBroken"
+      },
+      {
+        "from_address": "0012f72c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipBothAllocBroken"
+      },
+      {
+        "from_address": "0012f78c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipBothAllocBroken"
+      },
+      {
+        "from_address": "0012f83c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipBothAllocBroken"
+      },
+      {
+        "from_address": "0012f89c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PointCloud_ClipBothAllocBroken"
+      },
+      {
+        "from_address": "001365c0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ScriptValue_EvaluateOperation"
+      }
+    ],
+    "0x000e4990": [
+      {
+        "from_address": "000e4554",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "TwistShader_Render"
+      },
+      {
+        "from_address": "000e46fc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "TwistShader_Render"
+      }
+    ],
+    "0x00061bf8": [
+      {
+        "from_address": "0005c7d4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUIDlg_RenderMap"
+      },
+      {
+        "from_address": "0005c7f8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUIDlg_RenderMap"
+      },
+      {
+        "from_address": "0005c8ec",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUIDlg_RenderMap"
+      },
+      {
+        "from_address": "0005c910",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUIDlg_RenderMap"
+      }
+    ],
+    "0x00061ca0": [
+      {
+        "from_address": "0005c7c4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUIDlg_RenderMap"
+      },
+      {
+        "from_address": "0005c8dc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUIDlg_RenderMap"
+      }
+    ],
+    "0x000ce8a4": []
+  },
+  "count": 14
+}

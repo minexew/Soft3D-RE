@@ -1,0 +1,29 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x00030f30
+# Existing name: TwistShader_Ctor
+# Instruction count: 25
+0x00030f30: mov r12,sp
+0x00030f34: stmdb sp!,{r11,r12,lr,pc}
+0x00030f38: sub r11,r12,#0x4
+0x00030f3c: sub sp,sp,#0x8
+0x00030f40: str r0,[r11,#-0x10]
+0x00030f44: str r1,[r11,#-0x14]
+0x00030f48: ldr r0,[r11,#-0x10]
+0x00030f4c: ldr r1,[r11,#-0x14]
+0x00030f50: bl 0x000aeb30
+0x00030f54: ldr r2,[r11,#-0x10]
+0x00030f58: ldr r3,[0x30f94]
+0x00030f5c: str r3,[r2,#0x0]
+0x00030f60: ldr r2,[r11,#-0x10]
+0x00030f64: mov r3,#0x2
+0x00030f68: str r3,[r2,#0x14]
+0x00030f6c: ldr r2,[r11,#-0x10]
+0x00030f70: mov r3,#0x0
+0x00030f74: str r3,[r2,#0x18]
+0x00030f78: ldr r2,[r11,#-0x10]
+0x00030f7c: mov r3,#0x1
+0x00030f80: str r3,[r2,#0x1c]
+0x00030f84: ldr r3,[r11,#-0x10]
+0x00030f88: mov r0,r3
+0x00030f8c: sub sp,r11,#0xc
+0x00030f90: ldmia sp,{r11,sp,pc}

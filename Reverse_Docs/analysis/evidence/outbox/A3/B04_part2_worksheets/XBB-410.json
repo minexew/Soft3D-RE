@@ -1,0 +1,256 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-410",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000c4a18",
+  "mips_addr": "0x80a195c4",
+  "class_method": "Raster::InnerLoop85_TestWriteLitTextureCopy",
+  "proposed_name": "Raster_InnerLoop85_TestWriteLitTextureCopy",
+  "subsystem": "selector",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Selector 85 resolves to 0x80a195c4 and preserves lit texture copy with depth test/write",
+      "MIPS uses unsigned sltu at 0x80a19658 and performs the intensity shift/OR without ARM's positive-intensity guard"
+    ],
+    "semantic_check": "Selector 85 retains lit whole-sum texture copy and full depth/color writes but has two A320 differences: unsigned rather than ARM signed masked-depth testing, and unconditional intensity>>8/OR rather than ARM's intensity>0 guard. For positive intensity both use (index<<5)|(intensity>>8), including shifted level zero."
+  },
+  "body_identity": {
+    "kind": "raw-descriptor-body",
+    "containing_function_entry": "0x80a195c4",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000c4a18.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000c4a18.c",
+    "mips_disassembly": ".agent_work/a320/raster/dryrun_80a195c4.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000c4a18.c",
+      ".agent_work/arm/raster/000c4a18.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/arm/raster/descriptor_table_0x0015b650.json",
+      ".agent_work/arm/raster/descriptor_table_0x0015b650.bin",
+      ".agent_work/a320/raster/dryrun_80a195c4.json",
+      ".agent_work/a320/raster/descriptor_table_0x80aeb330.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part2_worksheets/XBB-410.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part2_worksheets/XBB-410.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "descriptor 85",
+        "signed ARM versus unsigned A320",
+        "positive-only ARM intensity guard"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "scan depth +0x08",
+        "scan intensity +0x14",
+        "texture palette +0x54"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000c4b00 masks depth and 0x000c4b08 signed BGT skips; 0x000c4b28 tests intensity, with 0x000c4b2c MOVGT shift and 0x000c4b30 ORRGT only for positive intensity; nonpositive intensity leaves the texel byte as palette index.",
+          "mips": "0x80a19650..0x80a19658 masks and uses unsigned sltu; 0x80a19690 sra intensity,8; 0x80a19694 sll index,5 and 0x80a19698 OR executes without a positivity branch before palette load/full store."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "descriptor 85",
+        "signed ARM versus unsigned A320",
+        "positive-only ARM intensity guard"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "scan depth +0x08",
+        "scan intensity +0x14",
+        "texture palette +0x54"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000c4b00 masks depth and 0x000c4b08 signed BGT skips; 0x000c4b28 tests intensity, with 0x000c4b2c MOVGT shift and 0x000c4b30 ORRGT only for positive intensity; nonpositive intensity leaves the texel byte as palette index.",
+          "mips": "0x80a19650..0x80a19658 masks and uses unsigned sltu; 0x80a19690 sra intensity,8; 0x80a19694 sll index,5 and 0x80a19698 OR executes without a positivity branch before palette load/full store."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, RTTI, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Depth masks, thresholds, alpha bounds, strides, sentinel and scale constants are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Selector 85 retains lit whole-sum texture copy and full depth/color writes but has two A320 differences: unsigned rather than ARM signed masked-depth testing, and unconditional intensity>>8/OR rather than ARM's intensity>0 guard. For positive intensity both use (index<<5)|(intensity>>8), including shifted level zero.",
+    "pinpointed_change": "A320 changes optimized selector 85's depth sign and removes the positive-intensity guard. At intensity=0 ARM uses palette index=texel, while A320 uses index=texel<<5; signed-negative masked depth also reverses acceptance versus unsigned comparison.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000c4b00 masks depth and 0x000c4b08 signed BGT skips; 0x000c4b28 tests intensity, with 0x000c4b2c MOVGT shift and 0x000c4b30 ORRGT only for positive intensity; nonpositive intensity leaves the texel byte as palette index.",
+        "mips": "0x80a19650..0x80a19658 masks and uses unsigned sltu; 0x80a19690 sra intensity,8; 0x80a19694 sll index,5 and 0x80a19698 OR executes without a positivity branch before palette load/full store."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "No build-order chronology was supplied. Negative-intensity palette addressing and its memory result remain UNVERIFIED; intensity zero establishes a valid index delta without relying on malformed access."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "Selector 85 retains lit whole-sum texture copy and full depth/color writes but has two A320 differences: unsigned rather than ARM signed masked-depth testing, and unconditional intensity>>8/OR rather than ARM's intensity>0 guard. For positive intensity both use (index<<5)|(intensity>>8), including shifted level zero. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-410",
+      "claim": "ARM optimized selector 85 uses signed masked depth and positive-only intensity shift/OR, with nonpositive intensity preserving the serialized texel index.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Scanline selector table",
+      "arm_addr": "0x000c4a18",
+      "mips_addr": "0x80a195c4",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000c4a18.asm",
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A3/B04_part2_worksheets/XBB-410.json"
+      ],
+      "notes": "Native instructions confirm the scoped claim; pair classification, version differences and boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "All ordinary and likely branch/jump delay slots are bound to their sites; stores, arithmetic and argument setup in slots execute with correct control flow and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Direct/indirect calls, descriptor callbacks and inline/raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; no function was created."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including masks, depth thresholds, scale constants, sentinel and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, determinant/limb arithmetic and divide helper dataflow are normalized before comparison: Selector 85 retains lit whole-sum texture copy and full depth/color writes but has two A320 differences: unsigned rather than ARM signed masked-depth testing, and unconditional intensity>>8/OR rather than ARM's intensity>0 guard. For positive intensity both use (index<<5)|(intensity>>8), including shifted level zero."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and ARM signed/unsigned branches are interpreted by actual depth/alpha/error signedness, never by branch-shape or ARM-flag intuition alone."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are treated as runtime support and their observable behavior is evaluated separately."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Expected callers, descriptor tables, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/raster/dryrun_80a195c4.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Both programs are little-endian; descriptor words, instruction bytes, RGB/depth halfwords and packed pixels are decoded with target endianness."
+    }
+  ]
+}

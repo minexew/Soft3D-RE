@@ -1,0 +1,405 @@
+[
+  {
+    "address": "000d3ea4",
+    "name": "ScreenBlitter_AddRgb565",
+    "signature": "void __stdcall ScreenBlitter_AddRgb565(uint16_t * destination, uint16_t * source)",
+    "body_start": "000d3ea4",
+    "body_end": "000d4043",
+    "instruction_count": 104,
+    "callers": [
+      {
+        "name": "ScreenBlitter_FillAdd",
+        "address": "000d38a4"
+      },
+      {
+        "name": "ScreenBlitter_ScaledAdd",
+        "address": "000d1890"
+      },
+      {
+        "name": "ScreenBlitter_ScaledAddKey",
+        "address": "000d2698"
+      },
+      {
+        "name": "ScreenBlitter_UnscaledAdd",
+        "address": "000d0138"
+      },
+      {
+        "name": "ScreenBlitter_UnscaledAddKey",
+        "address": "000d0c54"
+      }
+    ],
+    "callees": [],
+    "refs": [
+      "0x0000f800",
+      "0x000d3f20",
+      "0x000d3f8c",
+      "0x000d3ff8"
+    ],
+    "mnemonics": {
+      "add": 3,
+      "and": 6,
+      "ble": 3,
+      "cmp": 3,
+      "ldmia": 1,
+      "ldr": 13,
+      "ldrb": 14,
+      "ldrh": 3,
+      "mov": 29,
+      "orr": 11,
+      "stmdb": 1,
+      "str": 8,
+      "strb": 2,
+      "strh": 4,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 5,
+      "-0x14": 4,
+      "-0x15": 1,
+      "-0x16": 8,
+      "-0x1c": 12,
+      "0x0": 7,
+      "0x1": 7
+    },
+    "c_cache": ".agent_work/arm/presentation/000d3ea4.c",
+    "asm_cache": ".agent_work/arm/presentation/000d3ea4.asm",
+    "refreshed": true
+  },
+  {
+    "address": "000d4044",
+    "name": "ScreenBlitter_SubtractRgb565",
+    "signature": "void __stdcall ScreenBlitter_SubtractRgb565(uint16_t * destination, uint16_t * source)",
+    "body_start": "000d4044",
+    "body_end": "000d41d7",
+    "instruction_count": 101,
+    "callers": [
+      {
+        "name": "ScreenBlitter_FillSubtract",
+        "address": "000d39bc"
+      },
+      {
+        "name": "ScreenBlitter_ScaledSubtract",
+        "address": "000d1aec"
+      },
+      {
+        "name": "ScreenBlitter_ScaledSubtractKey",
+        "address": "000d2908"
+      },
+      {
+        "name": "ScreenBlitter_UnscaledSubtract",
+        "address": "000d0314"
+      },
+      {
+        "name": "ScreenBlitter_UnscaledSubtractKey",
+        "address": "000d0e58"
+      }
+    ],
+    "callees": [],
+    "refs": [
+      "0x0000f800",
+      "0x000d40cc",
+      "0x000d4134",
+      "0x000d419c"
+    ],
+    "mnemonics": {
+      "and": 6,
+      "bic": 3,
+      "bne": 3,
+      "cmp": 3,
+      "ldmia": 1,
+      "ldr": 13,
+      "ldrb": 14,
+      "ldrh": 3,
+      "mov": 26,
+      "orr": 11,
+      "rsb": 3,
+      "stmdb": 1,
+      "str": 5,
+      "strb": 2,
+      "strh": 4,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 5,
+      "-0x14": 4,
+      "-0x15": 1,
+      "-0x16": 8,
+      "-0x1c": 9,
+      "0x0": 7,
+      "0x1": 7
+    },
+    "c_cache": ".agent_work/arm/presentation/000d4044.c",
+    "asm_cache": ".agent_work/arm/presentation/000d4044.asm",
+    "refreshed": true
+  },
+  {
+    "address": "000c7d38",
+    "name": "ScreenBlitter_Blend75Dst25Src",
+    "signature": "void __stdcall ScreenBlitter_Blend75Dst25Src(uint16_t * destination, uint16_t * source)",
+    "body_start": "000c7d38",
+    "body_end": "000c7e43",
+    "instruction_count": 67,
+    "callers": [
+      {
+        "name": "Raster_InnerLoop01_FlatBlend25",
+        "address": "000b5c00"
+      },
+      {
+        "name": "Raster_InnerLoop06_TextureBlend25",
+        "address": "000b63a4"
+      },
+      {
+        "name": "Raster_InnerLoop11_LitTextureBlend25",
+        "address": "000b7234"
+      },
+      {
+        "name": "Raster_InnerLoop16_KeyedTextureBlend25",
+        "address": "000b8164"
+      },
+      {
+        "name": "Raster_InnerLoop21_KeyedLitTextureBlend25",
+        "address": "000b9080"
+      },
+      {
+        "name": "Raster_InnerLoop26_DepthFlatBlend25",
+        "address": "000b9f24"
+      },
+      {
+        "name": "Raster_InnerLoop31_DepthTextureBlend25",
+        "address": "000ba808"
+      },
+      {
+        "name": "Raster_InnerLoop36_DepthLitTextureBlend25",
+        "address": "000bb828"
+      },
+      {
+        "name": "Raster_InnerLoop41_DepthKeyedTextureBlend25",
+        "address": "000bc8e8"
+      },
+      {
+        "name": "Raster_InnerLoop46_DepthKeyedLitTextureBlend25",
+        "address": "000bd994"
+      },
+      {
+        "name": "Raster_InnerLoop51_WriteFlatBlend25",
+        "address": "000be95c"
+      },
+      {
+        "name": "Raster_InnerLoop56_WriteTextureBlend25",
+        "address": "000bf264"
+      },
+      {
+        "name": "Raster_InnerLoop61_WriteLitTextureBlend25",
+        "address": "000c02c0"
+      },
+      {
+        "name": "Raster_InnerLoop66_WriteKeyedTextureBlend25",
+        "address": "000c13bc"
+      },
+      {
+        "name": "Raster_InnerLoop71_WriteKeyedLitTextureBlend25",
+        "address": "000c24a4"
+      },
+      {
+        "name": "Raster_InnerLoop76_TestWriteFlatBlend25",
+        "address": "000c34dc"
+      },
+      {
+        "name": "Raster_InnerLoop81_TestWriteTextureBlend25",
+        "address": "000c3c8c"
+      },
+      {
+        "name": "Raster_InnerLoop86_TestWriteLitTextureBlend25",
+        "address": "000c4b90"
+      },
+      {
+        "name": "Raster_InnerLoop91_TestWriteKeyedTextureBlend25",
+        "address": "000c5d18"
+      },
+      {
+        "name": "Raster_InnerLoop96_TestWriteKeyedLitTextureBlend25",
+        "address": "000c6e8c"
+      },
+      {
+        "name": "ScreenBlitter_FillBlend75Dst25Src",
+        "address": "000d3ad4"
+      },
+      {
+        "name": "ScreenBlitter_ScaledBlend75Dst25Src",
+        "address": "000d1d48"
+      },
+      {
+        "name": "ScreenBlitter_ScaledBlend75Dst25SrcKey",
+        "address": "000d2b78"
+      },
+      {
+        "name": "ScreenBlitter_UnscaledBlend75Dst25Src",
+        "address": "000d04f0"
+      },
+      {
+        "name": "ScreenBlitter_UnscaledBlend75Dst25SrcKey",
+        "address": "000d105c"
+      }
+    ],
+    "callees": [],
+    "refs": [],
+    "mnemonics": {
+      "add": 2,
+      "and": 1,
+      "bic": 6,
+      "ldmia": 1,
+      "ldr": 4,
+      "ldrb": 6,
+      "mov": 34,
+      "orr": 5,
+      "stmdb": 1,
+      "str": 2,
+      "strb": 2,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 4,
+      "-0x14": 2,
+      "0x0": 4,
+      "0x1": 4
+    },
+    "c_cache": ".agent_work/arm/presentation/000c7d38.c",
+    "asm_cache": ".agent_work/arm/presentation/000c7d38.asm",
+    "refreshed": true
+  },
+  {
+    "address": "000c7f18",
+    "name": "ScreenBlitter_Blend25Dst75Src",
+    "signature": "void __stdcall ScreenBlitter_Blend25Dst75Src(uint16_t * destination, uint16_t * source)",
+    "body_start": "000c7f18",
+    "body_end": "000c8023",
+    "instruction_count": 67,
+    "callers": [
+      {
+        "name": "Raster_InnerLoop03_FlatBlend75",
+        "address": "000b5f30"
+      },
+      {
+        "name": "Raster_InnerLoop08_TextureBlend75",
+        "address": "000b694c"
+      },
+      {
+        "name": "Raster_InnerLoop13_LitTextureBlend75",
+        "address": "000b7834"
+      },
+      {
+        "name": "Raster_InnerLoop18_KeyedTextureBlend75",
+        "address": "000b8744"
+      },
+      {
+        "name": "Raster_InnerLoop23_KeyedLitTextureBlend75",
+        "address": "000b96b8"
+      },
+      {
+        "name": "Raster_InnerLoop28_DepthFlatBlend75",
+        "address": "000ba2f4"
+      },
+      {
+        "name": "Raster_InnerLoop33_DepthTextureBlend75",
+        "address": "000bae50"
+      },
+      {
+        "name": "Raster_InnerLoop38_DepthLitTextureBlend75",
+        "address": "000bbec8"
+      },
+      {
+        "name": "Raster_InnerLoop43_DepthKeyedTextureBlend75",
+        "address": "000bcf68"
+      },
+      {
+        "name": "Raster_InnerLoop48_DepthKeyedLitTextureBlend75",
+        "address": "000be06c"
+      },
+      {
+        "name": "Raster_InnerLoop53_WriteFlatBlend75",
+        "address": "000bed54"
+      },
+      {
+        "name": "Raster_InnerLoop58_WriteTextureBlend75",
+        "address": "000bf8d4"
+      },
+      {
+        "name": "Raster_InnerLoop63_WriteLitTextureBlend75",
+        "address": "000c0988"
+      },
+      {
+        "name": "Raster_InnerLoop68_WriteKeyedTextureBlend75",
+        "address": "000c1a64"
+      },
+      {
+        "name": "Raster_InnerLoop73_WriteKeyedLitTextureBlend75",
+        "address": "000c2ba4"
+      },
+      {
+        "name": "Raster_InnerLoop78_TestWriteFlatBlend75",
+        "address": "000c390c"
+      },
+      {
+        "name": "Raster_InnerLoop83_TestWriteTextureBlend75",
+        "address": "000c4334"
+      },
+      {
+        "name": "Raster_InnerLoop88_TestWriteLitTextureBlend75",
+        "address": "000c5290"
+      },
+      {
+        "name": "Raster_InnerLoop93_TestWriteKeyedTextureBlend75",
+        "address": "000c63f8"
+      },
+      {
+        "name": "Raster_InnerLoop98_TestWriteKeyedLitTextureBlend75",
+        "address": "000c75c4"
+      },
+      {
+        "name": "ScreenBlitter_FillBlend25Dst75Src",
+        "address": "000d3d04"
+      },
+      {
+        "name": "ScreenBlitter_ScaledBlend25Dst75Src",
+        "address": "000d2200"
+      },
+      {
+        "name": "ScreenBlitter_ScaledBlend25Dst75SrcKey",
+        "address": "000d3058"
+      },
+      {
+        "name": "ScreenBlitter_UnscaledBlend25Dst75Src",
+        "address": "000d08a8"
+      },
+      {
+        "name": "ScreenBlitter_UnscaledBlend25Dst75SrcKey",
+        "address": "000d1464"
+      }
+    ],
+    "callees": [],
+    "refs": [],
+    "mnemonics": {
+      "add": 2,
+      "and": 1,
+      "bic": 6,
+      "ldmia": 1,
+      "ldr": 4,
+      "ldrb": 6,
+      "mov": 34,
+      "orr": 5,
+      "stmdb": 1,
+      "str": 2,
+      "strb": 2,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 3,
+      "-0x14": 3,
+      "0x0": 4,
+      "0x1": 4
+    },
+    "c_cache": ".agent_work/arm/presentation/000c7f18.c",
+    "asm_cache": ".agent_work/arm/presentation/000c7f18.asm",
+    "refreshed": true
+  }
+]

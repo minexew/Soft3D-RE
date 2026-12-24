@@ -1,0 +1,112 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_core_041_060.json",
+  "requested_address": "0x80a674dc",
+  "function": {
+    "name": "FUN_80a674dc",
+    "size": 44,
+    "address": "80a674dc",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a674dc(int param_1)",
+    "entry_point": "80a674dc",
+    "body_start": "80a674dc",
+    "body_end": "80a67507",
+    "decompiled_code": "\nvoid FUN_80a674dc(int param_1)\n\n{\n  int iVar1;\n  uint uVar2;\n  \n  uVar2 = 0;\n  do {\n    iVar1 = uVar2 * 8 + param_1;\n    *(undefined4 *)(iVar1 + 0x38) = 0;\n    *(undefined4 *)(iVar1 + 0x3c) = 0;\n    uVar2 = uVar2 + 1;\n  } while (uVar2 < 8);\n  return;\n}\n\n",
+    "refs": [
+      "0x80a674e0"
+    ],
+    "caller_count": 3,
+    "callers": [
+      {
+        "name": "FUN_80a67350",
+        "address": "80a67350"
+      },
+      {
+        "name": "FUN_80a673fc",
+        "address": "80a673fc"
+      },
+      {
+        "name": "FUN_80ac04d8",
+        "address": "80ac04d8"
+      }
+    ],
+    "callee_count": 0,
+    "callees": [],
+    "disassembly": [
+      {
+        "address": "80a674dc",
+        "mnemonic": "clear",
+        "operands": "v1"
+      },
+      {
+        "address": "80a674e0",
+        "mnemonic": "sll",
+        "operands": "v0, v1, 0x3"
+      },
+      {
+        "address": "80a674e4",
+        "mnemonic": "addu",
+        "operands": "v0, v0, a0"
+      },
+      {
+        "address": "80a674e8",
+        "mnemonic": "sw",
+        "operands": "zero, 0x38(v0)"
+      },
+      {
+        "address": "80a674ec",
+        "mnemonic": "sw",
+        "operands": "zero, 0x3c(v0)"
+      },
+      {
+        "address": "80a674f0",
+        "mnemonic": "addiu",
+        "operands": "v1, v1, 0x1"
+      },
+      {
+        "address": "80a674f4",
+        "mnemonic": "sltiu",
+        "operands": "v0, v1, 0x8"
+      },
+      {
+        "address": "80a674f8",
+        "mnemonic": "bne",
+        "operands": "v0, zero, 0x80a674e0"
+      },
+      {
+        "address": "80a674fc",
+        "mnemonic": "_nop",
+        "operands": ""
+      },
+      {
+        "address": "80a67500",
+        "mnemonic": "jr",
+        "operands": "ra"
+      },
+      {
+        "address": "80a67504",
+        "mnemonic": "_nop",
+        "operands": ""
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2348",
+      "epoch": "30aee2ce",
+      "modification_number": 2348,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

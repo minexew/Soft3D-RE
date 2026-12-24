@@ -1,0 +1,100 @@
+{
+  "program": "7days_a320.bin",
+  "matches": [
+    {
+      "address": {
+        "address": "80a102d0"
+      },
+      "function": "FUN_80a10050",
+      "mnemonic": "sw",
+      "operands": "zero, 0x3508(a0)",
+      "length": 4,
+      "bytes": "083580ac"
+    },
+    {
+      "address": {
+        "address": "80a5dcec"
+      },
+      "function": "FUN_80a5dcc0",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3508",
+      "length": 4,
+      "bytes": "08354224"
+    },
+    {
+      "address": {
+        "address": "80a5dd5c"
+      },
+      "function": "FUN_80a5dd30",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3508",
+      "length": 4,
+      "bytes": "08354224"
+    },
+    {
+      "address": {
+        "address": "80ae3524"
+      },
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3508",
+      "length": 4,
+      "bytes": "08354224"
+    },
+    {
+      "address": {
+        "address": "80ae358c"
+      },
+      "function": "FUN_80ae3578",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3508",
+      "length": 4,
+      "bytes": "08354224"
+    },
+    {
+      "address": {
+        "address": "80ae3624"
+      },
+      "function": "FUN_80ae35e8",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3508",
+      "length": 4,
+      "bytes": "08354224"
+    },
+    {
+      "address": {
+        "address": "80ae36b8"
+      },
+      "function": "FUN_80ae367c",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3508",
+      "length": 4,
+      "bytes": "08354224"
+    },
+    {
+      "address": {
+        "address": "80ae3778"
+      },
+      "function": "FUN_80ae3718",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3508",
+      "length": 4,
+      "bytes": "08354224"
+    },
+    {
+      "address": {
+        "address": "80ae3834"
+      },
+      "function": "FUN_80ae37d0",
+      "mnemonic": "addiu",
+      "operands": "v0, v0, 0x3508",
+      "length": 4,
+      "bytes": "08354224"
+    }
+  ],
+  "match_count": 9,
+  "instructions_scanned": 226742,
+  "truncated": false,
+  "scope": "program",
+  "mnemonic_filter": "",
+  "operand_filter": "0x3508"
+}

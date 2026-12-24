@@ -1,0 +1,42 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000c8024
+# Existing name: Texture_GetPaletteEntry
+# Instruction count: 38
+0x000c8024: mov r12,sp
+0x000c8028: stmdb sp!,{r11,r12,lr,pc}
+0x000c802c: sub r11,r12,#0x4
+0x000c8030: sub sp,sp,#0x20
+0x000c8034: str r0,[r11,#-0x10]
+0x000c8038: str r1,[r11,#-0x14]
+0x000c803c: str r2,[r11,#-0x18]
+0x000c8040: ldr r1,[r11,#-0x10]
+0x000c8044: ldr r3,[r11,#-0x14]
+0x000c8048: mov r2,r3, lsl #0x5
+0x000c804c: ldr r3,[r11,#-0x18]
+0x000c8050: orr r3,r2,r3
+0x000c8054: mov r2,r3, lsl #0x1
+0x000c8058: ldr r3,[r1,#0x54]
+0x000c805c: add r3,r2,r3
+0x000c8060: sub r0,r11,#0x24
+0x000c8064: mov r2,#0x2
+0x000c8068: mov r1,r3
+0x000c806c: bl 0x0013a21c
+0x000c8070: mov r1,#0x0
+0x000c8074: str r1,[r11,#-0x28]
+0x000c8078: ldrb r3,[r11,#-0x24]
+0x000c807c: and r2,r3,#0xff
+0x000c8080: ldr r1,[r11,#-0x28]
+0x000c8084: bic r3,r1,#0xff
+0x000c8088: orr r2,r2,r3
+0x000c808c: str r2,[r11,#-0x28]
+0x000c8090: ldrb r3,[r11,#-0x23]
+0x000c8094: and r3,r3,#0xff
+0x000c8098: ldr r1,[r11,#-0x28]
+0x000c809c: bic r2,r1,#0xff00
+0x000c80a0: mov r3,r3, lsl #0x8
+0x000c80a4: orr r3,r3,r2
+0x000c80a8: str r3,[r11,#-0x28]
+0x000c80ac: ldr r3,[r11,#-0x28]
+0x000c80b0: mov r0,r3
+0x000c80b4: sub sp,r11,#0xc
+0x000c80b8: ldmia sp,{r11,sp,pc}

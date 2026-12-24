@@ -1,0 +1,22 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a71174",
+      "instruction": "lw v0,0x24(a0)"
+    },
+    {
+      "address": "80a71178",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a7117c",
+      "instruction": "_sltu v0,zero,v0"
+    }
+  ],
+  "count": 3,
+  "resolved_function": {
+    "name": "FUN_80a71174",
+    "address": "80a71174"
+  }
+}

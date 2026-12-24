@@ -1,0 +1,29 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000f3908
+# Existing name: ResourceCache_Dtor
+# Instruction count: 25
+0x000f3908: mov r12,sp
+0x000f390c: stmdb sp!,{r11,r12,lr,pc}
+0x000f3910: sub r11,r12,#0x4
+0x000f3914: sub sp,sp,#0x8
+0x000f3918: str r0,[r11,#-0x10]
+0x000f391c: ldr r0,[r11,#-0x10]
+0x000f3920: bl 0x000e5b18
+0x000f3924: ldr r3,[r11,#-0x10]
+0x000f3928: ldr r3,[r3,#0x4]
+0x000f392c: cmp r3,#0x0
+0x000f3930: beq 0x000f395c
+0x000f3934: ldr r3,[r11,#-0x10]
+0x000f3938: ldr r3,[r3,#0x4]
+0x000f393c: cmp r3,#0x0
+0x000f3940: beq 0x000f3950
+0x000f3944: ldr r3,[r11,#-0x10]
+0x000f3948: ldr r0,[r3,#0x4]
+0x000f394c: bl 0x0013a08c
+0x000f3950: ldr r2,[r11,#-0x10]
+0x000f3954: mov r3,#0x0
+0x000f3958: str r3,[r2,#0x4]
+0x000f395c: ldr r3,[r11,#-0x10]
+0x000f3960: mov r0,r3
+0x000f3964: sub sp,r11,#0xc
+0x000f3968: ldmia sp,{r11,sp,pc}

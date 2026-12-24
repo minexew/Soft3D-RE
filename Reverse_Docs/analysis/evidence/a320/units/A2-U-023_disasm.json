@@ -1,0 +1,62 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a674a8",
+      "instruction": "sll a1,a1,0x3"
+    },
+    {
+      "address": "80a674ac",
+      "instruction": "addu a0,a0,a1"
+    },
+    {
+      "address": "80a674b0",
+      "instruction": "lw v1,0x3c(a0)"
+    },
+    {
+      "address": "80a674b4",
+      "instruction": "beq v1,zero,0x80a674d4"
+    },
+    {
+      "address": "80a674b8",
+      "instruction": "_clear a0"
+    },
+    {
+      "address": "80a674bc",
+      "instruction": "lw v0,0x8(v1)"
+    },
+    {
+      "address": "80a674c0",
+      "instruction": "beq v0,a2,0x80a674d4"
+    },
+    {
+      "address": "80a674c4",
+      "instruction": "_move a0,v1"
+    },
+    {
+      "address": "80a674c8",
+      "instruction": "lw v1,0x48(v1)"
+    },
+    {
+      "address": "80a674cc",
+      "instruction": "bne v1,zero,0x80a674bc"
+    },
+    {
+      "address": "80a674d0",
+      "instruction": "_clear a0"
+    },
+    {
+      "address": "80a674d4",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a674d8",
+      "instruction": "_move v0,a0"
+    }
+  ],
+  "count": 13,
+  "resolved_function": {
+    "name": "FUN_80a674a8",
+    "address": "80a674a8"
+  }
+}

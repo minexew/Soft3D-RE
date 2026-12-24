@@ -1,0 +1,292 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-553",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00032c50",
+  "mips_addr": "0x80ac8408",
+  "class_method": "PlayerStateSet::InitializeStates",
+  "proposed_name": "PlayerStateSet_InitializeStates",
+  "subsystem": "player-state-set",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "clears exactly 0x400 bytes for 256 registration pointers",
+      "20 virtual registrations use indices 0..19 and states at +0x404 with 12-byte stride",
+      "each state is enabled at +4 after registration"
+    ],
+    "semantic_check": "InitializeStates clears exactly 0x400 bytes for 256 registration pointers at +0x04, then registers 20 embedded states in indices 0..19 from +0x404 with 12-byte stride, enabling each state at +4 immediately after its registration."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80ac8408",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/00032c50.asm",
+    "arm_decompilation": ".agent_work/arm/units/00032c50.c",
+    "mips_disassembly": ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/00032c50.c",
+      ".agent_work/arm/units/00032c50.asm",
+      ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+      ".agent_work/a320/units/supplement/A2-US-018_function.json",
+      ".agent_work/arm/units/state_initialize_support.json",
+      ".agent_work/arm/units/state_register_duplicate_support.json",
+      ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+      ".agent_work/arm/units/support_collection_summary.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-553.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-553.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x400-byte clear",
+        "indices 0..19",
+        "states +0x404",
+        "register then enable"
+      ],
+      "callees": [
+        "memset",
+        "PlayerStateSet_RegisterState",
+        "State_Player_Enable"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "registration array +0x04",
+        "state stride 0x0c",
+        "enabled +4"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00032c68..0x00032c74 clears 0x400 bytes; 0x00032c84..0x00032df0 invokes the 20 registration paths in state order, whose helpers register and enable each state.",
+          "mips": "0x80ac8420..0x80ac842c clears 0x400 bytes; 0x80ac8430..0x80ac8450 registers index 0 through virtual +0x08 and enables +4, and the repeated sequence through 0x80ac8694..0x80ac86b0 handles index 19 at +0x4e8."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x400-byte clear",
+        "indices 0..19",
+        "states +0x404",
+        "register then enable"
+      ],
+      "callees": [
+        "memset",
+        "PlayerStateSet_RegisterState",
+        "State_Player_Enable"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "registration array +0x04",
+        "state stride 0x0c",
+        "enabled +4"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00032c68..0x00032c74 clears 0x400 bytes; 0x00032c84..0x00032df0 invokes the 20 registration paths in state order, whose helpers register and enable each state.",
+          "mips": "0x80ac8420..0x80ac842c clears 0x400 bytes; 0x80ac8430..0x80ac8450 registers index 0 through virtual +0x08 and enables +4, and the repeated sequence through 0x80ac8694..0x80ac86b0 handles index 19 at +0x4e8."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, navigation bounds, state strides and trace fractions are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "InitializeStates clears exactly 0x400 bytes for 256 registration pointers at +0x04, then registers 20 embedded states in indices 0..19 from +0x404 with 12-byte stride, enabling each state at +4 immediately after its registration.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x00032c68..0x00032c74 clears 0x400 bytes; 0x00032c84..0x00032df0 invokes the 20 registration paths in state order, whose helpers register and enable each state.",
+        "mips": "0x80ac8420..0x80ac842c clears 0x400 bytes; 0x80ac8430..0x80ac8450 registers index 0 through virtual +0x08 and enables +4, and the repeated sequence through 0x80ac8694..0x80ac86b0 handles index 19 at +0x4e8."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Invalid counts/indices, null objects, allocation failures and malformed native data remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "InitializeStates clears exactly 0x400 bytes for 256 registration pointers at +0x04, then registers 20 embedded states in indices 0..19 from +0x404 with 12-byte stride, enabling each state at +4 immediately after its registration.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-553",
+      "claim": "Initialization clears 256 slots, then registers and enables exactly 20 states in index/layout order.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "State templates",
+      "arm_addr": "0x00032c50",
+      "mips_addr": "0x80ac8408",
+      "evidence_refs": [
+        ".agent_work/arm/units/00032c50.asm",
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-553.json",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including state stores, saved-next operations, query arguments and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including navigation bounds, state strides and trace fractions."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; field/result accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "mult/div HI/LO, fixed-point distance/projection/fraction arithmetic and helper dataflow are normalized before comparison: InitializeStates clears exactly 0x400 bytes for 256 registration pointers at +0x04, then registers 20 embedded states in indices 0..19 from +0x404 with 12-byte stride, enabling each state at +4 immediately after its registration."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for hearing, navigation, state and plane tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime helpers remain runtime evidence and malformed-data outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only, including Player's seventh StateSet argument."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-018_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/arm/units/state_initialize_support.json",
+        ".agent_work/arm/units/state_register_duplicate_support.json"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes and native fields are decoded with target endianness while ARM BE/wide versus A320 LE/narrow persistence is compared separately."
+    }
+  ]
+}

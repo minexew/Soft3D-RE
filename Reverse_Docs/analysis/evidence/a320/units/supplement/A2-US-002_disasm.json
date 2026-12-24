@@ -1,0 +1,134 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a761f4",
+      "instruction": "addiu sp,sp,-0x20"
+    },
+    {
+      "address": "80a761f8",
+      "instruction": "sw ra,0x1c(sp)"
+    },
+    {
+      "address": "80a761fc",
+      "instruction": "sw s0,0x18(sp)"
+    },
+    {
+      "address": "80a76200",
+      "instruction": "move s0,a0"
+    },
+    {
+      "address": "80a76204",
+      "instruction": "beq a1,zero,0x80a76244"
+    },
+    {
+      "address": "80a76208",
+      "instruction": "_move a3,a1"
+    },
+    {
+      "address": "80a7620c",
+      "instruction": "sw a2,0x10(sp)"
+    },
+    {
+      "address": "80a76210",
+      "instruction": "lw a0,0x70(a0)"
+    },
+    {
+      "address": "80a76214",
+      "instruction": "li a1,0x2"
+    },
+    {
+      "address": "80a76218",
+      "instruction": "jal 0x80a70770"
+    },
+    {
+      "address": "80a7621c",
+      "instruction": "_lw a2,0x78(s0)"
+    },
+    {
+      "address": "80a76220",
+      "instruction": "lw v1,0x0(s0)"
+    },
+    {
+      "address": "80a76224",
+      "instruction": "lw v1,0x38(v1)"
+    },
+    {
+      "address": "80a76228",
+      "instruction": "move a0,s0"
+    },
+    {
+      "address": "80a7622c",
+      "instruction": "move a1,v0"
+    },
+    {
+      "address": "80a76230",
+      "instruction": "li a2,0x1"
+    },
+    {
+      "address": "80a76234",
+      "instruction": "jalr v1"
+    },
+    {
+      "address": "80a76238",
+      "instruction": "_li a3,0x1"
+    },
+    {
+      "address": "80a7623c",
+      "instruction": "j 0x80a76260"
+    },
+    {
+      "address": "80a76240",
+      "instruction": "_clear v0"
+    },
+    {
+      "address": "80a76244",
+      "instruction": "lw v0,0x0(a0)"
+    },
+    {
+      "address": "80a76248",
+      "instruction": "lw v0,0x38(v0)"
+    },
+    {
+      "address": "80a7624c",
+      "instruction": "clear a1"
+    },
+    {
+      "address": "80a76250",
+      "instruction": "li a2,0x1"
+    },
+    {
+      "address": "80a76254",
+      "instruction": "jalr v0"
+    },
+    {
+      "address": "80a76258",
+      "instruction": "_li a3,0x1"
+    },
+    {
+      "address": "80a7625c",
+      "instruction": "clear v0"
+    },
+    {
+      "address": "80a76260",
+      "instruction": "lw ra,0x1c(sp)"
+    },
+    {
+      "address": "80a76264",
+      "instruction": "lw s0,0x18(sp)"
+    },
+    {
+      "address": "80a76268",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a7626c",
+      "instruction": "_addiu sp,sp,0x20"
+    }
+  ],
+  "count": 31,
+  "resolved_function": {
+    "name": "FUN_80a761f4",
+    "address": "80a761f4"
+  }
+}

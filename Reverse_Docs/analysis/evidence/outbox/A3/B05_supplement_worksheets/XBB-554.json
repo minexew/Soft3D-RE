@@ -1,0 +1,414 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-554",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00011378",
+  "mips_addr": "0x80a528dc",
+  "class_method": "Bsp::Trace",
+  "proposed_name": "Bsp_Trace",
+  "subsystem": "bsp",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "swept path projects local bounds, applies 0x50000 non-axis margin, and clips brushes once per trace",
+      "parallel case uses near=0x10000/far=0 and recurses with corrected near/far fractions",
+      "equal-endpoint path at 0x80a526e0 classifies start+bounds.minimum and sets all three solid flags for a solid leaf"
+    ],
+    "semantic_check": "Bsp_Trace dispatches equal endpoints to point-solid traversal and other endpoints to swept-bounds tracing. Equal paths translate local bounds by start, classify them through point nodes and set startSolid/brushStartSolid/allSolid for a solid leaf. Swept paths project bounds, add 0x50000 for non-axis planes, clip each brush once per trace, use near=0x10000/far=0 for parallel splits, recurse with corrected fractions, mark hit-anything startSolid for fraction<1, force fraction zero only for allSolid, and add plane-normal*0x51e to the endpoint. Results retain the 48-byte layout."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a528dc",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/a320/units/supplement/arm/0x00011378.asm.json",
+    "arm_decompilation": ".agent_work/a320/units/supplement/arm/functions_bsp.json",
+    "mips_disassembly": ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/units/supplement/arm/0x00011378.asm.json",
+      ".agent_work/a320/units/supplement/arm/functions_bsp.json",
+      ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+      ".agent_work/a320/units/supplement/A2-US-019_function.json",
+      ".agent_work/a320/units/supplement/disasm_80a526e0.json",
+      ".agent_work/a320/units/supplement/disasm_80a53d1c.json",
+      ".agent_work/a320/units/supplement/disasm_80a534dc.json",
+      ".agent_work/a320/units/supplement/functions_trace_leaves.json",
+      ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+      ".agent_work/arm/units/support_collection_summary.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-554.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+      ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-554.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x50000 non-axis margin",
+        "parallel near 0x10000/far 0",
+        "0x51e endpoint bias",
+        "48-byte result"
+      ],
+      "callees": [
+        "Bsp_TracePointEqual",
+        "Bsp_TraceBox",
+        "Bsp_TraceNode",
+        "Bsp_ClipLeaf"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "public startSolid +0x0c",
+        "brushStartSolid +0x20",
+        "allSolid +0x24",
+        "fraction +0x28",
+        "brushSide +0x2c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000113a0..0x000113f0 selects point/swept bodies; Bsp_TraceNode 0x00108cc4 uses 0x50000 and 0x00108f9c..0x00108fe0 establishes parallel near=1/far=0 before 0x0010912c/0x0010927c recursions; Bsp_TraceBox 0x00108048..0x00108130 handles allSolid/hit/bias; Bsp_TracePointNode 0x001092c8..0x00109308 sets all three flags.",
+          "mips": "0x80a528dc initializes swept state and 0x80a52b1c traverses 0x80a534dc; non-axis margin appears at 0x80a537a0, parallel near/far at 0x80a53aa0..0x80a53aa8 and recursions at 0x80a53bc4/0x80a53cec; 0x80a52b30..0x80a52d2c handles allSolid/hit/bias. Point body 0x80a526e0 calls 0x80a53d1c, whose 0x80a53d54..0x80a53d74 sets all three flags."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x50000 non-axis margin",
+        "parallel near 0x10000/far 0",
+        "0x51e endpoint bias",
+        "48-byte result"
+      ],
+      "callees": [
+        "Bsp_TracePointEqual",
+        "Bsp_TraceBox",
+        "Bsp_TraceNode",
+        "Bsp_ClipLeaf"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "public startSolid +0x0c",
+        "brushStartSolid +0x20",
+        "allSolid +0x24",
+        "fraction +0x28",
+        "brushSide +0x2c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000113a0..0x000113f0 selects point/swept bodies; Bsp_TraceNode 0x00108cc4 uses 0x50000 and 0x00108f9c..0x00108fe0 establishes parallel near=1/far=0 before 0x0010912c/0x0010927c recursions; Bsp_TraceBox 0x00108048..0x00108130 handles allSolid/hit/bias; Bsp_TracePointNode 0x001092c8..0x00109308 sets all three flags.",
+          "mips": "0x80a528dc initializes swept state and 0x80a52b1c traverses 0x80a534dc; non-axis margin appears at 0x80a537a0, parallel near/far at 0x80a53aa0..0x80a53aa8 and recursions at 0x80a53bc4/0x80a53cec; 0x80a52b30..0x80a52d2c handles allSolid/hit/bias. Point body 0x80a526e0 calls 0x80a53d1c, whose 0x80a53d54..0x80a53d74 sets all three flags."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, navigation bounds, state strides and trace fractions are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Bsp_Trace dispatches equal endpoints to point-solid traversal and other endpoints to swept-bounds tracing. Equal paths translate local bounds by start, classify them through point nodes and set startSolid/brushStartSolid/allSolid for a solid leaf. Swept paths project bounds, add 0x50000 for non-axis planes, clip each brush once per trace, use near=0x10000/far=0 for parallel splits, recurse with corrected fractions, mark hit-anything startSolid for fraction<1, force fraction zero only for allSolid, and add plane-normal*0x51e to the endpoint. Results retain the 48-byte layout.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000113a0..0x000113f0 selects point/swept bodies; Bsp_TraceNode 0x00108cc4 uses 0x50000 and 0x00108f9c..0x00108fe0 establishes parallel near=1/far=0 before 0x0010912c/0x0010927c recursions; Bsp_TraceBox 0x00108048..0x00108130 handles allSolid/hit/bias; Bsp_TracePointNode 0x001092c8..0x00109308 sets all three flags.",
+        "mips": "0x80a528dc initializes swept state and 0x80a52b1c traverses 0x80a534dc; non-axis margin appears at 0x80a537a0, parallel near/far at 0x80a53aa0..0x80a53aa8 and recursions at 0x80a53bc4/0x80a53cec; 0x80a52b30..0x80a52d2c handles allSolid/hit/bias. Point body 0x80a526e0 calls 0x80a53d1c, whose 0x80a53d54..0x80a53d74 sets all three flags."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Malformed BSP nodes/brushes, invalid serialized references and reciprocal helper edge cases remain UNVERIFIED."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Bsp_Trace dispatches equal endpoints to point-solid traversal and other endpoints to swept-bounds tracing. Equal paths translate local bounds by start, classify them through point nodes and set startSolid/brushStartSolid/allSolid for a solid leaf. Swept paths project bounds, add 0x50000 for non-axis planes, clip each brush once per trace, use near=0x10000/far=0 for parallel splits, recurse with corrected fractions, mark hit-anything startSolid for fraction<1, force fraction zero only for allSolid, and add plane-normal*0x51e to the endpoint. Results retain the 48-byte layout.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-554",
+      "claim": "ARM point/swept trace behavior is preserved by the mapped A320 point and swept bodies, including bounds, fractions, flags and 48-byte results.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "BSP collision and path queries",
+      "arm_addr": "0x00011378",
+      "mips_addr": "0x80a528dc",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/arm/0x00011378.asm.json",
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-554.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including state stores, saved-next operations, query arguments and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including navigation bounds, state strides and trace fractions."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; field/result accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "mult/div HI/LO, fixed-point distance/projection/fraction arithmetic and helper dataflow are normalized before comparison: Bsp_Trace dispatches equal endpoints to point-solid traversal and other endpoints to swept-bounds tracing. Equal paths translate local bounds by start, classify them through point nodes and set startSolid/brushStartSolid/allSolid for a solid leaf. Swept paths project bounds, add 0x50000 for non-axis planes, clip each brush once per trace, use near=0x10000/far=0 for parallel splits, recurse with corrected fractions, mark hit-anything startSolid for fraction<1, force fraction zero only for allSolid, and add plane-normal*0x51e to the endpoint. Results retain the 48-byte layout."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for hearing, navigation, state and plane tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime helpers remain runtime evidence and malformed-data outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only, including Player's seventh StateSet argument."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-019_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracebox_00107db4.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracenode_00108a78.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00011400.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepoint_00107d10.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.asm.json",
+        ".agent_work/a320/units/supplement/A3_XBB-554_arm_tracepointnode_00109288.json"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes and native fields are decoded with target endianness while ARM BE/wide versus A320 LE/narrow persistence is compared separately."
+    }
+  ]
+}

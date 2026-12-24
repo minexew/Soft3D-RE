@@ -1,0 +1,319 @@
+{
+  "program": "7days_a320.bin",
+  "functions": {
+    "0x80a07684": {
+      "name": "FUN_80a07684",
+      "size": 32,
+      "address": "80a07684",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a07684(int param_1, int param_2)",
+      "entry_point": "80a07684",
+      "body_start": "80a07684",
+      "body_end": "80a076a3",
+      "decompiled_code": "\nvoid FUN_80a07684(int param_1,int param_2)\n\n{\n  fsys_ftell(**(undefined4 **)(param_1 + 8),param_2);\n  return;\n}\n\n",
+      "refs": [
+        "0x80ad6900"
+      ],
+      "caller_count": 13,
+      "callers": [
+        {
+          "name": "FUN_80a00bc0",
+          "address": "80a00bc0"
+        },
+        {
+          "name": "FUN_80a4d9e0",
+          "address": "80a4d9e0"
+        },
+        {
+          "name": "FUN_80a5e624",
+          "address": "80a5e624"
+        },
+        {
+          "name": "FUN_80a5e72c",
+          "address": "80a5e72c"
+        },
+        {
+          "name": "FUN_80a5e7c0",
+          "address": "80a5e7c0"
+        },
+        {
+          "name": "FUN_80a636ac",
+          "address": "80a636ac"
+        },
+        {
+          "name": "FUN_80a6423c",
+          "address": "80a6423c"
+        },
+        {
+          "name": "FUN_80a7418c",
+          "address": "80a7418c"
+        },
+        {
+          "name": "FUN_80a7a02c",
+          "address": "80a7a02c"
+        },
+        {
+          "name": "FUN_80a9f250",
+          "address": "80a9f250"
+        },
+        {
+          "name": "InputFileStream_Ctor",
+          "address": "80a5e51c"
+        },
+        {
+          "name": "S3dFilePak_Open",
+          "address": "80a006c8"
+        },
+        {
+          "name": "Texture_LoadStxFile",
+          "address": "80a22594"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "fsys_ftell",
+          "address": "80ad6900"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a076fc": {
+      "name": "FUN_80a076fc",
+      "size": 44,
+      "address": "80a076fc",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a076fc(undefined4 param_1, undefined4 param_2, int param_3)",
+      "entry_point": "80a076fc",
+      "body_start": "80a076fc",
+      "body_end": "80a07727",
+      "decompiled_code": "\nvoid FUN_80a076fc(undefined4 param_1,undefined4 param_2,int param_3)\n\n{\n  fsys_fread(param_2,param_3);\n  return;\n}\n\n",
+      "refs": [
+        "0x80ad68e8"
+      ],
+      "caller_count": 14,
+      "callers": [
+        {
+          "name": "FUN_80a4d9e0",
+          "address": "80a4d9e0"
+        },
+        {
+          "name": "FUN_80a5e624",
+          "address": "80a5e624"
+        },
+        {
+          "name": "FUN_80a5e72c",
+          "address": "80a5e72c"
+        },
+        {
+          "name": "FUN_80a5e7c0",
+          "address": "80a5e7c0"
+        },
+        {
+          "name": "FUN_80a636ac",
+          "address": "80a636ac"
+        },
+        {
+          "name": "FUN_80a6423c",
+          "address": "80a6423c"
+        },
+        {
+          "name": "FUN_80a7418c",
+          "address": "80a7418c"
+        },
+        {
+          "name": "FUN_80a7a02c",
+          "address": "80a7a02c"
+        },
+        {
+          "name": "FUN_80a9f250",
+          "address": "80a9f250"
+        },
+        {
+          "name": "FUN_80a9f64c",
+          "address": "80a9f64c"
+        },
+        {
+          "name": "InputFileStream_Ctor",
+          "address": "80a5e51c"
+        },
+        {
+          "name": "S3dFilePak_Open",
+          "address": "80a006c8"
+        },
+        {
+          "name": "S3dFilePak_Read",
+          "address": "80a00ab4"
+        },
+        {
+          "name": "Texture_LoadStxFile",
+          "address": "80a22594"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "fsys_fread",
+          "address": "80ad68e8"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a009a8": {
+      "name": "S3dFilePak_Select",
+      "size": 372,
+      "address": "80a00890",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined4 __stdcall S3dFilePak_Select(int param_1, char * param_2)",
+      "entry_point": "80a00890",
+      "body_start": "80a00890",
+      "body_end": "80a00a03",
+      "decompiled_code": "\n// from ARM 0x0009fe60, CONFIRMED, <16 loader callers; 0x44 binary-search stride; entry bounds\n// +0x24/+0x28/+0x2c>; A3 DELTA: Confirmed narrow-key delta: MIPS strcmp consumes the original\n// narrow name directly; ARM first converts UTF-16. Search/bounds/status logic matches. Direction\n// remains unknown. [XBB-004]\n\nundefined4 S3dFilePak_Select(int param_1,char *param_2)\n\n{\n  int iVar1;\n  undefined4 uVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  char *unaff_s4;\n  \n  uVar2 = 5;\n  if (*(int *)(param_1 + 0x18) != 0) {\n    *(undefined2 *)(param_1 + 0x1e) = 0xffff;\n    iVar3 = *(short *)(param_1 + 0x1c) + -1;\n    iVar5 = 0;\n    if (-1 < iVar3) {\n      iVar4 = iVar3;\n      do {\n        iVar3 = iVar3 >> 1;\n        unaff_s4 = (char *)(iVar3 * 0x44 + *(int *)(param_1 + 0x20));\n        iVar1 = FUN_80a04c0c(unaff_s4,param_2);\n        if (iVar1 == 0) {\n          *(short *)(param_1 + 0x1e) = (short)iVar3;\n          break;\n        }\n        if (iVar1 < 0) {\n          iVar5 = iVar3 + 1;\n        }\n        else {\n          iVar4 = iVar3 + -1;\n        }\n        iVar3 = iVar5 + iVar4;\n      } while (iVar5 <= iVar4);\n    }\n    uVar2 = 5;\n    if (-1 < *(short *)(param_1 + 0x1e)) {\n      *(int *)(param_1 + 0x24) = *(int *)(unaff_s4 + 0x40) + *(int *)(param_1 + 0x18);\n      if ((int)*(short *)(param_1 + 0x1e) == *(short *)(param_1 + 0x1c) + -1) {\n        iVar3 = *(int *)(param_1 + 0x18) + *(int *)(param_1 + 0x14);\n      }\n      else {\n        iVar3 = *(int *)(unaff_s4 + 0x84) + *(int *)(param_1 + 0x18);\n      }\n      *(int *)(param_1 + 0x28) = iVar3;\n      *(undefined4 *)(param_1 + 0x2c) = *(undefined4 *)(param_1 + 0x24);\n      uVar2 = 0;\n    }\n  }\n  return uVar2;\n}\n\n",
+      "refs": [
+        "0x80a008cc",
+        "0x80a008ec",
+        "0x80a00928",
+        "0x80a0092c",
+        "0x80a00938",
+        "0x80a00998",
+        "0x80a009cc",
+        "0x80a009dc",
+        "0x80a04c0c"
+      ],
+      "caller_count": 16,
+      "callers": [
+        {
+          "name": "FUN_80a22478",
+          "address": "80a22478"
+        },
+        {
+          "name": "FUN_80a4dbe4",
+          "address": "80a4dbe4"
+        },
+        {
+          "name": "FUN_80a4de44",
+          "address": "80a4de44"
+        },
+        {
+          "name": "FUN_80a634c0",
+          "address": "80a634c0"
+        },
+        {
+          "name": "FUN_80a638dc",
+          "address": "80a638dc"
+        },
+        {
+          "name": "FUN_80a73f80",
+          "address": "80a73f80"
+        },
+        {
+          "name": "FUN_80a74354",
+          "address": "80a74354"
+        },
+        {
+          "name": "FUN_80a79c3c",
+          "address": "80a79c3c"
+        },
+        {
+          "name": "FUN_80a81584",
+          "address": "80a81584"
+        },
+        {
+          "name": "FUN_80a96058",
+          "address": "80a96058"
+        },
+        {
+          "name": "FUN_80ac1e9c",
+          "address": "80ac1e9c"
+        },
+        {
+          "name": "FUN_80ac2114",
+          "address": "80ac2114"
+        },
+        {
+          "name": "FUN_80ac2454",
+          "address": "80ac2454"
+        },
+        {
+          "name": "LoadSaiResource",
+          "address": "80a497ec"
+        },
+        {
+          "name": "LoadSauResource",
+          "address": "80a4ade4"
+        },
+        {
+          "name": "LoadSojResource",
+          "address": "80a6e5f8"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "FUN_80a04c0c",
+          "address": "80a04c0c"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 3,
+  "requested": 3
+}

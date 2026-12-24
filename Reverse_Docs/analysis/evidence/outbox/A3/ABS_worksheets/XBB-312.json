@@ -1,0 +1,271 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-312",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e4990",
+  "mips_addr": "0x80a71a18",
+  "class_method": "TwistShader::ExpandRgb565",
+  "proposed_name": "TwistShader_CopyRgb565_Inlined",
+  "subsystem": "scalar",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ARM expands RGB565 into a 32-bit destination with red<<8, green<<5, blue<<3 and no bit replication",
+      "RTTI-linked A320 TwistShader_Render loads the source word and stores its low 16 bits unchanged at 0x80a71a18..0x80a71a1c"
+    ],
+    "semantic_check": "ARM expands RGB565 into a 32-bit word as (pixel&f800)<<8 | (pixel&07e0)<<5 | (pixel&001f)<<3, without replicated low bits. The RTTI-linked A320 TwistShader render body instead loads a 32-bit source entry and stores its low 16 bits unchanged, preserving RGB565 rather than expanding it."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a719ac",
+    "inline_site": "0x80a71a18",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/absence/000e4990.asm",
+    "arm_decompilation": ".agent_work/arm/absence/000e4990.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/000e4990.c",
+      ".agent_work/arm/geometry/000e4990.asm",
+      ".agent_work/a320/geometry/rgb_f800.json",
+      ".agent_work/a320/geometry/rgb_07e0_short.json",
+      ".agent_work/a320/geometry/rgb_001f_short.json",
+      ".agent_work/a320/geometry/fixed_candidates_a.json",
+      ".agent_work/a320/geometry/rgb_f800_remaining_a.json",
+      ".agent_work/a320/geometry/rgb_f800_remaining_b.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl",
+      ".agent_work/arm/absence/000e4990.c",
+      ".agent_work/arm/absence/000e4990.asm",
+      ".agent_work/arm/absence/000e43f0.c",
+      ".agent_work/arm/absence/000e43f0.asm",
+      ".agent_work/arm/absence/call_windows.json",
+      ".agent_work/arm/absence/absence_patterns.json",
+      ".agent_work/outbox/A1/arm_absence_support.jsonl",
+      ".agent_work/a320/absence/twist_rtti_strings.json",
+      ".agent_work/a320/absence/twist_typeinfo_pointer_scan.json",
+      ".agent_work/a320/absence/twist_rtti_memory_80ae54e0.json",
+      ".agent_work/a320/absence/twist_rtti_memory_80ae5530.json",
+      ".agent_work/a320/absence/twist_render_dryrun_80a719ac.json",
+      ".agent_work/a320/absence/twist_fog_rejections.json",
+      ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+      ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+      "Reverse_Docs/engine/symbian3rd_shaders.md",
+      ".agent_work/outbox/A3/ABS_worksheets/XBB-312.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/ABS_worksheets/XBB-312.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "red mask 0xf800",
+        "green mask 0x07e0",
+        "blue mask 0x001f",
+        "shifts 8/5/3"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "32-bit source entry load on both paths",
+        "16-bit A320 destination store"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e49b4..0x000e49cc masks f800/07e0/001f, shifts 8/5/3, ORs the channels and stores one 32-bit word.",
+          "mips": "Twist RTTI pointer reference is at 0x80ae5544 and vtable entry 0x80ae5550 resolves to 0x80a719ac; 0x80a71a18 lw v0,0x0(v0) and 0x80a71a1c sh v0,0x0(a2) preserve the low 16 bits; destination advances by two at 0x80a71a30."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "red mask 0xf800",
+        "green mask 0x07e0",
+        "blue mask 0x001f",
+        "shifts 8/5/3"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "32-bit source entry load on both paths",
+        "16-bit A320 destination store"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e49b4..0x000e49cc masks f800/07e0/001f, shifts 8/5/3, ORs the channels and stores one 32-bit word.",
+          "mips": "Twist RTTI pointer reference is at 0x80ae5544 and vtable entry 0x80ae5550 resolves to 0x80a719ac; 0x80a71a18 lw v0,0x0(v0) and 0x80a71a1c sh v0,0x0(a2) preserve the low 16 bits; destination advances by two at 0x80a71a30."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Exact instructions determine behavior; call neighborhoods and structural fingerprints are corroborative only.",
+    "constant_rule": "Signed offsets, fixed constants, masks, widths and pointer scales are resolved under ARM/MIPS rules.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM expands RGB565 into a 32-bit word as (pixel&f800)<<8 | (pixel&07e0)<<5 | (pixel&001f)<<3, without replicated low bits. The RTTI-linked A320 TwistShader render body instead loads a 32-bit source entry and stores its low 16 bits unchanged, preserving RGB565 rather than expanding it.",
+    "pinpointed_change": "A320 copies the source RGB565 halfword unchanged instead of producing ARM's 32-bit expanded channel word.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000e49b4..0x000e49cc masks f800/07e0/001f, shifts 8/5/3, ORs the channels and stores one 32-bit word.",
+        "mips": "Twist RTTI pointer reference is at 0x80ae5544 and vtable entry 0x80ae5550 resolves to 0x80a719ac; 0x80a71a18 lw v0,0x0(v0) and 0x80a71a1c sh v0,0x0(a2) preserve the low 16 bits; destination advances by two at 0x80a71a30."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "No build-order chronology was supplied, so the delta direction is unknown. Later consumption of the preserved halfword is outside this helper-pair scope."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed RGB565-preserving A320 behavior versus ARM channel expansion; direction unknown. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-312",
+      "claim": "ARM TwistShader expansion masks RGB565 channels and shifts them by 8/5/3 without low-bit replication.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_shaders.md",
+      "section": "TwistShader \u2014 ExpandRgb565",
+      "arm_addr": "0x000e4990",
+      "mips_addr": "0x80a71a18",
+      "evidence_refs": [
+        ".agent_work/arm/absence/000e4990.asm",
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A3/ABS_worksheets/XBB-312.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "All ordinary branch/jump delay slots are bound to their sites; underscore-marked slots are not moved into target blocks, and jal returns are PC+8."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Instruction streams are authoritative; Ghidra lifting is respected and decompiler ABI/type artifacts are excluded from semantic conclusions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Calls, tail edges, inline sites and raw bodies are normalized without bal/bgezal, t9/PIC or phantom-function artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including fixed-point and pointer constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native loads/stores retain access width, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Arithmetic/helper dataflow is normalized by signedness and HI/LO use where present: ARM expands RGB565 into a 32-bit word as (pixel&f800)<<8 | (pixel&07e0)<<5 | (pixel&001f)<<3, without replicated low bits. The RTTI-linked A320 TwistShader render body instead loads a 32-bit source entry and stores its low 16 bits unchanged, preserving RGB565 rather than expanding it."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness and actual dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "zero-register writes/discards and move/nop/li/la/clear pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime/soft-float helpers are identified by role and not treated as new shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "A1/A2 expected-call-site, inline/outlining, tail-merge/thunk and moved/raw-body searches were reviewed; inline/raw identities remain comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-312_80a71a18.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, halfwords and words are decoded with the target endianness."
+    }
+  ]
+}

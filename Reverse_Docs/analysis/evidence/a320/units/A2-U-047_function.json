@@ -1,0 +1,96 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80a762f8",
+  "function": {
+    "name": "FUN_80a762f8",
+    "size": 972,
+    "address": "80a762f8",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a762f8(int * param_1, int param_2, uint * param_3, uint * param_4)",
+    "entry_point": "80a762f8",
+    "body_start": "80a762f8",
+    "body_end": "80a766c3",
+    "decompiled_code": "\nvoid FUN_80a762f8(int *param_1,int param_2,uint *param_3,uint *param_4)\n\n{\n  bool bVar1;\n  short sVar2;\n  int iVar3;\n  int iVar4;\n  uint *puVar5;\n  uint local_58;\n  int local_54;\n  int local_50;\n  uint local_48;\n  int local_44;\n  int local_40;\n  uint local_38;\n  int local_34;\n  int local_30;\n  int local_2c;\n  \n  if (param_1[0x19a] == 0) {\n    local_58 = param_1[3];\n    local_50 = param_1[5];\n    local_54 = param_1[4] + 0x80000;\n    local_48 = param_1[3];\n    local_40 = param_1[5];\n    local_44 = param_1[4] + -0xc0000;\n    param_2 = param_1[0x45];\n    param_3 = &local_58;\n    puVar5 = (uint *)(param_1 + 6);\n    bVar1 = false;\n    if (((local_58 == local_48) && (bVar1 = false, local_54 == local_44)) &&\n       (bVar1 = false, local_50 == local_40)) {\n      bVar1 = true;\n    }\n    if (bVar1) {\n      FUN_80a526e0(&local_38,param_2,param_3,(int *)puVar5,*(uint **)(param_2 + 0x3434c));\n      param_4 = puVar5;\n    }\n    else {\n      param_4 = &local_48;\n      FUN_80a528dc(&local_38,param_2,param_3,param_4,(int *)puVar5,*(uint **)(param_2 + 0x3434c));\n    }\n    if (local_2c != 0) {\n      param_1[3] = local_38;\n      param_1[4] = local_34;\n      param_1[5] = local_30;\n    }\n    param_1[0x19a] = 1;\n  }\n  if (param_1[0x19b] == 0) {\n    FUN_80a6f04c(param_1,param_2,param_3,param_4);\n  }\n  else {\n    sVar2 = *(short *)((int)param_1 + 0x672) + 1;\n    *(short *)((int)param_1 + 0x672) = sVar2;\n    if ((short)param_1[0x19c] + -6 <= (int)sVar2) {\n      iVar3 = param_1[0x19d];\n      if ((*(int *)(iVar3 + 0x124) == 0) || (*(int *)(iVar3 + 0x54) == 0)) {\n        iVar3 = 0;\n      }\n      else {\n        iVar3 = *(int *)(iVar3 + 0x58);\n      }\n      *(undefined4 *)(iVar3 + 0x28) = 3;\n    }\n    if ((short)param_1[0x19c] + -4 <= (int)*(short *)((int)param_1 + 0x672)) {\n      iVar3 = param_1[0x19d];\n      if ((*(int *)(iVar3 + 0x124) == 0) || (*(int *)(iVar3 + 0x54) == 0)) {\n        iVar3 = 0;\n      }\n      else {\n        iVar3 = *(int *)(iVar3 + 0x58);\n      }\n      *(undefined4 *)(iVar3 + 0x28) = 2;\n    }\n    if ((short)param_1[0x19c] + -2 <= (int)*(short *)((int)param_1 + 0x672)) {\n      iVar3 = param_1[0x19d];\n      if ((*(int *)(iVar3 + 0x124) == 0) || (*(int *)(iVar3 + 0x54) == 0)) {\n        iVar3 = 0;\n      }\n      else {\n        iVar3 = *(int *)(iVar3 + 0x58);\n      }\n      *(undefined4 *)(iVar3 + 0x28) = 1;\n    }\n    if (*(short *)((int)param_1 + 0x672) == (short)param_1[0x19c]) {\n      FUN_80a67508(param_1[0x46],param_1,2,'\\x01');\n      return;\n    }\n  }\n  if (param_1[0x19b] != 0) {\n    iVar4 = param_1[0x19d];\n    iVar3 = *(int *)(param_1[0x15] + 0xc);\n    *(undefined4 *)(iVar4 + 0x18) = *(undefined4 *)(iVar3 + 0x18);\n    *(undefined4 *)(iVar4 + 0x1c) = *(undefined4 *)(iVar3 + 0x1c);\n    *(undefined4 *)(iVar4 + 0x20) = *(undefined4 *)(iVar3 + 0x20);\n    iVar4 = param_1[0x19d];\n    iVar3 = *(int *)(param_1[0x15] + 0xc);\n    *(undefined4 *)(iVar4 + 0x30) = *(undefined4 *)(iVar3 + 0x30);\n    *(undefined4 *)(iVar4 + 0x34) = *(undefined4 *)(iVar3 + 0x34);\n    *(undefined4 *)(iVar4 + 0x38) = *(undefined4 *)(iVar3 + 0x38);\n    iVar4 = param_1[0x19d];\n    iVar3 = *(int *)(param_1[0x15] + 0xc);\n    *(undefined4 *)(iVar4 + 0x3c) = *(undefined4 *)(iVar3 + 0x3c);\n    *(undefined4 *)(iVar4 + 0x40) = *(undefined4 *)(iVar3 + 0x40);\n    *(undefined4 *)(iVar4 + 0x44) = *(undefined4 *)(iVar3 + 0x44);\n    iVar4 = param_1[0x19d];\n    iVar3 = *(int *)(param_1[0x15] + 0xc);\n    *(undefined4 *)(iVar4 + 0x24) = *(undefined4 *)(iVar3 + 0x24);\n    *(undefined4 *)(iVar4 + 0x28) = *(undefined4 *)(iVar3 + 0x28);\n    *(undefined4 *)(iVar4 + 0x2c) = *(undefined4 *)(iVar3 + 0x2c);\n    iVar4 = param_1[0x19d];\n    iVar3 = *(int *)(param_1[0x15] + 0xc);\n    *(undefined4 *)(iVar4 + 0x144) = *(undefined4 *)(iVar3 + 0x144);\n    *(undefined4 *)(iVar4 + 0x148) = *(undefined4 *)(iVar3 + 0x148);\n    *(undefined4 *)(iVar4 + 0x14c) = *(undefined4 *)(iVar3 + 0x14c);\n    *(undefined4 *)(iVar4 + 0x150) = *(undefined4 *)(iVar3 + 0x150);\n    *(undefined4 *)(iVar4 + 0x154) = *(undefined4 *)(iVar3 + 0x154);\n    *(undefined4 *)(iVar4 + 0x158) = *(undefined4 *)(iVar3 + 0x158);\n    *(undefined4 *)(iVar4 + 0x15c) = *(undefined4 *)(iVar3 + 0x15c);\n    *(undefined4 *)(iVar4 + 0x160) = *(undefined4 *)(iVar3 + 0x160);\n    *(undefined4 *)(iVar4 + 0x164) = *(undefined4 *)(iVar3 + 0x164);\n    *(undefined4 *)(iVar4 + 0x168) = *(undefined4 *)(iVar3 + 0x168);\n    *(undefined4 *)(iVar4 + 0x16c) = *(undefined4 *)(iVar3 + 0x16c);\n    *(undefined4 *)(iVar4 + 0x170) = *(undefined4 *)(iVar3 + 0x170);\n    *(undefined4 *)(iVar4 + 0x174) = *(undefined4 *)(iVar3 + 0x174);\n    *(undefined4 *)(iVar4 + 0x178) = *(undefined4 *)(iVar3 + 0x178);\n    *(undefined4 *)(iVar4 + 0x17c) = *(undefined4 *)(iVar3 + 0x17c);\n    *(undefined4 *)(iVar4 + 0x180) = *(undefined4 *)(iVar3 + 0x180);\n  }\n  iVar3 = param_1[0x16];\n  param_1[0xc] = *(int *)(iVar3 + 0x100);\n  param_1[0xd] = *(int *)(iVar3 + 0x104);\n  param_1[0xe] = *(int *)(iVar3 + 0x108);\n  param_1[0xf] = *(int *)(iVar3 + 0x10c);\n  param_1[0x10] = *(int *)(iVar3 + 0x110);\n  param_1[0x11] = *(int *)(iVar3 + 0x114);\n  return;\n}\n\n",
+    "refs": [
+      "0x80a526e0",
+      "0x80a528dc",
+      "0x80a67508",
+      "0x80a6f04c",
+      "0x80a76390",
+      "0x80a76394",
+      "0x80a763bc",
+      "0x80a763dc",
+      "0x80a76400",
+      "0x80a76404",
+      "0x80a76458",
+      "0x80a76460",
+      "0x80a76470",
+      "0x80a76478",
+      "0x80a764b0",
+      "0x80a764b8",
+      "0x80a764c8",
+      "0x80a764d0",
+      "0x80a76508",
+      "0x80a76510",
+      "0x80a76520",
+      "0x80a76528",
+      "0x80a76550",
+      "0x80a76558",
+      "0x80a76680"
+    ],
+    "caller_count": 3,
+    "callers": [
+      {
+        "name": "FUN_80a83370",
+        "address": "80a83370"
+      },
+      {
+        "name": "FUN_80ac41b0",
+        "address": "80ac41b0"
+      },
+      {
+        "name": "FUN_80acbb30",
+        "address": "80acbb30"
+      }
+    ],
+    "callee_count": 4,
+    "callees": [
+      {
+        "name": "FUN_80a526e0",
+        "address": "80a526e0"
+      },
+      {
+        "name": "FUN_80a528dc",
+        "address": "80a528dc"
+      },
+      {
+        "name": "FUN_80a67508",
+        "address": "80a67508"
+      },
+      {
+        "name": "FUN_80a6f04c",
+        "address": "80a6f04c"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "program": "out.bin",
+  "references_by_address": {
+    "0x0013b00c": [
+      {
+        "from_address": "0013afb0",
+        "type": "DATA"
+      }
+    ],
+    "0x0013b01c": [
+      {
+        "from_address": "00088dac",
+        "type": "PARAM",
+        "from_function": "InitializeSoundResourceNames"
+      },
+      {
+        "from_address": "0013afbc",
+        "type": "DATA"
+      }
+    ],
+    "0x0013b030": [
+      {
+        "from_address": "0013afc8",
+        "type": "DATA"
+      }
+    ],
+    "0x0013b040": [
+      {
+        "from_address": "0013afd4",
+        "type": "DATA"
+      }
+    ],
+    "0x0014dc30": [
+      {
+        "from_address": "0014dc2c",
+        "type": "DATA"
+      }
+    ],
+    "0x0015a588": [],
+    "0x0015b4b0": [
+      {
+        "from_address": "000b10ac",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawSequential"
+      },
+      {
+        "from_address": "000b1444",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexed"
+      },
+      {
+        "from_address": "000b188c",
+        "type": "PARAM"
+      },
+      {
+        "from_address": "000b1cf0",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexedTextured"
+      },
+      {
+        "from_address": "000b13f4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b17c0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b1c28",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b20c0",
+        "type": "DATA"
+      }
+    ],
+    "0x0015b4e0": [
+      {
+        "from_address": "000b10d8",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawSequential"
+      },
+      {
+        "from_address": "000b1470",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexed"
+      },
+      {
+        "from_address": "000b18b8",
+        "type": "PARAM"
+      },
+      {
+        "from_address": "000b1d1c",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexedTextured"
+      },
+      {
+        "from_address": "000b13f8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b17c4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b1c2c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b20c4",
+        "type": "DATA"
+      }
+    ],
+    "0x0015b520": [
+      {
+        "from_address": "000b10f4",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawSequential"
+      },
+      {
+        "from_address": "000b148c",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexed"
+      },
+      {
+        "from_address": "000b18d4",
+        "type": "PARAM"
+      },
+      {
+        "from_address": "000b1d38",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexedTextured"
+      },
+      {
+        "from_address": "000b13fc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b17c8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b1c30",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b20c8",
+        "type": "DATA"
+      }
+    ],
+    "0x0015b558": [
+      {
+        "from_address": "000b110c",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawSequential"
+      },
+      {
+        "from_address": "000b14a4",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexed"
+      },
+      {
+        "from_address": "000b1400",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b17cc",
+        "type": "DATA"
+      }
+    ],
+    "0x0015b590": [
+      {
+        "from_address": "000b14bc",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexed"
+      },
+      {
+        "from_address": "000b1d68",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexedTextured"
+      },
+      {
+        "from_address": "000b17d0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b20d0",
+        "type": "DATA"
+      }
+    ],
+    "0x0015b5c4": [
+      {
+        "from_address": "000b18ec",
+        "type": "PARAM"
+      },
+      {
+        "from_address": "000b1d50",
+        "type": "PARAM",
+        "from_function": "Renderer_DrawIndexedTextured"
+      },
+      {
+        "from_address": "000b1c34",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b20cc",
+        "type": "DATA"
+      }
+    ],
+    "0x0015e844": [
+      {
+        "from_address": "0010c6cc",
+        "type": "PARAM",
+        "from_function": "LoadSbpMapChunks"
+      },
+      {
+        "from_address": "0010d2a0",
+        "type": "DATA"
+      }
+    ],
+    "0x0015e868": [
+      {
+        "from_address": "0010c6f8",
+        "type": "PARAM",
+        "from_function": "LoadSbpMapChunks"
+      },
+      {
+        "from_address": "0010d2a4",
+        "type": "DATA"
+      }
+    ],
+    "0x0015ff00": [
+      {
+        "from_address": "0015ff0c",
+        "type": "DATA"
+      }
+    ],
+    "0x0015ff10": [
+      {
+        "from_address": "0015ff28",
+        "type": "DATA"
+      }
+    ],
+    "0x0016003c": [
+      {
+        "from_address": "00160034",
+        "type": "DATA"
+      }
+    ]
+  },
+  "count": 17
+}

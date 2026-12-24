@@ -1,0 +1,249 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-413",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000c8024",
+  "mips_addr": "0x80a13fcc",
+  "class_method": "Texture::GetPaletteEntry",
+  "proposed_name": "Texture_GetPaletteEntry_Inlined",
+  "subsystem": "texture",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ARM computes ((index<<5)|intensity)*2 before adding texture palette +0x54",
+      "MIPS selector 14 performs sra intensity,8; sll index,5; or; sll offset,1; palette load at 0x80a13fcc..0x80a13fe4"
+    ],
+    "semantic_check": "The inlined palette helper computes ((index<<5)|intensity)*2 and reads a little-endian halfword from texture palette +0x54, without an intensity mask, clamp or allocation bounds check."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a13f04",
+    "inline_site": "0x80a13fcc",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000c8024.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000c8024.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000c8024.c",
+      ".agent_work/arm/raster/000c8024.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/a320/raster/selector14_disasm_80a13f04.json",
+      ".agent_work/a320/raster/dryrun_80a13480.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part2_worksheets/XBB-413.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part2_worksheets/XBB-413.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "(index<<5)|intensity",
+        "two-byte palette entry"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "texture palette +0x54"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000c8024 uses LSL5, ORR intensity, LSL1 and palette +0x54 followed by two-byte memcpy.",
+          "mips": "0x80a13fcc sra intensity,8; 0x80a13fd0 sll index,5; 0x80a13fd4 OR; 0x80a13fdc sll offset,1; 0x80a13fd8 loads palette +0x54 and 0x80a13fe4 reads the halfword."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "(index<<5)|intensity",
+        "two-byte palette entry"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "texture palette +0x54"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000c8024 uses LSL5, ORR intensity, LSL1 and palette +0x54 followed by two-byte memcpy.",
+          "mips": "0x80a13fcc sra intensity,8; 0x80a13fd0 sll index,5; 0x80a13fd4 OR; 0x80a13fdc sll offset,1; 0x80a13fd8 loads palette +0x54 and 0x80a13fe4 reads the halfword."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, RTTI, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Depth masks, thresholds, alpha bounds, strides, sentinel and scale constants are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The inlined palette helper computes ((index<<5)|intensity)*2 and reads a little-endian halfword from texture palette +0x54, without an intensity mask, clamp or allocation bounds check.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000c8024 uses LSL5, ORR intensity, LSL1 and palette +0x54 followed by two-byte memcpy.",
+        "mips": "0x80a13fcc sra intensity,8; 0x80a13fd0 sll index,5; 0x80a13fd4 OR; 0x80a13fdc sll offset,1; 0x80a13fd8 loads palette +0x54 and 0x80a13fe4 reads the halfword."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Invalid intensity/index/allocation addressing remains UNVERIFIED; inline/raw identity remains comment-only."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "The inlined palette helper computes ((index<<5)|intensity)*2 and reads a little-endian halfword from texture palette +0x54, without an intensity mask, clamp or allocation bounds check. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-413",
+      "claim": "Texture GetPaletteEntry reads palette +0x54 at ((index<<5)|intensity)*2 without clamping or bounds checks.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Scanline selector table",
+      "arm_addr": "0x000c8024",
+      "mips_addr": "0x80a13fcc",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000c8024.asm",
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A3/B04_part2_worksheets/XBB-413.json"
+      ],
+      "notes": "Native instructions confirm the scoped claim; pair classification, version differences and boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "All ordinary and likely branch/jump delay slots are bound to their sites; stores, arithmetic and argument setup in slots execute with correct control flow and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Direct/indirect calls, descriptor callbacks and inline/raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; no function was created."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including masks, depth thresholds, scale constants, sentinel and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, determinant/limb arithmetic and divide helper dataflow are normalized before comparison: The inlined palette helper computes ((index<<5)|intensity)*2 and reads a little-endian halfword from texture palette +0x54, without an intensity mask, clamp or allocation bounds check."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and ARM signed/unsigned branches are interpreted by actual depth/alpha/error signedness, never by branch-shape or ARM-flag intuition alone."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are treated as runtime support and their observable behavior is evaluated separately."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Expected callers, descriptor tables, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-413_80a13fcc.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Both programs are little-endian; descriptor words, instruction bytes, RGB/depth halfwords and packed pixels are decoded with target endianness."
+    }
+  ]
+}

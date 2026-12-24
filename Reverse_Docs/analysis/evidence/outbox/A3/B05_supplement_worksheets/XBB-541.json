@@ -1,0 +1,253 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-541",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00077a18",
+  "mips_addr": "0x80a97360",
+  "class_method": "Creature::IsWithinRadius",
+  "proposed_name": "Creature_IsWithinRadius",
+  "subsystem": "creature",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "distance is computed from center-position",
+      "comparison uses param_2[3] at center+0x0c and ignores the third argument"
+    ],
+    "semantic_check": "IsWithinRadius computes Length(center-position), then compares it with the word at center+0x0c. The third register argument is ignored and no fixed radius can be inferred."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a97360",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/00077a18.asm",
+    "arm_decompilation": ".agent_work/arm/units/00077a18.c",
+    "mips_disassembly": ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/00077a18.c",
+      ".agent_work/arm/units/00077a18.asm",
+      ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+      ".agent_work/a320/units/supplement/A2-US-006_function.json",
+      ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+      ".agent_work/arm/units/support_collection_summary.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-541.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-541.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "center+0x0c threshold",
+        "third argument ignored"
+      ],
+      "callees": [
+        "FixedVec3_Length"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "position +0x0c",
+        "adjacent threshold +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00077a40 computes distance; 0x00077a4c..0x00077a58 passes center+0x0c to the comparison and 0x00077a5c..0x00077a74 normalizes the Boolean.",
+          "mips": "0x80a97370..0x80a97378 computes center-position length; 0x80a9737c loads center+0x0c and 0x80a97384..0x80a97388 implements distance<=threshold without reading a2."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "center+0x0c threshold",
+        "third argument ignored"
+      ],
+      "callees": [
+        "FixedVec3_Length"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "position +0x0c",
+        "adjacent threshold +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00077a40 computes distance; 0x00077a4c..0x00077a58 passes center+0x0c to the comparison and 0x00077a5c..0x00077a74 normalizes the Boolean.",
+          "mips": "0x80a97370..0x80a97378 computes center-position length; 0x80a9737c loads center+0x0c and 0x80a97384..0x80a97388 implements distance<=threshold without reading a2."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, navigation bounds, state strides and trace fractions are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "IsWithinRadius computes Length(center-position), then compares it with the word at center+0x0c. The third register argument is ignored and no fixed radius can be inferred.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x00077a40 computes distance; 0x00077a4c..0x00077a58 passes center+0x0c to the comparison and 0x00077a5c..0x00077a74 normalizes the Boolean.",
+        "mips": "0x80a97370..0x80a97378 computes center-position length; 0x80a9737c loads center+0x0c and 0x80a97384..0x80a97388 implements distance<=threshold without reading a2."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Embedded-player versus stack-local caller outcomes remain UNVERIFIED; no fixed radius is inferred."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "IsWithinRadius computes Length(center-position), then compares it with the word at center+0x0c. The third register argument is ignored and no fixed radius can be inferred.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-541",
+      "claim": "The radius helper uses the adjacent word at center+0x0c rather than its third argument.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "Creature",
+      "arm_addr": "0x00077a18",
+      "mips_addr": "0x80a97360",
+      "evidence_refs": [
+        ".agent_work/arm/units/00077a18.asm",
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-541.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including state stores, saved-next operations, query arguments and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including navigation bounds, state strides and trace fractions."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; field/result accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "mult/div HI/LO, fixed-point distance/projection/fraction arithmetic and helper dataflow are normalized before comparison: IsWithinRadius computes Length(center-position), then compares it with the word at center+0x0c. The third register argument is ignored and no fixed radius can be inferred."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for hearing, navigation, state and plane tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime helpers remain runtime evidence and malformed-data outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only, including Player's seventh StateSet argument."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-006_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes and native fields are decoded with target endianness while ARM BE/wide versus A320 LE/narrow persistence is compared separately."
+    }
+  ]
+}

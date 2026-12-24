@@ -1,0 +1,225 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-308",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0009a270",
+  "mips_addr": "0x80a03e10",
+  "class_method": "RandomGenerator::SetSeed",
+  "proposed_name": "Random_SetSeed",
+  "subsystem": "scalar",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Eight-byte MIPS body stores a1 at object offset zero",
+      "jr ra at 0x80a03e10 has sw a1,0(a0) in its delay slot at 0x80a03e14"
+    ],
+    "semantic_check": "Both bodies perform one direct seed store at object offset zero and return without other state changes."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a03e10",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/0009a270.asm",
+    "arm_decompilation": ".agent_work/arm/geometry/0009a270.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-308_80a03e10.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/0009a270.c",
+      ".agent_work/arm/geometry/0009a270.asm",
+      ".agent_work/a320/geometry/random_setseed_80a03e10.asm.json",
+      ".agent_work/a320/geometry/random_neighbors.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl"
+    ],
+    "additional_evidence": [
+      "Reverse_Docs/engine/soft3d_geometry.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B03_part1_worksheets/XBB-308.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "object seed offset 0"
+      ],
+      "callees": [
+        "leaf setter"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "RandomGenerator+0x00 seed"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM Random_SetSeed 0x0009a270 performs STR seed,[random,#0].",
+          "mips": "0x80a03e10 jr ra; 0x80a03e14 _sw a1,0(a0) stores the seed in the return delay slot."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "object seed offset 0"
+      ],
+      "callees": [
+        "leaf setter"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "RandomGenerator+0x00 seed"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM Random_SetSeed 0x0009a270 performs STR seed,[random,#0].",
+          "mips": "0x80a03e10 jr ra; 0x80a03e14 _sw a1,0(a0) stores the seed in the return delay slot."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls, and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; hashes, CFG, and call-neighborhood fingerprints are corroborative only.",
+    "constant_rule": "Immediates and 32-bit constants are resolved under ARM/MIPS rules before comparison.",
+    "inlining": "Inline and duplicate instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both bodies perform one direct seed store at object offset zero and return without other state changes.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM Random_SetSeed 0x0009a270 performs STR seed,[random,#0].",
+        "mips": "0x80a03e10 jr ra; 0x80a03e14 _sw a1,0(a0) stores the seed in the return delay slot."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper-call normalization only",
+    "portable_impact": "none",
+    "rationale": "Same direct offset-zero seed store; the leading underscore identifies the return delay slot.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-308",
+      "claim": "Random_SetSeed stores the supplied 32-bit seed directly at object offset zero.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-C09",
+      "arm_addr": "0x0009a270",
+      "mips_addr": "0x80a03e10",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/0009a270.asm",
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json",
+        ".agent_work/outbox/A3/B03_part1_worksheets/XBB-308.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; pair classification and inline identity are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "The sole store at 0x80a03e14 executes in jr ra's delay slot and is bound to the return at 0x80a03e10."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "Cached instruction streams were reviewed directly; Ghidra delay-slot lifting was respected and decompiler ABI artifacts were excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "Calls, thunks, and inline sites are normalized; no bal/bgezal-zero PC anchor, t9 PIC/gp setup, or jalr convention creates a phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and all relevant lui+ori/lui+addiu or literal constants were resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used to infer fields at this identity; ordinary accesses retain width, signedness, and offset."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "Arithmetic dataflow was normalized; no mult/div HI/LO or magic-division equivalence is assumed without instruction evidence."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "MIPS slt/sltu and branches are interpreted with their own signedness and polarity, without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "zero-register discard/move/nop/li/la pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "The target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU or soft-float helper is reclassified as shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "Expected call sites, inlining/outlining, duplicates, and candidate caches were checked; no standalone body or ONLY claim is made for an inline identity."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are normalized as ABI details."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-308_80a03e10.asm.json"
+      ],
+      "notes": "Both programs are little-endian; Ghidra instruction decoding is used without wrong-endian manual decoding."
+    }
+  ]
+}

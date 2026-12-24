@@ -1,0 +1,180 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-015",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000f385c",
+  "mips_addr": "0x80ae41c8",
+  "class_method": "ResourceCache_Ctor",
+  "proposed_name": "ResourceCache_Ctor",
+  "subsystem": "ResourceCache",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "four calls with 0x100 from engine constructors",
+      "0x108-byte bucket allocation"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000f385c.asm",
+    "arm_decompilation": ".agent_work/arm/000f385c.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-015_80ae41c8.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/resource_ctor_dtor_methods.json",
+      "Reverse_Docs/engine/resmanager_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-015.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x108 bucket stride",
+        "0x100 manager bucket count"
+      ],
+      "callees": [
+        "operator new[]"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "+0x00 bucketCount",
+        "+0x04 buckets",
+        "bucket +0x104 head"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000f388c..0x000f3898 computes count*33*8; 0x000f38e4 clears +0x104",
+          "mips": "0x80ae41dc..0x80ae41e8 computes count*33*8 (final shift in delay slot); 0x80ae4210 clears +0x104"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x108 bucket stride",
+        "0x100 manager bucket count"
+      ],
+      "callees": [
+        "operator new[]"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "+0x00 bucketCount",
+        "+0x04 buckets",
+        "bucket +0x104 head"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000f388c..0x000f3898 computes count*33*8; 0x000f38e4 clears +0x104",
+          "mips": "0x80ae41dc..0x80ae41e8 computes count*33*8 (final shift in delay slot); 0x80ae4210 clears +0x104"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, stack arguments and delay slots normalized.",
+    "details": "Multiplication strength reduction and delay slot normalized; no unaligned accesses.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Calls versus inlined operations and deleting-dtor thunks checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ResourceCache_Ctor stores bucketCount, allocates count*0x108 bytes and nulls only each bucket head at +0x104.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000f388c..0x000f3898 computes count*33*8; 0x000f38e4 clears +0x104",
+        "mips": "0x80ae41dc..0x80ae41e8 computes count*33*8 (final shift in delay slot); 0x80ae4210 clears +0x104"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Correspondence upgraded to CONFIRMED by independent stride and initialization semantics plus manager call neighborhood; SAME."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-015",
+      "claim": "ResourceCache_Ctor stores bucketCount, allocates count*0x108 bytes and nulls only each bucket head at +0x104.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resmanager_api.md",
+      "section": "Native class/method behavior",
+      "arm_addr": "0x000f385c",
+      "mips_addr": "0x80ae41c8",
+      "evidence_refs": [
+        ".agent_work/arm/000f385c.asm",
+        ".agent_work/a320/A3_XBB-015_80ae41c8.asm.json",
+        ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-015.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; correspondence confidence and pair delta are evaluated separately."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instruction listing checked; decompiler ABI/stack artifacts excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves and incoming stack argument mapping treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

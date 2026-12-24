@@ -1,0 +1,602 @@
+{
+  "GameUnit": {
+    "program": "out.bin",
+    "name": "GameUnit",
+    "size": 84,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "MsgReceiverInterface",
+        "name": "base_MsgReceiverInterface"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "int",
+        "name": "nUnitType"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nUnitId"
+      },
+      {
+        "offset": 12,
+        "size": 12,
+        "type": "Vec3",
+        "name": "position"
+      },
+      {
+        "offset": 24,
+        "size": 24,
+        "type": "UnitBounds",
+        "name": "localBounds"
+      },
+      {
+        "offset": 48,
+        "size": 24,
+        "type": "UnitBounds",
+        "name": "collisionBounds"
+      },
+      {
+        "offset": 72,
+        "size": 4,
+        "type": "GameUnit *",
+        "name": "pNextUnit"
+      },
+      {
+        "offset": 76,
+        "size": 4,
+        "type": "int",
+        "name": "nVisible"
+      },
+      {
+        "offset": 80,
+        "size": 4,
+        "type": "int",
+        "name": "nCollisionEnabled"
+      }
+    ]
+  },
+  "VisUnit": {
+    "program": "out.bin",
+    "name": "VisUnit",
+    "size": 144,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 84,
+        "type": "GameUnit",
+        "name": "base_GameUnit"
+      },
+      {
+        "offset": 84,
+        "size": 4,
+        "type": "ObjectGroup *",
+        "name": "pObjectGroup"
+      },
+      {
+        "offset": 88,
+        "size": 4,
+        "type": "Object *",
+        "name": "pPrimaryObject"
+      },
+      {
+        "offset": 92,
+        "size": 1,
+        "type": "byte",
+        "name": "bShadowEnabled"
+      },
+      {
+        "offset": 93,
+        "size": 1,
+        "type": "byte",
+        "name": "bShadowTransformDirty"
+      },
+      {
+        "offset": 94,
+        "size": 2,
+        "type": "byte[2]",
+        "name": "aPadding5e"
+      },
+      {
+        "offset": 96,
+        "size": 4,
+        "type": "Object *",
+        "name": "pShadowObject"
+      },
+      {
+        "offset": 100,
+        "size": 4,
+        "type": "FakeShadow *",
+        "name": "pFakeShadow"
+      },
+      {
+        "offset": 104,
+        "size": 4,
+        "type": "Animation *",
+        "name": "pAnimation"
+      },
+      {
+        "offset": 108,
+        "size": 4,
+        "type": "int",
+        "name": "nAnimationFinished"
+      },
+      {
+        "offset": 112,
+        "size": 4,
+        "type": "s3dResManager *",
+        "name": "pResourceManager"
+      },
+      {
+        "offset": 116,
+        "size": 4,
+        "type": "Renderer *",
+        "name": "pRenderer"
+      },
+      {
+        "offset": 120,
+        "size": 4,
+        "type": "int",
+        "name": "nCacheLevel"
+      },
+      {
+        "offset": 124,
+        "size": 4,
+        "type": "int",
+        "name": "nUnknown7c"
+      },
+      {
+        "offset": 128,
+        "size": 4,
+        "type": "AudioManager *",
+        "name": "pAudioManager"
+      },
+      {
+        "offset": 132,
+        "size": 4,
+        "type": "int",
+        "name": "nPositionalAudio"
+      },
+      {
+        "offset": 136,
+        "size": 4,
+        "type": "int",
+        "name": "nSoundVoice"
+      },
+      {
+        "offset": 140,
+        "size": 4,
+        "type": "SoundInstance *",
+        "name": "pSoundInstance"
+      }
+    ]
+  },
+  "PhysicUnit": {
+    "program": "out.bin",
+    "name": "PhysicUnit",
+    "size": 1640,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 144,
+        "type": "VisUnit",
+        "name": "base_VisUnit"
+      },
+      {
+        "offset": 144,
+        "size": 4,
+        "type": "uint",
+        "name": "dwPhysicsFlags"
+      },
+      {
+        "offset": 148,
+        "size": 12,
+        "type": "Vec3",
+        "name": "previousPosition"
+      },
+      {
+        "offset": 160,
+        "size": 12,
+        "type": "Vec3",
+        "name": "velocity"
+      },
+      {
+        "offset": 172,
+        "size": 2,
+        "type": "short",
+        "name": "nYawVelocity"
+      },
+      {
+        "offset": 174,
+        "size": 2,
+        "type": "byte[2]",
+        "name": "aPaddingAe"
+      },
+      {
+        "offset": 176,
+        "size": 4,
+        "type": "Fixed",
+        "name": "friction"
+      },
+      {
+        "offset": 180,
+        "size": 24,
+        "type": "UnitBounds",
+        "name": "secondaryLocalBounds"
+      },
+      {
+        "offset": 204,
+        "size": 24,
+        "type": "UnitBounds",
+        "name": "secondaryCollisionBounds"
+      },
+      {
+        "offset": 228,
+        "size": 48,
+        "type": "BspTraceResult",
+        "name": "movementTrace"
+      },
+      {
+        "offset": 276,
+        "size": 4,
+        "type": "Bsp *",
+        "name": "pBsp"
+      },
+      {
+        "offset": 280,
+        "size": 4,
+        "type": "GameUnitManager *",
+        "name": "pUnitManager"
+      },
+      {
+        "offset": 284,
+        "size": 48,
+        "type": "BspTraceResult",
+        "name": "groundTrace"
+      },
+      {
+        "offset": 332,
+        "size": 1032,
+        "type": "byte[1032]",
+        "name": "aPadding14c"
+      },
+      {
+        "offset": 1364,
+        "size": 4,
+        "type": "int",
+        "name": "nUnitCollision"
+      },
+      {
+        "offset": 1368,
+        "size": 260,
+        "type": "UnitQueryResult",
+        "name": "unitQueryResult"
+      },
+      {
+        "offset": 1628,
+        "size": 12,
+        "type": "int[3]",
+        "name": "aAxisCollision"
+      }
+    ]
+  },
+  "Things": {
+    "program": "out.bin",
+    "name": "Things",
+    "size": 1668,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 1640,
+        "type": "PhysicUnit",
+        "name": "base_PhysicUnit"
+      },
+      {
+        "offset": 1640,
+        "size": 4,
+        "type": "int",
+        "name": "nPlacedOnGround"
+      },
+      {
+        "offset": 1644,
+        "size": 4,
+        "type": "int",
+        "name": "nDestroying"
+      },
+      {
+        "offset": 1648,
+        "size": 2,
+        "type": "short",
+        "name": "nDestructionDuration"
+      },
+      {
+        "offset": 1650,
+        "size": 2,
+        "type": "short",
+        "name": "nDestructionTimer"
+      },
+      {
+        "offset": 1652,
+        "size": 4,
+        "type": "Object *",
+        "name": "pAlternateObject"
+      },
+      {
+        "offset": 1656,
+        "size": 4,
+        "type": "Animation *",
+        "name": "pAlternateAnimation"
+      },
+      {
+        "offset": 1660,
+        "size": 4,
+        "type": "int",
+        "name": "nSerialized67c"
+      },
+      {
+        "offset": 1664,
+        "size": 4,
+        "type": "BspLeaf *",
+        "name": "pCurrentLeaf"
+      }
+    ]
+  },
+  "Creature": {
+    "program": "out.bin",
+    "name": "Creature",
+    "size": 1776,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 1640,
+        "type": "PhysicUnit",
+        "name": "base_PhysicUnit"
+      },
+      {
+        "offset": 1640,
+        "size": 72,
+        "type": "Vec3[6]",
+        "name": "aHistory"
+      },
+      {
+        "offset": 1712,
+        "size": 4,
+        "type": "byte[4]",
+        "name": "aPadding6b0"
+      },
+      {
+        "offset": 1716,
+        "size": 4,
+        "type": "Fixed",
+        "name": "navigationSpeed"
+      },
+      {
+        "offset": 1720,
+        "size": 4,
+        "type": "BspPathNode *",
+        "name": "pPreviousPathNode"
+      },
+      {
+        "offset": 1724,
+        "size": 4,
+        "type": "BspPathNode *",
+        "name": "pCurrentPathNode"
+      },
+      {
+        "offset": 1728,
+        "size": 4,
+        "type": "int",
+        "name": "nReachedCurrentPathNode"
+      },
+      {
+        "offset": 1732,
+        "size": 4,
+        "type": "int",
+        "name": "nNavigationEnabled"
+      },
+      {
+        "offset": 1736,
+        "size": 4,
+        "type": "int",
+        "name": "nUnknown6c8"
+      },
+      {
+        "offset": 1740,
+        "size": 4,
+        "type": "int",
+        "name": "nUnknown6cc"
+      },
+      {
+        "offset": 1744,
+        "size": 4,
+        "type": "int",
+        "name": "nDestinationReached"
+      },
+      {
+        "offset": 1748,
+        "size": 12,
+        "type": "Vec3",
+        "name": "navigationTarget"
+      },
+      {
+        "offset": 1760,
+        "size": 12,
+        "type": "Vec3",
+        "name": "lastHeardPosition"
+      },
+      {
+        "offset": 1772,
+        "size": 4,
+        "type": "int",
+        "name": "nLastHeardSound"
+      }
+    ]
+  },
+  "GameUnitManager": {
+    "program": "out.bin",
+    "name": "GameUnitManager",
+    "size": 404,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 8,
+        "type": "s3dBase",
+        "name": "base_s3dBase"
+      },
+      {
+        "offset": 8,
+        "size": 48,
+        "type": "byte[48]",
+        "name": "aEmbedded"
+      },
+      {
+        "offset": 56,
+        "size": 64,
+        "type": "GameUnitManagerBucket[8]",
+        "name": "aBuckets"
+      },
+      {
+        "offset": 120,
+        "size": 260,
+        "type": "UnitQueryResult",
+        "name": "queryResult"
+      },
+      {
+        "offset": 380,
+        "size": 4,
+        "type": "void *",
+        "name": "pResources"
+      },
+      {
+        "offset": 384,
+        "size": 4,
+        "type": "Renderer *",
+        "name": "pRenderer"
+      },
+      {
+        "offset": 388,
+        "size": 4,
+        "type": "void *",
+        "name": "pBsp"
+      },
+      {
+        "offset": 392,
+        "size": 4,
+        "type": "AudioManager *",
+        "name": "pAudio"
+      },
+      {
+        "offset": 396,
+        "size": 4,
+        "type": "void *",
+        "name": "pGameContext"
+      },
+      {
+        "offset": 400,
+        "size": 4,
+        "type": "void *",
+        "name": "pSceneContext"
+      }
+    ]
+  },
+  "PlayerStateSet": {
+    "program": "out.bin",
+    "name": "PlayerStateSet",
+    "size": 1268,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 1024,
+        "type": "State_Player *[256]",
+        "name": "aStates"
+      },
+      {
+        "offset": 1028,
+        "size": 240,
+        "type": "byte[240]",
+        "name": "aEmbeddedStates"
+      }
+    ]
+  },
+  "MsgReceiver": {
+    "program": "out.bin",
+    "name": "MsgReceiver",
+    "size": 248,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "MsgReceiverInterface",
+        "name": "base_MsgReceiverInterface"
+      },
+      {
+        "offset": 4,
+        "size": 240,
+        "type": "UnitMessage[20]",
+        "name": "aMessages"
+      },
+      {
+        "offset": 244,
+        "size": 4,
+        "type": "int",
+        "name": "nMessageCount"
+      }
+    ]
+  },
+  "StateMachine_Player": {
+    "program": "out.bin",
+    "name": "StateMachine_Player",
+    "size": 20,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "State_Player *",
+        "name": "pCurrent"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "State_Player *",
+        "name": "pPreviousState"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "State_Player *",
+        "name": "pPendingState"
+      },
+      {
+        "offset": 16,
+        "size": 4,
+        "type": "StateSet_Player *",
+        "name": "pStateSet"
+      }
+    ]
+  }
+}

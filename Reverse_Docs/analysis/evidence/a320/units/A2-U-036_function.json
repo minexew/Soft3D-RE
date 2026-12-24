@@ -1,0 +1,98 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80ae4928",
+  "function": {
+    "name": "FUN_80ae4928",
+    "size": 700,
+    "address": "80ae4928",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80ae4928(int param_1, int param_2)",
+    "entry_point": "80ae4928",
+    "body_start": "80ae4928",
+    "body_end": "80ae4be3",
+    "decompiled_code": "\nvoid FUN_80ae4928(int param_1,int param_2)\n\n{\n  int *piVar1;\n  int iVar2;\n  undefined1 uVar3;\n  int iVar4;\n  \n  OutputStream_WriteInt32LE(param_2,*(undefined4 *)(param_1 + 4));\n  OutputStream_WriteInt32LE(param_2,*(undefined4 *)(param_1 + 8));\n  OutputStream_WriteInt32LE(param_2,*(undefined4 *)(param_1 + 0x4c));\n  OutputStream_WriteVec3LE(param_2,(undefined4 *)(param_1 + 0xc));\n  OutputStream_WriteBoundsLE(param_2,(undefined4 *)(param_1 + 0x18));\n  OutputStream_WriteBoundsLE(param_2,(undefined4 *)(param_1 + 0x30));\n  OutputStream_WriteInt32LE(param_2,*(undefined4 *)(param_1 + 0x78));\n  if (*(undefined4 **)(param_1 + 0x54) == (undefined4 *)0x0) {\n    OutputStream_WriteInt32LE(param_2,0);\n  }\n  else {\n    OutputStream_WriteInt32LE(param_2,**(undefined4 **)(param_1 + 0x54));\n    iVar4 = *(int *)(*(int *)(param_1 + 0x54) + 0xc);\n    OutputStream_WriteNarrowStringLE(param_2,(int *)(*(int *)(iVar4 + 0x124) + 0x68));\n    OutputStream_WriteNarrowStringLE(param_2,(int *)(*(int *)(iVar4 + 0x124) + 0x88));\n    piVar1 = *(int **)(param_1 + 0x54);\n    iVar4 = 0;\n    if (0 < *piVar1) {\n      iVar2 = 0;\n      do {\n        iVar2 = *(int *)((int)piVar1 + iVar2 + 0xc);\n        OutputStream_WriteVec3LE(param_2,(undefined4 *)(iVar2 + 0x24));\n        OutputStream_WriteVec3LE(param_2,(undefined4 *)(iVar2 + 0x30));\n        OutputStream_WriteVec3LE(param_2,(undefined4 *)(iVar2 + 0x3c));\n        OutputStream_WriteFixedLE(param_2,*(undefined4 *)(iVar2 + 0x60));\n        OutputStream_WriteFixedLE(param_2,*(undefined4 *)(iVar2 + 0x5c));\n        OutputStream_WriteInt32LE(param_2,*(undefined4 *)(iVar2 + 100));\n        OutputStream_WriteByte(param_2,*(undefined1 *)(iVar2 + 0x68));\n        OutputStream_WriteByte(param_2,*(undefined1 *)(iVar2 + 0x69));\n        OutputStream_WriteByte(param_2,*(undefined1 *)(iVar2 + 0x6a));\n        OutputStream_WriteByte(param_2,*(undefined1 *)(iVar2 + 0x6b));\n        OutputStream_WriteInt32LE(param_2,*(undefined4 *)(iVar2 + 300));\n        OutputStream_WriteInt32LE(param_2,*(undefined4 *)(iVar2 + 0x130));\n        OutputStream_WriteInt32LE(param_2,*(undefined4 *)(iVar2 + 0x134));\n        OutputStream_WriteInt32LE(param_2,*(undefined4 *)(iVar2 + 0x138));\n        OutputStream_WriteInt32LE(param_2,*(undefined4 *)(iVar2 + 0x13c));\n        OutputStream_WriteFixedLE(param_2,*(undefined4 *)(*(int *)(iVar2 + 0x58) + 0x34));\n        OutputStream_WriteFixedLE(param_2,*(undefined4 *)(*(int *)(iVar2 + 0x58) + 0x38));\n        OutputStream_WriteFixedLE(param_2,*(undefined4 *)(*(int *)(iVar2 + 0x58) + 0x3c));\n        OutputStream_WriteFixedLE(param_2,*(undefined4 *)(*(int *)(iVar2 + 0x58) + 0x40));\n        iVar4 = iVar4 + 1;\n        piVar1 = *(int **)(param_1 + 0x54);\n        iVar2 = iVar4 * 4;\n      } while (iVar4 < *piVar1);\n      uVar3 = *(undefined1 *)(param_1 + 0x5c);\n      goto LAB_80ae4b20;\n    }\n  }\n  uVar3 = *(undefined1 *)(param_1 + 0x5c);\nLAB_80ae4b20:\n  OutputStream_WriteBool(param_2,uVar3);\n  OutputStream_WriteBool(param_2,*(undefined1 *)(param_1 + 0x5d));\n  if (*(int *)(param_1 + 0x60) == 0) {\n    OutputStream_WriteByte(param_2,0);\n    iVar4 = *(int *)(param_1 + 0x68);\n  }\n  else {\n    OutputStream_WriteByte(param_2,1);\n    OutputStream_WriteNarrowStringLE\n              (param_2,(int *)(*(int *)(*(int *)(param_1 + 0x60) + 0x124) + 0x68));\n    iVar4 = *(int *)(param_1 + 0x68);\n  }\n  if (iVar4 == 0) {\n    OutputStream_WriteByte(param_2,0);\n  }\n  else {\n    OutputStream_WriteByte(param_2,1);\n    OutputStream_WriteNarrowStringLE(param_2,(int *)(*(int *)(param_1 + 0x68) + 0x68));\n    OutputStream_WriteNarrowStringLE(param_2,(int *)(*(int *)(param_1 + 0x68) + 0x88));\n  }\n  OutputStream_WriteInt32LE(param_2,*(undefined4 *)(param_1 + 0x6c));\n  OutputStream_WriteInt32LE(param_2,*(undefined4 *)(param_1 + 0x84));\n  return;\n}\n\n",
+    "refs": [
+      "0x80a5e9d8",
+      "0x80a5ea7c",
+      "0x80a5ebe0",
+      "0x80a5ecc0",
+      "0x80a5ee40",
+      "0x80a5ef70",
+      "0x80a5f04c",
+      "0x80ae49f4",
+      "0x80ae4b10",
+      "0x80ae4b1c",
+      "0x80ae4b20",
+      "0x80ae4b64",
+      "0x80ae4b70",
+      "0x80ae4ba8",
+      "0x80ae4bb4"
+    ],
+    "caller_count": 3,
+    "callers": [
+      {
+        "name": "FUN_80a9c77c",
+        "address": "80a9c77c"
+      },
+      {
+        "name": "FUN_80ac7a84",
+        "address": "80ac7a84"
+      },
+      {
+        "name": "FUN_80ae5b34",
+        "address": "80ae5b34"
+      }
+    ],
+    "callee_count": 7,
+    "callees": [
+      {
+        "name": "OutputStream_WriteBool",
+        "address": "80a5e9d8"
+      },
+      {
+        "name": "OutputStream_WriteBoundsLE",
+        "address": "80a5f04c"
+      },
+      {
+        "name": "OutputStream_WriteByte",
+        "address": "80a5ea7c"
+      },
+      {
+        "name": "OutputStream_WriteFixedLE",
+        "address": "80a5ee40"
+      },
+      {
+        "name": "OutputStream_WriteInt32LE",
+        "address": "80a5ebe0"
+      },
+      {
+        "name": "OutputStream_WriteNarrowStringLE",
+        "address": "80a5ecc0"
+      },
+      {
+        "name": "OutputStream_WriteVec3LE",
+        "address": "80a5ef70"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

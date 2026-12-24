@@ -1,0 +1,66 @@
+{
+  "program": "/7days.bin",
+  "root": "0x000ec4a4",
+  "native_name": "Matrix4_BuildFromAxes",
+  "signature": "Matrix4 * __stdcall Matrix4_BuildFromAxes(Matrix4 * output, Vec3 * x, Vec3 * y, Vec3 * z)",
+  "word_size": 4,
+  "copy_stores_in_execution_order": [
+    {"call_site": "0x000ec4cc", "output_index": 0, "output_offset": "0x00", "source": "x+0x00", "component": "x.x"},
+    {"call_site": "0x000ec4e4", "output_index": 4, "output_offset": "0x10", "source": "x+0x04", "component": "x.y"},
+    {"call_site": "0x000ec4fc", "output_index": 8, "output_offset": "0x20", "source": "x+0x08", "component": "x.z"},
+    {"call_site": "0x000ec50c", "output_index": 1, "output_offset": "0x04", "source": "y+0x00", "component": "y.x"},
+    {"call_site": "0x000ec524", "output_index": 5, "output_offset": "0x14", "source": "y+0x04", "component": "y.y"},
+    {"call_site": "0x000ec53c", "output_index": 9, "output_offset": "0x24", "source": "y+0x08", "component": "y.z"},
+    {"call_site": "0x000ec54c", "output_index": 2, "output_offset": "0x08", "source": "z+0x00", "component": "z.x"},
+    {"call_site": "0x000ec564", "output_index": 6, "output_offset": "0x18", "source": "z+0x04", "component": "z.y"},
+    {"call_site": "0x000ec57c", "output_index": 10, "output_offset": "0x28", "source": "z+0x08", "component": "z.z"}
+  ],
+  "constant_stores_in_execution_order": [
+    {"set_call_site": "0x000ec58c", "copy_call_site": "0x000ec5a0", "output_index": 3, "output_offset": "0x0c", "value": "0x00000000"},
+    {"set_call_site": "0x000ec5b0", "copy_call_site": "0x000ec5c4", "output_index": 7, "output_offset": "0x1c", "value": "0x00000000"},
+    {"set_call_site": "0x000ec5d4", "copy_call_site": "0x000ec5e8", "output_index": 11, "output_offset": "0x2c", "value": "0x00000000"},
+    {"set_call_site": "0x000ec5f8", "copy_call_site": "0x000ec60c", "output_index": 12, "output_offset": "0x30", "value": "0x00000000"},
+    {"set_call_site": "0x000ec61c", "copy_call_site": "0x000ec630", "output_index": 13, "output_offset": "0x34", "value": "0x00000000"},
+    {"set_call_site": "0x000ec640", "copy_call_site": "0x000ec654", "output_index": 14, "output_offset": "0x38", "value": "0x00000000"},
+    {"set_call_site": "0x000ec664", "copy_call_site": "0x000ec678", "output_index": 15, "output_offset": "0x3c", "value": "0x00010000"}
+  ],
+  "direct_callers": [
+    {
+      "name": "Object_UpdateTransform",
+      "entry": "0x000ea96c",
+      "call_site": "0x000eaa28",
+      "path": "pModel != NULL && bExternalTransformEnabled == 0",
+      "output": "this+0x144",
+      "x": "this+0x30",
+      "y": "this+0x3c",
+      "z": "this+0x24",
+      "transpose_call_site": "0x000eaa40",
+      "translate_call_site": "0x000eaa80",
+      "position": "this+0x18/+0x1c/+0x20"
+    },
+    {
+      "name": "ObjectGroup_UpdateTransforms",
+      "entry": "0x000ee190",
+      "call_site": "0x000ee1d4",
+      "path": "first object loaded from this+0x0c",
+      "output": "local matrix at r11-0x54",
+      "x": "object+0x30",
+      "y": "object+0x3c",
+      "z": "object+0x24",
+      "transpose_call_site": "0x000ee1e4",
+      "translate_call_site": "0x000ee220",
+      "position": "object+0x18/+0x1c/+0x20"
+    }
+  ],
+  "post_transpose_axis_columns": {
+    "indices_0_1_2": "x.x,x.y,x.z",
+    "indices_4_5_6": "y.x,y.y,y.z",
+    "indices_8_9_10": "z.x,z.y,z.z"
+  },
+  "a2_search_notes": [
+    "Trace the MIPS counterparts of Object_UpdateTransform and ObjectGroup_UpdateTransforms before assigning a standalone AxesMatrix address.",
+    "Search for the output-offset sequence 00,10,20,04,14,24,08,18,28 followed by zero stores at 0c,1c,2c,30,34,38 and 00010000 at 3c; Fixed_Copy may be inlined into load/store pairs.",
+    "Also search for a folded build-plus-transpose producing direct axis columns at indices 0..2, 4..6, and 8..10.",
+    "Treat compiler reordering, undefined gaps, thunks, and moved bodies as search possibilities; this ARM package assigns no MIPS address or correspondence class."
+  ]
+}

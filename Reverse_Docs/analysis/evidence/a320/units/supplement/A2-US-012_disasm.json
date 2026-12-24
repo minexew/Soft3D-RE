@@ -1,0 +1,102 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80ae8868",
+      "instruction": "addiu sp,sp,-0x20"
+    },
+    {
+      "address": "80ae886c",
+      "instruction": "sw ra,0x18(sp)"
+    },
+    {
+      "address": "80ae8870",
+      "instruction": "sw s1,0x14(sp)"
+    },
+    {
+      "address": "80ae8874",
+      "instruction": "sw s0,0x10(sp)"
+    },
+    {
+      "address": "80ae8878",
+      "instruction": "move s1,a0"
+    },
+    {
+      "address": "80ae887c",
+      "instruction": "move s0,a1"
+    },
+    {
+      "address": "80ae8880",
+      "instruction": "lw a1,0x8(a1)"
+    },
+    {
+      "address": "80ae8884",
+      "instruction": "beq a1,zero,0x80ae8894"
+    },
+    {
+      "address": "80ae8888",
+      "instruction": "_clear v0"
+    },
+    {
+      "address": "80ae888c",
+      "instruction": "jal 0x80ae8868"
+    },
+    {
+      "address": "80ae8890",
+      "instruction": "_nop"
+    },
+    {
+      "address": "80ae8894",
+      "instruction": "bne v0,zero,0x80ae88b4"
+    },
+    {
+      "address": "80ae8898",
+      "instruction": "_lw ra,0x18(sp)"
+    },
+    {
+      "address": "80ae889c",
+      "instruction": "lw v0,0x0(s0)"
+    },
+    {
+      "address": "80ae88a0",
+      "instruction": "addiu a1,s1,-0x6f0"
+    },
+    {
+      "address": "80ae88a4",
+      "instruction": "lw v0,0x8(v0)"
+    },
+    {
+      "address": "80ae88a8",
+      "instruction": "jalr v0"
+    },
+    {
+      "address": "80ae88ac",
+      "instruction": "_move a0,s0"
+    },
+    {
+      "address": "80ae88b0",
+      "instruction": "lw ra,0x18(sp)"
+    },
+    {
+      "address": "80ae88b4",
+      "instruction": "lw s1,0x14(sp)"
+    },
+    {
+      "address": "80ae88b8",
+      "instruction": "lw s0,0x10(sp)"
+    },
+    {
+      "address": "80ae88bc",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80ae88c0",
+      "instruction": "_addiu sp,sp,0x20"
+    }
+  ],
+  "count": 23,
+  "resolved_function": {
+    "name": "FUN_80ae8868",
+    "address": "80ae8868"
+  }
+}

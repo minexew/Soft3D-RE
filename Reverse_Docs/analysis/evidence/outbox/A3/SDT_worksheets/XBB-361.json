@@ -1,0 +1,246 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-361",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00088594",
+  "mips_addr": "0x80a7d3a0",
+  "class_method": "GameEngine::InitializeSoundResourceNames",
+  "proposed_name": "InitializeSoundResourceNames",
+  "subsystem": "sound-names",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Both native initializers continue through the wider game sound set: 142 ARM and 145 A320 copy calls",
+      "A320 adds e_wind01 and c_ken_heart01..03, omits the empty slot after c_sam_fade, and uses 0x40 rather than 0x80 slots"
+    ],
+    "semantic_check": "Both bodies initialize the larger game table: 142 ARM and 145 A320 copies. A320 uses 0x40 narrow slots, adds e_wind01 and three c_ken_heart names, and omits ARM's empty slot 109 after c_sam_fade. ui_select/t_lock_open move to indices 2/12."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a7d3a0",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/sdt/00088594.asm",
+    "arm_decompilation": ".agent_work/arm/sdt/00088594.c",
+    "mips_disassembly": ".agent_work/a320/sdt/disasm_80a7d3a0.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/sdt/00088594.c",
+      ".agent_work/arm/sdt/00088594.asm",
+      ".agent_work/a320/sdt/disasm_80a7d3a0.json",
+      ".agent_work/a320/sdt/core_candidates.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A1/arm_sdt_claims.jsonl",
+      ".agent_work/outbox/A2/mips_sdt_matches.jsonl",
+      "Reverse_Docs/game/game_data_tables.md",
+      ".agent_work/a320/A3_SDT_instruction_review.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/SDT_worksheets/XBB-361.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "142 ARM copies",
+        "145 A320 copies",
+        "ARM stride 0x80",
+        "A320 stride 0x40",
+        "four inserted names",
+        "one removed empty slot"
+      ],
+      "callees": [
+        "ARM CopyWideString",
+        "A320 narrow string copy"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "ARM first name +0x8328",
+        "A320 first name +0x3d60",
+        "ARM t_lock_open +0x86a8",
+        "A320 t_lock_open +0x4020"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000885a8..0x000890bc contains 142 CopyWideString calls at 0x80 strides: ui_select at +0x8328, t_lock_open at +0x86a8, and the larger game set through a_gunlevelup.",
+          "mips": "0x80a7d3a0..0x80a7dcd3 contains 145 narrow copies at 0x40 strides: e_wind01 +0x3d60, ui_select +0x3da0, heart names +0x3f60..0x3fe0, t_lock_open +0x4020, then the larger game set."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "142 ARM copies",
+        "145 A320 copies",
+        "ARM stride 0x80",
+        "A320 stride 0x40",
+        "four inserted names",
+        "one removed empty slot"
+      ],
+      "callees": [
+        "ARM CopyWideString",
+        "A320 narrow string copy"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "ARM first name +0x8328",
+        "A320 first name +0x3d60",
+        "ARM t_lock_open +0x86a8",
+        "A320 t_lock_open +0x4020"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000885a8..0x000890bc contains 142 CopyWideString calls at 0x80 strides: ui_select at +0x8328, t_lock_open at +0x86a8, and the larger game set through a_gunlevelup.",
+          "mips": "0x80a7d3a0..0x80a7dcd3 contains 145 narrow copies at 0x40 strides: e_wind01 +0x3d60, ui_select +0x3da0, heart names +0x3f60..0x3fe0, t_lock_open +0x4020, then the larger game set."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; resource payload sizes and structural fingerprints are supporting anchors only.",
+    "constant_rule": "Record endianness, offsets, slot widths, counts and literal sources are resolved independently of host layouts.",
+    "inlining": "Inline identities are comment-only; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both bodies initialize the larger game table: 142 ARM and 145 A320 copies. A320 uses 0x40 narrow slots, adds e_wind01 and three c_ken_heart names, and omits ARM's empty slot 109 after c_sam_fade. ui_select/t_lock_open move to indices 2/12.",
+    "pinpointed_change": "Ordered literal comparison proves insertion of e_wind01 and c_ken_heart01..03 plus deletion of one empty slot after c_sam_fade, with corresponding index shifts and narrow representation. ARM also initializes the larger game set.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000885a8..0x000890bc contains 142 CopyWideString calls at 0x80 strides: ui_select at +0x8328, t_lock_open at +0x86a8, and the larger game set through a_gunlevelup.",
+        "mips": "0x80a7d3a0..0x80a7dcd3 contains 145 narrow copies at 0x40 strides: e_wind01 +0x3d60, ui_select +0x3da0, heart names +0x3f60..0x3fe0, t_lock_open +0x4020, then the larger game set."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "REWRITE",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed ordinary GameState table content/index and representation REWRITE using the measured 142/145 literal sequences and slot widths.",
+    "next_step": null,
+    "absence_review": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-361",
+      "claim": "ARM InitializeSoundResourceNames fills 142 wide slots after reserved slot 0, including ui_select at index 1 and t_lock_open at index 8, then the wider game sound set.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/game/game_data_tables.md",
+      "section": "Resource-name and statistics tables",
+      "arm_addr": "0x00088594",
+      "mips_addr": "0x80a7d3a0",
+      "evidence_refs": [
+        ".agent_work/arm/sdt/00088594.asm",
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json",
+        ".agent_work/outbox/A3/SDT_worksheets/XBB-361.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and unresolved absence review are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "Delay slots are bound to their branch/jump sites; leading underscores are not target-block instructions, and likely nullification is not ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "Calls, tail edges, thunks and inline sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "Destination offsets and literal pointers are fully resolved; ordered source labels establish inserted names and the removed empty slot without treating data differences as code shape."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/word accesses retain width and signedness."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "No mult/div HI/LO equivalence is assumed; shifts and arithmetic are normalized by signedness and actual dataflow."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "Expected callers, inline/outlining, duplicates, thunks and moved bodies were checked; inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a7d3a0.json"
+      ],
+      "notes": "Both programs are little-endian; instruction decoding and explicitly big-endian record fields are not conflated."
+    }
+  ]
+}

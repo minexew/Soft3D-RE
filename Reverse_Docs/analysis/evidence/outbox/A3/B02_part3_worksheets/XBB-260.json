@@ -1,0 +1,188 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-260",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00114a30",
+  "mips_addr": "0x80a4ad24",
+  "class_method": "AudioData::~AudioData",
+  "proposed_name": "AudioData_Dtor",
+  "subsystem": "resource-parser",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "AudioData vtable slot 0",
+      "PCM free/null then Resource base teardown"
+    ]
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a4ad24",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/A3_00114a30.asm.json",
+    "arm_decompilation": null,
+    "mips_disassembly": ".agent_work/a320/A3_XBB-260_80a4ad24.asm.json",
+    "mips_existing_evidence": [
+      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/resource_dtors.json",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B02_part3_worksheets/XBB-260.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "ARM PCM +0x130",
+        "MIPS PCM +0xb0"
+      ],
+      "callees": [
+        "operator delete[] PCM",
+        "Resource_Dtor"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "PCM pointer",
+        "Resource members"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00114a54..0x00114a7c guarded PCM free/null then Resource_Dtor",
+          "mips": "0x80a4ad40..0x80a4ad6c guarded PCM free/null then Resource member vtables"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "ARM PCM +0x130",
+        "MIPS PCM +0xb0"
+      ],
+      "callees": [
+        "operator delete PCM",
+        "Resource member teardown"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "PCM pointer",
+        "Resource members"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00114a54..0x00114a7c guarded PCM free/null then Resource_Dtor",
+          "mips": "0x80a4ad40..0x80a4ad6c guarded PCM free/null then Resource member vtables"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Narrow Resource layout maps PCM field roles; ordinary destruction has no final object delete.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Inline/raw/duplicate sites are instruction identities, not reasons to create functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "AudioData ordinary destructor frees/nulls PCM at ARM +0x130 before Resource base teardown.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00114a54..0x00114a7c guarded PCM free/null then Resource_Dtor",
+        "mips": "0x80a4ad40..0x80a4ad6c guarded PCM free/null then Resource member vtables"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Same PCM free/null at MIPS +0xb0 followed by Resource member teardown; no object deletion."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-260",
+      "claim": "AudioData ordinary destructor frees/nulls PCM at ARM +0x130 before Resource base teardown.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resource_parsing_api.md",
+      "section": "Native lifecycle/destruction and archive loading",
+      "arm_addr": "0x00114a30",
+      "mips_addr": "0x80a4ad24",
+      "evidence_refs": [
+        ".agent_work/arm/A3_00114a30.asm.json",
+        ".agent_work/a320/A3_XBB-260_80a4ad24.asm.json",
+        ".agent_work/outbox/A3/B02_part3_worksheets/XBB-260.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; duplicate and raw identities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks/inline sites normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate bodies checked; no standalone/ONLY claim for inline/raw identities."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra/raw instruction decoding used."
+    }
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-041",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0011851c",
+  "mips_addr": "0x80a5e51c",
+  "class_method": "InputFileStream_Ctor",
+  "proposed_name": "InputFileStream_Ctor",
+  "subsystem": "Stream",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "InputFileStream RTTI vtable 0x80ae34e8",
+      "rb mode and whole-file buffering"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/0011851c.asm",
+    "arm_decompilation": ".agent_work/arm/0011851c.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-041_80a5e51c.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/rtti_resource_candidates.tsv",
+      ".agent_work/a320/native/stream_methods_1.json",
+      ".agent_work/a320/resource_string_xrefs.tsv",
+      "Reverse_Docs/engine/symbian3rd_streams.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl",
+      ".agent_work/arm/0011851c.c",
+      ".agent_work/arm/0011851c.asm",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/arm/00117b34.asm",
+      ".agent_work/arm/001174b8.asm",
+      ".agent_work/arm/0011773c.asm",
+      ".agent_work/outbox/A1/arm_resource_claims.jsonl"
+    ],
+    "additional_evidence": [
+      ".agent_work/arm/001183ac.asm",
+      ".agent_work/arm/00117b34.asm",
+      ".agent_work/arm/001178ec.asm",
+      ".agent_work/arm/001174b8.asm",
+      ".agent_work/arm/0011773c.asm",
+      ".agent_work/a320/A3_XBB-041_base_80a5dcc0.asm.json",
+      ".agent_work/a320/A3_XBB-041_base_80a5de0c.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-041.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "Tell=-1 => GetSize=-2",
+        "open size=0 => GetSize=-1"
+      ],
+      "callees": [
+        "raw base chain",
+        "CopyWideString/Resolve",
+        "open",
+        "Tell/Read",
+        "close"
+      ],
+      "strings": [
+        "UTF-16 path"
+      ],
+      "load_store_offsets": [
+        "buffer +0x04",
+        "size +0x08",
+        "cursor +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001174b8..0x00117520 contains no +0x04/+0x0c initialization on the size<=0 path; primary and duplicate call this chain at 0x00118544 and 0x001183d4",
+          "mips": "0x80a5dce0 SW zero,+0x04 and 0x80a5dce4 SW zero,+0x0c execute before size condition; 0x80a5e544 enters the chain"
+        },
+        {
+          "arm": "0x001185b4 Tell; 0x001185bc stores r0 to size; 0x001185c8..0x001185d4 tests -1 and closes; duplicate 0x00118444..0x00118464 repeats it",
+          "mips": "0x80a5e5ac Tell; 0x80a5e5b4 stores v0 to size; 0x80a5e5b8..0x80a5e5f4 tests -1 and closes"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "Tell=-1 => GetSize=-2",
+        "open size=0 => GetSize=-1"
+      ],
+      "callees": [
+        "initializing base chain",
+        "narrow strcpy/resolve",
+        "open",
+        "Tell/Read",
+        "close"
+      ],
+      "strings": [
+        "narrow path"
+      ],
+      "load_store_offsets": [
+        "buffer +0x04",
+        "size +0x08",
+        "cursor +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001174b8..0x00117520 contains no +0x04/+0x0c initialization on the size<=0 path; primary and duplicate call this chain at 0x00118544 and 0x001183d4",
+          "mips": "0x80a5dce0 SW zero,+0x04 and 0x80a5dce4 SW zero,+0x0c execute before size condition; 0x80a5e544 enters the chain"
+        },
+        {
+          "arm": "0x001185b4 Tell; 0x001185bc stores r0 to size; 0x001185c8..0x001185d4 tests -1 and closes; duplicate 0x00118444..0x00118464 repeats it",
+          "mips": "0x80a5e5ac Tell; 0x80a5e5b4 stores v0 to size; 0x80a5e5b8..0x80a5e5f4 tests -1 and closes"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Review constructor and base chain together; do not infer native offsets from stale Resource/AudioData production types or assume failed streams are initialized on ARM.",
+    "constant_rule": "Constants fully resolved; signedness and string width retained.",
+    "inlining": "Calls, inlined duplicate bodies and constructor chains checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM InputFileStream constructors open rb, store file length directly, allocate/read the whole file and close immediately; both Tell failure stores size=-1 and open failure leaves buffer/cursor untouched.",
+    "pinpointed_change": "MIPS base 0x80a5dcc0 explicitly sets buffer=0 and cursor=0; ARM raw base 0x001174b8 writes neither at size zero. Narrow path is an additional delta. Both store Tell=-1 before closing.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x001174b8..0x00117520 contains no +0x04/+0x0c initialization on the size<=0 path; primary and duplicate call this chain at 0x00118544 and 0x001183d4",
+        "mips": "0x80a5dce0 SW zero,+0x04 and 0x80a5dce4 SW zero,+0x0c execute before size condition; 0x80a5e544 enters the chain"
+      },
+      {
+        "arm": "0x001185b4 Tell; 0x001185bc stores r0 to size; 0x001185c8..0x001185d4 tests -1 and closes; duplicate 0x00118444..0x00118464 repeats it",
+        "mips": "0x80a5e5ac Tell; 0x80a5e5b4 stores v0 to size; 0x80a5e5b8..0x80a5e5f4 tests -1 and closes"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed narrow-path plus initialization delta: MIPS zeroes buffer/cursor through its base, ARM leaves them untouched. Both store Tell=-1 (GetSize=-2). Direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-041",
+      "claim": "Both ARM InputFileStream constructors open rb, obtain file length, allocate/read the whole file and close immediately; file length is stored size and the last file byte is the sentinel.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_streams.md",
+      "section": "Stored-size/cursor rules and input methods",
+      "arm_addr": "0x0011851c",
+      "mips_addr": "0x80a5e51c",
+      "evidence_refs": [
+        ".agent_work/arm/0011851c.asm",
+        ".agent_work/a320/A3_XBB-041_80a5e51c.asm.json",
+        ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-041.json",
+        ".agent_work/arm/001183ac.asm",
+        ".agent_work/arm/00117b34.asm",
+        ".agent_work/arm/001178ec.asm",
+        ".agent_work/arm/001174b8.asm",
+        ".agent_work/arm/0011773c.asm",
+        ".agent_work/a320/A3_XBB-041_base_80a5dcc0.asm.json",
+        ".agent_work/a320/A3_XBB-041_base_80a5de0c.asm.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native behavior; pair delta is evaluated independently."
+    },
+    {
+      "claim": "Tell failure closes and leaves an empty stream with GetSize=-1.",
+      "verdict": "CONTRADICTED",
+      "section": "Input methods / InputFileStream_Ctor",
+      "notes": "Both ARM constructors store Tell=-1 into size before closing; GetSize=size-1 therefore returns -2. Buffer/cursor remain untouched on ARM."
+    },
+    {
+      "claim": "Open failure also leaves an empty stream.",
+      "verdict": "CONTRADICTED",
+      "section": "Input methods / InputFileStream_Ctor and P05-B05",
+      "notes": "ARM size is zero, IsValid is true and GetSize=-1, but its raw base leaves buffer/cursor uninitialized. The empty-state wording must be qualified; MIPS does initialize both fields."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/inlined duplicate bodies normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate bodies checked; no ONLY or absence claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

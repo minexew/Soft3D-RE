@@ -1,0 +1,249 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-358",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00113950",
+  "mips_addr": "0x80a4b694",
+  "class_method": "AudioManager::PlaySoundByName",
+  "proposed_name": "AudioManager_PlaySoundByName",
+  "subsystem": "sound-names",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Type-0/cache-3 resource load with .\\audio\\ at 0x80a4b6c8..0x80a4b6d4 matches ARM",
+      "Voice scan 1..15 and first-free playback at 0x80a4b6e4..0x80a4b734 preserve voice/-1 results",
+      "ARM checks manager+0x0c at 0x00113970..0x00113980 before loading; the complete 50-instruction MIPS body has no effects-volume guard"
+    ],
+    "semantic_check": "A320 preserves resource type/cache, directory, voice scan and -1 missing/exhausted results, but has no pre-load effects-volume guard. At zero volume it still loads, scans and can call playback/return a voice; manager+0x0c is read only as the playback volume argument."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a4b694",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/sdt/00113950.asm",
+    "arm_decompilation": ".agent_work/arm/sdt/00113950.c",
+    "mips_disassembly": ".agent_work/a320/sdt/disasm_80a4b694.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/sdt/00113950.c",
+      ".agent_work/arm/sdt/00113950.asm",
+      ".agent_work/a320/sdt/disasm_80a4b694.json",
+      ".agent_work/a320/sdt/core_candidates.json",
+      ".agent_work/a320/sdt/search_play_sound_by_name_calls.json",
+      ".agent_work/a320/sdt/constructor_and_audio_candidates.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A1/arm_sdt_claims.jsonl",
+      ".agent_work/outbox/A2/mips_sdt_matches.jsonl",
+      "Reverse_Docs/engine/symbian3rd_audio.md",
+      ".agent_work/a320/A3_SDT_playname_callsite_context.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/SDT_worksheets/XBB-358.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "type 0",
+        "cache 3",
+        "voices 1..15",
+        "-1 failure",
+        "effects volume +0x0c"
+      ],
+      "callees": [
+        "ResManager_GetResource",
+        "voice-free query",
+        "PCM playback"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "manager+0x30 resources",
+        "manager+0x04 player",
+        "manager+0x0c effects volume",
+        "AudioData narrow PCM +0xac/+0xb0"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00113974 ldr effects,+0xc; 0x00113978 cmp zero; 0x00113980..0x00113988 returns -1 when muted. Resource load starts only at 0x0011398c; volume is read again for playback at 0x00113a14.",
+          "mips": "0x80a4b6c8..0x80a4b6d4 loads resource before any volume read. The complete 50-instruction body has no volume guard; 0x80a4b6f4 lw v0,0xc(s3) supplies the playback argument at 0x80a4b6f8, and 0x80a4b710 returns the selected voice."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "type 0",
+        "cache 3",
+        "voices 1..15",
+        "-1 failure",
+        "effects volume +0x0c"
+      ],
+      "callees": [
+        "ResManager_GetResource",
+        "voice-free query",
+        "PCM playback"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "manager+0x30 resources",
+        "manager+0x04 player",
+        "manager+0x0c effects volume",
+        "AudioData narrow PCM +0xac/+0xb0"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00113974 ldr effects,+0xc; 0x00113978 cmp zero; 0x00113980..0x00113988 returns -1 when muted. Resource load starts only at 0x0011398c; volume is read again for playback at 0x00113a14.",
+          "mips": "0x80a4b6c8..0x80a4b6d4 loads resource before any volume read. The complete 50-instruction body has no volume guard; 0x80a4b6f4 lw v0,0xc(s3) supplies the playback argument at 0x80a4b6f8, and 0x80a4b710 returns the selected voice."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; resource payload sizes and structural fingerprints are supporting anchors only.",
+    "constant_rule": "Record endianness, offsets, slot widths, counts and literal sources are resolved independently of host layouts.",
+    "inlining": "Inline identities are comment-only; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "A320 preserves resource type/cache, directory, voice scan and -1 missing/exhausted results, but has no pre-load effects-volume guard. At zero volume it still loads, scans and can call playback/return a voice; manager+0x0c is read only as the playback volume argument.",
+    "pinpointed_change": "Zero effects volume changes from ARM's early -1/no-load path to A320 resource loading and potential playback call/voice return with zero volume. Missing resource and exhausted voices still return -1.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00113974 ldr effects,+0xc; 0x00113978 cmp zero; 0x00113980..0x00113988 returns -1 when muted. Resource load starts only at 0x0011398c; volume is read again for playback at 0x00113a14.",
+        "mips": "0x80a4b6c8..0x80a4b6d4 loads resource before any volume read. The complete 50-instruction body has no volume guard; 0x80a4b6f4 lw v0,0xc(s3) supplies the playback argument at 0x80a4b6f8, and 0x80a4b710 returns the selected voice."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed effects-volume guard DELTA with exact muted-path consequences; direction unknown.",
+    "next_step": null,
+    "absence_review": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-358",
+      "claim": "ARM PlaySoundByName returns -1 before resource loading when effects volume manager+0x0c is zero; otherwise it loads type-0/cache-3 audio and uses the first free voice 1..15.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_audio.md",
+      "section": "AudioManager_PlaySoundByName",
+      "arm_addr": "0x00113950",
+      "mips_addr": "0x80a4b694",
+      "evidence_refs": [
+        ".agent_work/arm/sdt/00113950.asm",
+        ".agent_work/a320/sdt/disasm_80a4b694.json",
+        ".agent_work/outbox/A3/SDT_worksheets/XBB-358.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and unresolved absence review are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "The voice-return move at 0x80a4b710 is the delay slot of j at 0x80a4b70c; it is not treated as a separate later basic-block action."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "Calls, tail edges, thunks and inline sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "Signed immediates, offsets, literal pointers and LUI/ADDIU versus LUI/ORI constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/word accesses retain width and signedness."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "No mult/div HI/LO equivalence is assumed; shifts and arithmetic are normalized by signedness and actual dataflow."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "Voice-free equality and slti 0x10 loop bounds are interpreted with MIPS signed conditions; volume zero is not confused with resource null."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "Expected callers, inline/outlining, duplicates, thunks and moved bodies were checked; inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a4b694.json"
+      ],
+      "notes": "Both programs are little-endian; instruction decoding and explicitly big-endian record fields are not conflated."
+    }
+  ]
+}

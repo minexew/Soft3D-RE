@@ -1,0 +1,264 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-357",
+  "owner": "A3",
+  "status": "unresolved-with-next-step",
+  "row_valid": true,
+  "arm_addr": "0x000f5460",
+  "mips_addr": null,
+  "class_method": "AudioManager::PlaySoundByIndex (DialogManager table)",
+  "proposed_name": "AudioManager_PlaySoundByIndex",
+  "subsystem": "sound-names",
+  "match": {
+    "confidence": "SPECULATIVE",
+    "anchors": [
+      "ARM requires a +0x2c table read, +0x28 AudioManager read, and 0x80 slot scaling",
+      "The complete direct-call scan to 0x80a4b694 has no DialogManager +0x2c/+0x28 wrapper; the DialogManager field scan has no +0x2c read"
+    ],
+    "semantic_check": "No A320 correspondence is assigned. The GameState wrapper uses manager+0 and 0x40 slots and belongs to XBB-362. Direct, tail, pointer, indirect, caller-context, raw field/shift and code-gap searches found no DialogManager-table wrapper, but alternate address arithmetic is not exhaustively excluded."
+  },
+  "body_identity": {
+    "kind": "unresolved-no-correspondence",
+    "containing_function_entry": null,
+    "inline_site": null,
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/sdt/000f5460.asm",
+    "arm_decompilation": ".agent_work/arm/sdt/000f5460.c",
+    "mips_disassembly": null,
+    "mips_existing_evidence": [
+      ".agent_work/arm/sdt/000f5460.c",
+      ".agent_work/arm/sdt/000f5460.asm",
+      ".agent_work/arm/sdt/symbian_ui_str_analysis.json",
+      ".agent_work/a320/sdt/disasm_80a4b5c0.json",
+      ".agent_work/a320/sdt/search_play_sound_by_name_calls.json",
+      ".agent_work/a320/sdt/field_2c_search.json",
+      ".agent_work/a320/sdt/state_and_direct_name_consumers.json",
+      ".agent_work/a320/sdt/core_candidates.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A1/arm_sdt_claims.jsonl",
+      ".agent_work/outbox/A2/mips_sdt_matches.jsonl",
+      "Reverse_Docs/formats/sdt_format.md",
+      ".agent_work/a320/A3_SDT_xbb357_raw_scan.json",
+      ".agent_work/a320/A3_SDT_playname_jal_bytes.json",
+      ".agent_work/a320/A3_SDT_playname_tail_bytes.json",
+      ".agent_work/a320/A3_SDT_playname_pointer_bytes.json",
+      ".agent_work/a320/A3_SDT_playname_xrefs.json",
+      ".agent_work/a320/A3_SDT_playname_callsite_context.json",
+      ".agent_work/a320/A3_SDT_code_gaps.json",
+      ".agent_work/a320/A3_SDT_shift7.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/SDT_worksheets/XBB-357.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "ARM index scale 0x80",
+        "ARM table +0x2c",
+        "ARM AudioManager +0x28",
+        "A320 raw scans: 7 direct, 0 tail/indirect/pointer, 0 field+shift candidates"
+      ],
+      "callees": [
+        "ARM PlaySoundByName 0x00113950",
+        "A320 known PlaySoundByName 0x80a4b694 callers only"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "ARM DialogManager+0x2c table",
+        "ARM DialogManager+0x28 audio manager"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000f548c mov index<<7; 0x000f5490 ldr table,+0x2c; 0x000f549c ldr manager,+0x28; 0x000f54a4 bl 0x00113950. A1 xref count is zero.",
+          "mips": null
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "ARM index scale 0x80",
+        "ARM table +0x2c",
+        "ARM AudioManager +0x28",
+        "A320 raw scans: 7 direct, 0 tail/indirect/pointer, 0 field+shift candidates"
+      ],
+      "callees": [
+        "ARM PlaySoundByName 0x00113950",
+        "A320 known PlaySoundByName 0x80a4b694 callers only"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "ARM DialogManager+0x2c table",
+        "ARM DialogManager+0x28 audio manager"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000f548c mov index<<7; 0x000f5490 ldr table,+0x2c; 0x000f549c ldr manager,+0x28; 0x000f54a4 bl 0x00113950. A1 xref count is zero.",
+          "mips": null
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; resource payload sizes and structural fingerprints are supporting anchors only.",
+    "constant_rule": "Record endianness, offsets, slot widths, counts and literal sources are resolved independently of host layouts.",
+    "inlining": "Inline identities are comment-only; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "No A320 correspondence is assigned. The GameState wrapper uses manager+0 and 0x40 slots and belongs to XBB-362. Direct, tail, pointer, indirect, caller-context, raw field/shift and code-gap searches found no DialogManager-table wrapper, but alternate address arithmetic is not exhaustively excluded.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000f548c mov index<<7; 0x000f5490 ldr table,+0x2c; 0x000f549c ldr manager,+0x28; 0x000f54a4 bl 0x00113950. A1 xref count is zero.",
+        "mips": null
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Enumerate executable/orphaned gap bodies with any LW +0x2c or +0x28 access and review alternate DialogManager table-address computations (non-SLL scaling, different layout offsets, and register-indirect thunks) before considering ARM-ONLY. Current raw direct/indirect searches found no wrapper; do not remap the GameState wrapper 0x80a4b5c0, which belongs to XBB-362."
+  },
+  "verdict": {
+    "class": "UNRESOLVED",
+    "direction": "n/a",
+    "correspondence_confidence": "SPECULATIVE",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": null,
+    "portable_impact": "none",
+    "rationale": "UNRESOLVED: exhaustive ARM-ONLY proof is unavailable, and the ordinary GameState wrapper is a different consumer with a different table.",
+    "next_step": "Enumerate executable/orphaned gap bodies with any LW +0x2c or +0x28 access and review alternate DialogManager table-address computations (non-SLL scaling, different layout offsets, and register-indirect thunks) before considering ARM-ONLY. Current raw direct/indirect searches found no wrapper; do not remap the GameState wrapper 0x80a4b5c0, which belongs to XBB-362.",
+    "absence_review": {
+      "inlining_search": "Complete direct-call and DialogManager field scans found no +0x2c/+0x28 consumer; raw field+SLL6/7 proximity scan found zero candidates.",
+      "tail_merge_thunk_search": "Raw J target opcode, pointer word, and LUI/ADDIU/ORI-to-JALR/JR scans found no candidate.",
+      "outlining_search": "Known GameState wrapper and direct named playback bodies were reviewed separately; no DialogManager table edge was found.",
+      "moved_body_search": "Aligned raw opcode scan covered every program word, including orphaned and undefined bytes, for direct target and wrapper signatures.",
+      "expected_call_site_search": "Seven call contexts are the GameState wrapper or direct named resource playback, not DialogManager index playback.",
+      "undefined_search": "All 394 reported code gaps were inventoried and cross-checked by raw signatures. Alternate non-SLL arithmetic and different layout offsets remain the next step, so absence is not exhaustive.",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json",
+        ".agent_work/a320/A3_SDT_playname_jal_bytes.json",
+        ".agent_work/a320/A3_SDT_playname_tail_bytes.json",
+        ".agent_work/a320/A3_SDT_playname_pointer_bytes.json",
+        ".agent_work/a320/A3_SDT_playname_callsite_context.json",
+        ".agent_work/a320/A3_SDT_code_gaps.json"
+      ]
+    }
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-357",
+      "claim": "ARM DialogManager-table wrapper computes *(this+0x2c)+index*0x80 and calls PlaySoundByName(*(this+0x28), name, looping); it has zero native callers.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/sdt_format.md",
+      "section": "str.sdt indexed sound wrapper",
+      "arm_addr": "0x000f5460",
+      "mips_addr": null,
+      "evidence_refs": [
+        ".agent_work/arm/sdt/000f5460.asm",
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json",
+        ".agent_work/outbox/A3/SDT_worksheets/XBB-357.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and unresolved absence review are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "Delay slots are bound to their branch/jump sites; leading underscores are not target-block instructions, and likely nullification is not ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "JAL, J, pointer-word, and LUI/ADDIU/ORI constant-formation plus JALR/JR searches were all used; no phantom function was created and no direct-call target was moved into a delay slot."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "Signed immediates, offsets, literal pointers and LUI/ADDIU versus LUI/ORI constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/word accesses retain width and signedness."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "No mult/div HI/LO equivalence is assumed; shifts and arithmetic are normalized by signedness and actual dataflow."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "Inlining, outlining, moved/undefined bodies, tail thunks, expected callers, and raw field signatures were searched. Alternate arithmetic remains explicitly unresolved, preventing ARM-ONLY."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_SDT_xbb357_raw_scan.json"
+      ],
+      "notes": "Both programs are little-endian; instruction decoding and explicitly big-endian record fields are not conflated."
+    }
+  ]
+}

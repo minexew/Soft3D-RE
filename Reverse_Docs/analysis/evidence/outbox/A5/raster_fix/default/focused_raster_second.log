@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build
+Test project /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build
+    Start 16: soft3d_raster
+1/1 Test #16: soft3d_raster ....................***Failed    0.00 sec
+check failed at line 818
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	 16 - soft3d_raster (Failed)
+Errors while running CTest

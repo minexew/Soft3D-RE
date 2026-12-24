@@ -1,0 +1,173 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-005",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000a00e8",
+  "mips_addr": "0x80a00a04",
+  "class_method": "S3dFilePak_Seek",
+  "proposed_name": "S3dFilePak_Seek",
+  "subsystem": "FilePak",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "shared FilePak call graph",
+      "origin branches 0/1/2 and unsigned clamps"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000a00e8.asm",
+    "arm_decompilation": ".agent_work/arm/000a00e8.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-005_80a00a04.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/filepak_methods.json",
+      ".agent_work/a320/native/resource_loaders.json",
+      "Reverse_Docs/formats/filepak_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-005.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "origins 0/1/2",
+        "status 0/5"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "+0x1e selection",
+        "+0x24 start",
+        "+0x28 end",
+        "+0x2c current"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000a019c BCS and 0x000a01c8 BLS implement unsigned start/end clamps",
+          "mips": "0x80a00a60 SLTU and 0x80a00a78 SLTU implement the same clamps"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "origins 0/1/2",
+        "status 0/5"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "+0x1e selection",
+        "+0x24 start",
+        "+0x28 end",
+        "+0x2c current"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000a019c BCS and 0x000a01c8 BLS implement unsigned start/end clamps",
+          "mips": "0x80a00a60 SLTU and 0x80a00a78 SLTU implement the same clamps"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS r0-r3/lr and O32 a0-a3/ra, returns, frames and delay slots normalized.",
+    "details": "ARM flags mapped to MIPS sltu; independent branches are not else-if requirements; invalid origin leaves current unchanged before clamping.",
+    "tail_calls_and_inlining": "Checked; call versus inlined-store differences are not new bodies.",
+    "constant_rule": "Constants shown are fully resolved; signed offsets retained."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Seek origins 0/1/2 use start/current/end, unsigned clamps include end, no selection returns 5; invalid origins clamp old position and return 0.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000a019c BCS and 0x000a01c8 BLS implement unsigned start/end clamps",
+        "mips": "0x80a00a60 SLTU and 0x80a00a78 SLTU implement the same clamps"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "abi_rule": "Inlining plus AAPCS/O32 mapping",
+    "portable_impact": "none",
+    "rationale": "Same origin selection, unsigned inclusive clamps, invalid-origin success and status behavior.",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a"
+  },
+  "arm_doc_claims": [
+    {
+      "claim": "Seek origins 0/1/2 use start/current/end, unsigned clamps include end, no selection returns 5; invalid origins clamp old position and return 0.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/filepak_api.md",
+      "evidence_refs": [
+        ".agent_work/arm/000a00e8.asm",
+        ".agent_work/a320/A3_XBB-005_80a00a04.asm.json"
+      ]
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "All branch/jump delay slots stay with their sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Ghidra lifting checked against raw instruction listing; decompiler artifacts excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Direct/indirect calls and thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constant sequences checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branches interpreted by condition signedness, not ARM-flag shape."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and move/nop/li/la pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE Ghidra decode; no FPU instruction or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY or missing-body claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI, not semantic differences."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs verified little-endian; Ghidra decoded instructions used."
+    }
+  ]
+}

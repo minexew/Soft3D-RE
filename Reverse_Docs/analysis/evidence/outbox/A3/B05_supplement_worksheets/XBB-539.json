@@ -1,0 +1,312 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-539",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00076c94",
+  "mips_addr": "0x80a9665c",
+  "class_method": "Creature::NavigateTo",
+  "proposed_name": "Creature_NavigateTo",
+  "subsystem": "creature",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "start query at 0x80a96bcc passes original Y-shrunk bounds at sp+0x30",
+      "target query at 0x80a96be4 passes the copy at sp+0x98 with absolute -0x11999/+0x11999 X/Z bounds",
+      "later next-node trace at 0x80a96e70 again uses sp+0x30"
+    ],
+    "semantic_check": "NavigateTo preserves horizontal-radius arrival, direct and normal-adjusted retry movement, nearest start/target path-node selection, previous/current tracking, path-pair following and branch-specific velocity normalization. The start query and later next-node trace use the original Y-shrunk path bounds; only the target query receives a copy whose X/Z limits are absolute -0x11999/+0x11999."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a9665c",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/00076c94.asm",
+    "arm_decompilation": ".agent_work/arm/units/00076c94.c",
+    "mips_disassembly": ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/00076c94.c",
+      ".agent_work/arm/units/00076c94.asm",
+      ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+      ".agent_work/a320/units/supplement/A2-US-004_function.json",
+      ".agent_work/a320/units/supplement/navigation_start_query.json",
+      ".agent_work/a320/units/supplement/navigation_target_query.json",
+      ".agent_work/a320/units/supplement/navigation_next_trace.json",
+      ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+      ".agent_work/arm/units/support_collection_summary.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-539.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-539.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "absolute -0x11999/+0x11999 target X/Z",
+        "start/next Y-shrunk bounds",
+        "arrival distance <0x10000",
+        "normalization >=0x28f only on final next-node success"
+      ],
+      "callees": [
+        "Bsp_Trace",
+        "Bsp_FindNearestPathNode",
+        "Bsp_GetPathNode",
+        "FixedVec3_Normalize"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "path bounds sp+0x30",
+        "target copy sp+0x98",
+        "previous path +0x6b8",
+        "current path +0x6bc",
+        "navigation speed +0x6b4"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00076fe8..0x00077088 overwrites target-copy X/Z bounds with absolute limits; 0x000770b0 finds the start node with the original path bounds, 0x000770cc the target with the copy, and 0x000775c8 traces the next node with the original bounds.",
+          "mips": "0x80a96bc8 passes sp+0x30 to the start query at 0x80a96bcc; 0x80a96ba0..0x80a96bbc writes absolute X/Z values at sp+0x98/+0xa0/+0xa4/+0xac and 0x80a96be0 passes that copy to the target query at 0x80a96be4; 0x80a96dec restores sp+0x30 for the later trace at 0x80a96e70."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "absolute -0x11999/+0x11999 target X/Z",
+        "start/next Y-shrunk bounds",
+        "arrival distance <0x10000",
+        "normalization >=0x28f only on final next-node success"
+      ],
+      "callees": [
+        "Bsp_Trace",
+        "Bsp_FindNearestPathNode",
+        "Bsp_GetPathNode",
+        "FixedVec3_Normalize"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "path bounds sp+0x30",
+        "target copy sp+0x98",
+        "previous path +0x6b8",
+        "current path +0x6bc",
+        "navigation speed +0x6b4"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00076fe8..0x00077088 overwrites target-copy X/Z bounds with absolute limits; 0x000770b0 finds the start node with the original path bounds, 0x000770cc the target with the copy, and 0x000775c8 traces the next node with the original bounds.",
+          "mips": "0x80a96bc8 passes sp+0x30 to the start query at 0x80a96bcc; 0x80a96ba0..0x80a96bbc writes absolute X/Z values at sp+0x98/+0xa0/+0xa4/+0xac and 0x80a96be0 passes that copy to the target query at 0x80a96be4; 0x80a96dec restores sp+0x30 for the later trace at 0x80a96e70."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, navigation bounds, state strides and trace fractions are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "NavigateTo preserves horizontal-radius arrival, direct and normal-adjusted retry movement, nearest start/target path-node selection, previous/current tracking, path-pair following and branch-specific velocity normalization. The start query and later next-node trace use the original Y-shrunk path bounds; only the target query receives a copy whose X/Z limits are absolute -0x11999/+0x11999.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x00076fe8..0x00077088 overwrites target-copy X/Z bounds with absolute limits; 0x000770b0 finds the start node with the original path bounds, 0x000770cc the target with the copy, and 0x000775c8 traces the next node with the original bounds.",
+        "mips": "0x80a96bc8 passes sp+0x30 to the start query at 0x80a96bcc; 0x80a96ba0..0x80a96bbc writes absolute X/Z values at sp+0x98/+0xa0/+0xa4/+0xac and 0x80a96be0 passes that copy to the target query at 0x80a96be4; 0x80a96dec restores sp+0x30 for the later trace at 0x80a96e70."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Malformed path data, invalid node indices and overflow outside established fixed-point helper behavior remain UNVERIFIED."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "NavigateTo preserves horizontal-radius arrival, direct and normal-adjusted retry movement, nearest start/target path-node selection, previous/current tracking, path-pair following and branch-specific velocity normalization. The start query and later next-node trace use the original Y-shrunk path bounds; only the target query receives a copy whose X/Z limits are absolute -0x11999/+0x11999.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-539",
+      "claim": "ARM and A320 distinguish target-only absolute navigation bounds from start-query and later-trace Y-shrunk path bounds.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "Creature",
+      "arm_addr": "0x00076c94",
+      "mips_addr": "0x80a9665c",
+      "evidence_refs": [
+        ".agent_work/arm/units/00076c94.asm",
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-539.json",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including state stores, saved-next operations, query arguments and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including navigation bounds, state strides and trace fractions."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; field/result accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "mult/div HI/LO, fixed-point distance/projection/fraction arithmetic and helper dataflow are normalized before comparison: NavigateTo preserves horizontal-radius arrival, direct and normal-adjusted retry movement, nearest start/target path-node selection, previous/current tracking, path-pair following and branch-specific velocity normalization. The start query and later next-node trace use the original Y-shrunk path bounds; only the target query receives a copy whose X/Z limits are absolute -0x11999/+0x11999."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for hearing, navigation, state and plane tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime helpers remain runtime evidence and malformed-data outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only, including Player's seventh StateSet argument."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-004_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+        ".agent_work/a320/units/supplement/navigation_start_query.json",
+        ".agent_work/a320/units/supplement/navigation_target_query.json",
+        ".agent_work/a320/units/supplement/navigation_next_trace.json"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes and native fields are decoded with target endianness while ARM BE/wide versus A320 LE/narrow persistence is compared separately."
+    }
+  ]
+}

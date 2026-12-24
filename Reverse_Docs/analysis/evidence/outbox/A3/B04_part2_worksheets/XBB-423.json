@@ -1,0 +1,251 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-423",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000fd41c",
+  "mips_addr": "0x80a5d708",
+  "class_method": "Camera::SetViewport",
+  "proposed_name": "Camera_SetViewport",
+  "subsystem": "projection",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Both store left/top/width/height in camera viewport-bound fields",
+      "Both call Viewport_SetBounds on the embedded viewport and leave renderer application to separate wrapper behavior"
+    ],
+    "semantic_check": "Both Camera_SetViewport bodies store left/top/width/height in camera viewport-bound fields and call Viewport_SetBounds on the embedded viewport. Renderer application is separate wrapper behavior and is not part of either body."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a5d708",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/A3_000fd41c.asm.json",
+    "arm_decompilation": ".agent_work/a320/raster/arm_camera_set_viewport.json",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/raster/arm_camera_set_viewport.json",
+      ".agent_work/a320/raster/camera_candidates.json",
+      ".agent_work/a320/raster/core_call_xrefs.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/arm/raster/A3_000fd41c.asm.json",
+      ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part2_worksheets/XBB-423.json"
+    ],
+    "additional_native_evidence": [
+      ".agent_work/arm/raster/A3_000fd41c.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part2_worksheets/XBB-423.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "four bound fields",
+        "embedded viewport +0xe4"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "bounds +0xd4/+0xd8/+0xdc/+0xe0"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000fd444..0x000fd468 stores bounds +0xd4/+0xd8/+0xdc/+0xe0; 0x000fd470 selects embedded viewport +0xe4 and 0x000fd488 calls Viewport_SetBounds; the body returns immediately.",
+          "mips": "0x80a5d714..0x80a5d720 stores the same fields; 0x80a5d724 selects embedded viewport +0xe4 and 0x80a5d728 calls Viewport_SetBounds with height in the stack delay slot, then returns."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "four bound fields",
+        "embedded viewport +0xe4"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "bounds +0xd4/+0xd8/+0xdc/+0xe0"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000fd444..0x000fd468 stores bounds +0xd4/+0xd8/+0xdc/+0xe0; 0x000fd470 selects embedded viewport +0xe4 and 0x000fd488 calls Viewport_SetBounds; the body returns immediately.",
+          "mips": "0x80a5d714..0x80a5d720 stores the same fields; 0x80a5d724 selects embedded viewport +0xe4 and 0x80a5d728 calls Viewport_SetBounds with height in the stack delay slot, then returns."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, RTTI, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Depth masks, thresholds, alpha bounds, strides, sentinel and scale constants are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both Camera_SetViewport bodies store left/top/width/height in camera viewport-bound fields and call Viewport_SetBounds on the embedded viewport. Renderer application is separate wrapper behavior and is not part of either body.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000fd444..0x000fd468 stores bounds +0xd4/+0xd8/+0xdc/+0xe0; 0x000fd470 selects embedded viewport +0xe4 and 0x000fd488 calls Viewport_SetBounds; the body returns immediately.",
+        "mips": "0x80a5d714..0x80a5d720 stores the same fields; 0x80a5d724 selects embedded viewport +0xe4 and 0x80a5d728 calls Viewport_SetBounds with height in the stack delay slot, then returns."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Renderer propagation was checked as separate behavior and is not assigned to this function body."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Both Camera_SetViewport bodies store left/top/width/height in camera viewport-bound fields and call Viewport_SetBounds on the embedded viewport. Renderer application is separate wrapper behavior and is not part of either body.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-423",
+      "claim": "Camera SetViewport stores camera bounds and updates only its embedded viewport; renderer propagation belongs to a separate wrapper.",
+      "verdict": "CONFIRMED",
+      "doc_path": ".agent_work/a320/raster/arm_camera_set_viewport.json",
+      "section": "Camera SetViewport native comment",
+      "arm_addr": "0x000fd41c",
+      "mips_addr": "0x80a5d708",
+      "evidence_refs": [
+        ".agent_work/arm/raster/A3_000fd41c.asm.json",
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A3/B04_part2_worksheets/XBB-423.json",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "Native instructions confirm the scoped claim; pair classification, version differences and boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "All ordinary and likely branch/jump delay slots are bound to their sites; stores, arithmetic and argument setup in slots execute with correct control flow and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "Direct/indirect calls, descriptor callbacks and inline/raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; no function was created."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including masks, depth thresholds, scale constants, sentinel and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, determinant/limb arithmetic and divide helper dataflow are normalized before comparison: Both Camera_SetViewport bodies store left/top/width/height in camera viewport-bound fields and call Viewport_SetBounds on the embedded viewport. Renderer application is separate wrapper behavior and is not part of either body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and ARM signed/unsigned branches are interpreted by actual depth/alpha/error signedness, never by branch-shape or ARM-flag intuition alone."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are treated as runtime support and their observable behavior is evaluated separately."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "Expected callers, descriptor tables, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-423_80a5d708.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/arm/raster/A3_000fd41c.asm.json"
+      ],
+      "notes": "Both programs are little-endian; descriptor words, instruction bytes, RGB/depth halfwords and packed pixels are decoded with target endianness."
+    }
+  ]
+}

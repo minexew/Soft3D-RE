@@ -1,0 +1,255 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-399",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000cc24c",
+  "mips_addr": "0x80a11734",
+  "class_method": "Raster::RasterizePolygon",
+  "proposed_name": "Raster_RasterizePolygon",
+  "subsystem": "raster",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Polygon edge indices wrap at the recorded vertex count and emit 0x18-byte scan records",
+      "SetupEdge and EmitScanline calls match the polygon walker role"
+    ],
+    "semantic_check": "Both polygon walkers traverse circular edges in area-dependent directions with wraparound, build 0x18-byte scan records, seed unfinished right-X links with -99999, form four-byte targets, call SetupEdge/EmitScanline, and dispatch descriptors directly or through callback tables."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a11734",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000cc24c.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000cc24c.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000cc24c.c",
+      ".agent_work/arm/raster/000cc24c.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/a320/raster/early_candidates_b.json",
+      ".agent_work/a320/raster/core_call_xrefs.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part2_worksheets/XBB-399.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part2_worksheets/XBB-399.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "scan stride 0x18",
+        "right-X sentinel -99999 = 0xfffe7961",
+        "four-byte targets"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "circular endpoint indices",
+        "scan rightX/destination/depth/UV/intensity",
+        "descriptor target/auxiliary"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000cc24c implements two circular walkers, 0x18 scan records and sentinel 0xfffe7961, target address computation and descriptor callback dispatch.",
+          "mips": "0x80a118e8/0x80a11b10 and mirrored sites call SetupEdge; 0x80a11a44/0x80a11e8c call EmitScanline; 0x80a11b88/0x80a11fd8 jalr dispatch callbacks; 0x80a11b3c/0x80a11f8c resolve sentinel 0xfffe7961."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "scan stride 0x18",
+        "right-X sentinel -99999 = 0xfffe7961",
+        "four-byte targets"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "circular endpoint indices",
+        "scan rightX/destination/depth/UV/intensity",
+        "descriptor target/auxiliary"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000cc24c implements two circular walkers, 0x18 scan records and sentinel 0xfffe7961, target address computation and descriptor callback dispatch.",
+          "mips": "0x80a118e8/0x80a11b10 and mirrored sites call SetupEdge; 0x80a11a44/0x80a11e8c call EmitScanline; 0x80a11b88/0x80a11fd8 jalr dispatch callbacks; 0x80a11b3c/0x80a11f8c resolve sentinel 0xfffe7961."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, RTTI, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Depth masks, thresholds, alpha bounds, strides, sentinel and scale constants are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both polygon walkers traverse circular edges in area-dependent directions with wraparound, build 0x18-byte scan records, seed unfinished right-X links with -99999, form four-byte targets, call SetupEdge/EmitScanline, and dispatch descriptors directly or through callback tables.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000cc24c implements two circular walkers, 0x18 scan records and sentinel 0xfffe7961, target address computation and descriptor callback dispatch.",
+        "mips": "0x80a118e8/0x80a11b10 and mirrored sites call SetupEdge; 0x80a11a44/0x80a11e8c call EmitScanline; 0x80a11b88/0x80a11fd8 jalr dispatch callbacks; 0x80a11b3c/0x80a11f8c resolve sentinel 0xfffe7961."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Shared runtime helpers and malformed-input memory behavior remain outside this scoped pair; no additional pair-level ambiguity was found."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Both polygon walkers traverse circular edges in area-dependent directions with wraparound, build 0x18-byte scan records, seed unfinished right-X links with -99999, form four-byte targets, call SetupEdge/EmitScanline, and dispatch descriptors directly or through callback tables.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-399",
+      "claim": "RasterizePolygon walks both circular edges, emits 0x18 scan records with sentinel links, and calls edge/emitter/descriptor paths.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Fixed-point triangle and span walking",
+      "arm_addr": "0x000cc24c",
+      "mips_addr": "0x80a11734",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000cc24c.asm",
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A3/B04_part2_worksheets/XBB-399.json"
+      ],
+      "notes": "Native instructions confirm the scoped claim; pair classification, version differences and boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "All ordinary and likely branch/jump delay slots are bound to their sites; stores, arithmetic and argument setup in slots execute with correct control flow and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Direct/indirect calls, descriptor callbacks and inline/raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; no function was created."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including masks, depth thresholds, scale constants, sentinel and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, determinant/limb arithmetic and divide helper dataflow are normalized before comparison: Both polygon walkers traverse circular edges in area-dependent directions with wraparound, build 0x18-byte scan records, seed unfinished right-X links with -99999, form four-byte targets, call SetupEdge/EmitScanline, and dispatch descriptors directly or through callback tables."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and ARM signed/unsigned branches are interpreted by actual depth/alpha/error signedness, never by branch-shape or ARM-flag intuition alone."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are treated as runtime support and their observable behavior is evaluated separately."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Expected callers, descriptor tables, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-399_80a11734.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Both programs are little-endian; descriptor words, instruction bytes, RGB/depth halfwords and packed pixels are decoded with target endianness."
+    }
+  ]
+}

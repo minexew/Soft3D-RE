@@ -1,0 +1,213 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-009",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e4e78",
+  "mips_addr": "0x80a70770",
+  "class_method": "ResManager_GetResource",
+  "proposed_name": "ResManager_GetResource",
+  "subsystem": "ResourceManager",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "four unique extension strings",
+      "four concrete RTTI vtables",
+      "four-level cache call graph"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000e4e78.asm",
+    "arm_decompilation": ".agent_work/arm/000e4e78.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-009_80a70770.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/resource_string_xrefs.tsv",
+      ".agent_work/a320/native/80a70770.json",
+      ".agent_work/a320/rtti_resource_candidates.tsv",
+      "Reverse_Docs/engine/resmanager_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-009.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "ARM sizes 0x134/0x15c/0x178/0x184",
+        "MIPS sizes 0xb4/0xdc/0xf8/0x104",
+        "four cache levels"
+      ],
+      "callees": [
+        "four extension formatters",
+        "Find/Remove/Insert",
+        "four concrete ctors",
+        "Resource_Initialize"
+      ],
+      "strings": [
+        "UTF-16 resource/key strings"
+      ],
+      "load_store_offsets": [
+        "ARM Resource base 0x12c; path/name/directory +0x28/+0xa8/+0xe8",
+        "MIPS Resource base 0xac; path/name/directory +0x28/+0x68/+0x88",
+        "manager FilePak +0x28"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e50fc/0x000e5154/0x000e51ac/0x000e5204: MOV allocation sizes 0x134/0x15c/0x178/0x184",
+          "mips": "0x80a709e4/0x80a70a00/0x80a70a1c/0x80a70a38: delay-slot LI sizes 0xb4/0xdc/0xf8/0x104"
+        },
+        {
+          "arm": "0x000e4ed0..0x000e4edc: type>3 bypasses extension formatting; 0x000e4ff4..0x000e5054 still builds key and searches caches",
+          "mips": "0x80a70810..0x80a7081c: type>3 jumps to 0x80a70860; 0x80a70908..0x80a70950 builds key and calls Find"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "ARM sizes 0x134/0x15c/0x178/0x184",
+        "MIPS sizes 0xb4/0xdc/0xf8/0x104",
+        "four cache levels"
+      ],
+      "callees": [
+        "four extension formatters",
+        "Find/Remove/Insert",
+        "four concrete ctors",
+        "Resource_Initialize"
+      ],
+      "strings": [
+        "narrow resource/key strings"
+      ],
+      "load_store_offsets": [
+        "ARM Resource base 0x12c; path/name/directory +0x28/+0xa8/+0xe8",
+        "MIPS Resource base 0xac; path/name/directory +0x28/+0x68/+0x88",
+        "manager FilePak +0x28"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e50fc/0x000e5154/0x000e51ac/0x000e5204: MOV allocation sizes 0x134/0x15c/0x178/0x184",
+          "mips": "0x80a709e4/0x80a70a00/0x80a70a1c/0x80a70a38: delay-slot LI sizes 0xb4/0xdc/0xf8/0x104"
+        },
+        {
+          "arm": "0x000e4ed0..0x000e4edc: type>3 bypasses extension formatting; 0x000e4ff4..0x000e5054 still builds key and searches caches",
+          "mips": "0x80a70810..0x80a7081c: type>3 jumps to 0x80a70860; 0x80a70908..0x80a70950 builds key and calls Find"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, stack arguments and delay slots normalized.",
+    "details": "Normalize O32 fifth argument at new-sp+0x148 (incoming 16(sp)), narrow/wide path fields, and type switch targets. The shared invalid-type path is not evidence of immediate rejection.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Calls versus inlined operations and deleting-dtor thunks checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Types 0..3 select sau/soj/sai/stx and ARM allocations 0x134/0x15c/0x178/0x184; four-level lookup/promotion and load/error behavior.",
+    "pinpointed_change": "MIPS halves path/name/directory capacities (64/32/32 bytes versus ARM 128/64/64), reducing each concrete allocation by 0x80 and using narrow cache keys.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000e50fc/0x000e5154/0x000e51ac/0x000e5204: MOV allocation sizes 0x134/0x15c/0x178/0x184",
+        "mips": "0x80a709e4/0x80a70a00/0x80a70a1c/0x80a70a38: delay-slot LI sizes 0xb4/0xdc/0xf8/0x104"
+      },
+      {
+        "arm": "0x000e4ed0..0x000e4edc: type>3 bypasses extension formatting; 0x000e4ff4..0x000e5054 still builds key and searches caches",
+        "mips": "0x80a70810..0x80a7081c: type>3 jumps to 0x80a70860; 0x80a70908..0x80a70950 builds key and calls Find"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed narrow Resource layout/allocation delta (each MIPS allocation is ARM-0x80) and narrow key domain; invalid-type fall-through is shared. Direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-009",
+      "claim": "Types 0..3 select sau/soj/sai/stx and ARM allocations 0x134/0x15c/0x178/0x184; four-level lookup/promotion and load/error behavior.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resmanager_api.md",
+      "section": "Native class/method behavior",
+      "arm_addr": "0x000e4e78",
+      "mips_addr": "0x80a70770",
+      "evidence_refs": [
+        ".agent_work/arm/000e4e78.asm",
+        ".agent_work/a320/A3_XBB-009_80a70770.asm.json",
+        ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-009.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; correspondence confidence and pair delta are evaluated separately."
+    },
+    {
+      "claim": "Invalid resource types always return null before other observable work.",
+      "verdict": "CONTRADICTED",
+      "section": "Cache lookup and promotion",
+      "notes": "Both binaries skip extension initialization for type>3 and search all caches before the later default-null construction path; concrete cache-hit outcome is stack-state dependent."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instruction listing checked; decompiler ABI/stack artifacts excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves and incoming stack argument mapping treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

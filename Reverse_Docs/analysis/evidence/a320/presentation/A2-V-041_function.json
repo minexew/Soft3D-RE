@@ -1,0 +1,62 @@
+{
+  "source_cache": ".agent_work/a320/presentation/functions_ink_status.json",
+  "requested_address": "0x80a716e0",
+  "function": {
+    "name": "FUN_80a716e0",
+    "size": 12,
+    "address": "80a716e0",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "bool __stdcall FUN_80a716e0(int param_1)",
+    "entry_point": "80a716e0",
+    "body_start": "80a716e0",
+    "body_end": "80a716eb",
+    "decompiled_code": "\nbool FUN_80a716e0(int param_1)\n\n{\n  return *(int *)(param_1 + 0x20) != 0;\n}\n\n",
+    "refs": [],
+    "caller_count": 1,
+    "callers": [
+      {
+        "name": "FUN_80acef7c",
+        "address": "80acef7c"
+      }
+    ],
+    "callee_count": 0,
+    "callees": [],
+    "disassembly": [
+      {
+        "address": "80a716e0",
+        "mnemonic": "lw",
+        "operands": "v0, 0x20(a0)"
+      },
+      {
+        "address": "80a716e4",
+        "mnemonic": "jr",
+        "operands": "ra"
+      },
+      {
+        "address": "80a716e8",
+        "mnemonic": "_sltu",
+        "operands": "v0, zero, v0"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2569",
+      "epoch": "30aee2ce",
+      "modification_number": 2569,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

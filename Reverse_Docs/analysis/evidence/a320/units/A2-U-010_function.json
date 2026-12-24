@@ -1,0 +1,140 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_core_001_020.json",
+  "requested_address": "0x80ae16b0",
+  "function": {
+    "name": "FUN_80ae16b0",
+    "size": 72,
+    "address": "80ae16b0",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "int __stdcall FUN_80ae16b0(int param_1, int * param_2, int * param_3)",
+    "entry_point": "80ae16b0",
+    "body_start": "80ae16b0",
+    "body_end": "80ae16f7",
+    "decompiled_code": "\nint FUN_80ae16b0(int param_1,int *param_2,int *param_3)\n\n{\n  bool bVar1;\n  undefined3 extraout_var;\n  int iVar2;\n  \n  iVar2 = 0;\n  if (*(int *)(param_1 + 0x50) != 0) {\n    bVar1 = FUN_80a428bc(param_2,param_3,(int *)(param_1 + 0x30));\n    iVar2 = 0;\n    if (CONCAT31(extraout_var,bVar1) != 0) {\n      iVar2 = param_1;\n    }\n  }\n  return iVar2;\n}\n\n",
+    "refs": [
+      "0x80a428bc",
+      "0x80ae16e4"
+    ],
+    "caller_count": 0,
+    "callers": [],
+    "callee_count": 1,
+    "callees": [
+      {
+        "name": "FUN_80a428bc",
+        "address": "80a428bc"
+      }
+    ],
+    "disassembly": [
+      {
+        "address": "80ae16b0",
+        "mnemonic": "addiu",
+        "operands": "sp, sp, -0x18"
+      },
+      {
+        "address": "80ae16b4",
+        "mnemonic": "sw",
+        "operands": "ra, 0x14(sp)"
+      },
+      {
+        "address": "80ae16b8",
+        "mnemonic": "sw",
+        "operands": "s0, 0x10(sp)"
+      },
+      {
+        "address": "80ae16bc",
+        "mnemonic": "move",
+        "operands": "s0, a0"
+      },
+      {
+        "address": "80ae16c0",
+        "mnemonic": "move",
+        "operands": "a0, a1"
+      },
+      {
+        "address": "80ae16c4",
+        "mnemonic": "move",
+        "operands": "a1, a2"
+      },
+      {
+        "address": "80ae16c8",
+        "mnemonic": "lw",
+        "operands": "v0, 0x50(s0)"
+      },
+      {
+        "address": "80ae16cc",
+        "mnemonic": "beq",
+        "operands": "v0, zero, 0x80ae16e4"
+      },
+      {
+        "address": "80ae16d0",
+        "mnemonic": "_clear",
+        "operands": "v1"
+      },
+      {
+        "address": "80ae16d4",
+        "mnemonic": "jal",
+        "operands": "0x80a428bc"
+      },
+      {
+        "address": "80ae16d8",
+        "mnemonic": "_addiu",
+        "operands": "a2, s0, 0x30"
+      },
+      {
+        "address": "80ae16dc",
+        "mnemonic": "clear",
+        "operands": "v1"
+      },
+      {
+        "address": "80ae16e0",
+        "mnemonic": "movn",
+        "operands": "v1, s0, v0"
+      },
+      {
+        "address": "80ae16e4",
+        "mnemonic": "move",
+        "operands": "v0, v1"
+      },
+      {
+        "address": "80ae16e8",
+        "mnemonic": "lw",
+        "operands": "ra, 0x14(sp)"
+      },
+      {
+        "address": "80ae16ec",
+        "mnemonic": "lw",
+        "operands": "s0, 0x10(sp)"
+      },
+      {
+        "address": "80ae16f0",
+        "mnemonic": "jr",
+        "operands": "ra"
+      },
+      {
+        "address": "80ae16f4",
+        "mnemonic": "_addiu",
+        "operands": "sp, sp, 0x18"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2348",
+      "epoch": "30aee2ce",
+      "modification_number": 2348,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

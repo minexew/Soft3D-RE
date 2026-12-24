@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "manifest_id": "A1-ARM-STRUCT-RETRY-001",
+  "program": "/7days.bin",
+  "display_name": "out.bin",
+  "status": "PLAN_ONLY_RESOURCECACHE_NODE_READY_RESOURCE_AND_AUDIODATA_BLOCKED",
+  "plan_only": true,
+  "struct_mutations_applied": 0,
+  "ready_for_full_A0_gate": false,
+  "baseline": {
+    "comment_batch_saved_token": "1797236399949:f9cca9e6:10",
+    "post_dry_run_token": "1797236399949:f9cca9e6:49",
+    "post_dry_run_unsaved_changes": false,
+    "proof": "All three live layouts still exactly match the recovered saved baselines. Dry runs advanced only the modification token; saved_time and contents were not changed by a new save.",
+    "token_cache": ".agent_work/arm/errata_recovery/final_change_token.json",
+    "layout_caches": [
+      ".agent_work/arm/errata_recovery/final_layout_ResourceCacheNode.json",
+      ".agent_work/arm/errata_recovery/final_layout_Resource.json",
+      ".agent_work/arm/errata_recovery/final_layout_AudioData.json"
+    ]
+  },
+  "rules": [
+    "No operation in this manifest has been applied. Every candidate below used dry_run=true.",
+    "Do not use remove_struct_field/add_struct_field for this retry; the earlier attempt proved shift/shrink behavior.",
+    "Do not clip defined fields, use force=true, or set preserve_fields=false to clear layout.",
+    "Do not infer cache-key capacity, tail purpose, or a persistent hash.",
+    "Resource and AudioData must not be gated until a different, explicitly reviewed field-relocation method exists."
+  ],
+  "dry_run_results": [
+    {
+      "sequence": 1,
+      "candidate": "ResourceCacheNode key-tail retype",
+      "tool": "modify_struct_field",
+      "params": {
+        "program": "/7days.bin",
+        "struct_name": "ResourceCacheNode",
+        "field_name": "aKey",
+        "new_name": "aUnverified04",
+        "new_type": "undefined1[128]",
+        "dry_run": true
+      },
+      "result": "success",
+      "interpretation": "Same 128-byte extent at +0x04; pResource/pNext are not shifted."
+    },
+    {
+      "sequence": 2,
+      "candidate": "ResourceCacheNode key-base retype",
+      "tool": "modify_struct_field",
+      "params": {
+        "program": "/7days.bin",
+        "struct_name": "ResourceCacheNode",
+        "field_name": "dwHash",
+        "new_name": "aKeyBase",
+        "new_type": "wchar16[2]",
+        "dry_run": true
+      },
+      "result": "success",
+      "interpretation": "Same four-byte extent at +0x00; the two-code-unit array is only a key-base marker, not a capacity claim."
+    },
+    {
+      "sequence": 3,
+      "candidate": "Resource prefix growth",
+      "tool": "modify_struct_field",
+      "params": {
+        "program": "/7days.bin",
+        "struct_name": "Resource",
+        "field_name": "aBaseIoLog",
+        "new_name": "aBaseIoLog",
+        "new_type": "undefined1[40]",
+        "dry_run": true
+      },
+      "result": "failed: Not enough undefined bytes to fit undefined1[40] at offset 0; 20 more bytes required",
+      "interpretation": "The defined aFullPath field at +0x14 blocks prefix growth. modify_struct_field cannot relocate it."
+    },
+    {
+      "sequence": 4,
+      "candidate": "Resource total-size growth",
+      "tool": "resize_struct",
+      "params": {
+        "program": "/7days.bin",
+        "name": "Resource",
+        "new_size": 300,
+        "preserve_fields": true,
+        "force": false,
+        "dry_run": true
+      },
+      "result": "success: resize from 280 to 300 was accepted as a dry run",
+      "interpretation": "Growth pads the tail and preserves existing fields; it does not move aFullPath from +0x14 to +0x28 and therefore is not a valid correction by itself."
+    },
+    {
+      "sequence": 5,
+      "candidate": "AudioData total-size growth",
+      "tool": "resize_struct",
+      "params": {
+        "program": "/7days.bin",
+        "name": "AudioData",
+        "new_size": 308,
+        "preserve_fields": true,
+        "force": false,
+        "dry_run": true
+      },
+      "result": "success: resize from 288 to 308 was accepted as a dry run",
+      "interpretation": "Growth preserves PCM fields at their stale +0x118/+0x11c offsets and cannot move them to +0x12c/+0x130."
+    }
+  ],
+  "candidates": [
+    {
+      "target": "ResourceCacheNode",
+      "ready_for_A0_gate_as_an_independent_subplan": true,
+      "current": {
+        "size": "0x108",
+        "fields": [
+          {"offset": "0x000", "name": "dwHash", "type": "uint", "size": "0x004"},
+          {"offset": "0x004", "name": "aKey", "type": "wchar16[64]", "size": "0x080"},
+          {"offset": "0x100", "name": "pResource", "type": "void *", "size": "0x004"},
+          {"offset": "0x104", "name": "pNext", "type": "ResourceCacheNode *", "size": "0x004"}
+        ]
+      },
+      "proposed": {
+        "size": "0x108",
+        "fields": [
+          {"offset": "0x000", "name": "aKeyBase", "type": "wchar16[2]", "size": "0x004", "role": "Key-base marker only; not a capacity claim."},
+          {"offset": "0x004", "name": "aUnverified04", "type": "undefined1[128]", "size": "0x080", "role": "Unverified key/tail storage; no field-purpose inference."},
+          {"offset": "0x100", "name": "pResource", "type": "void *", "size": "0x004"},
+          {"offset": "0x104", "name": "pNext", "type": "ResourceCacheNode *", "size": "0x004"}
+        ],
+        "implicit_unverified_gap": "+0x84..+0xff remains undefined and uncharacterized.",
+        "removed_annotations_only": "dwHash and the old aKey field definitions are replaced in place; no production structure is deleted or recreated."
+      },
+      "later_apply_sequence_if_A0_approves_node_only": [
+        "Preflight exact recovered layout and saved comment revision; pause all ARM writers.",
+        "Dry-run then apply modify_struct_field(aKey -> aUnverified04, undefined1[128]). This preserves the 0x80-byte extent at +0x04.",
+        "Dry-run then apply modify_struct_field(dwHash -> aKeyBase, wchar16[2]). This preserves the four-byte extent at +0x00.",
+        "Read back ResourceCacheNode and require size 0x108, aKeyBase +0x00, aUnverified04 +0x04, pResource +0x100, pNext +0x104. Abort before save on any mismatch.",
+        "Force fresh decompilation only for ResourceCache_Find and ResourceCache_Insert, verify key base and +0x100/+0x104 accesses, then save /7days.bin once and verify unsaved_changes=false."
+      ],
+      "evidence": [
+        ".agent_work/arm/000e5584.asm",
+        ".agent_work/arm/000e570c.asm",
+        ".agent_work/arm/00098bd4.asm"
+      ]
+    },
+    {
+      "target": "Resource",
+      "ready_for_A0_gate": false,
+      "current_size": "0x118",
+      "required_size": "0x12c",
+      "required_fields": [
+        {"offset": "0x000", "name": "base", "type": "s3dBase"},
+        {"offset": "0x008", "name": "io", "type": "s3dIO"},
+        {"offset": "0x014", "name": "log", "type": "s3dLog"},
+        {"offset": "0x028", "name": "aFullPath", "type": "wchar16[64]"},
+        {"offset": "0x0a8", "name": "aFileName", "type": "wchar16[32]"},
+        {"offset": "0x0e8", "name": "aDirectory", "type": "wchar16[32]"},
+        {"offset": "0x128", "name": "dwUnknown128", "type": "uint"}
+      ],
+      "safe_sequence_under_current_modify_resize_only_constraint": [],
+      "blocker": "aFullPath is defined at +0x14 and blocks growth of aBaseIoLog from 20 to 40 bytes. resize_struct grows only the total tail and cannot relocate aFullPath or the following fields. Clearing/clipping those fields is forbidden.",
+      "required_before_retry": "A0 must approve a different field-relocation method and a revised manifest with exact intermediate layouts. No remove/add shifting or clipped-field workaround is authorized here.",
+      "evidence": [
+        ".agent_work/arm/0000f0c0.asm",
+        ".agent_work/arm/errata_recovery/final_layout_Resource.json"
+      ]
+    },
+    {
+      "target": "AudioData",
+      "ready_for_A0_gate": false,
+      "current_size": "0x120",
+      "required_size": "0x134",
+      "required_fields": [
+        {"offset": "0x000", "name": "base", "type": "Resource", "required_base_size": "0x12c"},
+        {"offset": "0x12c", "name": "dwPcmSampleCount", "type": "uint"},
+        {"offset": "0x130", "name": "pPcmBuffer", "type": "short *"}
+      ],
+      "safe_sequence_under_current_modify_resize_only_constraint": [],
+      "blocker": "The Resource base must grow by 0x14, but PCM fields are already defined at +0x118/+0x11c. modify_struct_field cannot grow the base through those fields and resize_struct cannot relocate them. Clipping or clearing PCM fields is forbidden.",
+      "required_before_retry": "Resolve Resource relocation first, then use the same reviewed field-relocation method for the AudioData base and PCM offsets. Do not reuse the aborted detach/remove sequence.",
+      "evidence": [
+        ".agent_work/arm/00114b30.asm",
+        ".agent_work/arm/001145c8.asm",
+        ".agent_work/arm/001145f0.asm",
+        ".agent_work/arm/errata_recovery/final_layout_AudioData.json"
+      ]
+    }
+  ],
+  "unchanged_scope": {
+    "comment_batch_applied_before_this_plan": ["A1-E-002", "A1-E-003"],
+    "no_struct_or_prototype_changes_applied": true,
+    "no_docs_ledger_source_mips_or_previous_report_edits": true,
+    "no_save_after_dry_runs": true
+  }
+}

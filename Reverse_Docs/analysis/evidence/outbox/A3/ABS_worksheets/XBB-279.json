@@ -1,0 +1,254 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-279",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e5924",
+  "mips_addr": "0x80ae5228",
+  "class_method": "PointerVector::Dtor",
+  "proposed_name": "PointerVector_Dtor",
+  "subsystem": "cache",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Both free and null the data array at +0x0c when nonnull"
+    ],
+    "semantic_check": "Both destructors free a nonnull data pointer at +0x0c and then store null back to that field."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80ae5228",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/absence/000e5924.asm",
+    "arm_decompilation": ".agent_work/arm/absence/000e5924.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/round2/native/resource_dtors.json",
+      "Reverse_Docs/engine/resmanager_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json",
+      ".agent_work/arm/absence/000e5924.c",
+      ".agent_work/arm/absence/000e5924.asm",
+      ".agent_work/arm/absence/000e5390.c",
+      ".agent_work/arm/absence/000e5390.asm",
+      ".agent_work/arm/absence/call_windows.json",
+      ".agent_work/outbox/A1/arm_absence_support.jsonl",
+      ".agent_work/a320/absence/pointer_vector_bodies.json",
+      ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+      ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+      ".agent_work/outbox/A3/ABS_worksheets/XBB-279.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/ABS_worksheets/XBB-279.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "null data"
+      ],
+      "callees": [
+        "operator delete[]"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "data +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e5924 calls operator_delete_array for nonnull +0x0c and clears the field; ResManager_ClearCache calls it at 0x000e547c/0x000e5490.",
+          "mips": "A320 0x80ae5228 tests +0x0c, frees when nonnull and stores zero to +0x0c."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "null data"
+      ],
+      "callees": [
+        "operator delete[]"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "data +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e5924 calls operator_delete_array for nonnull +0x0c and clears the field; ResManager_ClearCache calls it at 0x000e547c/0x000e5490.",
+          "mips": "A320 0x80ae5228 tests +0x0c, frees when nonnull and stores zero to +0x0c."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Exact instructions determine behavior; call neighborhoods and structural fingerprints are corroborative only.",
+    "constant_rule": "Signed offsets, fixed constants, masks, widths and pointer scales are resolved under ARM/MIPS rules.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both destructors free a nonnull data pointer at +0x0c and then store null back to that field.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000e5924 calls operator_delete_array for nonnull +0x0c and clears the field; ResManager_ClearCache calls it at 0x000e547c/0x000e5490.",
+        "mips": "A320 0x80ae5228 tests +0x0c, frees when nonnull and stores zero to +0x0c."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Negative indices, allocation-failure behavior, and malformed-memory accesses remain unverified boundaries; they are not classified as semantic deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Same conditional free-and-null destruction. ARM address supplemented from A1-ABS-004.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-279",
+      "claim": "PointerVector destruction frees data at +0x0c when nonnull and nulls the field.",
+      "verdict": "CONFIRMED",
+      "doc_path": ".agent_work/outbox/A1/arm_absence_support.jsonl",
+      "section": "A1-ABS-004",
+      "arm_addr": "0x000e5924",
+      "mips_addr": "0x80ae5228",
+      "evidence_refs": [
+        ".agent_work/arm/absence/000e5924.asm",
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A3/ABS_worksheets/XBB-279.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "All ordinary branch/jump delay slots are bound to their sites; underscore-marked slots are not moved into target blocks, and jal returns are PC+8."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Instruction streams are authoritative; Ghidra lifting is respected and decompiler ABI/type artifacts are excluded from semantic conclusions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Calls, tail edges, inline sites and raw bodies are normalized without bal/bgezal, t9/PIC or phantom-function artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including fixed-point and pointer constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native loads/stores retain access width, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Arithmetic/helper dataflow is normalized by signedness and HI/LO use where present: Both destructors free a nonnull data pointer at +0x0c and then store null back to that field."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness and actual dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "zero-register writes/discards and move/nop/li/la/clear pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime/soft-float helpers are identified by role and not treated as new shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "A1/A2 expected-call-site, inline/outlining, tail-merge/thunk and moved/raw-body searches were reviewed; inline/raw identities remain comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-279_80ae5228.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, halfwords and words are decoded with the target endianness."
+    }
+  ]
+}

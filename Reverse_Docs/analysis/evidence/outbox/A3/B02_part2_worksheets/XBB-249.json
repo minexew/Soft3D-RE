@@ -1,0 +1,194 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-249",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00119adc",
+  "mips_addr": "0x80a5f3c4",
+  "class_method": "OutputFileStream::~OutputFileStream",
+  "proposed_name": "OutputFileStream_Dtor",
+  "subsystem": "stream",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "OutputFileStream vtable slot 0",
+      "open-flag guarded close/delete and no Flush call"
+    ]
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a5f3c4",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/00119adc.asm",
+    "arm_decompilation": ".agent_work/arm/00119adc.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-249_80a5f3c4.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/00119adc.c",
+      ".agent_work/arm/00119adc.asm",
+      ".agent_work/arm/vtables_all.txt",
+      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/stream_dtors.json",
+      ".agent_work/arm/00119adc.c",
+      ".agent_work/arm/00119adc.asm",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json"
+    ],
+    "additional_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B02_part2_worksheets/XBB-249.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "pFile +0x14",
+        "open flag +0x18"
+      ],
+      "callees": [
+        "CloseIoFile when open",
+        "deleting dtor",
+        "output base dtor"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "pFile/open flag",
+        "owned buffer +0x04"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00119b00..0x00119b74 guarded close/delete and null; 0x00119b9c base teardown without Flush",
+          "mips": "0x80a5f3e0..0x80a5f41c guarded close/delete and null; 0x80a5f420..0x80a5f440 base teardown without Flush"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "pFile +0x14",
+        "open flag +0x18"
+      ],
+      "callees": [
+        "same roles, no Flush call"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "pFile/open flag",
+        "owned buffer +0x04"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00119b00..0x00119b74 guarded close/delete and null; 0x00119b9c base teardown without Flush",
+          "mips": "0x80a5f3e0..0x80a5f41c guarded close/delete and null; 0x80a5f420..0x80a5f440 base teardown without Flush"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Absence of Flush is checked against the callee list/body, not treated as an absent native behavior claim.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Inline/raw/duplicate sites are instruction identities, not reasons to create functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "OutputFileStream_Dtor closes/deletes an open IO owner, nulls it, then destroys the output base without flushing.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00119b00..0x00119b74 guarded close/delete and null; 0x00119b9c base teardown without Flush",
+        "mips": "0x80a5f3e0..0x80a5f41c guarded close/delete and null; 0x80a5f420..0x80a5f440 base teardown without Flush"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Same open-flag guarded close/delete and no-Flush teardown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-249",
+      "claim": "OutputFileStream_Dtor closes/deletes an open IO owner, nulls it, then destroys the output base without flushing.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_streams.md",
+      "section": "Native stream construction/read/write/destruction behavior",
+      "arm_addr": "0x00119adc",
+      "mips_addr": "0x80a5f3c4",
+      "evidence_refs": [
+        ".agent_work/arm/00119adc.asm",
+        ".agent_work/a320/A3_XBB-249_80a5f3c4.asm.json",
+        ".agent_work/outbox/A3/B02_part2_worksheets/XBB-249.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; duplicate and inline identities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks/inline sites normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate bodies checked; no standalone/ONLY claim for inline/raw identities."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra/raw instruction decoding used."
+    }
+  ]
+}

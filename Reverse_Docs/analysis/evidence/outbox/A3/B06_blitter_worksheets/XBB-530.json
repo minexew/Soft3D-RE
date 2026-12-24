@@ -1,0 +1,272 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-530",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000d04f0",
+  "mips_addr": "0x80a0db0c",
+  "class_method": "ScreenBlitter::UnscaledBlend75Dst25Src",
+  "proposed_name": "ScreenBlitter_UnscaledBlend75Dst25Src",
+  "subsystem": "blitter-unscaled",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "descriptor slot 3 target 0x80a0db0c; inlined formula is ((dst&0xf7de)>>1)+((dst&0xe79c)>>2)+((src&0xe79c)>>2)",
+      "RGB565 result uses sh in the inner-branch delay slot at 0x80a0dbac after the 32-bit pixelHigh OR",
+      "source palette lookup and target/primary row strides match the unscaled family"
+    ],
+    "semantic_check": "Descriptor 3 UnscaledBlend75Dst25Src ORs pixelHigh, obtains the palette color and computes low16(((dst&0xf7de)>>1)+((dst&0xe79c)>>2)+((src&0xe79c)>>2)) with masked channel arithmetic, then stores a halfword. It implements 75% destination+25% source without saturation."
+  },
+  "body_identity": {
+    "kind": "raw-instruction-body",
+    "containing_function_entry": "0x80a0db0c",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000d04f0.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000d04f0.c",
+    "mips_disassembly": ".agent_work/a320/blitter/A2-B-008_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000d04f0.c",
+      ".agent_work/arm/presentation/000d04f0.asm",
+      ".agent_work/arm/presentation/support_xrefs.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.bin",
+      ".agent_work/arm/presentation/000c7d38.c",
+      ".agent_work/arm/presentation/000c7d38.asm",
+      ".agent_work/arm/presentation/arithmetic_support_summary.json",
+      ".agent_work/a320/blitter/A2-B-008_disasm.json",
+      ".agent_work/a320/blitter/descriptor_table_decoded.json",
+      ".agent_work/a320/blitter/field_layout.json",
+      ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+      "Reverse_Docs/formats/sdt_format.md",
+      ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-530.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-530.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "descriptor slot 3",
+        "raw instruction body",
+        "75% dst+25% src",
+        "masked shifts",
+        "halfword store"
+      ],
+      "callees": [
+        "ScreenBlitter_GetPaletteColor",
+        "ScreenBlitter_Blend75Dst25Src on ARM"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "primary +0x28",
+        "target +0x20",
+        "pixelHigh +0x58",
+        "palette +0x54"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d04f0 calls the weighted helper at 0x000d065c; helper 0x000c7d70..0x000c7df0 applies the mask/shift/add network and writes the RGB565 result.",
+          "mips": "0x80a0db4c..0x80a0db58 performs the 32-bit high OR/store; 0x80a0db7c..0x80a0dba0 inlines dst>>1 plus dst/src quarter terms and 0x80a0dbac stores the halfword in the inner-branch delay slot."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "descriptor slot 3",
+        "raw instruction body",
+        "75% dst+25% src",
+        "masked shifts",
+        "halfword store"
+      ],
+      "callees": [
+        "ScreenBlitter_GetPaletteColor",
+        "ScreenBlitter_Blend75Dst25Src on ARM"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "primary +0x28",
+        "target +0x20",
+        "pixelHigh +0x58",
+        "palette +0x54"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d04f0 calls the weighted helper at 0x000d065c; helper 0x000c7d70..0x000c7df0 applies the mask/shift/add network and writes the RGB565 result.",
+          "mips": "0x80a0db4c..0x80a0db58 performs the 32-bit high OR/store; 0x80a0db7c..0x80a0dba0 inlines dst>>1 plus dst/src quarter terms and 0x80a0dbac stores the halfword in the inner-branch delay slot."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, scales, masks and clipping/source-order constants are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Descriptor 3 UnscaledBlend75Dst25Src ORs pixelHigh, obtains the palette color and computes low16(((dst&0xf7de)>>1)+((dst&0xe79c)>>2)+((src&0xe79c)>>2)) with masked channel arithmetic, then stores a halfword. It implements 75% destination+25% source without saturation.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000d04f0 calls the weighted helper at 0x000d065c; helper 0x000c7d70..0x000c7df0 applies the mask/shift/add network and writes the RGB565 result.",
+        "mips": "0x80a0db4c..0x80a0db58 performs the 32-bit high OR/store; 0x80a0db7c..0x80a0dba0 inlines dst>>1 plus dst/src quarter terms and 0x80a0dbac stores the halfword in the inner-branch delay slot."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Zero/negative dimensions, invalid palette accesses and malformed target/source memory remain UNVERIFIED."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Descriptor 3 UnscaledBlend75Dst25Src ORs pixelHigh, obtains the palette color and computes low16(((dst&0xf7de)>>1)+((dst&0xe79c)>>2)+((src&0xe79c)>>2)) with masked channel arithmetic, then stores a halfword. It implements 75% destination+25% source without saturation. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-530",
+      "claim": "UnscaledBlend75Dst25Src preserves masked 75/25 arithmetic and halfword output after the 32-bit high OR.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/sdt_format.md",
+      "section": "ScreenBlitter",
+      "arm_addr": "0x000d04f0",
+      "mips_addr": "0x80a0db0c",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000d04f0.asm",
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-530.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including clipping/source updates and full/halfword result stores; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, descriptor dispatch, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; descriptor slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including source edges, scales, masks and float constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word loads and stores retain exact width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "mult/madd/mflo, inline fixed products, masked channel arithmetic and soft-float helper dataflow are normalized before comparison: Descriptor 3 UnscaledBlend75Dst25Src ORs pixelHigh, obtains the palette color and computes low16(((dst&0xf7de)>>1)+((dst&0xe79c)>>2)+((src&0xe79c)>>2)) with masked channel arithmetic, then stores a halfword. It implements 75% destination+25% source without saturation."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for clipping, alpha and loop tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float helpers remain runtime evidence and zero-divisor/malformed-memory outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Expected callers, descriptors, inline expansions and raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-008_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, palette entries, RGB565 halfwords and 32-bit target words are decoded with target endianness and store width is compared separately."
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "source_cache": ".agent_work/a320/presentation/functions_fog_small_methods.json",
+  "requested_address": "0x80a70d80",
+  "function": {
+    "name": "FUN_80a70d80",
+    "size": 72,
+    "address": "80a70d80",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a70d80(undefined4 * param_1, undefined4 * param_2)",
+    "entry_point": "80a70d80",
+    "body_start": "80a70d80",
+    "body_end": "80a70dc7",
+    "decompiled_code": "\nvoid FUN_80a70d80(undefined4 *param_1,undefined4 *param_2)\n\n{\n  undefined4 uVar1;\n  \n  FUN_80a217e0(param_1,param_2);\n  *param_1 = &PTR_FUN_80ae55d8;\n  uVar1 = FUN_80a09fc0(param_1[1] * param_1[2] * 4);\n  param_1[5] = uVar1;\n  return;\n}\n\n",
+    "refs": [
+      "0x80a09fc0",
+      "0x80a217e0",
+      "0x80a70e50<0x80ae55d8",
+      "0x80ae55d8"
+    ],
+    "caller_count": 0,
+    "callers": [],
+    "callee_count": 2,
+    "callees": [
+      {
+        "name": "FUN_80a09fc0",
+        "address": "80a09fc0"
+      },
+      {
+        "name": "FUN_80a217e0",
+        "address": "80a217e0"
+      }
+    ],
+    "disassembly": [
+      {
+        "address": "80a70d80",
+        "mnemonic": "addiu",
+        "operands": "sp, sp, -0x18"
+      },
+      {
+        "address": "80a70d84",
+        "mnemonic": "sw",
+        "operands": "ra, 0x14(sp)"
+      },
+      {
+        "address": "80a70d88",
+        "mnemonic": "sw",
+        "operands": "s0, 0x10(sp)"
+      },
+      {
+        "address": "80a70d8c",
+        "mnemonic": "jal",
+        "operands": "0x80a217e0"
+      },
+      {
+        "address": "80a70d90",
+        "mnemonic": "_move",
+        "operands": "s0, a0"
+      },
+      {
+        "address": "80a70d94",
+        "mnemonic": "lui",
+        "operands": "v0, 0x80ae"
+      },
+      {
+        "address": "80a70d98",
+        "mnemonic": "addiu",
+        "operands": "v0, v0, 0x55d8"
+      },
+      {
+        "address": "80a70d9c",
+        "mnemonic": "sw",
+        "operands": "v0, 0x0(s0)"
+      },
+      {
+        "address": "80a70da0",
+        "mnemonic": "lw",
+        "operands": "a0, 0x4(s0)"
+      },
+      {
+        "address": "80a70da4",
+        "mnemonic": "lw",
+        "operands": "v0, 0x8(s0)"
+      },
+      {
+        "address": "80a70da8",
+        "mnemonic": "mul",
+        "operands": "a0, a0, v0"
+      },
+      {
+        "address": "80a70dac",
+        "mnemonic": "jal",
+        "operands": "0x80a09fc0"
+      },
+      {
+        "address": "80a70db0",
+        "mnemonic": "_sll",
+        "operands": "a0, a0, 0x2"
+      },
+      {
+        "address": "80a70db4",
+        "mnemonic": "sw",
+        "operands": "v0, 0x14(s0)"
+      },
+      {
+        "address": "80a70db8",
+        "mnemonic": "lw",
+        "operands": "ra, 0x14(sp)"
+      },
+      {
+        "address": "80a70dbc",
+        "mnemonic": "lw",
+        "operands": "s0, 0x10(sp)"
+      },
+      {
+        "address": "80a70dc0",
+        "mnemonic": "jr",
+        "operands": "ra"
+      },
+      {
+        "address": "80a70dc4",
+        "mnemonic": "_addiu",
+        "operands": "sp, sp, 0x18"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2568",
+      "epoch": "30aee2ce",
+      "modification_number": 2568,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

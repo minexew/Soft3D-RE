@@ -1,0 +1,35 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x00050e4c
+# Existing name: Renderer_UpdateViewProjection
+# Instruction count: 31
+0x00050e4c: mov r12,sp
+0x00050e50: stmdb sp!,{r11,r12,lr,pc}
+0x00050e54: sub r11,r12,#0x4
+0x00050e58: sub sp,sp,#0x48
+0x00050e5c: str r0,[r11,#-0x10]
+0x00050e60: str r1,[r11,#-0x14]
+0x00050e64: ldr r3,[r11,#-0x10]
+0x00050e68: add r0,r3,#0x94
+0x00050e6c: ldr r1,[r11,#-0x14]
+0x00050e70: bl 0x00022184
+0x00050e74: ldr r3,[r11,#-0x10]
+0x00050e78: add r2,r3,#0x94
+0x00050e7c: ldr r3,[r11,#-0x10]
+0x00050e80: add r3,r3,#0xd4
+0x00050e84: sub r0,r11,#0x54
+0x00050e88: mov r1,r2
+0x00050e8c: mov r2,r3
+0x00050e90: bl 0x0011ac98
+0x00050e94: sub r2,r11,#0x54
+0x00050e98: ldr r3,[r11,#-0x10]
+0x00050e9c: add r0,r3,#0x114
+0x00050ea0: mov r1,r2
+0x00050ea4: bl 0x00022184
+0x00050ea8: ldr r3,[r11,#-0x10]
+0x00050eac: add r0,r3,#0x1bc
+0x00050eb0: ldr r3,[r11,#-0x10]
+0x00050eb4: add r3,r3,#0x114
+0x00050eb8: mov r1,r3
+0x00050ebc: bl 0x000cf310
+0x00050ec0: sub sp,r11,#0xc
+0x00050ec4: ldmia sp,{r11,sp,pc}

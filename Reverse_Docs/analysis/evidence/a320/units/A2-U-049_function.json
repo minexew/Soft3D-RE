@@ -1,0 +1,62 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80a766d8",
+  "function": {
+    "name": "FUN_80a766d8",
+    "size": 684,
+    "address": "80a766d8",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined4 __stdcall FUN_80a766d8(int param_1, int * param_2, uint param_3)",
+    "entry_point": "80a766d8",
+    "body_start": "80a766d8",
+    "body_end": "80a76983",
+    "decompiled_code": "\nundefined4 FUN_80a766d8(int param_1,int *param_2,uint param_3)\n\n{\n  uint uVar1;\n  uint uVar2;\n  uint uVar3;\n  uint uVar4;\n  uint uVar5;\n  uint uVar6;\n  int local_30 [2];\n  uint local_28;\n  uint local_24;\n  uint local_20;\n  \n  FUN_80a417b0(local_30,param_2,(int *)(param_1 + 0xc));\n  uVar1 = (int)param_3 >> 0x1f;\n  if (-1 < local_30[0]) {\n    uVar3 = (uVar1 ^ param_3) - uVar1;\n    uVar4 = uVar3 >> 0x10;\n    if (local_30[0] <=\n        (int)((uVar3 & 0xffff) * uVar4 + (uVar3 & 0xffff) * uVar4 +\n              ((uVar3 & 0xffff) * (uVar3 & 0xffff) >> 0x10) + uVar4 * uVar4 * 0x10000 & 0x7fffffff))\n    {\n      *(int *)(param_1 + 0xc) = *param_2;\n      *(int *)(param_1 + 0x10) = param_2[1];\n      *(int *)(param_1 + 0x14) = param_2[2];\n      return 1;\n    }\n  }\n  local_28 = *param_2 - *(int *)(param_1 + 0xc);\n  local_24 = param_2[1] - *(int *)(param_1 + 0x10);\n  local_20 = param_2[2] - *(int *)(param_1 + 0x14);\n  FUN_80a43d38(&local_28,&local_28);\n  uVar6 = (int)local_28 >> 0x1f;\n  uVar3 = (uVar6 ^ local_28) - uVar6;\n  uVar4 = (uVar1 ^ param_3) - uVar1;\n  uVar2 = uVar3 & 0xffff;\n  uVar3 = uVar3 >> 0x10;\n  uVar5 = uVar4 & 0xffff;\n  uVar4 = uVar4 >> 0x10;\n  local_28 = uVar5 * uVar3 + uVar2 * uVar4 + (uVar2 * uVar5 >> 0x10) + uVar3 * uVar4 * 0x10000 &\n             0x7fffffff;\n  if (uVar6 != uVar1) {\n    local_28 = -local_28;\n  }\n  uVar6 = (int)local_24 >> 0x1f;\n  uVar3 = (uVar6 ^ local_24) - uVar6;\n  uVar4 = (uVar1 ^ param_3) - uVar1;\n  uVar2 = uVar3 & 0xffff;\n  uVar3 = uVar3 >> 0x10;\n  uVar5 = uVar4 & 0xffff;\n  uVar4 = uVar4 >> 0x10;\n  local_24 = uVar5 * uVar3 + uVar2 * uVar4 + (uVar2 * uVar5 >> 0x10) + uVar3 * uVar4 * 0x10000 &\n             0x7fffffff;\n  if (uVar6 != uVar1) {\n    local_24 = -local_24;\n  }\n  uVar6 = (int)local_20 >> 0x1f;\n  uVar3 = (uVar6 ^ local_20) - uVar6;\n  uVar4 = (uVar1 ^ param_3) - uVar1;\n  uVar2 = uVar3 & 0xffff;\n  uVar3 = uVar3 >> 0x10;\n  uVar5 = uVar4 & 0xffff;\n  uVar4 = uVar4 >> 0x10;\n  local_20 = uVar5 * uVar3 + uVar2 * uVar4 + (uVar2 * uVar5 >> 0x10) + uVar3 * uVar4 * 0x10000 &\n             0x7fffffff;\n  if (uVar6 != uVar1) {\n    local_20 = -local_20;\n  }\n  *(uint *)(param_1 + 0xc) = *(int *)(param_1 + 0xc) + local_28;\n  *(uint *)(param_1 + 0x10) = *(int *)(param_1 + 0x10) + local_24;\n  *(uint *)(param_1 + 0x14) = *(int *)(param_1 + 0x14) + local_20;\n  return 0;\n}\n\n",
+    "refs": [
+      "0x80a417b0",
+      "0x80a43d38",
+      "0x80a76774",
+      "0x80a7682c",
+      "0x80a768a0",
+      "0x80a76914",
+      "0x80a7694c"
+    ],
+    "caller_count": 1,
+    "callers": [
+      {
+        "name": "FUN_80aa79f0",
+        "address": "80aa79f0"
+      }
+    ],
+    "callee_count": 2,
+    "callees": [
+      {
+        "name": "FUN_80a417b0",
+        "address": "80a417b0"
+      },
+      {
+        "name": "FUN_80a43d38",
+        "address": "80a43d38"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-388",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000b23e0",
+  "mips_addr": "0x80a1d214",
+  "class_method": "Renderer::TransformVertexStreams",
+  "proposed_name": "Renderer_TransformVertexStreams",
+  "subsystem": "transform",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Palette-count failure sets flag 0x40 and valid palette Z uses row 3",
+      "Two-stream merge, mode-3 UV generation, and far threshold 0x8c0000 match"
+    ],
+    "semantic_check": "Two-stream transform uses separate fixed products/adds and far threshold 0x8c0000. A nonnull palette with unsigned index>=count sets cache=0/clip=0x40 and returns; valid palette depth uses full row 3. Position/normal/UV/color merging and mode-3 normal-half plus 0x8000 texture-dimension UV generation match."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a1d214",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000b23e0.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000b23e0.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000b23e0.c",
+      ".agent_work/arm/raster/000b23e0.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/a320/raster/renderer_candidates_a.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part1_worksheets/XBB-388.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part1_worksheets/XBB-388.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "far 0x8c0000",
+        "invalid palette 0x40",
+        "matrix stride 0x40",
+        "UV half offset 0x8000"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "stream positions/normals/UV/color",
+        "camera Z +0x10",
+        "clip flags +0x02"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000b23e0 has a palette-count guard and 0x40 early exit, separate FixedMultiply/FixedAdd operations and 0x8c0000 far comparison.",
+          "mips": "0x80a1d258 sltu checks index<count and 0x80a1d264..0x80a1d26c sets failure flags; independent limb networks complete each product; 0x80a1e0b8/0x80a1e0bc applies Z>0x8c0000."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "far 0x8c0000",
+        "invalid palette 0x40",
+        "matrix stride 0x40",
+        "UV half offset 0x8000"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "stream positions/normals/UV/color",
+        "camera Z +0x10",
+        "clip flags +0x02"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000b23e0 has a palette-count guard and 0x40 early exit, separate FixedMultiply/FixedAdd operations and 0x8c0000 far comparison.",
+          "mips": "0x80a1d258 sltu checks index<count and 0x80a1d264..0x80a1d26c sets failure flags; independent limb networks complete each product; 0x80a1e0b8/0x80a1e0bc applies Z>0x8c0000."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, strings, CFG, call neighborhoods and descriptor hashes are corroborative anchors.",
+    "constant_rule": "Thresholds, record strides, shifts, masks, stack offsets and selector bases are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Two-stream transform uses separate fixed products/adds and far threshold 0x8c0000. A nonnull palette with unsigned index>=count sets cache=0/clip=0x40 and returns; valid palette depth uses full row 3. Position/normal/UV/color merging and mode-3 normal-half plus 0x8000 texture-dimension UV generation match.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000b23e0 has a palette-count guard and 0x40 early exit, separate FixedMultiply/FixedAdd operations and 0x8c0000 far comparison.",
+        "mips": "0x80a1d258 sltu checks index<count and 0x80a1d264..0x80a1d26c sets failure flags; independent limb networks complete each product; 0x80a1e0b8/0x80a1e0bc applies Z>0x8c0000."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Shared helper internals and malformed-input memory behavior are outside this scoped pair; no additional pair-level ambiguity was found."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Two-stream transform uses separate fixed products/adds and far threshold 0x8c0000. A nonnull palette with unsigned index>=count sets cache=0/clip=0x40 and returns; valid palette depth uses full row 3. Position/normal/UV/color merging and mode-3 normal-half plus 0x8000 texture-dimension UV generation match.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-388",
+      "claim": "TransformVertexStreams owns palette failure 0x40, separate fixed operations and the 0x8c0000 stream far limit.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Projection and clipping",
+      "arm_addr": "0x000b23e0",
+      "mips_addr": "0x80a1d214",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000b23e0.asm",
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A3/B04_part1_worksheets/XBB-388.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "All branch/jump delay slots are bound to their sites, including delay-slot stores, multiplies and argument setup; jal/jalr return is PC+8 and no slot is moved into a target block."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Direct/indirect calls, thunks and inline bodies are normalized without bal/bgezal-zero, t9/PIC or phantom-function artifacts; callback jalr remains an edge."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including far thresholds, viewport centers, selector bases and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; halfword/byte/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, signedness, fixed-product extraction and division/helper dataflow are normalized before comparison: Two-stream transform uses separate fixed products/adds and far threshold 0x8c0000. A nonnull palette with unsigned index>=count sets cache=0/clip=0x40 and returns; valid palette depth uses full row 3. Position/normal/UV/color merging and mode-3 normal-half plus 0x8000 texture-dimension UV generation match."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness and delay-slot dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are identified as runtime support and their observable semantics are not dismissed as ABI-only."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges, callback tables and moved/raw bodies were checked; the four inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-388_80a1d214.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; table words, instruction bytes, halfwords and byte stores are decoded with target endianness."
+    }
+  ]
+}

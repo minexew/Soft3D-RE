@@ -1,0 +1,58 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a217e0",
+      "instruction": "lui v0,0x80ae"
+    },
+    {
+      "address": "80a217e4",
+      "instruction": "addiu v0,v0,0x2770"
+    },
+    {
+      "address": "80a217e8",
+      "instruction": "sw v0,0x0(a0)"
+    },
+    {
+      "address": "80a217ec",
+      "instruction": "sw zero,0xc(a0)"
+    },
+    {
+      "address": "80a217f0",
+      "instruction": "lw v0,0x0(a1)"
+    },
+    {
+      "address": "80a217f4",
+      "instruction": "sw v0,0x4(a0)"
+    },
+    {
+      "address": "80a217f8",
+      "instruction": "lw v0,0x4(a1)"
+    },
+    {
+      "address": "80a217fc",
+      "instruction": "sw v0,0x8(a0)"
+    },
+    {
+      "address": "80a21800",
+      "instruction": "lw v0,0x8(a1)"
+    },
+    {
+      "address": "80a21804",
+      "instruction": "sw v0,0xc(a0)"
+    },
+    {
+      "address": "80a21808",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a2180c",
+      "instruction": "_sw zero,0x10(a0)"
+    }
+  ],
+  "count": 12,
+  "resolved_function": {
+    "name": "FUN_80a217e0",
+    "address": "80a217e0"
+  }
+}

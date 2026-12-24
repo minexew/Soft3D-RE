@@ -1,0 +1,273 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-500",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e32f0",
+  "mips_addr": "0x80a710a8",
+  "class_method": "FadeShader::Constructor",
+  "proposed_name": "FadeShader_Ctor",
+  "subsystem": "fade-shader",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "base constructor and Fade vtable 0x80ae55a8 with zeroed frame/fade state",
+      "independent duplicate at 0x80a71064"
+    ],
+    "semantic_check": "FadeShader construction calls BasicShader, installs the Fade vtable, clears frame/frameCount/active/completed and constructs color +0x2c, leaving renderer +0x14, fadeOut +0x28 and mode +0x30 for later binding/start. A320 inherits enabled=0 rather than ARM's one."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a710a8",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000e32f0.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000e32f0.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000e32f0.c",
+      ".agent_work/arm/presentation/000e32f0.asm",
+      ".agent_work/arm/presentation/xrefs_to.json",
+      ".agent_work/arm/presentation/shader_vtable_slots.json",
+      ".agent_work/a320/presentation/A2-V-027_disasm.json",
+      ".agent_work/a320/presentation/A2-V-027_function.json",
+      ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+      ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+      "Reverse_Docs/engine/symbian3rd_shaders.md",
+      ".agent_work/outbox/A3/B06_part2_worksheets/XBB-500.json",
+      ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_part2_worksheets/XBB-500.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "base 0x14",
+        "Fade vtable",
+        "enabled 0 versus 1"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "frame +0x18",
+        "frameCount +0x1c",
+        "active +0x20",
+        "completed +0x24",
+        "color +0x2c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e32f0 calls BasicShader_Ctor and Color565_Ctor, installs vtable 0x0015c510 and stores four zero state fields with enabled=1 in the base.",
+          "mips": "0x80a710a8 calls base 0x80a217e0, whose constructor stores enabled=0, then installs 0x80ae55a8, clears +0x18/+0x1c/+0x20/+0x24 and constructs +0x2c; duplicate 0x80a71064 repeats the body."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "base 0x14",
+        "Fade vtable",
+        "enabled 0 versus 1"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "frame +0x18",
+        "frameCount +0x1c",
+        "active +0x20",
+        "completed +0x24",
+        "color +0x2c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e32f0 calls BasicShader_Ctor and Color565_Ctor, installs vtable 0x0015c510 and stores four zero state fields with enabled=1 in the base.",
+          "mips": "0x80a710a8 calls base 0x80a217e0, whose constructor stores enabled=0, then installs 0x80ae55a8, clears +0x18/+0x1c/+0x20/+0x24 and constructs +0x2c; duplicate 0x80a71064 repeats the body."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, range/orientation constants and loop bounds are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "FadeShader construction calls BasicShader, installs the Fade vtable, clears frame/frameCount/active/completed and constructs color +0x2c, leaving renderer +0x14, fadeOut +0x28 and mode +0x30 for later binding/start. A320 inherits enabled=0 rather than ARM's one.",
+    "pinpointed_change": "A320 initializes the inherited BasicShader enabled field to zero rather than one while retaining Fade state initialization.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000e32f0 calls BasicShader_Ctor and Color565_Ctor, installs vtable 0x0015c510 and stores four zero state fields with enabled=1 in the base.",
+        "mips": "0x80a710a8 calls base 0x80a217e0, whose constructor stores enabled=0, then installs 0x80ae55a8, clears +0x18/+0x1c/+0x20/+0x24 and constructs +0x2c; duplicate 0x80a71064 repeats the body."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "External allocation, imported division, invalid memory and malformed-dimension outcomes remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "FadeShader construction calls BasicShader, installs the Fade vtable, clears frame/frameCount/active/completed and constructs color +0x2c, leaving renderer +0x14, fadeOut +0x28 and mode +0x30 for later binding/start. A320 inherits enabled=0 rather than ARM's one.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-500",
+      "claim": "ARM FadeShader constructor sets base enabled=1 and clears fade state; A320 base enabled is zero.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_shaders.md",
+      "section": "FadeShader",
+      "arm_addr": "0x000e32f0",
+      "mips_addr": "0x80a710a8",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000e32f0.asm",
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A3/B06_part2_worksheets/XBB-500.json",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including enabled/reset/argument stores and saved-next operations; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including range, orientation and loop constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; source/destination byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "mult/div HI/LO, channel arithmetic, clamps and fixed helper dataflow are normalized before comparison: FadeShader construction calls BasicShader, installs the Fade vtable, clears frame/frameCount/active/completed and constructs color +0x2c, leaving renderer +0x14, fadeOut +0x28 and mode +0x30 for later binding/start. A320 inherits enabled=0 rather than ARM's one."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for depth, counters, elapsed time and mode checks, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers remain runtime evidence and external zero-divisor outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-500_80a710a8.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-501_80a71064.asm.json"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, RGB565 halfwords and 0x00RRGGBB words are decoded with target endianness and output representation is compared separately."
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-019",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e570c",
+  "mips_addr": "0x80ae50d4",
+  "class_method": "ResourceCache_Insert",
+  "proposed_name": "ResourceCache_Insert",
+  "subsystem": "ResourceCache",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ResManager_GetResource callee",
+      "instruction-level 0x108-node stores"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000e570c.asm",
+    "arm_decompilation": ".agent_work/arm/000e570c.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-019_80ae50d4.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/resmanager_cache_methods.json",
+      ".agent_work/a320/native/80ae50d4.asm.json",
+      "Reverse_Docs/engine/resmanager_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "controlled_asset_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-019.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x108 node size",
+        "status 0/1"
+      ],
+      "callees": [
+        "new/memset",
+        "Hash",
+        "wcscmp",
+        "CopyWideString"
+      ],
+      "strings": [
+        "UTF-16 key/resource name"
+      ],
+      "load_store_offsets": [
+        "key/node base +0x00 on both",
+        "resource +0x100",
+        "next +0x104"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e5844 STR bucket,[node,#0]; 0x000e5848 MOV r0,node; 0x000e5850 BL CopyWideString overwrites from node base",
+          "mips": "0x80ae51a0 SW s2,0x0(s1); 0x80ae51a4 MOVE a0,s1; 0x80ae51a8 JAL strcpy overwrites from node base"
+        },
+        {
+          "arm": "0x000e57b8..0x000e57c4 tests current+0x104 before key comparison, skipping the last actual node",
+          "mips": "0x80ae514c..0x80ae5154 performs the same next-null test before comparison"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x108 node size",
+        "status 0/1"
+      ],
+      "callees": [
+        "new/memset",
+        "Hash",
+        "strcmp",
+        "strcpy"
+      ],
+      "strings": [
+        "narrow key/resource name"
+      ],
+      "load_store_offsets": [
+        "key/node base +0x00 on both",
+        "resource +0x100",
+        "next +0x104"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e5844 STR bucket,[node,#0]; 0x000e5848 MOV r0,node; 0x000e5850 BL CopyWideString overwrites from node base",
+          "mips": "0x80ae51a0 SW s2,0x0(s1); 0x80ae51a4 MOVE a0,s1; 0x80ae51a8 JAL strcpy overwrites from node base"
+        },
+        {
+          "arm": "0x000e57b8..0x000e57c4 tests current+0x104 before key comparison, skipping the last actual node",
+          "mips": "0x80ae514c..0x80ae5154 performs the same next-null test before comparison"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Track actual store/copy order rather than relying on struct names. Narrow versus UTF-16 copy is the only pair-level semantic delta established here.",
+    "constant_rule": "Constants fully resolved; signedness retained.",
+    "inlining": "Calls, inlined helpers and tail edges checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM Insert allocates/zeroes 0x108 bytes, appends with the bucket-record/skipped-last duplicate defect, stores resource +0x100 and bucket at node base before overwriting it with the key.",
+    "pinpointed_change": "ARM copies a UTF-16 key to node base; MIPS copies a narrow key to the same base. The preceding bucket store is overwritten on both, so it is not a MIPS-introduced defect.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000e5844 STR bucket,[node,#0]; 0x000e5848 MOV r0,node; 0x000e5850 BL CopyWideString overwrites from node base",
+        "mips": "0x80ae51a0 SW s2,0x0(s1); 0x80ae51a4 MOVE a0,s1; 0x80ae51a8 JAL strcpy overwrites from node base"
+      },
+      {
+        "arm": "0x000e57b8..0x000e57c4 tests current+0x104 before key comparison, skipping the last actual node",
+        "mips": "0x80ae514c..0x80ae5154 performs the same next-null test before comparison"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Both architectures overwrite the bucket word with the key and share the duplicate-check defect. Actual delta is UTF-16 versus narrow key copy; direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-019",
+      "claim": "Documented Insert behavior: 0x108-byte node allocation, append and defective duplicate check, resource at +0x100 and next at +0x104.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resmanager_api.md",
+      "section": "Native class/method behavior",
+      "arm_addr": "0x000e570c",
+      "mips_addr": "0x80ae50d4",
+      "evidence_refs": [
+        ".agent_work/arm/000e570c.asm",
+        ".agent_work/a320/A3_XBB-019_80ae50d4.asm.json",
+        ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-019.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; correspondence confidence and pair delta are evaluated separately."
+    },
+    {
+      "claim": "A persistent hash remains at ResourceCacheNode+0x00 and the key begins at +0x04 after insertion.",
+      "verdict": "CONTRADICTED",
+      "section": "Class layout / Cache implementation helpers",
+      "notes": "ARM and MIPS both store the bucket at node base and immediately overwrite it by copying the key to the same base. No persistent hash survives; key tail capacity is UNVERIFIED."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; conditional movn/movz and no likely branches normalized."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Raw instructions checked; packed registers/decompiler artifacts are not phantom input."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs; aligned word reload semantics retained."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branches normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; integer ADPCM/cache code, no FPU runtime logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "program": "7days_a320.bin",
+  "matches": [
+    {
+      "address": {
+        "address": "80a4b51c"
+      },
+      "function": "FUN_80a4b3ac",
+      "mnemonic": "sll",
+      "operands": "v0, v0, 0x7",
+      "length": 4,
+      "bytes": "c0110200"
+    },
+    {
+      "address": {
+        "address": "80a692fc"
+      },
+      "function": "FUN_80a69234",
+      "mnemonic": "sll",
+      "operands": "a0, v0, 0x7",
+      "length": 4,
+      "bytes": "c0210200"
+    },
+    {
+      "address": {
+        "address": "80a693e0"
+      },
+      "function": "FUN_80a69234",
+      "mnemonic": "sll",
+      "operands": "a0, v0, 0x7",
+      "length": 4,
+      "bytes": "c0210200"
+    },
+    {
+      "address": {
+        "address": "80a694c4"
+      },
+      "function": "FUN_80a69234",
+      "mnemonic": "sll",
+      "operands": "a0, v0, 0x7",
+      "length": 4,
+      "bytes": "c0210200"
+    },
+    {
+      "address": {
+        "address": "80a695a8"
+      },
+      "function": "FUN_80a69234",
+      "mnemonic": "sll",
+      "operands": "a2, v0, 0x7",
+      "length": 4,
+      "bytes": "c0310200"
+    },
+    {
+      "address": {
+        "address": "80aced7c"
+      },
+      "function": "FUN_80acde7c",
+      "mnemonic": "sll",
+      "operands": "v1, v1, 0x7",
+      "length": 4,
+      "bytes": "c0190300"
+    },
+    {
+      "address": {
+        "address": "80acee0c"
+      },
+      "function": "FUN_80acde7c",
+      "mnemonic": "sll",
+      "operands": "s0, s0, 0x7",
+      "length": 4,
+      "bytes": "c0811000"
+    },
+    {
+      "address": {
+        "address": "80ad5b0c"
+      },
+      "function": "FUN_80ad5a3c",
+      "mnemonic": "sll",
+      "operands": "v0, v0, 0x7",
+      "length": 4,
+      "bytes": "c0110200"
+    },
+    {
+      "address": {
+        "address": "80ae08b0"
+      },
+      "function": "FUN_80ae0880",
+      "mnemonic": "sll",
+      "operands": "a3, a3, 0x7",
+      "length": 4,
+      "bytes": "c0390700"
+    }
+  ],
+  "match_count": 9,
+  "instructions_scanned": 226742,
+  "truncated": false,
+  "scope": "program",
+  "mnemonic_filter": "sll",
+  "operand_filter": "0x7"
+}

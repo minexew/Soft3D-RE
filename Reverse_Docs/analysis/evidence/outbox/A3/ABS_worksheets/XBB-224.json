@@ -1,0 +1,264 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-224",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x001174b8",
+  "mips_addr": "0x80a5dce0",
+  "class_method": "Stream::Stream(data,size)",
+  "proposed_name": "Stream_CtorFromMemory_Inlined",
+  "subsystem": "stream",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ARM raw constructor stores size and allocates/copies that many bytes, leaving cursor initialization to the derived context",
+      "A320 zeroes buffer/cursor, stores size, allocates/copies, then installs InputStream vtable 0x80ae3508 at 0x80a5dcec..0x80a5dcf0"
+    ],
+    "semantic_check": "Both identities store the supplied size and allocate/copy that many bytes for positive sizes. ARM 0x001174e4..0x0011751c has no buffer/cursor initialization; A320 0x80a5dce0/0x80a5dce4 explicitly zeroes +0x04 and +0x0c before the allocation/copy path. The A320 containing constructor also installs InputStream vtable 0x80ae3508."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a5dcc0",
+    "inline_site": "0x80a5dce0",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/001174b8.asm",
+    "arm_decompilation": ".agent_work/arm/001174b8.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/001174b8.c",
+      ".agent_work/arm/001174b8.asm",
+      ".agent_work/a320/round2/native/stream_methods_a.json",
+      ".agent_work/a320/round2/native/stream_vtable_xrefs.json",
+      ".agent_work/a320/round2/native/input_ctor_xrefs.json",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json",
+      ".agent_work/a320/absence/stream_from_memory_disasm_80a5dcc0.json",
+      ".agent_work/a320/absence/stream_session_candidates.json",
+      ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+      ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+      "Reverse_Docs/engine/symbian3rd_streams.md",
+      ".agent_work/outbox/A3/ABS_worksheets/XBB-224.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/ABS_worksheets/XBB-224.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "size stored without +1",
+        "InputStream vtable 0x80ae3508 on A320"
+      ],
+      "callees": [
+        "byte allocation",
+        "byte copy"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "vtable +0x00",
+        "buffer +0x04",
+        "size +0x08",
+        "cursor +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001174e4 stores size at +0x08; 0x00117504 allocates and 0x0011751c copies size bytes; the complete body has no store to +0x0c and no pre-allocation zero store to +0x04.",
+          "mips": "0x80a5dce0 sw zero,0x4(a0); 0x80a5dce4 sw zero,0xc(a0); 0x80a5dcf8 stores size in the branch delay slot; 0x80a5dcfc..0x80a5dd14 allocates/copies."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "size stored without +1",
+        "InputStream vtable 0x80ae3508 on A320"
+      ],
+      "callees": [
+        "byte allocation",
+        "byte copy"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "vtable +0x00",
+        "buffer +0x04",
+        "size +0x08",
+        "cursor +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001174e4 stores size at +0x08; 0x00117504 allocates and 0x0011751c copies size bytes; the complete body has no store to +0x0c and no pre-allocation zero store to +0x04.",
+          "mips": "0x80a5dce0 sw zero,0x4(a0); 0x80a5dce4 sw zero,0xc(a0); 0x80a5dcf8 stores size in the branch delay slot; 0x80a5dcfc..0x80a5dd14 allocates/copies."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Exact instructions determine behavior; call neighborhoods and structural fingerprints are corroborative only.",
+    "constant_rule": "Signed offsets, fixed constants, masks, widths and pointer scales are resolved under ARM/MIPS rules.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both identities store the supplied size and allocate/copy that many bytes for positive sizes. ARM 0x001174e4..0x0011751c has no buffer/cursor initialization; A320 0x80a5dce0/0x80a5dce4 explicitly zeroes +0x04 and +0x0c before the allocation/copy path. The A320 containing constructor also installs InputStream vtable 0x80ae3508.",
+    "pinpointed_change": "A320 deterministically initializes buffer and cursor to zero; ARM raw from-memory construction leaves cursor uninitialized and only writes buffer after positive-size allocation.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x001174e4 stores size at +0x08; 0x00117504 allocates and 0x0011751c copies size bytes; the complete body has no store to +0x0c and no pre-allocation zero store to +0x04.",
+        "mips": "0x80a5dce0 sw zero,0x4(a0); 0x80a5dce4 sw zero,0xc(a0); 0x80a5dcf8 stores size in the branch delay slot; 0x80a5dcfc..0x80a5dd14 allocates/copies."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "No build-order chronology was supplied, so the delta direction is unknown. Allocation-failure behavior is outside the validated input domain."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed deterministic buffer/cursor initialization added in the A320 folded construction; direction unknown. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-224",
+      "claim": "The raw from-memory constructor stores the supplied byte count, allocates/copies for positive size, and leaves cursor uninitialized.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_streams.md",
+      "section": "Parity native behavior \u2014 P05-B01",
+      "arm_addr": "0x001174b8",
+      "mips_addr": "0x80a5dce0",
+      "evidence_refs": [
+        ".agent_work/arm/001174b8.asm",
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A3/ABS_worksheets/XBB-224.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "All ordinary branch/jump delay slots are bound to their sites; underscore-marked slots are not moved into target blocks, and jal returns are PC+8."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Instruction streams are authoritative; Ghidra lifting is respected and decompiler ABI/type artifacts are excluded from semantic conclusions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Calls, tail edges, inline sites and raw bodies are normalized without bal/bgezal, t9/PIC or phantom-function artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including fixed-point and pointer constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native loads/stores retain access width, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Arithmetic/helper dataflow is normalized by signedness and HI/LO use where present: Both identities store the supplied size and allocate/copy that many bytes for positive sizes. ARM 0x001174e4..0x0011751c has no buffer/cursor initialization; A320 0x80a5dce0/0x80a5dce4 explicitly zeroes +0x04 and +0x0c before the allocation/copy path. The A320 containing constructor also installs InputStream vtable 0x80ae3508."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness and actual dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "zero-register writes/discards and move/nop/li/la/clear pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime/soft-float helpers are identified by role and not treated as new shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "A1/A2 expected-call-site, inline/outlining, tail-merge/thunk and moved/raw-body searches were reviewed; inline/raw identities remain comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-224_80a5dce0.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, halfwords and words are decoded with the target endianness."
+    }
+  ]
+}

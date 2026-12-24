@@ -1,0 +1,54 @@
+{
+  "program": "/7days.bin",
+  "purpose": "ARM-only expected call-site and inline/moved-body anchors; no A320 class is assigned",
+  "fixed_equal_clip_positive": {
+    "root": "0x000114dc",
+    "callers": ["0x0012dbd4", "0x0012e56c", "0x0012ef20"],
+    "calls_per_caller": 6,
+    "sequence": "For plane normal X/Y/Z in order: compare axis to +0x10000, then to -0x10000; +1 selects -distance and -1 selects +distance, otherwise interpolate previous+factor*(next-previous).",
+    "plane_offsets": {"normal_x": "0x00", "normal_y": "0x04", "normal_z": "0x08", "distance": "0x0c"},
+    "search_note": "Search repeated constant formation, two-sided equality, and the distinct distance-sign branches rather than an isolated FixedEqual symbol. Exact windows are in call_windows.json."
+  },
+  "twist_expand_rgb565": {
+    "root": "0x000e4990",
+    "caller": "0x000e43f0",
+    "call_sites": ["0x000e4554", "0x000e46fc"],
+    "helper": "(pixel&0xf800)<<8 | (pixel&0x07e0)<<5 | (pixel&0x001f)<<3, stored as one 32-bit word without bit replication",
+    "caller_pattern": "Each site loads a 32-bit source word, truncates with LSL16/LSR16, passes it in r1, and passes the destination in r0. Enabled and alternate loops move destination in opposite directions; source advances width*4 per row.",
+    "search_note": "Use the full-word load/truncate and two call sites, not only halfword-load or isolated mask scans."
+  },
+  "vec2_map_shared_caller": {
+    "length_root": "0x00061bf8",
+    "dot_root": "0x00061ca0",
+    "caller": "0x0005af24",
+    "sequence": "Dot(direction,flat), Length(flat), Length(direction), FixedMultiply(lengths), FixedDivide(dot,product), FixedArcCosine, accept angle<0x200.",
+    "direction_table": "this+0x4e4+index*8 (formed as +0x4e0 then +0x04)",
+    "flat": "map 1061 uses (forward.z,forward.x); ordinary maps use (forward.x,forward.z)",
+    "call_sites": {
+      "map_1061": {"dot": "0x0005c7c4", "length_flat": "0x0005c7d4", "length_direction": "0x0005c7f8"},
+      "ordinary": {"dot": "0x0005c8dc", "length_flat": "0x0005c8ec", "length_direction": "0x0005c910"}
+    },
+    "arithmetic": "Length uses separate x*x and y*y FixedMultiply calls, one wrapped FixedAdd, then FixedSqrtFromPointer. Dot uses separate fixed products and one wrapped add, not one 64-bit accumulator."
+  },
+  "unscaled_blit_inline_setup": {
+    "uncalled_helper": "0x000ce8a4",
+    "caller": "0x000d49c8",
+    "selector": "0x000d53c0",
+    "secondary_loop": "0x000d32c8",
+    "source_rect_stores": ["this+0x2c", "this+0x30", "this+0x34", "this+0x38"],
+    "source_pointers": {"primary": "this+0x28", "secondary": "this+0x24"},
+    "target": "this+0x20 = currentPixels+(clippedY*width+clippedX)*4",
+    "source_offset": "sourceTop*textureWidth+sourceLeft bytes",
+    "dispatch": "ScreenBlitter_SelectMode(this,0) at 0x000d4c30, descriptor target +0x12c, auxiliary +0x130, indirect BLX at 0x000d4ca4",
+    "secondary_descriptor": "table 0x0015b9d8+0xc0 -> 0x000d32c8, auxiliary zero",
+    "loop_pattern": "width=+0x34-+0x2c, height=+0x38-+0x30; source +0x28, secondary +0x24, target +0x20; destination advances 4 per pixel and width*4 per row, sources advance textureWidth; alpha>1 ORs depth +0x58 before BlendSecondaryAlpha",
+    "identity_note": "PrepareClippedDraw has no direct caller. The unscaled path is inline analogous setup, not a call edge."
+  },
+  "stream_identity_review": {
+    "tell_io_file": "0x000ab69c loads platformFile+0x08, seeks RFile+0x04 with origin 2 into a zero local, and returns that cursor; InputFileStream calls at 0x001185b4/0x00118444 store it at stream+0x08",
+    "filepak_tell": "0x000a01f0 returns -1 for selected index -1 at +0x1e, otherwise currentPosition+0x2c minus selectedEntryStart+0x24",
+    "a2_gap_terminal_body": "0x80a5dc0c has buffer+0x04 nonzero OR size+0x08 zero semantics, matching ARM Stream_IsValid 0x00117768, not Tell",
+    "unresolved_raw_plus8_getter": "The raw +0x08 getter at 0x80a5dc04 has no -1 subtraction, so it is not ARM Stream_GetSize 0x0011773c. Its role remains unresolved; no standalone unified Stream::Tell identity is asserted.",
+    "evidence": ".agent_work/a320/round2/native/stream_gap_80a5dbfc.asm.json"
+  }
+}

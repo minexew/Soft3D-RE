@@ -1,0 +1,116 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80a6f04c",
+  "function": {
+    "name": "FUN_80a6f04c",
+    "size": 1324,
+    "address": "80a6f04c",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a6f04c(int * param_1, undefined4 param_2, undefined4 param_3, uint * param_4)",
+    "entry_point": "80a6f04c",
+    "body_start": "80a6f04c",
+    "body_end": "80a6f577",
+    "decompiled_code": "\nvoid FUN_80a6f04c(int *param_1,undefined4 param_2,undefined4 param_3,uint *param_4)\n\n{\n  bool bVar1;\n  uint uVar2;\n  code *pcVar3;\n  int iVar4;\n  uint uVar5;\n  uint *puVar6;\n  uint *puVar7;\n  uint *puVar8;\n  uint local_70;\n  int local_6c;\n  int local_68;\n  uint local_60;\n  int local_5c;\n  int local_58;\n  int local_54;\n  int local_50;\n  int local_4c;\n  uint local_48;\n  int local_44;\n  int local_40;\n  int local_3c;\n  int local_38;\n  int local_34;\n  int local_30;\n  int local_2c;\n  int local_28;\n  int local_24;\n  int local_20;\n  int local_1c;\n  int local_18 [2];\n  \n  param_1[0x199] = 0;\n  param_1[0x198] = 0;\n  param_1[0x197] = 0;\n  param_1[0x25] = param_1[3];\n  param_1[0x26] = param_1[4];\n  param_1[0x27] = param_1[5];\n  if ((param_1[0x4a] == 0) && ((param_1[0x24] & 1U) != 0)) {\n    param_1[0x29] = param_1[0x29] - param_1[0x2c];\n  }\n  puVar6 = (uint *)(param_1 + 0x28);\n  if ((param_1[0x24] & 0x100U) == 0) {\n    (**(code **)(*param_1 + 0x3c))(param_1);\n  }\n  puVar7 = (uint *)(int)(short)param_1[0x2b];\n  if (puVar7 != (uint *)0x0) {\n    puVar6 = &local_70;\n    iVar4 = param_1[0x16];\n    local_70 = *(uint *)(iVar4 + 0x24);\n    local_6c = *(int *)(iVar4 + 0x28);\n    local_68 = *(int *)(iVar4 + 0x2c);\n    FUN_80a44bf8((int *)puVar6,puVar6,(short)param_1[0x2b]);\n    (**(code **)(*param_1 + 0x3c))(param_1);\n    *(undefined2 *)(param_1 + 0x2b) = 0;\n  }\n  uVar5 = param_1[0x24];\n  if ((uVar5 & 2) == 0) {\n    if ((param_1[0x24] & 0xe0U) == 0) {\n      param_1[3] = param_1[3] + param_1[0x28];\n      param_1[4] = param_1[4] + param_1[0x29];\n      param_1[5] = param_1[5] + param_1[0x2a];\n    }\n    if ((param_1[0x24] & 0x20U) != 0) {\n      param_1[3] = param_1[0x25];\n    }\n    if ((param_1[0x24] & 0x40U) != 0) {\n      param_1[4] = param_1[0x26];\n    }\n    if ((param_1[0x24] & 0x80U) != 0) {\n      param_1[5] = param_1[0x27];\n    }\n  }\n  else {\n    uVar2 = uVar5 & 8;\n    if (((uVar5 & 0x200) == 0) && (uVar2 = uVar5 & 8, param_1[0x4a] != 0)) {\n      puVar6 = (uint *)(param_1 + 0x28);\n      puVar7 = (uint *)(param_1 + 0x4b);\n      FUN_80a42f2c((int *)puVar6,puVar6,puVar7);\n      uVar5 = param_1[0x24];\n      uVar2 = uVar5 & 8;\n    }\n    if ((((uVar2 != 0) && ((uVar5 & 0x40) == 0)) && (param_1[0x4a] != 0)) && ((uVar5 & 0x10) != 0))\n    {\n      param_1[4] = param_1[4] + 0x4000;\n    }\n    if ((param_1[0x24] & 4U) == 0) {\n      pcVar3 = *(code **)(*param_1 + 0x54);\n    }\n    else {\n      pcVar3 = *(code **)(*param_1 + 0x50);\n    }\n    (*pcVar3)(param_1);\n    if ((param_1[0x24] & 0x20U) != 0) {\n      param_1[3] = param_1[0x25];\n    }\n    if ((param_1[0x24] & 0x40U) != 0) {\n      param_1[4] = param_1[0x26];\n    }\n    if ((param_1[0x24] & 0x80U) != 0) {\n      param_1[5] = param_1[0x27];\n    }\n    uVar5 = param_1[0x24];\n    if ((uVar5 & 8) != 0) {\n      if ((((uVar5 & 0x40) == 0) && (param_1[0x4a] != 0)) && ((uVar5 & 0x10) != 0)) {\n        local_70 = param_1[3];\n        local_68 = param_1[5];\n        local_6c = param_1[4] + -0x8000;\n        local_5c = param_1[7];\n        local_50 = param_1[10];\n        local_60 = param_1[6] + 0x28f;\n        local_58 = param_1[8] + 0x28f;\n        local_54 = param_1[9] + -0x28f;\n        local_4c = param_1[0xb] + -0x28f;\n        puVar6 = (uint *)param_1[0x45];\n        puVar7 = (uint *)(param_1 + 3);\n        puVar8 = &local_60;\n        bVar1 = false;\n        if (((param_1[3] == local_70) && (bVar1 = false, param_1[4] == local_6c)) &&\n           (bVar1 = false, param_1[5] == local_68)) {\n          bVar1 = true;\n        }\n        if (bVar1) {\n          FUN_80a526e0(&local_48,(int)puVar6,puVar7,(int *)puVar8,(uint *)puVar6[0xd0d3]);\n          param_4 = puVar8;\n        }\n        else {\n          param_4 = &local_70;\n          FUN_80a528dc(&local_48,(int)puVar6,puVar7,param_4,(int *)puVar8,(uint *)puVar6[0xd0d3]);\n        }\n        param_1[0x39] = local_48;\n        param_1[0x3a] = local_44;\n        param_1[0x3b] = local_40;\n        param_1[0x3c] = local_3c;\n        param_1[0x3d] = local_38;\n        param_1[0x3e] = local_34;\n        param_1[0x3f] = local_30;\n        param_1[0x40] = local_2c;\n        param_1[0x41] = local_28;\n        param_1[0x42] = local_24;\n        param_1[0x43] = local_20;\n        param_1[0x44] = local_1c;\n        if (param_1[0x3c] == 1) {\n          param_1[3] = param_1[0x39];\n          param_1[4] = param_1[0x3a];\n          param_1[5] = param_1[0x3b];\n        }\n      }\n      FUN_80a704bc((int)param_1);\n    }\n  }\n  FUN_80a78190((int)param_1,puVar6,puVar7,param_4);\n  FUN_80a55b78(local_18,param_1[0x45],(uint *)(param_1 + 3));\n  *(int *)(param_1[0x16] + 0x5c) = local_18[0] + -0x4ccc;\n  if ((char)param_1[0x17] != '\\0') {\n    FUN_80a6edd0((int)param_1);\n  }\n  param_1[0xc] = param_1[6] + param_1[3];\n  param_1[0xd] = param_1[7] + param_1[4];\n  param_1[0xe] = param_1[8] + param_1[5];\n  param_1[0xf] = param_1[9] + param_1[3];\n  param_1[0x10] = param_1[10] + param_1[4];\n  param_1[0x11] = param_1[0xb] + param_1[5];\n  param_1[0x33] = param_1[0x2d] + param_1[3];\n  param_1[0x34] = param_1[0x2e] + param_1[4];\n  param_1[0x35] = param_1[0x2f] + param_1[5];\n  param_1[0x36] = param_1[0x30] + param_1[3];\n  param_1[0x37] = param_1[0x31] + param_1[4];\n  param_1[0x38] = param_1[0x32] + param_1[5];\n  return;\n}\n\n",
+    "refs": [
+      "0x80a42f2c",
+      "0x80a44bf8",
+      "0x80a526e0",
+      "0x80a528dc",
+      "0x80a55b78",
+      "0x80a6edd0",
+      "0x80a6f0ac",
+      "0x80a6f0cc",
+      "0x80a6f128",
+      "0x80a6f164",
+      "0x80a6f194",
+      "0x80a6f1b0",
+      "0x80a6f1b8",
+      "0x80a6f1d8",
+      "0x80a6f1f0",
+      "0x80a6f208",
+      "0x80a6f2e0",
+      "0x80a6f2e4",
+      "0x80a6f30c",
+      "0x80a6f32c",
+      "0x80a6f3b0",
+      "0x80a6f3c0",
+      "0x80a6f400",
+      "0x80a6f418",
+      "0x80a6f430",
+      "0x80a6f448",
+      "0x80a6f484",
+      "0x80a704bc",
+      "0x80a78190"
+    ],
+    "caller_count": 3,
+    "callers": [
+      {
+        "name": "FUN_80a762f8",
+        "address": "80a762f8"
+      },
+      {
+        "name": "FUN_80a9aa48",
+        "address": "80a9aa48"
+      },
+      {
+        "name": "FUN_80ac6610",
+        "address": "80ac6610"
+      }
+    ],
+    "callee_count": 8,
+    "callees": [
+      {
+        "name": "FUN_80a42f2c",
+        "address": "80a42f2c"
+      },
+      {
+        "name": "FUN_80a44bf8",
+        "address": "80a44bf8"
+      },
+      {
+        "name": "FUN_80a526e0",
+        "address": "80a526e0"
+      },
+      {
+        "name": "FUN_80a528dc",
+        "address": "80a528dc"
+      },
+      {
+        "name": "FUN_80a55b78",
+        "address": "80a55b78"
+      },
+      {
+        "name": "FUN_80a6edd0",
+        "address": "80a6edd0"
+      },
+      {
+        "name": "FUN_80a704bc",
+        "address": "80a704bc"
+      },
+      {
+        "name": "FUN_80a78190",
+        "address": "80a78190"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

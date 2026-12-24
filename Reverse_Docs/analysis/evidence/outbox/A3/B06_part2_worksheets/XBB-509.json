@@ -1,0 +1,261 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-509",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e3830",
+  "mips_addr": "0x80a7138c",
+  "class_method": "InkShader::ConstructorDuplicate",
+  "proposed_name": "InkShader_CtorDuplicate",
+  "subsystem": "ink-shader",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "independent body repeats base/secondary/timer/state initialization",
+      "no direct callers"
+    ],
+    "semantic_check": "The independent InkShader constructor duplicate repeats primary base/secondary/vtable/timer/state initialization, leaves mode uninitialized and has no direct callers. A320 inherits enabled=0 instead of ARM's one. ARM's additional cleanup path remains external unwind behavior."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a7138c",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000e3830.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000e3830.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000e3830.c",
+      ".agent_work/arm/presentation/000e3830.asm",
+      ".agent_work/arm/presentation/xrefs_to.json",
+      ".agent_work/arm/presentation/shader_vtable_slots.json",
+      ".agent_work/a320/presentation/A2-V-036_disasm.json",
+      ".agent_work/a320/presentation/A2-V-036_function.json",
+      ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+      ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+      "Reverse_Docs/engine/symbian3rd_shaders.md",
+      ".agent_work/outbox/A3/B06_part2_worksheets/XBB-509.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_part2_worksheets/XBB-509.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "independent duplicate",
+        "enabled 0 versus 1",
+        "secondary/timer bases"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "active +0x1c",
+        "completed +0x20",
+        "engine +0x24",
+        "mode +0x28",
+        "timer +0x2c",
+        "history +0x38"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e3830 repeats the normal stores and base enabled=1, with a distinct cleanup path at 0x000e38c0..0x000e38ec.",
+          "mips": "0x80a7138c repeats primary A320 construction including enabled=0, secondary/timer bases and cleared state; no direct caller is registered."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "independent duplicate",
+        "enabled 0 versus 1",
+        "secondary/timer bases"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "active +0x1c",
+        "completed +0x20",
+        "engine +0x24",
+        "mode +0x28",
+        "timer +0x2c",
+        "history +0x38"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e3830 repeats the normal stores and base enabled=1, with a distinct cleanup path at 0x000e38c0..0x000e38ec.",
+          "mips": "0x80a7138c repeats primary A320 construction including enabled=0, secondary/timer bases and cleared state; no direct caller is registered."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, range/orientation constants and loop bounds are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The independent InkShader constructor duplicate repeats primary base/secondary/vtable/timer/state initialization, leaves mode uninitialized and has no direct callers. A320 inherits enabled=0 instead of ARM's one. ARM's additional cleanup path remains external unwind behavior.",
+    "pinpointed_change": "A320 duplicate initializes inherited enabled to zero rather than one while preserving normal Ink initialization.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000e3830 repeats the normal stores and base enabled=1, with a distinct cleanup path at 0x000e38c0..0x000e38ec.",
+        "mips": "0x80a7138c repeats primary A320 construction including enabled=0, secondary/timer bases and cleared state; no direct caller is registered."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "External unwind/allocation, invalid-memory and malformed-dimension outcomes remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "The independent InkShader constructor duplicate repeats primary base/secondary/vtable/timer/state initialization, leaves mode uninitialized and has no direct callers. A320 inherits enabled=0 instead of ARM's one. ARM's additional cleanup path remains external unwind behavior.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-509",
+      "claim": "ARM duplicate InkShader constructor sets base enabled=1; A320 duplicate uses zero with the same normal state initialization.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_shaders.md",
+      "section": "InkShader",
+      "arm_addr": "0x000e3830",
+      "mips_addr": "0x80a7138c",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000e3830.asm",
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A3/B06_part2_worksheets/XBB-509.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including enabled/reset/argument stores and saved-next operations; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including range, orientation and loop constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; source/destination byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "mult/div HI/LO, channel arithmetic, clamps and fixed helper dataflow are normalized before comparison: The independent InkShader constructor duplicate repeats primary base/secondary/vtable/timer/state initialization, leaves mode uninitialized and has no direct callers. A320 inherits enabled=0 instead of ARM's one. ARM's additional cleanup path remains external unwind behavior."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for depth, counters, elapsed time and mode checks, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers remain runtime evidence and external zero-divisor outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-509_80a7138c.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, RGB565 halfwords and 0x00RRGGBB words are decoded with target endianness and output representation is compared separately."
+    }
+  ]
+}

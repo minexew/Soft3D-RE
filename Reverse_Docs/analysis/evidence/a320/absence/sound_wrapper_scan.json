@@ -1,0 +1,69 @@
+{
+  "program": "/7days_a320.bin",
+  "source": "Raw_Binaries/7days_a320.bin",
+  "sha256": "040ef60443cf937f3bd73f403593251a25d91aeb0021df9be69faeaa86123234",
+  "image_base": "0x80a00000",
+  "aligned_words_scanned": 321336,
+  "instruction_scope": "every aligned word in the canonical image, including undefined and orphaned bytes",
+  "lw_0x2c_count": 649,
+  "lw_0x28_count": 877,
+  "direct_jal_play_name": [
+    "0x80a4b5d4",
+    "0x80aa39f8",
+    "0x80ab5a2c",
+    "0x80ab6814",
+    "0x80ab7018",
+    "0x80ab7af0",
+    "0x80ab828c"
+  ],
+  "direct_j_play_name": [],
+  "play_name_pointer_words": [],
+  "window_instructions_before_call": 16,
+  "call_sites": [
+    {
+      "call": "0x80a4b5d4",
+      "preceding_lw_0x2c": [],
+      "preceding_lw_0x28": [],
+      "preceding_sll_7": []
+    },
+    {
+      "call": "0x80aa39f8",
+      "preceding_lw_0x2c": [],
+      "preceding_lw_0x28": [],
+      "preceding_sll_7": []
+    },
+    {
+      "call": "0x80ab5a2c",
+      "preceding_lw_0x2c": [],
+      "preceding_lw_0x28": [],
+      "preceding_sll_7": []
+    },
+    {
+      "call": "0x80ab6814",
+      "preceding_lw_0x2c": [],
+      "preceding_lw_0x28": [],
+      "preceding_sll_7": []
+    },
+    {
+      "call": "0x80ab7018",
+      "preceding_lw_0x2c": [],
+      "preceding_lw_0x28": [],
+      "preceding_sll_7": []
+    },
+    {
+      "call": "0x80ab7af0",
+      "preceding_lw_0x2c": [],
+      "preceding_lw_0x28": [],
+      "preceding_sll_7": []
+    },
+    {
+      "call": "0x80ab828c",
+      "preceding_lw_0x2c": [],
+      "preceding_lw_0x28": [],
+      "preceding_sll_7": []
+    }
+  ],
+  "candidate_windows_with_lw_0x2c_lw_0x28_sll_7": [],
+  "candidate_count": 0,
+  "note": "Raw call matches are independent of Ghidra function discovery. A direct or tail-call wrapper must appear here; an indirect pointer thunk would require a PlaySoundByName pointer word."
+}

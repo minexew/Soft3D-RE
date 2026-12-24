@@ -1,0 +1,1 @@
+{"program":"7days_a320.bin","status":"success","message":"Success: Renamed function at 80a4af20 from 'FUN_80a4af20' to 'DecodeSauAdpcm'","resolved_function":{"name":"DecodeSauAdpcm","address":"80a4af20"}}

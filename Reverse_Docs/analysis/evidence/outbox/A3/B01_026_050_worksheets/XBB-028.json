@@ -1,0 +1,190 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-028",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00115184",
+  "mips_addr": "0x80a497ec",
+  "class_method": "LoadSaiResource",
+  "proposed_name": "LoadSaiResource",
+  "subsystem": "ResourceParser",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Animation vtable loader slot 3",
+      "three unique Load Animation strings",
+      "whole-entry FilePak sequence"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/00115184.asm",
+    "arm_decompilation": ".agent_work/arm/00115184.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-028_80a497ec.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/rtti_resource_candidates.tsv",
+      ".agent_work/a320/resource_string_xrefs.tsv",
+      ".agent_work/a320/native/resource_loaders.json",
+      "Reverse_Docs/engine/resource_parsing_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl",
+      ".agent_work/arm/00115184.c",
+      ".agent_work/arm/00115184.asm",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/outbox/A1/arm_resource_claims.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-028.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "status 4/8",
+        "native selection status"
+      ],
+      "callees": [
+        "Select",
+        "Seek/Tell",
+        "allocate",
+        "Read",
+        "ParseSaiAnimation",
+        "free"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "temporary buffer",
+        "parser status"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001151c8 stores selection result directly; 0x00115208 status 8; 0x00115238 status 4",
+          "mips": "0x80a49838 moves saved selection result to return; 0x80a49878 status 8; 0x80a498a0 status 4"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "status 4/8",
+        "native selection status"
+      ],
+      "callees": [
+        "same roles"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "temporary buffer",
+        "parser status"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001151c8 stores selection result directly; 0x00115208 status 8; 0x00115238 status 4",
+          "mips": "0x80a49838 moves saved selection result to return; 0x80a49878 status 8; 0x80a498a0 status 4"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Direct selection status is not translated to SOJ status 3; delay-slot return moves are ABI.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Calls, inlined helpers and forwarding edges checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "LoadSaiResource propagates selection status, returns 8 on tell failure and 4 on allocation failure, then parses/frees the whole entry.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x001151c8 stores selection result directly; 0x00115208 status 8; 0x00115238 status 4",
+        "mips": "0x80a49838 moves saved selection result to return; 0x80a49878 status 8; 0x80a498a0 status 4"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Same SAI sequence and direct selection-status propagation."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-028",
+      "claim": "LoadSaiResource propagates selection status, returns 8 on tell failure and 4 on allocation failure, then parses/frees the whole entry.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resource_parsing_api.md",
+      "section": "Common loaders / SOJ / SAI / STX and standalone STX",
+      "arm_addr": "0x00115184",
+      "mips_addr": "0x80a497ec",
+      "evidence_refs": [
+        ".agent_work/arm/00115184.asm",
+        ".agent_work/a320/A3_XBB-028_80a497ec.asm.json",
+        ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-028.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; pair classification is independent."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/thunks checked; no ONLY or missing-body claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

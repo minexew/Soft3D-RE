@@ -1,0 +1,198 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-219",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000d7ff8",
+  "mips_addr": "0x80a221f4",
+  "class_method": "Texture::Resize",
+  "proposed_name": "Texture_Resize",
+  "subsystem": "resource-parser",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Reset call and depth mask 0x30",
+      "size+4 allocation/alignment and GetPow2",
+      "identical av_zhiwu_a.stx payload"
+    ]
+  },
+  "body_identity": {
+    "kind": "standalone-or-raw-body",
+    "containing_function_entry": "0x80a221f4",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000d7ff8.asm",
+    "arm_decompilation": ".agent_work/arm/000d7ff8.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-219_80a221f4.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/000d7ff8.c",
+      ".agent_work/arm/000d7ff8.asm",
+      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/resource_methods.json",
+      ".agent_work/reports/resource_asset_anchors.json",
+      ".agent_work/reports/a320_spk_manifest.tsv",
+      ".agent_work/reports/symbian_spk_manifest.tsv",
+      ".agent_work/arm/000d7ff8.c",
+      ".agent_work/arm/000d7ff8.asm",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json"
+    ],
+    "additional_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B02_part1_worksheets/XBB-219.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x30 depth mask",
+        "size+4",
+        "0x10000 fixed dimensions"
+      ],
+      "callees": [
+        "Reset",
+        "allocate",
+        "GetPow2"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "Texture +0x28..+0x4c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000d8040..0x000d8078 applies depth mask and stores only depth; 0x000d8104..0x000d8170 allocation/alignment/GetPow2",
+          "mips": "0x80a2221c..0x80a2223c applies depth mask and stores only depth; 0x80a22268..0x80a222b0 allocation/alignment/GetPow2"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x30 depth mask",
+        "size+4",
+        "0x10000 fixed dimensions"
+      ],
+      "callees": [
+        "Reset",
+        "allocate",
+        "GetPow2"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "Texture +0x28..+0x4c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000d8040..0x000d8078 applies depth mask and stores only depth; 0x000d8104..0x000d8170 allocation/alignment/GetPow2",
+          "mips": "0x80a2221c..0x80a2223c applies depth mask and stores only depth; 0x80a22268..0x80a222b0 allocation/alignment/GetPow2"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "ARM fixed-dimension helper calls and MIPS direct shifts are equivalent; absence of a +0x3c store is checked on both, not treated as missing logic.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Inline sites and duplicate bodies are identities, not reasons to create functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Texture_Resize calls Reset, uses newType only for depth bits 4..5 (zero=4), preserves STX type, allocates size+4, aligns pixels and stores GetPow2(width).",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000d8040..0x000d8078 applies depth mask and stores only depth; 0x000d8104..0x000d8170 allocation/alignment/GetPow2",
+        "mips": "0x80a2221c..0x80a2223c applies depth mask and stores only depth; 0x80a22268..0x80a222b0 allocation/alignment/GetPow2"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Same resize semantics including no STX type store, dimensions, pixel size, alignment, allocation failure and width log."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-219",
+      "claim": "Texture_Resize calls Reset, uses newType only for depth bits 4..5 (zero=4), preserves STX type, allocates size+4, aligns pixels and stores GetPow2(width).",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resource_parsing_api.md",
+      "section": "Native method/layout behavior",
+      "arm_addr": "0x000d7ff8",
+      "mips_addr": "0x80a221f4",
+      "evidence_refs": [
+        ".agent_work/arm/000d7ff8.asm",
+        ".agent_work/a320/A3_XBB-219_80a221f4.asm.json",
+        ".agent_work/outbox/A3/B02_part1_worksheets/XBB-219.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; inline identities and pair deltas are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks/inline sites normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate bodies checked; no standalone/ONLY claim for inline identities."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra/raw instruction decoding used."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "program": "out.bin",
+  "instructions": [
+    {"address": "000edcb0", "instruction": "mov r12,sp"},
+    {"address": "000edcb4", "instruction": "stmdb sp!,{r11,r12,lr,pc}"},
+    {"address": "000edcb8", "instruction": "sub r11,r12,#0x4"},
+    {"address": "000edcbc", "instruction": "sub sp,sp,#0x8"},
+    {"address": "000edcc0", "instruction": "str r0,[r11,#-0x10]"},
+    {"address": "000edcc4", "instruction": "ldr r2,[r11,#-0x10]"},
+    {"address": "000edcc8", "instruction": "mov r3,#0x0"},
+    {"address": "000edccc", "instruction": "str r3,[r2,#0x0]"},
+    {"address": "000edcd0", "instruction": "mov r2,#0x8"},
+    {"address": "000edcd4", "instruction": "ldr r3,[r11,#-0x10]"},
+    {"address": "000edcd8", "instruction": "add r0,r2,r3"},
+    {"address": "000edcdc", "instruction": "mov r1,#0x0"},
+    {"address": "000edce0", "instruction": "mov r2,#0x0"},
+    {"address": "000edce4", "instruction": "bl 0x00010d98"},
+    {"address": "000edce8", "instruction": "ldr r2,[r11,#-0x10]"},
+    {"address": "000edcec", "instruction": "mov r3,#0x0"},
+    {"address": "000edcf0", "instruction": "str r3,[r2,#0x10]"},
+    {"address": "000edcf4", "instruction": "ldr r3,[r11,#-0x10]"},
+    {"address": "000edcf8", "instruction": "add r0,r3,#0xc"},
+    {"address": "000edcfc", "instruction": "mov r1,#0x0"},
+    {"address": "000edd00", "instruction": "mov r2,#0x4"},
+    {"address": "000edd04", "instruction": "bl 0x000a76dc"},
+    {"address": "000edd08", "instruction": "ldr r3,[r11,#-0x10]"},
+    {"address": "000edd0c", "instruction": "mov r0,r3"},
+    {"address": "000edd10", "instruction": "sub sp,r11,#0xc"},
+    {"address": "000edd14", "instruction": "ldmia sp,{r11,sp,pc}"}
+  ],
+  "count": 26,
+  "resolved_function": {"name": "ObjectGroup_Ctor", "address": "000edcb0"}
+}

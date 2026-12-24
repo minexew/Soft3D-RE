@@ -1,0 +1,56 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80a6870c",
+  "function": {
+    "name": "FUN_80a6870c",
+    "size": 136,
+    "address": "80a6870c",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a6870c(int * param_1)",
+    "entry_point": "80a6870c",
+    "body_start": "80a6870c",
+    "body_end": "80a68793",
+    "decompiled_code": "\nvoid FUN_80a6870c(int *param_1)\n\n{\n  int iVar1;\n  int iVar2;\n  int local_10 [2];\n  \n  FUN_80a6ddcc(local_10,param_1[3]);\n  param_1[2] = local_10[0];\n  if (*param_1 == 1) {\n    param_1[1] = 0;\n  }\n  else {\n    iVar2 = 0x460000;\n    param_1[1] = *param_1 + -1;\n    if (*param_1 + -1 != 0) {\n      do {\n        if (iVar2 < param_1[2]) {\n          return;\n        }\n        iVar1 = param_1[1];\n        param_1[1] = iVar1 + -1;\n        iVar2 = iVar2 >> 1;\n      } while (iVar1 + -1 != 0);\n    }\n  }\n  return;\n}\n\n",
+    "refs": [
+      "0x80a68748",
+      "0x80a68760",
+      "0x80a68784",
+      "0x80a68788",
+      "0x80a6ddcc"
+    ],
+    "caller_count": 1,
+    "callers": [
+      {
+        "name": "FUN_80a78190",
+        "address": "80a78190"
+      }
+    ],
+    "callee_count": 1,
+    "callees": [
+      {
+        "name": "FUN_80a6ddcc",
+        "address": "80a6ddcc"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

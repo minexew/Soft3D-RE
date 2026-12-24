@@ -1,0 +1,42 @@
+{
+  "Raster_SetFogEnabled": {
+    "name": "Raster_SetFogEnabled",
+    "address": "0003193c",
+    "xref_count": 1,
+    "is_external": false,
+    "tags": [
+      "audit",
+      "stage16"
+    ],
+    "is_thunk": false
+  },
+  "Raster_SetShaderEnabled": {
+    "name": "Raster_SetShaderEnabled",
+    "address": "00071c14",
+    "xref_count": 1,
+    "is_external": false,
+    "tags": [
+      "audit",
+      "stage16"
+    ],
+    "is_thunk": false
+  },
+  "FogShader_Render": {
+    "name": "FogShader_Render",
+    "address": "000af3e4",
+    "xref_count": 1,
+    "is_external": false,
+    "tags": [
+      "session20"
+    ],
+    "is_thunk": false
+  },
+  "ScreenBlitter_Clear": {
+    "name": "ScreenBlitter_Clear",
+    "address": "000d48f8",
+    "xref_count": 2,
+    "is_external": false,
+    "tags": [],
+    "is_thunk": false
+  }
+}

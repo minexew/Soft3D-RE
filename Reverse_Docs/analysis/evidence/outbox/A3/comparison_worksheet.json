@@ -1,0 +1,260 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "template_only": true,
+  "purpose": "Independent ARM/A320 semantic validation after anchor-based pair proposal; copy worksheet to a pair row and replace nulls/empty arrays with cited evidence.",
+  "program_identity": {
+    "arm": {
+      "program": "/7days.bin",
+      "display_name": "out.bin",
+      "language": "ARM:LE:32:v5t",
+      "endian": "little",
+      "reported_image_base": "0x00008000",
+      "address_rule": "Use corrected native offsets as resolved; never add 0x8000 again. Raw index beneath a rebased symbol is address-0x8000."
+    },
+    "mips": {
+      "program": "/7days_a320.bin",
+      "display_name": "7days_a320.bin",
+      "language": "MIPS:LE:32:default",
+      "endian": "little",
+      "loaded_decoder": "mips32le.sla",
+      "address_rule": "VA=0x80a00000+raw_file_offset; inspect encoding/mode at ambiguous bodies."
+    }
+  },
+  "controlled_vocabulary": {
+    "confidence": ["CONFIRMED", "PROBABLE", "SPECULATIVE"],
+    "arm_doc_verdict": ["CONFIRMED", "CONTRADICTED", "NOT-OBSERVABLE"],
+    "not_observable_reason": ["inlined", "absent"],
+    "pair_class": ["SAME", "ABI-COSMETIC", "DELTA", "REWRITE", "ARM-ONLY", "MIPS-ONLY", "PLATFORM", "RUNTIME", "UNRESOLVED"],
+    "direction": ["ARM", "MIPS", "unknown", "n/a"],
+    "portable_impact": ["none", "errata", "version-delta", "platform"],
+    "pitfall_status": ["unchecked", "pass", "not-applicable", "violation"]
+  },
+  "matching_order": [
+    "RTTI/typeinfo names and vtable slot order/count",
+    "Unique strings plus xref callers; resource magics, parser constants, and res.spk paths",
+    "Rare resolved 32-bit constants and fixed-point magic multipliers",
+    "Switch/jump-table shape and exact case-value sets",
+    "Call-graph neighborhood from known roots; leaf-first propagation",
+    "CFG shape and size ratio as corroboration only",
+    "Semantic instruction/decompilation spot-check"
+  ],
+  "normalization_rules": [
+    {
+      "id": "N01-addresses",
+      "rule": "Record exact ARM corrected offset and A320 VA for every compared site; cite cache paths rather than native-output blobs."
+    },
+    {
+      "id": "N02-abi-registers",
+      "rule": "Map ARM r0-r3/lr and r0(:r1) returns to O32 a0-a3/ra and v0(:v1); O32 shadow space is 0-15(sp), stack arguments start at 16(sp)."
+    },
+    {
+      "id": "N03-conditions",
+      "rule": "Normalize ARM predication/condition codes and MIPS slt/sltu plus branches to signedness-aware boolean conditions; do not compare branch shape directly."
+    },
+    {
+      "id": "N04-constants",
+      "rule": "Resolve ARM literal pools/MOVW+MOVT and MIPS lui+ori/lui+addiu before comparison. Sign-extend addiu and memory offsets; apply upper+1 compensation for lui+addiu when low half is >=0x8000."
+    },
+    {
+      "id": "N05-delay-slots",
+      "rule": "Bind each ordinary MIPS delay-slot instruction to its branch/jump site and before target execution. Likely branches nullify the slot when not taken. jal/jalr return to PC+8. Never move a slot into the target block."
+    },
+    {
+      "id": "N06-calls-and-thunks",
+      "rule": "Treat ARM bx/pop{pc} and MIPS jr tail calls/thunks as edges, not new bodies. Recognize bal/bgezal zero PC anchors, t9 PIC/gp setup, and jalr t9 without creating phantom callees."
+    },
+    {
+      "id": "N07-memory-access",
+      "rule": "Re-derive layouts from native accesses. Merge lwl/lwr and swl/swr pairs into one unaligned access before recording offsets; retain access width, signedness, base role, and order."
+    },
+    {
+      "id": "N08-arithmetic-helpers",
+      "rule": "Normalize ARM smull/umull and MIPS mult/div plus mfhi/mflo with signedness. Resolve magic-number division and preserve HI/LO dataflow. Soft-float, idiv, memcpy outlining, CRT, and libc differences are RUNTIME or ABI-COSMETIC only when values and observable effects agree."
+    },
+    {
+      "id": "N09-char-signedness",
+      "rule": "ARM default unsigned char versus MIPS default signed char is an ABI artifact unless a comparison, extension, or stored value produces a real semantic difference."
+    },
+    {
+      "id": "N10-decompiler-artifacts",
+      "rule": "Treat unaff_gp, in_t9, and phantom uVars as ABI artifacts. Use instructions and, when needed, p-code for ambiguous control flow; never repair correct Ghidra delay-slot lifting from a naive listing reading."
+    },
+    {
+      "id": "N11-frames",
+      "rule": "Normalize ARM push/pop and MIPS ra/gp/s0-s7 saves and stack-frame sizes; these alone do not establish a delta."
+    },
+    {
+      "id": "N12-bodies-and-absence",
+      "rule": "Before ARM-ONLY, MIPS-ONLY, or NOT-OBSERVABLE, search expected callers/callees and constants/strings for inlining, tail merging/thunks, helper outlining, and moved bodies; record every search and its evidence path."
+    },
+    {
+      "id": "N13-platform-runtime",
+      "rule": "Classify JZ4740 soft-float and compiler helpers as RUNTIME. Compare LCD/OS/input/audio/file/timing facilities at VID_impl/PlatformServices interface level as PLATFORM."
+    },
+    {
+      "id": "N14-semantic-order",
+      "rule": "Compare input domains, return/status values, arithmetic and truncation, memory/resource side effects, call order, loop bounds, error paths, and update order after normalization. Fingerprint equality supports triage; fingerprint mismatch never proves a semantic delta."
+    }
+  ],
+  "fingerprint_spec": {
+    "resolved_constants": "Sorted multiset of fully resolved 32-bit values; sort by unsigned value, retain duplicates, and attach resolution method, signed interpretation, instruction sites, and evidence paths.",
+    "callees": "Sorted multiset by canonical resolved callee identity/address; retain duplicate call sites, mark direct/indirect/tail/runtime and unresolved targets, and cite both call site and target evidence.",
+    "strings": "Sorted multiset by exact byte/string value plus encoding and address; retain duplicate references and cite xrefs/callers.",
+    "load_store_offsets": "Histogram sorted by semantic base role, signed offset, access kind, width, and signedness; combine unaligned pairs and preserve access order separately in normalized semantics.",
+    "branches_cases": "Record signedness-normalized conditions and branch counts separately from switch case-value sets/targets. MIPS delay slots and likely-nullification are attributes of their branch site.",
+    "comparison_rule": "Equal fingerprints plus independent anchors permit SAME triage only after semantic spot-check. Any difference classification requires semantic evidence."
+  },
+  "validation_gates": {
+    "maximum_decompile_round_trips_per_pair": 3,
+    "confirmed_confidence": "At least two independent anchors plus semantic check.",
+    "probable_confidence": "One strong anchor plus consistent structure.",
+    "delta_or_rewrite": "Require CONFIRMED confidence, a pinpointed semantic change, direction evidence, and instruction-level evidence on both sides.",
+    "arm_only_or_mips_only": "Require CONFIRMED confidence and documented inlining, tail-merge/thunk, outlining, moved-body, expected-call-site, string/constant, and call-graph searches. Fingerprint mismatch is insufficient.",
+    "abi_cosmetic": "Require a cited ABI/compiler rule and a semantic explanation covering the complete observed difference.",
+    "platform": "Map observable behavior to VID_impl or PlatformServices rather than line-diffing platform code.",
+    "runtime": "Identify the compiler/CRT/libc/soft-float helper role; do not present it as shared-core new logic.",
+    "unresolved": "Require a concrete next evidence-gathering step.",
+    "mips_pitfalls": "All twelve checks must be pass or not-applicable with evidence/rationale. Any violation or unchecked item invalidates a validated row.",
+    "writeback_spotcheck": "Only when A0 supplies a completed batch: re-decompile exact written targets, read back cached output, and require the target program saved by the owning writer."
+  },
+  "mips_pitfalls_template": [
+    {"id": "M01", "check": "Delay slots bound to branch site; likely nullification and PC+8 returns handled", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M02", "check": "Ghidra delay-slot lifting respected; ambiguous flow checked in instructions/p-code; decompiler ABI artifacts excluded", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M03", "check": "bal/bgezal-zero PC anchors, t9 PIC/gp, and jalr/t9 convention recognized without phantom functions", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M04", "check": "Signed immediates/offsets and lui+addiu versus lui+ori constant resolution verified", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M05", "check": "lwl/lwr and swl/swr merged before field-offset inference", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M06", "check": "mult/div HI/LO, mfhi/mflo, signedness, and magic division normalized", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M07", "check": "slt/sltu conditions interpreted without ARM flags intuition", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M08", "check": "zero-register discard and move/nop/li/la pseudo-ops handled", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M09", "check": "Per-program LE/language/mode verified; MIPS16/microMIPS checked; no-FPU soft-float helpers classed RUNTIME", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M10", "check": "Inlining/outlining and expected call sites searched before missing/new-body claims", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M11", "check": "ra/gp/s0-s7 saves and frame-size differences normalized as ABI", "status": "unchecked", "evidence_refs": [], "notes": null},
+    {"id": "M12", "check": "Little-endian byte order verified per program; no wrong-endian manual instruction decoding", "status": "unchecked", "evidence_refs": [], "notes": null}
+  ],
+  "worksheet": {
+    "id": null,
+    "owner": "A3",
+    "status": "validated",
+    "class_method": null,
+    "proposed_name": null,
+    "subsystem": "resource|filepak|cache|streams|other",
+    "arm_addr": null,
+    "mips_addr": null,
+    "source_proposal": {
+      "path": null,
+      "owner": null,
+      "row_id": null,
+      "proposed_confidence": null
+    },
+    "match": {
+      "confidence": "SPECULATIVE",
+      "anchors": [
+        {
+          "kind": "rtti|string|constant|switch|call-graph|cfg|other",
+          "value": null,
+          "arm_addr": null,
+          "mips_addr": null,
+          "independent": true,
+          "evidence_refs": []
+        }
+      ]
+    },
+    "function_identity": {
+      "arm": {"name": null, "entry": null, "body_start": null, "body_end": null, "is_thunk": null, "signature": null},
+      "mips": {"name": null, "entry": null, "body_start": null, "body_end": null, "is_thunk": null, "signature": null, "encoding_mode": "ordinary-MIPS32|MIPS16e|microMIPS|ambiguous"}
+    },
+    "evidence": {
+      "arm": {"disassembly": null, "decompilation": null, "pcode": null, "memory": null, "strings": [], "xrefs": [], "docs": []},
+      "mips": {"disassembly": null, "decompilation": null, "pcode": null, "memory": null, "strings": [], "xrefs": [], "docs": []},
+      "decompile_round_trips": 0
+    },
+    "fingerprints": {
+      "arm": {
+        "resolved_constants": [
+          {"value": null, "signed_value": null, "resolution": "literal-pool|MOVW-MOVT|immediate|other", "sites": [], "meaning": null, "evidence_refs": []}
+        ],
+        "callees": [
+          {"id": null, "target": null, "call_sites": [], "kind": "direct|indirect|tail|thunk", "runtime_helper": false, "evidence_refs": []}
+        ],
+        "strings": [
+          {"value": null, "encoding": null, "address": null, "reference_sites": [], "evidence_refs": []}
+        ],
+        "load_store_offsets": [
+          {"base_role": null, "offset": null, "access": "load|store|unaligned-load|unaligned-store", "width_bytes": null, "signedness": "signed|unsigned|n/a", "count": null, "sites": [], "evidence_refs": []}
+        ],
+        "branches_cases": {
+          "conditional_branch_count": null,
+          "unconditional_branch_count": null,
+          "tail_branch_count": null,
+          "switch_count": null,
+          "branches": [{"site": null, "normalized_condition": null, "signedness": null, "target": null, "evidence_refs": []}],
+          "cases": [{"switch_anchor": null, "case_values": [], "targets": [], "evidence_refs": []}]
+        }
+      },
+      "mips": {
+        "resolved_constants": [
+          {"value": null, "signed_value": null, "resolution": "lui-ori|lui-addiu|sign-extended-immediate|literal|other", "sites": [], "meaning": null, "evidence_refs": []}
+        ],
+        "callees": [
+          {"id": null, "target": null, "call_sites": [], "kind": "direct|indirect|tail|thunk|pc-anchor", "runtime_helper": false, "evidence_refs": []}
+        ],
+        "strings": [
+          {"value": null, "encoding": null, "address": null, "reference_sites": [], "evidence_refs": []}
+        ],
+        "load_store_offsets": [
+          {"base_role": null, "offset": null, "access": "load|store|unaligned-load|unaligned-store", "width_bytes": null, "signedness": "signed|unsigned|n/a", "count": null, "sites": [], "evidence_refs": []}
+        ],
+        "branches_cases": {
+          "conditional_branch_count": null,
+          "unconditional_branch_count": null,
+          "tail_branch_count": null,
+          "likely_branch_count": null,
+          "delay_slot_count": null,
+          "switch_count": null,
+          "branches": [{"site": null, "normalized_condition": null, "signedness": null, "target": null, "delay_slot_site": null, "delay_slot_instruction": null, "nullified_when_not_taken": false, "return_address": null, "evidence_refs": []}],
+          "cases": [{"switch_anchor": null, "case_values": [], "targets": [], "evidence_refs": []}]
+        }
+      }
+    },
+    "normalized_semantics": {
+      "inputs_and_domains": [],
+      "return_and_status_values": [],
+      "conditions_and_signedness": [],
+      "arithmetic_and_truncation": [],
+      "field_accesses_in_order": [],
+      "calls_and_runtime_helpers_in_order": [],
+      "memory_resource_and_lifetime_side_effects": [],
+      "loop_bounds_and_iteration_order": [],
+      "error_and_early_exit_paths": [],
+      "remaining_ambiguities": []
+    },
+    "arm_doc_claims": [
+      {"claim": null, "doc_ref": null, "verdict": "CONFIRMED|CONTRADICTED|NOT-OBSERVABLE", "observability": "inlined|absent|null", "arm_addr": null, "mips_addr": null, "instruction_excerpt": null, "evidence_refs": [], "notes": null}
+    ],
+    "semantic_verdict": {
+      "class": "UNRESOLVED",
+      "rationale": null,
+      "abi_rule": null,
+      "pinpointed_semantic_change": null,
+      "direction": "unknown",
+      "arm_instruction_evidence": {"address": null, "instruction": null, "evidence_ref": null},
+      "mips_instruction_evidence": {"address": null, "instruction": null, "evidence_ref": null},
+      "fingerprint_role": "corroborative-only",
+      "absence_review": {
+        "inlining_search": null,
+        "tail_merge_thunk_search": null,
+        "outlining_search": null,
+        "moved_body_search": null,
+        "expected_call_site_search": null,
+        "evidence_refs": []
+      },
+      "next_step": null
+    },
+    "mips_pitfalls": "Copy all twelve objects from mips_pitfalls_template and complete each; any violation invalidates this row.",
+    "row_valid": false,
+    "portable_impact": "none",
+    "actions_applied": [],
+    "evidence_refs": [],
+    "notes": null
+  }
+}

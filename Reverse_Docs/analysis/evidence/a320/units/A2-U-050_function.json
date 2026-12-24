@@ -1,0 +1,84 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80ae5b34",
+  "function": {
+    "name": "FUN_80ae5b34",
+    "size": 248,
+    "address": "80ae5b34",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80ae5b34(int param_1, int param_2)",
+    "entry_point": "80ae5b34",
+    "body_start": "80ae5b34",
+    "body_end": "80ae5c2b",
+    "decompiled_code": "\nvoid FUN_80ae5b34(int param_1,int param_2)\n\n{\n  int iVar1;\n  \n  FUN_80ae4928(param_1,param_2);\n  if (*(int *)(param_1 + 0x674) == 0) {\n    OutputStream_WriteByte(param_2,0);\n    iVar1 = *(int *)(param_1 + 0x678);\n  }\n  else {\n    OutputStream_WriteByte(param_2,1);\n    OutputStream_WriteNarrowStringLE\n              (param_2,(int *)(*(int *)(*(int *)(param_1 + 0x674) + 0x124) + 0x68));\n    OutputStream_WriteNarrowStringLE\n              (param_2,(int *)(*(int *)(*(int *)(param_1 + 0x674) + 0x124) + 0x88));\n    iVar1 = *(int *)(param_1 + 0x678);\n  }\n  if (iVar1 == 0) {\n    OutputStream_WriteByte(param_2,0);\n  }\n  else {\n    OutputStream_WriteByte(param_2,1);\n    OutputStream_WriteNarrowStringLE(param_2,(int *)(*(int *)(param_1 + 0x678) + 0x68));\n                    // from ARM 0x00026750, CONFIRMED, <addiu a1,+0x88 before WriteNarrowStringLE;\n                    // Resource-derived directory serialization>; A3 SAME: Same directory field\n                    // mapped to MIPS +0x88 and inlined as narrow-string serialization input.\n                    // [XBB-217]\n    OutputStream_WriteNarrowStringLE(param_2,(int *)(*(int *)(param_1 + 0x678) + 0x88));\n  }\n  OutputStream_WriteInt32LE(param_2,*(undefined4 *)(param_1 + 0x66c));\n  OutputStream_WriteInt16LE(param_2,*(undefined2 *)(param_1 + 0x670));\n  OutputStream_WriteInt16LE(param_2,*(undefined2 *)(param_1 + 0x672));\n  OutputStream_WriteInt32LE(param_2,*(undefined4 *)(param_1 + 0x67c));\n  return;\n}\n\n",
+    "refs": [
+      "0x80a5ea7c",
+      "0x80a5eb24",
+      "0x80a5ebe0",
+      "0x80a5ecc0",
+      "0x80ae4928",
+      "0x80ae5b94",
+      "0x80ae5ba0",
+      "0x80ae5bdc",
+      "0x80ae5bec"
+    ],
+    "caller_count": 3,
+    "callers": [
+      {
+        "name": "FUN_80a834c0",
+        "address": "80a834c0"
+      },
+      {
+        "name": "FUN_80ac4218",
+        "address": "80ac4218"
+      },
+      {
+        "name": "FUN_80acbbd8",
+        "address": "80acbbd8"
+      }
+    ],
+    "callee_count": 5,
+    "callees": [
+      {
+        "name": "FUN_80ae4928",
+        "address": "80ae4928"
+      },
+      {
+        "name": "OutputStream_WriteByte",
+        "address": "80a5ea7c"
+      },
+      {
+        "name": "OutputStream_WriteInt16LE",
+        "address": "80a5eb24"
+      },
+      {
+        "name": "OutputStream_WriteInt32LE",
+        "address": "80a5ebe0"
+      },
+      {
+        "name": "OutputStream_WriteNarrowStringLE",
+        "address": "80a5ecc0"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

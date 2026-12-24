@@ -1,0 +1,116 @@
+[
+  {
+    "name": "sine_index_1024",
+    "address": "0x001a1080",
+    "raw_hex": "04b50000",
+    "value_u32": 46340,
+    "value_s32": 46340,
+    "memory_result": {
+      "program": "out.bin",
+      "address": "001a1080",
+      "length": 4,
+      "data": [
+        4,
+        181,
+        0,
+        0
+      ],
+      "hex": "04b50000"
+    }
+  },
+  {
+    "name": "sine_index_2048",
+    "address": "0x001a2080",
+    "raw_hex": "ffff0000",
+    "value_u32": 65535,
+    "value_s32": 65535,
+    "memory_result": {
+      "program": "out.bin",
+      "address": "001a2080",
+      "length": 4,
+      "data": [
+        255,
+        255,
+        0,
+        0
+      ],
+      "hex": "ffff0000"
+    }
+  },
+  {
+    "name": "tangent_index_1024",
+    "address": "0x001a3084",
+    "raw_hex": "00000100",
+    "value_u32": 65536,
+    "value_s32": 65536,
+    "memory_result": {
+      "program": "out.bin",
+      "address": "001a3084",
+      "length": 4,
+      "data": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "hex": "00000100"
+    }
+  },
+  {
+    "name": "tangent_index_2048",
+    "address": "0x001a4084",
+    "raw_hex": "ffffff7f",
+    "value_u32": 2147483647,
+    "value_s32": 2147483647,
+    "memory_result": {
+      "program": "out.bin",
+      "address": "001a4084",
+      "length": 4,
+      "data": [
+        255,
+        255,
+        255,
+        127
+      ],
+      "hex": "ffffff7f"
+    }
+  },
+  {
+    "name": "reciprocal_index_0",
+    "address": "0x00160080",
+    "raw_hex": "ffffff7f",
+    "value_u32": 2147483647,
+    "value_s32": 2147483647,
+    "memory_result": {
+      "program": "out.bin",
+      "address": "00160080",
+      "length": 4,
+      "data": [
+        255,
+        255,
+        255,
+        127
+      ],
+      "hex": "ffffff7f"
+    }
+  },
+  {
+    "name": "reciprocal_index_1",
+    "address": "0x00160084",
+    "raw_hex": "00000040",
+    "value_u32": 1073741824,
+    "value_s32": 1073741824,
+    "memory_result": {
+      "program": "out.bin",
+      "address": "00160084",
+      "length": 4,
+      "data": [
+        0,
+        0,
+        0,
+        64
+      ],
+      "hex": "00000040"
+    }
+  }
+]

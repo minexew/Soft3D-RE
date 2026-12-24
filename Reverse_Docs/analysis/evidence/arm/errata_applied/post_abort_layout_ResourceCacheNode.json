@@ -1,0 +1,20 @@
+{
+  "program": "out.bin",
+  "name": "ResourceCacheNode",
+  "size": 132,
+  "alignment": 1,
+  "fields": [
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "void *",
+      "name": "pResource"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "ResourceCacheNode *",
+      "name": "pNext"
+    }
+  ]
+}

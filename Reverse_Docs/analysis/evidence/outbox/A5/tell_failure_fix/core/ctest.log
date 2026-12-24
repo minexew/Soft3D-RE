@@ -1,0 +1,82 @@
+Internal ctest changing into directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/core
+Test project /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/core
+      Start 35: game_integration
+      Start 31: game_triggers
+      Start 25: soft3d_menu
+      Start 22: soft3d_spl
+ 1/38 Test #25: soft3d_menu ......................   Passed   22.01 sec
+      Start 33: game_enemy
+ 2/38 Test #31: game_triggers ....................   Passed   38.81 sec
+      Start 29: game_scene
+ 3/38 Test #22: soft3d_spl .......................   Passed   46.07 sec
+      Start 37: game_license
+ 4/38 Test #37: game_license .....................   Passed    7.14 sec
+      Start 34: game_ui
+ 5/38 Test #29: game_scene .......................   Passed   20.48 sec
+      Start 30: game_mapunits
+ 6/38 Test #30: game_mapunits ....................   Passed    8.13 sec
+      Start 32: game_player
+ 7/38 Test #32: game_player ......................   Passed    3.75 sec
+      Start 36: game_save
+ 8/38 Test #34: game_ui ..........................   Passed   20.77 sec
+      Start 24: soft3d_ui
+ 9/38 Test #24: soft3d_ui ........................   Passed    0.64 sec
+      Start 28: game_data
+10/38 Test #28: game_data ........................   Passed    0.23 sec
+      Start  1: soft3d_filepak
+11/38 Test #36: game_save ........................   Passed    4.00 sec
+      Start 26: soft3d_audio
+12/38 Test  #1: soft3d_filepak ...................   Passed    0.31 sec
+      Start 16: soft3d_raster
+13/38 Test #26: soft3d_audio .....................   Passed    0.39 sec
+      Start 21: soft3d_bsp_render
+14/38 Test #21: soft3d_bsp_render ................   Passed    0.21 sec
+      Start 27: game_camera
+15/38 Test #27: game_camera ......................   Passed    0.06 sec
+      Start  2: soft3d_resmanager
+16/38 Test #16: soft3d_raster ....................   Passed    0.54 sec
+      Start  9: soft3d_script
+17/38 Test  #2: soft3d_resmanager ................   Passed    0.24 sec
+      Start 13: soft3d_sdk_resource
+18/38 Test #13: soft3d_sdk_resource ..............   Passed    0.04 sec
+      Start 19: soft3d_bsp
+19/38 Test #19: soft3d_bsp .......................   Passed    0.10 sec
+      Start 10: soft3d_effects
+20/38 Test #10: soft3d_effects ...................   Passed    0.09 sec
+      Start 15: soft3d_sdk_consumer
+21/38 Test #15: soft3d_sdk_consumer ..............   Passed    0.04 sec
+      Start 14: soft3d_sdk_utility
+22/38 Test  #9: soft3d_script ....................   Passed    0.54 sec
+      Start 11: soft3d_math
+23/38 Test #14: soft3d_sdk_utility ...............   Passed    0.08 sec
+      Start 12: soft3d_geometry
+24/38 Test #11: soft3d_math ......................   Passed    0.03 sec
+      Start 18: soft3d_input
+25/38 Test #12: soft3d_geometry ..................   Passed    0.02 sec
+      Start 20: soft3d_units
+26/38 Test #20: soft3d_units .....................   Passed    0.06 sec
+      Start  5: soft3d_stream
+27/38 Test #18: soft3d_input .....................   Passed    0.21 sec
+      Start 23: soft3d_font
+28/38 Test  #5: soft3d_stream ....................   Passed    0.16 sec
+      Start  8: soft3d_engine
+29/38 Test #23: soft3d_font ......................   Passed    0.08 sec
+      Start 17: soft3d_shaders
+30/38 Test  #8: soft3d_engine ....................   Passed    0.18 sec
+      Start  6: soft3d_log
+31/38 Test #17: soft3d_shaders ...................   Passed    0.15 sec
+      Start  4: soft3d_image
+32/38 Test  #6: soft3d_log .......................   Passed    0.04 sec
+33/38 Test  #4: soft3d_image .....................   Passed    0.02 sec
+      Start  3: soft3d_io
+      Start  7: soft3d_vidimpl
+34/38 Test  #3: soft3d_io ........................   Passed    0.04 sec
+35/38 Test  #7: soft3d_vidimpl ...................   Passed    0.02 sec
+      Start 38: seven_days_movie
+36/38 Test #38: seven_days_movie .................   Passed    7.65 sec
+37/38 Test #33: game_enemy .......................   Passed   80.16 sec
+38/38 Test #35: game_integration .................   Passed  234.47 sec
+
+100% tests passed, 0 tests failed out of 38
+
+Total Test time (real) = 234.48 sec

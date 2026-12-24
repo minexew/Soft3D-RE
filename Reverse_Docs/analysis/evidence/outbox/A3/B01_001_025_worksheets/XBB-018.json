@@ -1,0 +1,194 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-018",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e5640",
+  "mips_addr": "0x80ae5034",
+  "class_method": "ResourceCache_Remove",
+  "proposed_name": "ResourceCache_Remove",
+  "subsystem": "ResourceCache",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "GetResource and ReleaseResource callers",
+      "bucket/previous/next chain updates"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000e5640.asm",
+    "arm_decompilation": ".agent_work/arm/000e5640.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-018_80ae5034.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/80a70770.json",
+      ".agent_work/a320/native/resmanager_cache_methods.json",
+      ".agent_work/a320/native/80a70c30.asm.json",
+      "Reverse_Docs/engine/resmanager_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-018.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x108 stride",
+        "status 0/1"
+      ],
+      "callees": [
+        "Hash",
+        "wcscmp",
+        "DeleteNode"
+      ],
+      "strings": [
+        "UTF-16 resource/key strings"
+      ],
+      "load_store_offsets": [
+        "key +0x00 on both",
+        "next +0x104"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e56ac..0x000e56b4 passes node base to wcscmp; 0x000e56d0 stores returned next at predecessor+0x104",
+          "mips": "0x80ae507c..0x80ae5084 passes node base to strcmp; 0x80ae5098 stores returned next at predecessor+0x104"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x108 stride",
+        "status 0/1"
+      ],
+      "callees": [
+        "Hash",
+        "strcmp",
+        "DeleteNode"
+      ],
+      "strings": [
+        "narrow resource/key strings"
+      ],
+      "load_store_offsets": [
+        "key +0x00 on both",
+        "next +0x104"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e56ac..0x000e56b4 passes node base to wcscmp; 0x000e56d0 stores returned next at predecessor+0x104",
+          "mips": "0x80ae507c..0x80ae5084 passes node base to strcmp; 0x80ae5098 stores returned next at predecessor+0x104"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, stack arguments and delay slots normalized.",
+    "details": "Normalize wide/narrow key compare and predecessor tracking; do not infer a key-offset change.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Calls versus inlined operations and deleting-dtor thunks checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM Remove hashes a UTF-16 key, unlinks a matching node through predecessor/next +0x104, deletes it and returns 1/0.",
+    "pinpointed_change": "ARM compares UTF-16 while MIPS compares narrow bytes; predecessor and next semantics match.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000e56ac..0x000e56b4 passes node base to wcscmp; 0x000e56d0 stores returned next at predecessor+0x104",
+        "mips": "0x80ae507c..0x80ae5084 passes node base to strcmp; 0x80ae5098 stores returned next at predecessor+0x104"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Same unlink/delete algorithm and node-base key location; actual delta is UTF-16 versus narrow key processing. Direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-018",
+      "claim": "Documented Remove behavior: hash and bucket/predecessor walk, matching-node unlink/delete through +0x104 and status 1/0.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resmanager_api.md",
+      "section": "Native class/method behavior",
+      "arm_addr": "0x000e5640",
+      "mips_addr": "0x80ae5034",
+      "evidence_refs": [
+        ".agent_work/arm/000e5640.asm",
+        ".agent_work/a320/A3_XBB-018_80ae5034.asm.json",
+        ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-018.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; correspondence confidence and pair delta are evaluated separately."
+    },
+    {
+      "claim": "ResourceCacheNode key begins at +0x04 rather than node base.",
+      "verdict": "CONTRADICTED",
+      "section": "Class layout",
+      "notes": "Remove passes node base to the key comparison on both architectures; no +0x04 adjustment occurs."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instruction listing checked; decompiler ABI/stack artifacts excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves and incoming stack argument mapping treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

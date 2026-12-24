@@ -1,0 +1,50 @@
+[
+  {
+    "table": "sine_2049_s32le",
+    "arm_address": 1704064,
+    "arm_raw_offset": 1671296,
+    "byte_length": 8196,
+    "entries": 2049,
+    "arm_sha256": "0baa3c2552e8890f9bb369790d13b06b070da5e50e035dbe31b37413e05dc14a",
+    "a320_address": 2159196240,
+    "a320_raw_offset": 1226832,
+    "a320_sha256": "0baa3c2552e8890f9bb369790d13b06b070da5e50e035dbe31b37413e05dc14a",
+    "status": "EXACT_MATCH",
+    "portable_inc": "Reversed_Game/src/soft3d/FixedSinTable.inc",
+    "portable_entries": 2049,
+    "portable_sha256": "0baa3c2552e8890f9bb369790d13b06b070da5e50e035dbe31b37413e05dc14a",
+    "evidence": "7DaysGhidra/out.bin;Raw_Binaries/7days_a320.bin;.agent_work/a320/geometry/anchor_scan.py"
+  },
+  {
+    "table": "tangent_2049_s32le",
+    "arm_address": 1712260,
+    "arm_raw_offset": 1679492,
+    "byte_length": 8196,
+    "entries": 2049,
+    "arm_sha256": "57b70bc252ea593be08d5538a7d3314c53bd2e723bded9cc127b41cf2f00d3c3",
+    "a320_address": 2159204436,
+    "a320_raw_offset": 1235028,
+    "a320_sha256": "57b70bc252ea593be08d5538a7d3314c53bd2e723bded9cc127b41cf2f00d3c3",
+    "status": "EXACT_MATCH",
+    "portable_inc": "Reversed_Game/src/soft3d/FixedTanTable.inc",
+    "portable_entries": 2049,
+    "portable_sha256": "57b70bc252ea593be08d5538a7d3314c53bd2e723bded9cc127b41cf2f00d3c3",
+    "evidence": "7DaysGhidra/out.bin;Raw_Binaries/7days_a320.bin;.agent_work/a320/geometry/anchor_scan.py"
+  },
+  {
+    "table": "reciprocal_65536_u32le",
+    "arm_address": 1441920,
+    "arm_raw_offset": 1409152,
+    "byte_length": 262144,
+    "entries": 65536,
+    "arm_sha256": "fa2fc3c28cd4b018701f321a7d3ae83f09352eb69da1805648818424e77861e3",
+    "a320_address": 2158934096,
+    "a320_raw_offset": 964688,
+    "a320_sha256": "fa2fc3c28cd4b018701f321a7d3ae83f09352eb69da1805648818424e77861e3",
+    "status": "EXACT_MATCH",
+    "portable_inc": null,
+    "portable_entries": null,
+    "portable_sha256": null,
+    "evidence": "7DaysGhidra/out.bin;Raw_Binaries/7days_a320.bin;.agent_work/a320/geometry/anchor_scan.py"
+  }
+]

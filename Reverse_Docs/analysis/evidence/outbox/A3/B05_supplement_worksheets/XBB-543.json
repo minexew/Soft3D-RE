@@ -1,0 +1,262 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-543",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0003e884",
+  "mips_addr": "0x80ac7a14",
+  "class_method": "StateMachine<Player>::Reset",
+  "proposed_name": "StateMachine_Player_Reset_Inlined",
+  "subsystem": "state-machine",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "current state at machine+0x04 is checked before ExitChain",
+      "GetInitialState is obtained through the set vtable and assigned at +0x04",
+      "EnterChain at 0x80ae86e4 enters the new chain"
+    ],
+    "semantic_check": "StateMachine Reset is inlined at 0x80ac7a14 within Player_LoadState: if current is nonnull it exits the old chain, obtains the initial state through StateSet vtable slot zero with the owning Player, stores it at machine+0x04, and enters the new chain."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80ac781c",
+    "inline_site": "0x80ac7a14",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/0003e884.asm",
+    "arm_decompilation": ".agent_work/arm/units/0003e884.c",
+    "mips_disassembly": ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/0003e884.c",
+      ".agent_work/arm/units/0003e884.asm",
+      ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+      ".agent_work/a320/units/supplement/A2-US-008_function.json",
+      ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+      ".agent_work/arm/units/support_collection_summary.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-543.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-543.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "inline Reset",
+        "StateSet slot 0",
+        "machine current +0x04"
+      ],
+      "callees": [
+        "StateMachine_Player_ExitChain",
+        "PlayerStateSet_GetInitialState",
+        "StateMachine_Player_EnterChain"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "machine +0x6f0",
+        "current +0x04",
+        "StateSet +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x0003e898..0x0003e8b4 checks/exits current; 0x0003e8b8..0x0003e8e4 calls GetInitialState with this-0x6f0 and stores +0x04; 0x0003e8e8..0x0003e8f4 enters it.",
+          "mips": "0x80ac7a14 forms Player+0x6f0, 0x80ac7a18..0x80ac7a44 performs the public old-chain exit, 0x80ac7a48..0x80ac7a58 invokes StateSet slot zero with Player, 0x80ac7a5c stores current and 0x80ac7a64 enters the chain."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "inline Reset",
+        "StateSet slot 0",
+        "machine current +0x04"
+      ],
+      "callees": [
+        "StateMachine_Player_ExitChain",
+        "PlayerStateSet_GetInitialState",
+        "StateMachine_Player_EnterChain"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "machine +0x6f0",
+        "current +0x04",
+        "StateSet +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x0003e898..0x0003e8b4 checks/exits current; 0x0003e8b8..0x0003e8e4 calls GetInitialState with this-0x6f0 and stores +0x04; 0x0003e8e8..0x0003e8f4 enters it.",
+          "mips": "0x80ac7a14 forms Player+0x6f0, 0x80ac7a18..0x80ac7a44 performs the public old-chain exit, 0x80ac7a48..0x80ac7a58 invokes StateSet slot zero with Player, 0x80ac7a5c stores current and 0x80ac7a64 enters the chain."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, navigation bounds, state strides and trace fractions are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "StateMachine Reset is inlined at 0x80ac7a14 within Player_LoadState: if current is nonnull it exits the old chain, obtains the initial state through StateSet vtable slot zero with the owning Player, stores it at machine+0x04, and enters the new chain.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x0003e898..0x0003e8b4 checks/exits current; 0x0003e8b8..0x0003e8e4 calls GetInitialState with this-0x6f0 and stores +0x04; 0x0003e8e8..0x0003e8f4 enters it.",
+        "mips": "0x80ac7a14 forms Player+0x6f0, 0x80ac7a18..0x80ac7a44 performs the public old-chain exit, 0x80ac7a48..0x80ac7a58 invokes StateSet slot zero with Player, 0x80ac7a5c stores current and 0x80ac7a64 enters the chain."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Invalid counts/indices, null objects, allocation failures and malformed native data remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "StateMachine Reset is inlined at 0x80ac7a14 within Player_LoadState: if current is nonnull it exits the old chain, obtains the initial state through StateSet vtable slot zero with the owning Player, stores it at machine+0x04, and enters the new chain. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-543",
+      "claim": "Reset performs old-chain exit, initial-state acquisition and new-chain entry in that order.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "State templates",
+      "arm_addr": "0x0003e884",
+      "mips_addr": "0x80ac7a14",
+      "evidence_refs": [
+        ".agent_work/arm/units/0003e884.asm",
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-543.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including state stores, saved-next operations, query arguments and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including navigation bounds, state strides and trace fractions."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; field/result accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "mult/div HI/LO, fixed-point distance/projection/fraction arithmetic and helper dataflow are normalized before comparison: StateMachine Reset is inlined at 0x80ac7a14 within Player_LoadState: if current is nonnull it exits the old chain, obtains the initial state through StateSet vtable slot zero with the owning Player, stores it at machine+0x04, and enters the new chain."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for hearing, navigation, state and plane tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime helpers remain runtime evidence and malformed-data outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only, including Player's seventh StateSet argument."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-008_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes and native fields are decoded with target endianness while ARM BE/wide versus A320 LE/narrow persistence is compared separately."
+    }
+  ]
+}

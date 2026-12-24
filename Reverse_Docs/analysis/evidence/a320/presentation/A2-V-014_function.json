@@ -1,0 +1,146 @@
+{
+  "source_cache": ".agent_work/a320/presentation/functions_state_selectors.json",
+  "requested_address": "0x80a217e0",
+  "function": {
+    "name": "FUN_80a217e0",
+    "size": 48,
+    "address": "80a217e0",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a217e0(undefined4 * param_1, undefined4 * param_2)",
+    "entry_point": "80a217e0",
+    "body_start": "80a217e0",
+    "body_end": "80a2180f",
+    "decompiled_code": "\nvoid FUN_80a217e0(undefined4 *param_1,undefined4 *param_2)\n\n{\n  *param_1 = &PTR_LAB_80ae2770;\n  param_1[3] = 0;\n  param_1[1] = *param_2;\n  param_1[2] = param_2[1];\n  param_1[3] = param_2[2];\n  param_1[4] = 0;\n  return;\n}\n\n",
+    "refs": [
+      "0x80ae2770",
+      "0x80ae2780<0x80ae2770"
+    ],
+    "caller_count": 10,
+    "callers": [
+      {
+        "name": "FUN_80a2187c",
+        "address": "80a2187c"
+      },
+      {
+        "name": "FUN_80a218e8",
+        "address": "80a218e8"
+      },
+      {
+        "name": "FUN_80a70d80",
+        "address": "80a70d80"
+      },
+      {
+        "name": "FUN_80a70dc8",
+        "address": "80a70dc8"
+      },
+      {
+        "name": "FUN_80a71064",
+        "address": "80a71064"
+      },
+      {
+        "name": "FUN_80a710a8",
+        "address": "80a710a8"
+      },
+      {
+        "name": "FUN_80a7138c",
+        "address": "80a7138c"
+      },
+      {
+        "name": "FUN_80a713e0",
+        "address": "80a713e0"
+      },
+      {
+        "name": "FUN_80acc180",
+        "address": "80acc180"
+      },
+      {
+        "name": "FUN_80acc3e4",
+        "address": "80acc3e4"
+      }
+    ],
+    "callee_count": 0,
+    "callees": [],
+    "disassembly": [
+      {
+        "address": "80a217e0",
+        "mnemonic": "lui",
+        "operands": "v0, 0x80ae"
+      },
+      {
+        "address": "80a217e4",
+        "mnemonic": "addiu",
+        "operands": "v0, v0, 0x2770"
+      },
+      {
+        "address": "80a217e8",
+        "mnemonic": "sw",
+        "operands": "v0, 0x0(a0)"
+      },
+      {
+        "address": "80a217ec",
+        "mnemonic": "sw",
+        "operands": "zero, 0xc(a0)"
+      },
+      {
+        "address": "80a217f0",
+        "mnemonic": "lw",
+        "operands": "v0, 0x0(a1)"
+      },
+      {
+        "address": "80a217f4",
+        "mnemonic": "sw",
+        "operands": "v0, 0x4(a0)"
+      },
+      {
+        "address": "80a217f8",
+        "mnemonic": "lw",
+        "operands": "v0, 0x4(a1)"
+      },
+      {
+        "address": "80a217fc",
+        "mnemonic": "sw",
+        "operands": "v0, 0x8(a0)"
+      },
+      {
+        "address": "80a21800",
+        "mnemonic": "lw",
+        "operands": "v0, 0x8(a1)"
+      },
+      {
+        "address": "80a21804",
+        "mnemonic": "sw",
+        "operands": "v0, 0xc(a0)"
+      },
+      {
+        "address": "80a21808",
+        "mnemonic": "jr",
+        "operands": "ra"
+      },
+      {
+        "address": "80a2180c",
+        "mnemonic": "_sw",
+        "operands": "zero, 0x10(a0)"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2565",
+      "epoch": "30aee2ce",
+      "modification_number": 2565,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-389",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000d5f2c",
+  "mips_addr": "0x80a0ba5c",
+  "class_method": "Renderer::ClipNearEdge",
+  "proposed_name": "Renderer_ClipNearEdge",
+  "subsystem": "clipping",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Both interpolate at (0x10000-previousZ)/(nextZ-previousZ), force Z=0x10000, and store inverse depth 0x1000000",
+      "Both project with clipper scales +0x20/+0x24 and adjusted centers +0x28/+0x2c"
+    ],
+    "semantic_check": "Both compute factor=(0x10000-previousZ)/(nextZ-previousZ), interpolate camera X/Y, U/V and intensity, force Z=0x10000, store inverse depth 0x1000000, and project with clipper scales +0x20/+0x24 and adjusted centers +0x28/+0x2c using +0xffff before arithmetic >>16. ARM calls its restoring FixedDivide; A320 uses the confirmed soft-float divide sequence."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a0ba5c",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000d5f2c.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000d5f2c.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000d5f2c.c",
+      ".agent_work/arm/raster/000d5f2c.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/a320/raster/near_billboard_projection_candidates.json",
+      ".agent_work/a320/raster/clipping_effects_candidates.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part1_worksheets/XBB-389.json",
+      ".agent_work/outbox/A3/B03_divide_worksheet.json",
+      ".agent_work/arm/geometry/A3_0009b908.asm.json",
+      ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+    ],
+    "additional_native_evidence": [
+      ".agent_work/outbox/A3/B03_divide_worksheet.json",
+      ".agent_work/arm/geometry/A3_0009b908.asm.json",
+      ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part1_worksheets/XBB-389.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "near 0x10000",
+        "inverse depth 0x1000000",
+        "clipper adjusted centers",
+        "+0xffff"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "reciprocal +0x0c",
+        "camera Z +0x10",
+        "screen X/Y +0x14/+0x18",
+        "UV +0x28/+0x2c",
+        "intensity +0x30"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000d5fa0 calls FixedDivide for the factor; 0x000d61c0..0x000d6238 applies scale/adjusted centers and Fixed_ToIntCeil; 0x000d619c creates 0x1000000 and 0x000d625c stores reciprocal +0x0c.",
+          "mips": "0x80a0ba9c..0x80a0baec runs int-to-float, scale, divide, scale and float-to-int helpers; 0x80a0bdf4/0x80a0be84 adds adjusted centers; 0x80a0bdfc/0x80a0be8c adds 0xffff; 0x80a0bea0 stores 0x1000000."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "near 0x10000",
+        "inverse depth 0x1000000",
+        "clipper adjusted centers",
+        "+0xffff"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "reciprocal +0x0c",
+        "camera Z +0x10",
+        "screen X/Y +0x14/+0x18",
+        "UV +0x28/+0x2c",
+        "intensity +0x30"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000d5fa0 calls FixedDivide for the factor; 0x000d61c0..0x000d6238 applies scale/adjusted centers and Fixed_ToIntCeil; 0x000d619c creates 0x1000000 and 0x000d625c stores reciprocal +0x0c.",
+          "mips": "0x80a0ba9c..0x80a0baec runs int-to-float, scale, divide, scale and float-to-int helpers; 0x80a0bdf4/0x80a0be84 adds adjusted centers; 0x80a0bdfc/0x80a0be8c adds 0xffff; 0x80a0bea0 stores 0x1000000."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, strings, CFG, call neighborhoods and descriptor hashes are corroborative anchors.",
+    "constant_rule": "Thresholds, record strides, shifts, masks, stack offsets and selector bases are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both compute factor=(0x10000-previousZ)/(nextZ-previousZ), interpolate camera X/Y, U/V and intensity, force Z=0x10000, store inverse depth 0x1000000, and project with clipper scales +0x20/+0x24 and adjusted centers +0x28/+0x2c using +0xffff before arithmetic >>16. ARM calls its restoring FixedDivide; A320 uses the confirmed soft-float divide sequence.",
+    "pinpointed_change": "Near-edge factor computation inherits the A320 soft-float REWRITE of ARM's exact restoring fixed divider, changing documented rounding, large-integer and denominator-zero behavior; the clipper-specific centers, stores and +0xffff conversion match.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000d5fa0 calls FixedDivide for the factor; 0x000d61c0..0x000d6238 applies scale/adjusted centers and Fixed_ToIntCeil; 0x000d619c creates 0x1000000 and 0x000d625c stores reciprocal +0x0c.",
+        "mips": "0x80a0ba9c..0x80a0baec runs int-to-float, scale, divide, scale and float-to-int helpers; 0x80a0bdf4/0x80a0be84 adds adjusted centers; 0x80a0bdfc/0x80a0be8c adds 0xffff; 0x80a0bea0 stores 0x1000000."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "No build-order chronology was supplied. Denominator-zero is not a valid ordinary crossing; its helper behavior is separately established and is not generalized to malformed polygon results."
+  },
+  "verdict": {
+    "class": "REWRITE",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "Both compute factor=(0x10000-previousZ)/(nextZ-previousZ), interpolate camera X/Y, U/V and intensity, force Z=0x10000, store inverse depth 0x1000000, and project with clipper scales +0x20/+0x24 and adjusted centers +0x28/+0x2c using +0xffff before arithmetic >>16. ARM calls its restoring FixedDivide; A320 uses the confirmed soft-float divide sequence.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-389",
+      "claim": "ARM ClipNearEdge uses exact fixed division for interpolation, constant inverse depth 0x1000000 and adjusted-center screen conversion.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Projection and clipping",
+      "arm_addr": "0x000d5f2c",
+      "mips_addr": "0x80a0ba5c",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000d5f2c.asm",
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A3/B04_part1_worksheets/XBB-389.json",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "All branch/jump delay slots are bound to their sites, including delay-slot stores, multiplies and argument setup; jal/jalr return is PC+8 and no slot is moved into a target block."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Direct/indirect calls, thunks and inline bodies are normalized without bal/bgezal-zero, t9/PIC or phantom-function artifacts; callback jalr remains an edge."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including far thresholds, viewport centers, selector bases and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; halfword/byte/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, signedness, fixed-product extraction and division/helper dataflow are normalized before comparison: Both compute factor=(0x10000-previousZ)/(nextZ-previousZ), interpolate camera X/Y, U/V and intensity, force Z=0x10000, store inverse depth 0x1000000, and project with clipper scales +0x20/+0x24 and adjusted centers +0x28/+0x2c using +0xffff before arithmetic >>16. ARM calls its restoring FixedDivide; A320 uses the confirmed soft-float divide sequence."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness and delay-slot dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are identified as runtime support and their observable semantics are not dismissed as ABI-only."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges, callback tables and moved/raw bodies were checked; the four inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-389_80a0ba5c.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json",
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Both programs are little-endian; table words, instruction bytes, halfwords and byte stores are decoded with target endianness."
+    }
+  ]
+}

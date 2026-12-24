@@ -1,0 +1,66 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a78594",
+      "instruction": "clear a2"
+    },
+    {
+      "address": "80a78598",
+      "instruction": "lw v1,0x54(a0)"
+    },
+    {
+      "address": "80a7859c",
+      "instruction": "sll v0,a2,0x2"
+    },
+    {
+      "address": "80a785a0",
+      "instruction": "addu v0,v0,v1"
+    },
+    {
+      "address": "80a785a4",
+      "instruction": "lw v0,0xc(v0)"
+    },
+    {
+      "address": "80a785a8",
+      "instruction": "beq v0,zero,0x80a785b4"
+    },
+    {
+      "address": "80a785ac",
+      "instruction": "_nop"
+    },
+    {
+      "address": "80a785b0",
+      "instruction": "sw a1,0x60(v0)"
+    },
+    {
+      "address": "80a785b4",
+      "instruction": "addiu a2,a2,0x1"
+    },
+    {
+      "address": "80a785b8",
+      "instruction": "slti v0,a2,0x3"
+    },
+    {
+      "address": "80a785bc",
+      "instruction": "bne v0,zero,0x80a78598"
+    },
+    {
+      "address": "80a785c0",
+      "instruction": "_nop"
+    },
+    {
+      "address": "80a785c4",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a785c8",
+      "instruction": "_nop"
+    }
+  ],
+  "count": 14,
+  "resolved_function": {
+    "name": "FUN_80a78594",
+    "address": "80a78594"
+  }
+}

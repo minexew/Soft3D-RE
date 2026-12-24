@@ -1,0 +1,1983 @@
+{
+  "program": "/7days_a320.bin",
+  "batch_size": 18,
+  "import_count": 72,
+  "batches": [
+    {
+      "requested": [
+        "0x80ad67e0",
+        "0x80ad67e8",
+        "0x80ad67f0",
+        "0x80ad67f8",
+        "0x80ad6800",
+        "0x80ad6808",
+        "0x80ad6810",
+        "0x80ad6818",
+        "0x80ad6820",
+        "0x80ad6828",
+        "0x80ad6830",
+        "0x80ad6838",
+        "0x80ad6840",
+        "0x80ad6848",
+        "0x80ad6850",
+        "0x80ad6858",
+        "0x80ad6860",
+        "0x80ad6868"
+      ],
+      "response": {
+        "program": "7days_a320.bin",
+        "functions": {
+          "0x80ad67e0": {
+            "name": "abort",
+            "size": 8,
+            "address": "80ad67e0",
+            "signature": "noreturn void abort(void)",
+            "entry_point": "80ad67e0",
+            "body_start": "80ad67e0",
+            "body_end": "80ad67e7",
+            "caller_count": 22,
+            "callers": [
+              {
+                "name": "FUN_80ad9ec0",
+                "address": "80ad9ec0"
+              },
+              {
+                "name": "FUN_80ad9f30",
+                "address": "80ad9f30"
+              },
+              {
+                "name": "FUN_80ada064",
+                "address": "80ada064"
+              },
+              {
+                "name": "FUN_80adaad0",
+                "address": "80adaad0"
+              },
+              {
+                "name": "FUN_80adaaf8",
+                "address": "80adaaf8"
+              },
+              {
+                "name": "FUN_80adab28",
+                "address": "80adab28"
+              },
+              {
+                "name": "FUN_80adabdc",
+                "address": "80adabdc"
+              },
+              {
+                "name": "FUN_80adc910",
+                "address": "80adc910"
+              },
+              {
+                "name": "FUN_80adc980",
+                "address": "80adc980"
+              },
+              {
+                "name": "FUN_80adcab4",
+                "address": "80adcab4"
+              },
+              {
+                "name": "FUN_80adce24",
+                "address": "80adce24"
+              },
+              {
+                "name": "FUN_80add348",
+                "address": "80add348"
+              },
+              {
+                "name": "FUN_80addadc",
+                "address": "80addadc"
+              },
+              {
+                "name": "FUN_80addcd8",
+                "address": "80addcd8"
+              },
+              {
+                "name": "FUN_80ade154",
+                "address": "80ade154"
+              },
+              {
+                "name": "FUN_80ade62c",
+                "address": "80ade62c"
+              },
+              {
+                "name": "FUN_80ade758",
+                "address": "80ade758"
+              },
+              {
+                "name": "FUN_80adeca0",
+                "address": "80adeca0"
+              },
+              {
+                "name": "FUN_80aded9c",
+                "address": "80aded9c"
+              },
+              {
+                "name": "FUN_80adf10c",
+                "address": "80adf10c"
+              },
+              {
+                "name": "FUN_80adf2e8",
+                "address": "80adf2e8"
+              },
+              {
+                "name": "FUN_80ae0274",
+                "address": "80ae0274"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad67e8": {
+            "name": "printf",
+            "size": 8,
+            "address": "80ad67e8",
+            "signature": "int __stdcall printf(char * __format, ...)",
+            "entry_point": "80ad67e8",
+            "body_start": "80ad67e8",
+            "body_end": "80ad67ef",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a00038",
+                "address": "80a00038"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad67f0": {
+            "name": "sprintf",
+            "size": 8,
+            "address": "80ad67f0",
+            "signature": "int __stdcall sprintf(char * __s, char * __format, ...)",
+            "entry_point": "80ad67f0",
+            "body_start": "80ad67f0",
+            "body_end": "80ad67f7",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad67f8": {
+            "name": "fprintf",
+            "size": 8,
+            "address": "80ad67f8",
+            "signature": "int __stdcall fprintf(FILE * __stream, char * __format, ...)",
+            "entry_point": "80ad67f8",
+            "body_start": "80ad67f8",
+            "body_end": "80ad67ff",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6800": {
+            "name": "strncasecmp",
+            "size": 8,
+            "address": "80ad6800",
+            "signature": "int __stdcall strncasecmp(char * __s1, char * __s2, size_t __n)",
+            "entry_point": "80ad6800",
+            "body_start": "80ad6800",
+            "body_end": "80ad6807",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6808": {
+            "name": "malloc",
+            "size": 8,
+            "address": "80ad6808",
+            "signature": "void * __stdcall malloc(size_t __size)",
+            "entry_point": "80ad6808",
+            "body_start": "80ad6808",
+            "body_end": "80ad680f",
+            "caller_count": 12,
+            "callers": [
+              {
+                "name": "A320_RuntimeEntry",
+                "address": "80ad6a20"
+              },
+              {
+                "name": "FUN_80a09fc0",
+                "address": "80a09fc0"
+              },
+              {
+                "name": "FUN_80a09fdc",
+                "address": "80a09fdc"
+              },
+              {
+                "name": "FUN_80ad6efc",
+                "address": "80ad6efc"
+              },
+              {
+                "name": "FUN_80ad80ac",
+                "address": "80ad80ac"
+              },
+              {
+                "name": "FUN_80ad86f8",
+                "address": "80ad86f8"
+              },
+              {
+                "name": "FUN_80ad8970",
+                "address": "80ad8970"
+              },
+              {
+                "name": "FUN_80ad9bd0",
+                "address": "80ad9bd0"
+              },
+              {
+                "name": "FUN_80adb05c",
+                "address": "80adb05c"
+              },
+              {
+                "name": "FUN_80adefc4",
+                "address": "80adefc4"
+              },
+              {
+                "name": "FUN_80adf0d8",
+                "address": "80adf0d8"
+              },
+              {
+                "name": "FUN_80ae0274",
+                "address": "80ae0274"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6810": {
+            "name": "realloc",
+            "size": 8,
+            "address": "80ad6810",
+            "signature": "void * __stdcall realloc(void * __ptr, size_t __size)",
+            "entry_point": "80ad6810",
+            "body_start": "80ad6810",
+            "body_end": "80ad6817",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a0a024",
+                "address": "80a0a024"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6818": {
+            "name": "free",
+            "size": 8,
+            "address": "80ad6818",
+            "signature": "void __stdcall free(void * __ptr)",
+            "entry_point": "80ad6818",
+            "body_start": "80ad6818",
+            "body_end": "80ad681f",
+            "caller_count": 11,
+            "callers": [
+              {
+                "name": "A320_RuntimeEntry",
+                "address": "80ad6a20"
+              },
+              {
+                "name": "FUN_80a0a040",
+                "address": "80a0a040"
+              },
+              {
+                "name": "FUN_80ad6efc",
+                "address": "80ad6efc"
+              },
+              {
+                "name": "FUN_80ad80ac",
+                "address": "80ad80ac"
+              },
+              {
+                "name": "FUN_80ad8618",
+                "address": "80ad8618"
+              },
+              {
+                "name": "FUN_80ad8920",
+                "address": "80ad8920"
+              },
+              {
+                "name": "FUN_80ad9cdc",
+                "address": "80ad9cdc"
+              },
+              {
+                "name": "FUN_80adaf30",
+                "address": "80adaf30"
+              },
+              {
+                "name": "FUN_80adf10c",
+                "address": "80adf10c"
+              },
+              {
+                "name": "FUN_80adf2a8",
+                "address": "80adf2a8"
+              },
+              {
+                "name": "FUN_80ae0274",
+                "address": "80ae0274"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6820": {
+            "name": "fread",
+            "size": 8,
+            "address": "80ad6820",
+            "signature": "size_t __stdcall fread(void * __ptr, size_t __size, size_t __n, FILE * __stream)",
+            "entry_point": "80ad6820",
+            "body_start": "80ad6820",
+            "body_end": "80ad6827",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6828": {
+            "name": "fwrite",
+            "size": 8,
+            "address": "80ad6828",
+            "signature": "size_t __stdcall fwrite(void * __ptr, size_t __size, size_t __n, FILE * __s)",
+            "entry_point": "80ad6828",
+            "body_start": "80ad6828",
+            "body_end": "80ad682f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6830": {
+            "name": "fseek",
+            "size": 8,
+            "address": "80ad6830",
+            "signature": "int __stdcall fseek(FILE * __stream, long __off, int __whence)",
+            "entry_point": "80ad6830",
+            "body_start": "80ad6830",
+            "body_end": "80ad6837",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6838": {
+            "name": "LcdGetDisMode",
+            "size": 8,
+            "address": "80ad6838",
+            "signature": "undefined4 __stdcall LcdGetDisMode(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6838",
+            "body_start": "80ad6838",
+            "body_end": "80ad683f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6840": {
+            "name": "vxGoHome",
+            "size": 8,
+            "address": "80ad6840",
+            "signature": "undefined4 __stdcall vxGoHome(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6840",
+            "body_start": "80ad6840",
+            "body_end": "80ad6847",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6848": {
+            "name": "StartSwTimer",
+            "size": 8,
+            "address": "80ad6848",
+            "signature": "undefined4 __stdcall StartSwTimer(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6848",
+            "body_start": "80ad6848",
+            "body_end": "80ad684f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6850": {
+            "name": "free_irq",
+            "size": 8,
+            "address": "80ad6850",
+            "signature": "undefined4 __stdcall free_irq(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6850",
+            "body_start": "80ad6850",
+            "body_end": "80ad6857",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6858": {
+            "name": "fsys_RefreshCache",
+            "size": 8,
+            "address": "80ad6858",
+            "signature": "undefined4 __stdcall fsys_RefreshCache(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6858",
+            "body_start": "80ad6858",
+            "body_end": "80ad685f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6860": {
+            "name": "strlen",
+            "size": 8,
+            "address": "80ad6860",
+            "signature": "size_t __stdcall strlen(char * __s)",
+            "entry_point": "80ad6860",
+            "body_start": "80ad6860",
+            "body_end": "80ad6867",
+            "caller_count": 2,
+            "callers": [
+              {
+                "name": "FUN_80adcc78",
+                "address": "80adcc78"
+              },
+              {
+                "name": "FUN_80adf364",
+                "address": "80adf364"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6868": {
+            "name": "_lcd_set_frame",
+            "size": 8,
+            "address": "80ad6868",
+            "signature": "undefined4 __stdcall _lcd_set_frame(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6868",
+            "body_start": "80ad6868",
+            "body_end": "80ad686f",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a0001c",
+                "address": "80a0001c"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          }
+        },
+        "count": 18,
+        "requested": 18
+      }
+    },
+    {
+      "requested": [
+        "0x80ad6870",
+        "0x80ad6878",
+        "0x80ad6880",
+        "0x80ad6888",
+        "0x80ad6890",
+        "0x80ad6898",
+        "0x80ad68a0",
+        "0x80ad68a8",
+        "0x80ad68b0",
+        "0x80ad68b8",
+        "0x80ad68c0",
+        "0x80ad68c8",
+        "0x80ad68d0",
+        "0x80ad68d8",
+        "0x80ad68e0",
+        "0x80ad68e8",
+        "0x80ad68f0",
+        "0x80ad68f8"
+      ],
+      "response": {
+        "program": "7days_a320.bin",
+        "functions": {
+          "0x80ad6870": {
+            "name": "_lcd_get_frame",
+            "size": 8,
+            "address": "80ad6870",
+            "signature": "undefined4 __stdcall _lcd_get_frame(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6870",
+            "body_start": "80ad6870",
+            "body_end": "80ad6877",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a00000",
+                "address": "80a00000"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6878": {
+            "name": "lcd_get_cframe",
+            "size": 8,
+            "address": "80ad6878",
+            "signature": "undefined4 __stdcall lcd_get_cframe(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6878",
+            "body_start": "80ad6878",
+            "body_end": "80ad687f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6880": {
+            "name": "ap_lcd_set_frame",
+            "size": 8,
+            "address": "80ad6880",
+            "signature": "undefined4 __stdcall ap_lcd_set_frame(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6880",
+            "body_start": "80ad6880",
+            "body_end": "80ad6887",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6888": {
+            "name": "lcd_flip",
+            "size": 8,
+            "address": "80ad6888",
+            "signature": "undefined4 __stdcall lcd_flip(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6888",
+            "body_start": "80ad6888",
+            "body_end": "80ad688f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6890": {
+            "name": "__icache_invalidate_all",
+            "size": 8,
+            "address": "80ad6890",
+            "signature": "undefined4 __stdcall __icache_invalidate_all(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6890",
+            "body_start": "80ad6890",
+            "body_end": "80ad6897",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6898": {
+            "name": "__dcache_writeback_all",
+            "size": 8,
+            "address": "80ad6898",
+            "signature": "undefined4 __stdcall __dcache_writeback_all(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6898",
+            "body_start": "80ad6898",
+            "body_end": "80ad689f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68a0": {
+            "name": "TaskMediaFunStop",
+            "size": 8,
+            "address": "80ad68a0",
+            "signature": "undefined4 __stdcall TaskMediaFunStop(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68a0",
+            "body_start": "80ad68a0",
+            "body_end": "80ad68a7",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68a8": {
+            "name": "OSCPUSaveSR",
+            "size": 8,
+            "address": "80ad68a8",
+            "signature": "undefined4 __stdcall OSCPUSaveSR(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68a8",
+            "body_start": "80ad68a8",
+            "body_end": "80ad68af",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68b0": {
+            "name": "OSCPURestoreSR",
+            "size": 8,
+            "address": "80ad68b0",
+            "signature": "undefined4 __stdcall OSCPURestoreSR(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68b0",
+            "body_start": "80ad68b0",
+            "body_end": "80ad68b7",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68b8": {
+            "name": "serial_getc",
+            "size": 8,
+            "address": "80ad68b8",
+            "signature": "undefined4 __stdcall serial_getc(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68b8",
+            "body_start": "80ad68b8",
+            "body_end": "80ad68bf",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68c0": {
+            "name": "serial_putc",
+            "size": 8,
+            "address": "80ad68c0",
+            "signature": "undefined4 __stdcall serial_putc(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68c0",
+            "body_start": "80ad68c0",
+            "body_end": "80ad68c7",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68c8": {
+            "name": "_kbd_get_status",
+            "size": 8,
+            "address": "80ad68c8",
+            "signature": "undefined4 __stdcall _kbd_get_status(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68c8",
+            "body_start": "80ad68c8",
+            "body_end": "80ad68cf",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a00060",
+                "address": "80a00060"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68d0": {
+            "name": "get_game_vol",
+            "size": 8,
+            "address": "80ad68d0",
+            "signature": "undefined4 __stdcall get_game_vol(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68d0",
+            "body_start": "80ad68d0",
+            "body_end": "80ad68d7",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68d8": {
+            "name": "_kbd_get_key",
+            "size": 8,
+            "address": "80ad68d8",
+            "signature": "undefined4 __stdcall _kbd_get_key(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68d8",
+            "body_start": "80ad68d8",
+            "body_end": "80ad68df",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a00038",
+                "address": "80a00038"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68e0": {
+            "name": "fsys_fopen",
+            "size": 8,
+            "address": "80ad68e0",
+            "signature": "undefined4 __stdcall fsys_fopen(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68e0",
+            "body_start": "80ad68e0",
+            "body_end": "80ad68e7",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68e8": {
+            "name": "fsys_fread",
+            "size": 8,
+            "address": "80ad68e8",
+            "signature": "undefined4 __stdcall fsys_fread(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68e8",
+            "body_start": "80ad68e8",
+            "body_end": "80ad68ef",
+            "caller_count": 6,
+            "callers": [
+              {
+                "name": "FUN_80a076d0",
+                "address": "80a076d0"
+              },
+              {
+                "name": "FUN_80a076fc",
+                "address": "80a076fc"
+              },
+              {
+                "name": "FUN_80a07780",
+                "address": "80a07780"
+              },
+              {
+                "name": "FUN_80a077f0",
+                "address": "80a077f0"
+              },
+              {
+                "name": "FUN_80a081b4",
+                "address": "80a081b4"
+              },
+              {
+                "name": "FUN_80a08214",
+                "address": "80a08214"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68f0": {
+            "name": "fsys_fclose",
+            "size": 8,
+            "address": "80ad68f0",
+            "signature": "undefined4 __stdcall fsys_fclose(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68f0",
+            "body_start": "80ad68f0",
+            "body_end": "80ad68f7",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a07568",
+                "address": "80a07568"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad68f8": {
+            "name": "fsys_fseek",
+            "size": 8,
+            "address": "80ad68f8",
+            "signature": "undefined4 __stdcall fsys_fseek(undefined4 param_1, int param_2)",
+            "entry_point": "80ad68f8",
+            "body_start": "80ad68f8",
+            "body_end": "80ad68ff",
+            "caller_count": 4,
+            "callers": [
+              {
+                "name": "FUN_80a075ac",
+                "address": "80a075ac"
+              },
+              {
+                "name": "FUN_80a075e4",
+                "address": "80a075e4"
+              },
+              {
+                "name": "FUN_80a0763c",
+                "address": "80a0763c"
+              },
+              {
+                "name": "FUN_80a0765c",
+                "address": "80a0765c"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          }
+        },
+        "count": 18,
+        "requested": 18
+      }
+    },
+    {
+      "requested": [
+        "0x80ad6900",
+        "0x80ad6908",
+        "0x80ad6910",
+        "0x80ad6918",
+        "0x80ad6920",
+        "0x80ad6928",
+        "0x80ad6930",
+        "0x80ad6938",
+        "0x80ad6940",
+        "0x80ad6948",
+        "0x80ad6950",
+        "0x80ad6958",
+        "0x80ad6960",
+        "0x80ad6968",
+        "0x80ad6970",
+        "0x80ad6978",
+        "0x80ad6980",
+        "0x80ad6988"
+      ],
+      "response": {
+        "program": "7days_a320.bin",
+        "functions": {
+          "0x80ad6900": {
+            "name": "fsys_ftell",
+            "size": 8,
+            "address": "80ad6900",
+            "signature": "undefined4 __stdcall fsys_ftell(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6900",
+            "body_start": "80ad6900",
+            "body_end": "80ad6907",
+            "caller_count": 3,
+            "callers": [
+              {
+                "name": "FUN_80a075ac",
+                "address": "80a075ac"
+              },
+              {
+                "name": "FUN_80a0760c",
+                "address": "80a0760c"
+              },
+              {
+                "name": "FUN_80a07684",
+                "address": "80a07684"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6908": {
+            "name": "fsys_remove",
+            "size": 8,
+            "address": "80ad6908",
+            "signature": "undefined4 __stdcall fsys_remove(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6908",
+            "body_start": "80ad6908",
+            "body_end": "80ad690f",
+            "caller_count": 2,
+            "callers": [
+              {
+                "name": "FUN_80a073ec",
+                "address": "80a073ec"
+              },
+              {
+                "name": "FUN_80a07f18",
+                "address": "80a07f18"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6910": {
+            "name": "fsys_rename",
+            "size": 8,
+            "address": "80ad6910",
+            "signature": "undefined4 __stdcall fsys_rename(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6910",
+            "body_start": "80ad6910",
+            "body_end": "80ad6917",
+            "caller_count": 2,
+            "callers": [
+              {
+                "name": "FUN_80a0740c",
+                "address": "80a0740c"
+              },
+              {
+                "name": "FUN_80a07f9c",
+                "address": "80a07f9c"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6918": {
+            "name": "fsys_ferror",
+            "size": 8,
+            "address": "80ad6918",
+            "signature": "undefined4 __stdcall fsys_ferror(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6918",
+            "body_start": "80ad6918",
+            "body_end": "80ad691f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6920": {
+            "name": "fsys_feof",
+            "size": 8,
+            "address": "80ad6920",
+            "signature": "undefined4 __stdcall fsys_feof(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6920",
+            "body_start": "80ad6920",
+            "body_end": "80ad6927",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a076a4",
+                "address": "80a076a4"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6928": {
+            "name": "fsys_fwrite",
+            "size": 8,
+            "address": "80ad6928",
+            "signature": "undefined4 __stdcall fsys_fwrite(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6928",
+            "body_start": "80ad6928",
+            "body_end": "80ad692f",
+            "caller_count": 8,
+            "callers": [
+              {
+                "name": "FUN_80a07728",
+                "address": "80a07728"
+              },
+              {
+                "name": "FUN_80a07754",
+                "address": "80a07754"
+              },
+              {
+                "name": "FUN_80a077c0",
+                "address": "80a077c0"
+              },
+              {
+                "name": "FUN_80a07880",
+                "address": "80a07880"
+              },
+              {
+                "name": "FUN_80a07bd8",
+                "address": "80a07bd8"
+              },
+              {
+                "name": "FUN_80a081e4",
+                "address": "80a081e4"
+              },
+              {
+                "name": "FUN_80a082a8",
+                "address": "80a082a8"
+              },
+              {
+                "name": "FUN_80a085f4",
+                "address": "80a085f4"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6930": {
+            "name": "fsys_findfirst",
+            "size": 8,
+            "address": "80ad6930",
+            "signature": "undefined4 __stdcall fsys_findfirst(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6930",
+            "body_start": "80ad6930",
+            "body_end": "80ad6937",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6938": {
+            "name": "fsys_findnext",
+            "size": 8,
+            "address": "80ad6938",
+            "signature": "undefined4 __stdcall fsys_findnext(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6938",
+            "body_start": "80ad6938",
+            "body_end": "80ad693f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6940": {
+            "name": "fsys_findclose",
+            "size": 8,
+            "address": "80ad6940",
+            "signature": "undefined4 __stdcall fsys_findclose(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6940",
+            "body_start": "80ad6940",
+            "body_end": "80ad6947",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6948": {
+            "name": "fsys_flush_cache",
+            "size": 8,
+            "address": "80ad6948",
+            "signature": "undefined4 __stdcall fsys_flush_cache(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6948",
+            "body_start": "80ad6948",
+            "body_end": "80ad694f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6950": {
+            "name": "USB_Connect",
+            "size": 8,
+            "address": "80ad6950",
+            "signature": "undefined4 __stdcall USB_Connect(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6950",
+            "body_start": "80ad6950",
+            "body_end": "80ad6957",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6958": {
+            "name": "udc_attached",
+            "size": 8,
+            "address": "80ad6958",
+            "signature": "undefined4 __stdcall udc_attached(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6958",
+            "body_start": "80ad6958",
+            "body_end": "80ad695f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6960": {
+            "name": "USB_No_Connect",
+            "size": 8,
+            "address": "80ad6960",
+            "signature": "undefined4 __stdcall USB_No_Connect(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6960",
+            "body_start": "80ad6960",
+            "body_end": "80ad6967",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6968": {
+            "name": "waveout_open",
+            "size": 8,
+            "address": "80ad6968",
+            "signature": "undefined4 __stdcall waveout_open(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6968",
+            "body_start": "80ad6968",
+            "body_end": "80ad696f",
+            "caller_count": 2,
+            "callers": [
+              {
+                "name": "FUN_80a06610",
+                "address": "80a06610"
+              },
+              {
+                "name": "FUN_80a06720",
+                "address": "80a06720"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6970": {
+            "name": "waveout_close",
+            "size": 8,
+            "address": "80ad6970",
+            "signature": "undefined4 __stdcall waveout_close(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6970",
+            "body_start": "80ad6970",
+            "body_end": "80ad6977",
+            "caller_count": 2,
+            "callers": [
+              {
+                "name": "FUN_80a06838",
+                "address": "80a06838"
+              },
+              {
+                "name": "FUN_80a068d4",
+                "address": "80a068d4"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6978": {
+            "name": "waveout_close_at_once",
+            "size": 8,
+            "address": "80ad6978",
+            "signature": "undefined4 __stdcall waveout_close_at_once(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6978",
+            "body_start": "80ad6978",
+            "body_end": "80ad697f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6980": {
+            "name": "waveout_set_volume",
+            "size": 8,
+            "address": "80ad6980",
+            "signature": "undefined4 __stdcall waveout_set_volume(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6980",
+            "body_start": "80ad6980",
+            "body_end": "80ad6987",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6988": {
+            "name": "HP_Mute_sw",
+            "size": 8,
+            "address": "80ad6988",
+            "signature": "undefined4 __stdcall HP_Mute_sw(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6988",
+            "body_start": "80ad6988",
+            "body_end": "80ad698f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          }
+        },
+        "count": 18,
+        "requested": 18
+      }
+    },
+    {
+      "requested": [
+        "0x80ad6990",
+        "0x80ad6998",
+        "0x80ad69a0",
+        "0x80ad69a8",
+        "0x80ad69b0",
+        "0x80ad69b8",
+        "0x80ad69c0",
+        "0x80ad69c8",
+        "0x80ad69d0",
+        "0x80ad69d8",
+        "0x80ad69e0",
+        "0x80ad69e8",
+        "0x80ad69f0",
+        "0x80ad69f8",
+        "0x80ad6a00",
+        "0x80ad6a08",
+        "0x80ad6a10",
+        "0x80ad6a18"
+      ],
+      "response": {
+        "program": "7days_a320.bin",
+        "functions": {
+          "0x80ad6990": {
+            "name": "waveout_can_write",
+            "size": 8,
+            "address": "80ad6990",
+            "signature": "undefined4 __stdcall waveout_can_write(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6990",
+            "body_start": "80ad6990",
+            "body_end": "80ad6997",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6998": {
+            "name": "waveout_write",
+            "size": 8,
+            "address": "80ad6998",
+            "signature": "undefined4 __stdcall waveout_write(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6998",
+            "body_start": "80ad6998",
+            "body_end": "80ad699f",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a06400",
+                "address": "80a06400"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69a0": {
+            "name": "pcm_can_write",
+            "size": 8,
+            "address": "80ad69a0",
+            "signature": "undefined4 __stdcall pcm_can_write(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69a0",
+            "body_start": "80ad69a0",
+            "body_end": "80ad69a7",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69a8": {
+            "name": "pcm_ioctl",
+            "size": 8,
+            "address": "80ad69a8",
+            "signature": "undefined4 __stdcall pcm_ioctl(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69a8",
+            "body_start": "80ad69a8",
+            "body_end": "80ad69af",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69b0": {
+            "name": "OSTimeGet",
+            "size": 8,
+            "address": "80ad69b0",
+            "signature": "undefined4 __stdcall OSTimeGet(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69b0",
+            "body_start": "80ad69b0",
+            "body_end": "80ad69b7",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a0a140",
+                "address": "80a0a140"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69b8": {
+            "name": "OSTimeDly",
+            "size": 8,
+            "address": "80ad69b8",
+            "signature": "undefined4 __stdcall OSTimeDly(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69b8",
+            "body_start": "80ad69b8",
+            "body_end": "80ad69bf",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a0a198",
+                "address": "80a0a198"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69c0": {
+            "name": "OSSemPend",
+            "size": 8,
+            "address": "80ad69c0",
+            "signature": "undefined4 __stdcall OSSemPend(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69c0",
+            "body_start": "80ad69c0",
+            "body_end": "80ad69c7",
+            "caller_count": 9,
+            "callers": [
+              {
+                "name": "FUN_80a06400",
+                "address": "80a06400"
+              },
+              {
+                "name": "FUN_80a06838",
+                "address": "80a06838"
+              },
+              {
+                "name": "FUN_80a068d4",
+                "address": "80a068d4"
+              },
+              {
+                "name": "FUN_80a06a4c",
+                "address": "80a06a4c"
+              },
+              {
+                "name": "FUN_80a06ae8",
+                "address": "80a06ae8"
+              },
+              {
+                "name": "FUN_80a06b4c",
+                "address": "80a06b4c"
+              },
+              {
+                "name": "FUN_80a06c0c",
+                "address": "80a06c0c"
+              },
+              {
+                "name": "FUN_80a06c90",
+                "address": "80a06c90"
+              },
+              {
+                "name": "FUN_80a06d1c",
+                "address": "80a06d1c"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69c8": {
+            "name": "OSSemPost",
+            "size": 8,
+            "address": "80ad69c8",
+            "signature": "undefined4 __stdcall OSSemPost(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69c8",
+            "body_start": "80ad69c8",
+            "body_end": "80ad69cf",
+            "caller_count": 7,
+            "callers": [
+              {
+                "name": "FUN_80a06400",
+                "address": "80a06400"
+              },
+              {
+                "name": "FUN_80a06a4c",
+                "address": "80a06a4c"
+              },
+              {
+                "name": "FUN_80a06ae8",
+                "address": "80a06ae8"
+              },
+              {
+                "name": "FUN_80a06b4c",
+                "address": "80a06b4c"
+              },
+              {
+                "name": "FUN_80a06c0c",
+                "address": "80a06c0c"
+              },
+              {
+                "name": "FUN_80a06c90",
+                "address": "80a06c90"
+              },
+              {
+                "name": "FUN_80a06d1c",
+                "address": "80a06d1c"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69d0": {
+            "name": "OSSemCreate",
+            "size": 8,
+            "address": "80ad69d0",
+            "signature": "undefined4 __stdcall OSSemCreate(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69d0",
+            "body_start": "80ad69d0",
+            "body_end": "80ad69d7",
+            "caller_count": 2,
+            "callers": [
+              {
+                "name": "FUN_80a06610",
+                "address": "80a06610"
+              },
+              {
+                "name": "FUN_80a06720",
+                "address": "80a06720"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69d8": {
+            "name": "OSTaskCreate",
+            "size": 8,
+            "address": "80ad69d8",
+            "signature": "undefined4 __stdcall OSTaskCreate(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69d8",
+            "body_start": "80ad69d8",
+            "body_end": "80ad69df",
+            "caller_count": 2,
+            "callers": [
+              {
+                "name": "FUN_80a06610",
+                "address": "80a06610"
+              },
+              {
+                "name": "FUN_80a06720",
+                "address": "80a06720"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69e0": {
+            "name": "OSSemDel",
+            "size": 8,
+            "address": "80ad69e0",
+            "signature": "undefined4 __stdcall OSSemDel(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69e0",
+            "body_start": "80ad69e0",
+            "body_end": "80ad69e7",
+            "caller_count": 2,
+            "callers": [
+              {
+                "name": "FUN_80a06838",
+                "address": "80a06838"
+              },
+              {
+                "name": "FUN_80a068d4",
+                "address": "80a068d4"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69e8": {
+            "name": "OSTaskDel",
+            "size": 8,
+            "address": "80ad69e8",
+            "signature": "undefined4 __stdcall OSTaskDel(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69e8",
+            "body_start": "80ad69e8",
+            "body_end": "80ad69ef",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a06400",
+                "address": "80a06400"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69f0": {
+            "name": "GetTickCount",
+            "size": 8,
+            "address": "80ad69f0",
+            "signature": "undefined4 __stdcall GetTickCount(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69f0",
+            "body_start": "80ad69f0",
+            "body_end": "80ad69f7",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad69f8": {
+            "name": "_sys_judge_event",
+            "size": 8,
+            "address": "80ad69f8",
+            "signature": "undefined4 __stdcall _sys_judge_event(undefined4 param_1, int param_2)",
+            "entry_point": "80ad69f8",
+            "body_start": "80ad69f8",
+            "body_end": "80ad69ff",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a0007c",
+                "address": "80a0007c"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6a00": {
+            "name": "fsys_fopenW",
+            "size": 8,
+            "address": "80ad6a00",
+            "signature": "undefined4 __stdcall fsys_fopenW(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6a00",
+            "body_start": "80ad6a00",
+            "body_end": "80ad6a07",
+            "caller_count": 3,
+            "callers": [
+              {
+                "name": "FUN_80a07434",
+                "address": "80a07434"
+              },
+              {
+                "name": "FUN_80a0808c",
+                "address": "80a0808c"
+              },
+              {
+                "name": "FUN_80a08120",
+                "address": "80a08120"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6a08": {
+            "name": "__to_unicode_le",
+            "size": 8,
+            "address": "80ad6a08",
+            "signature": "undefined4 __stdcall __to_unicode_le(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6a08",
+            "body_start": "80ad6a08",
+            "body_end": "80ad6a0f",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6a10": {
+            "name": "__to_locale_ansi",
+            "size": 8,
+            "address": "80ad6a10",
+            "signature": "undefined4 __stdcall __to_locale_ansi(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6a10",
+            "body_start": "80ad6a10",
+            "body_end": "80ad6a17",
+            "caller_count": 0,
+            "callers": [],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          },
+          "0x80ad6a18": {
+            "name": "get_current_language",
+            "size": 8,
+            "address": "80ad6a18",
+            "signature": "undefined4 __stdcall get_current_language(undefined4 param_1, int param_2)",
+            "entry_point": "80ad6a18",
+            "body_start": "80ad6a18",
+            "body_end": "80ad6a1f",
+            "caller_count": 1,
+            "callers": [
+              {
+                "name": "FUN_80a06e30",
+                "address": "80a06e30"
+              }
+            ],
+            "revision": {
+              "token": "1797196192458:30aee2ce:3",
+              "epoch": "30aee2ce",
+              "modification_number": 3,
+              "saved_time": 1797196192458,
+              "unsaved_changes": false,
+              "decompiled": false
+            }
+          }
+        },
+        "count": 18,
+        "requested": 18
+      }
+    }
+  ]
+}

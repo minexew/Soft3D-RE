@@ -1,0 +1,197 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-029",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x001152b0",
+  "mips_addr": "0x80a49904",
+  "class_method": "ParseSaiAnimation",
+  "proposed_name": "ParseSaiAnimation",
+  "subsystem": "ResourceParser",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "sole LoadSaiResource callee",
+      "0x44 keyframes and sign/magnitude tracks",
+      "optional morph pairs"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/001152b0.asm",
+    "arm_decompilation": ".agent_work/arm/001152b0.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-029_80a49904.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/parser_methods.json",
+      "Reverse_Docs/engine/resource_parsing_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl",
+      ".agent_work/arm/001152b0.c",
+      ".agent_work/arm/001152b0.asm",
+      ".agent_work/outbox/A1/arm_resource_claims.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-029.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x44 keyframes",
+        "0x10000 diagonal",
+        "morphCount==2",
+        "0x18 bounds records"
+      ],
+      "callees": [
+        "array ctors/dtors",
+        "track/morph allocation"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "MIPS animation fields +0xdc..+0xf4 mapped by role"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001156e4 advances 0x44; 0x00115b48 stores 0x10000; 0x00115be4 compares morph count 2",
+          "mips": "0x80a49bd4 advances 0x44; 0x80a49be8 LUI 1 and 0x80a49d4c stores 0x10000; 0x80a49d94/98 compares morph count 2"
+        },
+        {
+          "arm": "bounds-count-one duplication is present before track parsing",
+          "mips": "0x80a49ae4..0x80a49b20 duplicates six bounds words when count is one"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x44 keyframes",
+        "0x10000 diagonal",
+        "morphCount==2",
+        "0x18 bounds records"
+      ],
+      "callees": [
+        "same roles"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "MIPS animation fields +0xdc..+0xf4 mapped by role"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001156e4 advances 0x44; 0x00115b48 stores 0x10000; 0x00115be4 compares morph count 2",
+          "mips": "0x80a49bd4 advances 0x44; 0x80a49be8 LUI 1 and 0x80a49d4c stores 0x10000; 0x80a49d94/98 compares morph count 2"
+        },
+        {
+          "arm": "bounds-count-one duplication is present before track parsing",
+          "mips": "0x80a49ae4..0x80a49b20 duplicates six bounds words when count is one"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Compare large keyframe loops by serialized cursor, internal stride, sign bits and fixed constants; compiler loop layout is not semantic.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Calls, inlined helpers and forwarding edges checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ParseSaiAnimation reads start/end/flags, duplicates one bounds record, parses signed tracks and 0x44 keyframes with nine sign/magnitude rotations and translations, and handles optional two-target morphs.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x001156e4 advances 0x44; 0x00115b48 stores 0x10000; 0x00115be4 compares morph count 2",
+        "mips": "0x80a49bd4 advances 0x44; 0x80a49be8 LUI 1 and 0x80a49d4c stores 0x10000; 0x80a49d94/98 compares morph count 2"
+      },
+      {
+        "arm": "bounds-count-one duplication is present before track parsing",
+        "mips": "0x80a49ae4..0x80a49b20 duplicates six bounds words when count is one"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Same SAI bounds, keyframe, sign/magnitude, fixed identity and morph logic."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-029",
+      "claim": "ParseSaiAnimation reads start/end/flags, duplicates one bounds record, parses signed tracks and 0x44 keyframes with nine sign/magnitude rotations and translations, and handles optional two-target morphs.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resource_parsing_api.md",
+      "section": "Common loaders / SOJ / SAI / STX and standalone STX",
+      "arm_addr": "0x001152b0",
+      "mips_addr": "0x80a49904",
+      "evidence_refs": [
+        ".agent_work/arm/001152b0.asm",
+        ".agent_work/a320/A3_XBB-029_80a49904.asm.json",
+        ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-029.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; pair classification is independent."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/thunks checked; no ONLY or missing-body claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

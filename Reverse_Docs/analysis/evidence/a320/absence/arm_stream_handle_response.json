@@ -1,0 +1,419 @@
+{
+  "program": "out.bin",
+  "functions": {
+    "0x0000dc98": {
+      "name": "MyClientSession_HandleResponse",
+      "size": 1772,
+      "address": "0000dc98",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "void __stdcall MyClientSession_HandleResponse(void * this, void * packet, int bytes)",
+      "entry_point": "0000dc98",
+      "body_start": "0000dc98",
+      "body_end": "0000e3d7",
+      "decompiled_code": "\n// VERIFIED P21-B: code 101 sets the server-selected verification word before operation dispatch.\n// Every nonzero-check path with a null registration TextureRes creates/persists it even when\n// payload length is zero; the receive buffer is pre-filled with 0x7f. An existing registration\n// texture suppresses later payload creation/save. Portable now mirrors this one-time guard and\n// empty-payload behavior.\n\nvoid MyClientSession_HandleResponse(void *this,void *packet,int bytes)\n\n{\n  undefined4 *puVar1;\n  int iVar2;\n  undefined1 auStack_440 [1028];\n  int local_3c;\n  int local_38;\n  int local_34;\n  int local_30;\n  int32_t local_2c;\n  short local_26;\n  int local_24;\n  void *local_20;\n  void *local_1c;\n  \n  local_24 = bytes;\n  local_20 = packet;\n  local_1c = this;\n  InputStream_SetData((InputStream *)((int)this + 0x10),packet,bytes);\n  local_26 = 0;\n  InputStream_ReadInt16BE((InputStream *)((int)local_1c + 0x10),&local_26);\n  FillMemory((void *)((int)local_1c + 0x348),0,0x400);\n  local_2c = 0;\n  if (*(int *)((int)local_1c + 0x750) == 0) {\n    DesDecryptBlocks((void *)((int)local_20 + 2),local_24 + -2,(void *)((int)local_1c + 0x348),\n                     &local_2c,(uint32_t *)((int)local_1c + 0x248));\n  }\n  else {\n    DesDecryptBlocks((void *)((int)local_20 + 2),local_24 + -2,(void *)((int)local_1c + 0x348),\n                     &local_2c,(uint32_t *)((int)local_1c + 0x2c8));\n  }\n  InputStream_SetData((InputStream *)((int)local_1c + 0x10),(void *)((int)local_1c + 0x348),local_2c\n                     );\n  Stream_Seek((Stream *)((int)local_1c + 0x10),0,0);\n  if (local_26 == 100) {\n    InputStream_Read((InputStream *)((int)local_1c + 0x10),(void *)((int)local_1c + 0x2c8),0x80);\n    *(undefined4 *)((int)local_1c + 0x750) = 1;\n    MyClientSession_SendKeyRequest(local_1c,1);\n  }\n  else if (local_26 == 0x65) {\n    local_30 = 0;\n    InputStream_ReadInt32BE((InputStream *)((int)local_1c + 0x10),&local_30);\n    InputStream_ReadInt32BE((InputStream *)((int)local_1c + 0x10),&local_34);\n    SetVerificationWord(*(int **)((int)local_1c + 0x748),local_34);\n    if (local_30 == 2) {\n      local_38 = Random_Next((RandomGenerator *)\n                             (*(int *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0xa4) + 0x770) +\n                             0x198));\n      local_38 = local_38 + ((int)(local_38 + ((uint)(local_38 >> 0x1f) >> 0x1c)) >> 4) * -0x10;\n      local_3c = 0;\n      License_CheckVerificationWord_Cracked(*(int **)((int)local_1c + 0x748),local_38,&local_3c);\n      if (local_3c == 0) {\n        *(undefined4 *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0xa4) + 0x6b08) = 6;\n      }\n      else {\n        *(undefined4 *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0xa4) + 0x6b08) = 4;\n        if (*(int *)(*(int *)((int)local_1c + 0xc) + 0x11258) == 0) {\n          FillMemory(auStack_440,0x7f,0x400);\n          InputStream_Read((InputStream *)((int)local_1c + 0x10),auStack_440,local_24 + -10);\n          iVar2 = *(int *)((int)local_1c + 0xc);\n          puVar1 = operator_new(0x184);\n          if (puVar1 != (undefined4 *)0x0) {\n            TextureRes_Ctor(puVar1);\n          }\n          *(undefined4 **)(iVar2 + 0x11258) = puVar1;\n          ParseStxTexture((Texture *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0x11258) + 300),\n                          auStack_440);\n          GameEngine_SaveRegistrationData\n                    (*(GameEngine **)((int)local_1c + 0xc),(uint *)((int)local_1c + 0x2c8),\n                     auStack_440);\n        }\n      }\n    }\n    else if (local_30 == 1) {\n      if (*(int *)((int)local_1c + 0x74c) == 0) {\n        local_3c = Random_Next((RandomGenerator *)\n                               (*(int *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0xa4) + 0x770) +\n                               0x198));\n        local_3c = local_3c + ((int)(local_3c + ((uint)(local_3c >> 0x1f) >> 0x1c)) >> 4) * -0x10;\n        local_38 = 0;\n        License_CheckVerificationWord_Cracked(*(int **)((int)local_1c + 0x748),local_3c,&local_38);\n        if (local_38 == 0) {\n          *(undefined4 *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0xca2c) + 0x2a0) = 2;\n        }\n        else {\n          *(undefined4 *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0xca2c) + 0x2a0) = 4;\n          if (*(int *)(*(int *)((int)local_1c + 0xc) + 0x11258) == 0) {\n            FillMemory(auStack_440,0x7f,0x400);\n            InputStream_Read((InputStream *)((int)local_1c + 0x10),auStack_440,local_24 + -10);\n            iVar2 = *(int *)((int)local_1c + 0xc);\n            puVar1 = operator_new(0x184);\n            if (puVar1 != (undefined4 *)0x0) {\n              TextureRes_Ctor(puVar1);\n            }\n            *(undefined4 **)(iVar2 + 0x11258) = puVar1;\n            ParseStxTexture((Texture *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0x11258) + 300),\n                            auStack_440);\n            GameEngine_SaveRegistrationData\n                      (*(GameEngine **)((int)local_1c + 0xc),(uint *)((int)local_1c + 0x2c8),\n                       auStack_440);\n          }\n        }\n      }\n      else {\n        local_3c = Random_Next((RandomGenerator *)\n                               (*(int *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0xa4) + 0x770) +\n                               0x198));\n        local_3c = local_3c + ((int)(local_3c + ((uint)(local_3c >> 0x1f) >> 0x1c)) >> 4) * -0x10;\n        local_38 = 0;\n        License_CheckVerificationWord_Cracked(*(int **)((int)local_1c + 0x748),local_3c,&local_38);\n        if (local_38 == 0) {\n          *(undefined4 *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0xa4) + 0x6b08) = 2;\n        }\n        else {\n          if (*(int *)(*(int *)((int)local_1c + 0xc) + 0x11258) == 0) {\n            FillMemory(auStack_440,0x7f,0x400);\n            InputStream_Read((InputStream *)((int)local_1c + 0x10),auStack_440,local_24 + -10);\n            iVar2 = *(int *)((int)local_1c + 0xc);\n            puVar1 = operator_new(0x184);\n            if (puVar1 != (undefined4 *)0x0) {\n              TextureRes_Ctor(puVar1);\n            }\n            *(undefined4 **)(iVar2 + 0x11258) = puVar1;\n            ParseStxTexture((Texture *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0x11258) + 300),\n                            auStack_440);\n            GameEngine_SaveRegistrationData\n                      (*(GameEngine **)((int)local_1c + 0xc),(uint *)((int)local_1c + 0x2c8),\n                       auStack_440);\n          }\n          *(undefined4 *)(*(int *)(*(int *)((int)local_1c + 0xc) + 0xa4) + 0x6b08) = 4;\n        }\n      }\n    }\n  }\n  return;\n}\n\n",
+      "refs": [
+        "0x0000d408",
+        "0x0000d52c",
+        "0x0000d5c0",
+        "0x0000dd50",
+        "0x0000dd88",
+        "0x0000dddc",
+        "0x0000df6c",
+        "0x0000dfd0",
+        "0x0000dff0",
+        "0x0000e134",
+        "0x0000e194",
+        "0x0000e1b4",
+        "0x0000e1d4",
+        "0x0000e318",
+        "0x0000e37c",
+        "0x0000e39c",
+        "0x0000e3d0",
+        "0x0000eb48",
+        "0x0000eea4",
+        "0x0006fa28",
+        "0x0009a29c",
+        "0x000a76dc",
+        "0x000d818c",
+        "0x001177f8",
+        "0x001179fc",
+        "0x00117a94",
+        "0x00117d60",
+        "0x00117e18",
+        "0x0013a2d4"
+      ],
+      "caller_count": 0,
+      "callers": [],
+      "callee_count": 15,
+      "callees": [
+        {
+          "name": "DesDecryptBlocks",
+          "address": "0000d408"
+        },
+        {
+          "name": "FillMemory",
+          "address": "000a76dc"
+        },
+        {
+          "name": "GameEngine_SaveRegistrationData",
+          "address": "0006fa28"
+        },
+        {
+          "name": "InputStream_Read",
+          "address": "001179fc"
+        },
+        {
+          "name": "InputStream_ReadInt16BE",
+          "address": "00117d60"
+        },
+        {
+          "name": "InputStream_ReadInt32BE",
+          "address": "00117e18"
+        },
+        {
+          "name": "InputStream_SetData",
+          "address": "00117a94"
+        },
+        {
+          "name": "License_CheckVerificationWord_Cracked",
+          "address": "0000d52c"
+        },
+        {
+          "name": "MyClientSession_SendKeyRequest",
+          "address": "0000eb48"
+        },
+        {
+          "name": "ParseStxTexture",
+          "address": "000d818c"
+        },
+        {
+          "name": "Random_Next",
+          "address": "0009a29c"
+        },
+        {
+          "name": "SetVerificationWord",
+          "address": "0000d5c0"
+        },
+        {
+          "name": "Stream_Seek",
+          "address": "001177f8"
+        },
+        {
+          "name": "TextureRes_Ctor",
+          "address": "0000eea4"
+        },
+        {
+          "name": "operator_new",
+          "address": "0013a2d4"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x0000dbb0": {
+      "name": "MyClientSession_DtorDuplicate",
+      "size": 144,
+      "address": "0000dbb0",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined4 * __stdcall MyClientSession_DtorDuplicate(undefined4 * param_1)",
+      "entry_point": "0000dbb0",
+      "body_start": "0000dbb0",
+      "body_end": "0000dc93",
+      "decompiled_code": "\nundefined4 * MyClientSession_DtorDuplicate(undefined4 *param_1)\n\n{\n  *param_1 = PTR_vtable_MyClientSession_functions_0000dc94;\n  if (param_1[0x1d2] != 0) {\n    operator_delete((void *)param_1[0x1d2]);\n    param_1[0x1d2] = 0;\n  }\n  OutputDataStream_Dtor((OutputDataStream *)(param_1 + 0xd));\n  OutputDataStream_Dtor((OutputDataStream *)(param_1 + 8));\n  InputDataStream_Dtor((InputDataStream *)(param_1 + 4));\n  ClientSession_Dtor(param_1);\n  return param_1;\n}\n\n",
+      "refs": [
+        "0x0000dbf8",
+        "0x0000dc94",
+        "0x0000e744<0x0013adc0",
+        "0x0000ec80",
+        "0x0000edbc",
+        "0x000a2190",
+        "0x0013a18c",
+        "0x0013adc0<0x0000dc94"
+      ],
+      "caller_count": 2,
+      "callers": [
+        {
+          "name": "GameEngine_DeletingDtor",
+          "address": "0006eaa4"
+        },
+        {
+          "name": "GameEngine_Dtor",
+          "address": "0006e988"
+        }
+      ],
+      "callee_count": 4,
+      "callees": [
+        {
+          "name": "ClientSession_Dtor",
+          "address": "000a2190"
+        },
+        {
+          "name": "InputDataStream_Dtor",
+          "address": "0000ec80"
+        },
+        {
+          "name": "OutputDataStream_Dtor",
+          "address": "0000edbc"
+        },
+        {
+          "name": "operator_delete",
+          "address": "0013a18c"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x0000d860": {
+      "name": "MyClientSession_Ctor",
+      "size": 500,
+      "address": "0000d860",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined4 * __stdcall MyClientSession_Ctor(undefined4 * param_1)",
+      "entry_point": "0000d860",
+      "body_start": "0000d860",
+      "body_end": "0000dac3",
+      "decompiled_code": "\n// VERIFIED P21-B: constructor zeroes verification, both phone descriptors and the initial schedule\n// at +0x248, but has no store to the 128-byte session schedule at +0x2c8. ResetSession also leaves\n// +0x2c8 intact. Native local-SMS record schedule bytes are therefore not established as\n// deterministic; portable constructor-zero is explicit host policy and subsequent resets preserve\n// the schedule.\n\nundefined4 * MyClientSession_Ctor(undefined4 *param_1)\n\n{\n  void *pvVar1;\n  \n  ClientSession_Ctor(param_1);\n  *param_1 = PTR_vtable_MyClientSession_functions_0000dac4;\n  InputDataStream_CtorDefault((InputDataStream *)(param_1 + 4));\n  OutputDataStream_CtorEmbedded((OutputDataStream *)(param_1 + 8));\n  OutputDataStream_CtorEmbedded((OutputDataStream *)(param_1 + 0xd));\n  pvVar1 = operator_new_array(0x40);\n  param_1[0x1d2] = pvVar1;\n  FillMemory((void *)param_1[0x1d2],0,0x40);\n  FillMemory(param_1 + 0x12,0,0x100);\n  FillMemory(param_1 + 0x52,0,0x100);\n  FillMemory(param_1 + 0x92,0,0x80);\n  OutputStream_Write((OutputStream *)(param_1 + 8),param_1 + 0x92,10);\n  FillMemory(param_1 + 0xd2,0,0x400);\n  param_1[3] = 0;\n  param_1[0x1d3] = 0;\n  param_1[0x1d4] = 0;\n  FillMemory(param_1 + 0x92,0,0x80);\n  *(undefined1 *)(param_1 + 0x92) = 100;\n  *(undefined1 *)((int)param_1 + 0x249) = 0x69;\n  *(undefined1 *)((int)param_1 + 0x24a) = 0x6e;\n  *(undefined1 *)((int)param_1 + 0x24b) = 0x67;\n  *(undefined1 *)(param_1 + 0x93) = 0x6f;\n  *(undefined1 *)((int)param_1 + 0x24d) = 0x6f;\n  *(undefined1 *)((int)param_1 + 0x24e) = 0x67;\n  *(undefined1 *)((int)param_1 + 0x24f) = 0x61;\n  *(undefined1 *)(param_1 + 0x94) = 0x6d;\n  *(undefined1 *)((int)param_1 + 0x251) = 0x65;\n  *(undefined1 *)((int)param_1 + 0x252) = 0xf;\n  *(undefined1 *)((int)param_1 + 0x253) = 0x37;\n  *(undefined1 *)(param_1 + 0x95) = 100;\n  *(undefined1 *)((int)param_1 + 0x255) = 0x61;\n  *(undefined1 *)((int)param_1 + 0x256) = 0x79;\n  *(undefined1 *)((int)param_1 + 599) = 0x73;\n  param_1[0x1d4] = 0;\n  return param_1;\n}\n\n",
+      "refs": [
+        "0x0000dac4",
+        "0x0000e744<0x0013adc0",
+        "0x0000ee68",
+        "0x000a2110",
+        "0x000a76dc",
+        "0x00117c08",
+        "0x00118a2c",
+        "0x00139f4c",
+        "0x0013adc0<0x0000dac4"
+      ],
+      "caller_count": 2,
+      "callers": [
+        {
+          "name": "GameEngine_CtorDuplicate",
+          "address": "0006e148"
+        },
+        {
+          "name": "GameEngine_ctor",
+          "address": "0006e4dc"
+        }
+      ],
+      "callee_count": 6,
+      "callees": [
+        {
+          "name": "ClientSession_Ctor",
+          "address": "000a2110"
+        },
+        {
+          "name": "FillMemory",
+          "address": "000a76dc"
+        },
+        {
+          "name": "InputDataStream_CtorDefault",
+          "address": "00117c08"
+        },
+        {
+          "name": "OutputDataStream_CtorEmbedded",
+          "address": "0000ee68"
+        },
+        {
+          "name": "OutputStream_Write",
+          "address": "00118a2c"
+        },
+        {
+          "name": "operator_new_array",
+          "address": "00139f4c"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x0000d5f8": {
+      "name": "MyClientSession_CtorDuplicate",
+      "size": 500,
+      "address": "0000d5f8",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined4 * __stdcall MyClientSession_CtorDuplicate(undefined4 * param_1)",
+      "entry_point": "0000d5f8",
+      "body_start": "0000d5f8",
+      "body_end": "0000d85b",
+      "decompiled_code": "\nundefined4 * MyClientSession_CtorDuplicate(undefined4 *param_1)\n\n{\n  void *pvVar1;\n  \n  ClientSession_Ctor(param_1);\n  *param_1 = PTR_vtable_MyClientSession_functions_0000d85c;\n  InputDataStream_CtorDefault((InputDataStream *)(param_1 + 4));\n  OutputDataStream_CtorEmbedded((OutputDataStream *)(param_1 + 8));\n  OutputDataStream_CtorEmbedded((OutputDataStream *)(param_1 + 0xd));\n  pvVar1 = operator_new_array(0x40);\n  param_1[0x1d2] = pvVar1;\n  FillMemory((void *)param_1[0x1d2],0,0x40);\n  FillMemory(param_1 + 0x12,0,0x100);\n  FillMemory(param_1 + 0x52,0,0x100);\n  FillMemory(param_1 + 0x92,0,0x80);\n  OutputStream_Write((OutputStream *)(param_1 + 8),param_1 + 0x92,10);\n  FillMemory(param_1 + 0xd2,0,0x400);\n  param_1[3] = 0;\n  param_1[0x1d3] = 0;\n  param_1[0x1d4] = 0;\n  FillMemory(param_1 + 0x92,0,0x80);\n  *(undefined1 *)(param_1 + 0x92) = 100;\n  *(undefined1 *)((int)param_1 + 0x249) = 0x69;\n  *(undefined1 *)((int)param_1 + 0x24a) = 0x6e;\n  *(undefined1 *)((int)param_1 + 0x24b) = 0x67;\n  *(undefined1 *)(param_1 + 0x93) = 0x6f;\n  *(undefined1 *)((int)param_1 + 0x24d) = 0x6f;\n  *(undefined1 *)((int)param_1 + 0x24e) = 0x67;\n  *(undefined1 *)((int)param_1 + 0x24f) = 0x61;\n  *(undefined1 *)(param_1 + 0x94) = 0x6d;\n  *(undefined1 *)((int)param_1 + 0x251) = 0x65;\n  *(undefined1 *)((int)param_1 + 0x252) = 0xf;\n  *(undefined1 *)((int)param_1 + 0x253) = 0x37;\n  *(undefined1 *)(param_1 + 0x95) = 100;\n  *(undefined1 *)((int)param_1 + 0x255) = 0x61;\n  *(undefined1 *)((int)param_1 + 0x256) = 0x79;\n  *(undefined1 *)((int)param_1 + 599) = 0x73;\n  param_1[0x1d4] = 0;\n  return param_1;\n}\n\n",
+      "refs": [
+        "0x0000d85c",
+        "0x0000e744<0x0013adc0",
+        "0x0000ee68",
+        "0x000a2110",
+        "0x000a76dc",
+        "0x00117c08",
+        "0x00118a2c",
+        "0x00139f4c",
+        "0x0013adc0<0x0000d85c"
+      ],
+      "caller_count": 0,
+      "callers": [],
+      "callee_count": 6,
+      "callees": [
+        {
+          "name": "ClientSession_Ctor",
+          "address": "000a2110"
+        },
+        {
+          "name": "FillMemory",
+          "address": "000a76dc"
+        },
+        {
+          "name": "InputDataStream_CtorDefault",
+          "address": "00117c08"
+        },
+        {
+          "name": "OutputDataStream_CtorEmbedded",
+          "address": "0000ee68"
+        },
+        {
+          "name": "OutputStream_Write",
+          "address": "00118a2c"
+        },
+        {
+          "name": "operator_new_array",
+          "address": "00139f4c"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x00118c60": {
+      "name": "OutputStream_CopyFrom",
+      "size": 80,
+      "address": "00118c60",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "OutputStream * __stdcall OutputStream_CopyFrom(OutputStream * this, OutputStream * destination, OutputStream * source)",
+      "entry_point": "00118c60",
+      "body_start": "00118c60",
+      "body_end": "00118ccb",
+      "decompiled_code": "\n// Copy-construct from source, then append source stored size to destination. This unused helper\n// retains the original argument order.\n\nOutputStream *\nOutputStream_CopyFrom(OutputStream *this,OutputStream *destination,OutputStream *source)\n\n{\n  OutputStream_CtorCopy(this,destination);\n  OutputStream_Write(destination,source->pBuffer,source->nSize);\n  return this;\n}\n\n",
+      "refs": [
+        "0x00118a2c",
+        "0x00119dc0"
+      ],
+      "caller_count": 0,
+      "callers": [],
+      "callee_count": 2,
+      "callees": [
+        {
+          "name": "OutputStream_CtorCopy",
+          "address": "00119dc0"
+        },
+        {
+          "name": "OutputStream_Write",
+          "address": "00118a2c"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 5,
+  "requested": 5
+}

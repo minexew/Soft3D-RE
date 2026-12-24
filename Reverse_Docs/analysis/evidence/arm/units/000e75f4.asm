@@ -1,0 +1,42 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000e75f4
+# Existing name: PhysicUnit_CheckGround
+# Instruction count: 38
+0x000e75f4: mov r12,sp
+0x000e75f8: stmdb sp!,{r11,r12,lr,pc}
+0x000e75fc: sub r11,r12,#0x4
+0x000e7600: sub sp,sp,#0x58
+0x000e7604: str r0,[r11,#-0x10]
+0x000e7608: sub r0,r11,#0x24
+0x000e760c: ldr r3,[r11,#-0x10]
+0x000e7610: add r3,r3,#0xc
+0x000e7614: mov r1,r3
+0x000e7618: bl 0x000112c4
+0x000e761c: sub r0,r11,#0x28
+0x000e7620: mov r1,#0x8000 ; P12: CheckGround constructs Y=0x8000 and subtracts it from position at 0xe7630-0xe763c. The 0x140000 constant belongs to shadow tracing, not this ground query.
+0x000e7624: mov r2,#0x0
+0x000e7628: bl 0x00010d98
+0x000e762c: sub r2,r11,#0x28
+0x000e7630: sub r3,r11,#0x24
+0x000e7634: add r0,r3,#0x4
+0x000e7638: mov r1,r2
+0x000e763c: bl 0x000117d4
+0x000e7640: sub r0,r11,#0x5c
+0x000e7644: ldr r2,[r11,#-0x10]
+0x000e7648: ldr r3,[r11,#-0x10]
+0x000e764c: add r12,r3,#0xc
+0x000e7650: sub lr,r11,#0x24
+0x000e7654: ldr r3,[r11,#-0x10]
+0x000e7658: add r3,r3,#0x18
+0x000e765c: str r3,[sp,#0x0]
+0x000e7660: ldr r1,[r2,#0x114]
+0x000e7664: mov r2,r12
+0x000e7668: mov r3,lr
+0x000e766c: bl 0x00011378
+0x000e7670: sub r2,r11,#0x5c
+0x000e7674: ldr r3,[r11,#-0x10]
+0x000e7678: add r0,r3,#0x11c
+0x000e767c: mov r1,r2
+0x000e7680: bl 0x0003e608
+0x000e7684: sub sp,r11,#0xc
+0x000e7688: ldmia sp,{r11,sp,pc}

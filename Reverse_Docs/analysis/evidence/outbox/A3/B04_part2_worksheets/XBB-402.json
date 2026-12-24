@@ -1,0 +1,252 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-402",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000c93ac",
+  "mips_addr": "0x80a10368",
+  "class_method": "Raster::ComputeEdgeStep",
+  "proposed_name": "Raster_ComputeEdgeStep",
+  "subsystem": "raster",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Edge X step and subpixel correction use the same fixed-point inputs and outputs",
+      "Zero-height handling and integer/fixed extraction match after normalizing division helpers"
+    ],
+    "semantic_check": "For positive valid heights, both compute floor division and a nonnegative remainder. Negative X delta divides the negated numerator, negates the quotient, decrements step for nonzero remainder and replaces remainder with height-remainder; positive delta uses quotient/remainder directly."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a10368",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000c93ac.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000c93ac.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000c93ac.c",
+      ".agent_work/arm/raster/000c93ac.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/a320/raster/early_candidates_a.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part2_worksheets/XBB-402.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part2_worksheets/XBB-402.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "negative-delta floor correction",
+        "nonnegative remainder"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "base step output",
+        "errorStep output",
+        "positive height input"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000c9510..0x000c954c implements negative-delta RSB, quotient negation and remainder adjustment after FixedDivide.",
+          "mips": "0x80a10390 bltz a1 selects the negative path at 0x80a10478; both paths use the float-helper divide sequence, with negative quotient/remainder and step decrement/height substitution matching the valid-height formula."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "negative-delta floor correction",
+        "nonnegative remainder"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "base step output",
+        "errorStep output",
+        "positive height input"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000c9510..0x000c954c implements negative-delta RSB, quotient negation and remainder adjustment after FixedDivide.",
+          "mips": "0x80a10390 bltz a1 selects the negative path at 0x80a10478; both paths use the float-helper divide sequence, with negative quotient/remainder and step decrement/height substitution matching the valid-height formula."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, RTTI, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Depth masks, thresholds, alpha bounds, strides, sentinel and scale constants are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "For positive valid heights, both compute floor division and a nonnegative remainder. Negative X delta divides the negated numerator, negates the quotient, decrements step for nonzero remainder and replaces remainder with height-remainder; positive delta uses quotient/remainder directly.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000c9510..0x000c954c implements negative-delta RSB, quotient negation and remainder adjustment after FixedDivide.",
+        "mips": "0x80a10390 bltz a1 selects the negative path at 0x80a10478; both paths use the float-helper divide sequence, with negative quotient/remainder and step decrement/height substitution matching the valid-height formula."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Zero height is outside valid SetupEdge callers. ARM returns zero for nonzero/0 while A320 FixedDivide saturates; that independently established boundary is not claimed SAME."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "For positive valid heights, both compute floor division and a nonnegative remainder. Negative X delta divides the negated numerator, negates the quotient, decrements step for nonzero remainder and replaces remainder with height-remainder; positive delta uses quotient/remainder directly.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-402",
+      "claim": "ComputeEdgeStep uses floor division and a nonnegative remainder, including the negative-delta correction path.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Fixed-point triangle and span walking",
+      "arm_addr": "0x000c93ac",
+      "mips_addr": "0x80a10368",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000c93ac.asm",
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A3/B04_part2_worksheets/XBB-402.json"
+      ],
+      "notes": "Native instructions confirm the scoped claim; pair classification, version differences and boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "All ordinary and likely branch/jump delay slots are bound to their sites; stores, arithmetic and argument setup in slots execute with correct control flow and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Direct/indirect calls, descriptor callbacks and inline/raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; no function was created."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including masks, depth thresholds, scale constants, sentinel and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, determinant/limb arithmetic and divide helper dataflow are normalized before comparison: For positive valid heights, both compute floor division and a nonnegative remainder. Negative X delta divides the negated numerator, negates the quotient, decrements step for nonzero remainder and replaces remainder with height-remainder; positive delta uses quotient/remainder directly."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and ARM signed/unsigned branches are interpreted by actual depth/alpha/error signedness, never by branch-shape or ARM-flag intuition alone."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are treated as runtime support and their observable behavior is evaluated separately."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Expected callers, descriptor tables, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-402_80a10368.asm.json",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl"
+      ],
+      "notes": "Both programs are little-endian; descriptor words, instruction bytes, RGB/depth halfwords and packed pixels are decoded with target endianness."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+B01 ARM errata E001/E003/E004-E009: ABORTED before any successful batch or save. Two partial unsaved
+field removals (ResourceCacheNode.dwHash/aKey) shifted the structure; no comments/prototypes/other layouts
+were changed. save_program call count=0. A0 stopped all further layout edits and gated close(save=false)+
+reopen to restore the known saved revision 1797165507590:5169d957:3, followed by comment-only E002/E003
+with readback/save. Struct retry requires a new modify_struct_field/resize_struct manifest. Evidence:
+.agent_work/outbox/A1/arm_errata_applied.md and arm_errata_applied.json.
+B01 ARM recovery: close(save=false)+reopen restored revision 1797165507590:f9cca9e6:3 and the exact
+original ResourceCacheNode/Resource/AudioData/comments/prototypes; unsaved_changes=false. A1 then applied
+and saved only E002/E003 plate comments with signature and forced-decompilation readback. Saved token
+1797236399949:f9cca9e6:10; final dry-run token 1797236399949:f9cca9e6:49, unsaved_changes=false.
+ResourceCacheNode same-size retype subplan is ready; Resource/AudioData field relocation remains blocked.
+Evidence: .agent_work/outbox/A1/arm_errata_recovery.md and arm_errata_recovery.json.
+B01 MIPS XBB-001..025: 25/25 rename+plate-comment pairs applied, zero skipped/failed, all readbacks and
+forced decompilations passed. Body bytes/bounds and function count 2741 unchanged. One save completed;
+final revision 1797236933471:30aee2ce:520, unsaved_changes=false. Evidence:
+.agent_work/outbox/A2/mips_B01_001_025_writeback.md and .json; fresh caches
+.agent_work/a320/writeback_B01_001_025/. A3 saved-batch spot-check pending.
+B01 MIPS XBB-001..025 independent A3 saved-batch spot-check: PASS 25/25, zero discrepancies. Names,
+full provenance plates, signatures, body bounds and bytes, fresh decompilation visibility, revision
+1797236933471:30aee2ce:520, unsaved_changes=false, and function count 2741 independently verified.
+Evidence: .agent_work/outbox/A3/B01_001_025_writeback_spotcheck.md and .jsonl plus A3_live caches.
+B01 ARM ResourceCacheNode: two same-size modify_struct_field corrections applied and saved. aKeyBase is
+wchar16[2] at +0 (marker only), aUnverified04 is undefined1[128] at +4; pResource/pNext remain +0x100/
++0x104 and size 0x108. Find/Insert fresh decompilation and signatures passed. One save; revision
+1797237795372:f9cca9e6:78, unsaved_changes=false. Resource/AudioData in-place relocation is blocked:
+recreate/clone/import/apply methods did not demonstrate complete type-user preservation. Original layouts
+remain; future work requires versioned corrected types plus an explicitly inventoried migration of every
+user. Evidence: .agent_work/outbox/A1/arm_cache_node_applied.md and arm_resource_type_method_review.md.
+B01/B02 ARM stream comments E010-E015: six of six applied and saved. Stream_CtorSize, both
+InputFileStream constructors, both OutputFileStream constructors, and Flush have corrected failure-state
+plates with signatures and forced ARM v5t decompilation read back. One save; revision
+1797243878478:f9cca9e6:230, unsaved_changes=false. Evidence:
+.agent_work/outbox/A1/arm_stream_comments_applied.md and .json plus saved_functions.json.
+B01 MIPS XBB-026..050: 25/25 rename+plate-comment pairs applied, zero skipped/failed, all readbacks and
+fresh decompilations passed. Body bounds/bytes and function count 2741 unchanged; non-plate comments
+preserved. One save; revision 1797245716898:30aee2ce:765, unsaved_changes=false. XBB-049 narrow-only
+DELTA and XBB-050 SAME use the validated comments. Evidence:
+.agent_work/outbox/A2/mips_B01_026_050_writeback.md and .json plus writeback_B01_026_050 caches.
+A3 independent spot-check pending.
+B01 MIPS XBB-026..050 independent A3 saved-batch spot-check: PASS 25/25, zero discrepancies. Names,
+full provenance plates, signatures, body bounds/bytes, decompilation visibility, revision
+1797245716898:30aee2ce:765, clean state, and function count 2741 independently verified. Evidence:
+.agent_work/outbox/A3/B01_026_050_writeback_spotcheck.md and .jsonl plus A3_live caches.
+B02 MIPS 66 validated targets: all applied, zero skipped/failed/conflicts/function creations. Totals 43
+standalone renames and 23 inline/raw comments. Part revisions: 1797257219503:30aee2ce:2206,
+1797257397957:30aee2ce:2286, 1797257493085:30aee2ce:2348; each saved once after readback, final
+unsaved_changes=false, function count 2741 and canonical image hash unchanged. Aggregate 66-target live
+sweep passed. Evidence: mips_B02_part{1,2,3}_writeback.{md,json} and writeback_B02_final/validation.json.
+A3 saved-set spot-check pending.
+P5 raster XBB-390/395/397/406: portable production fixes and native-derived regressions completed after
+instruction adjudication. XBB-403 original edge behavior was retained and pinned, not changed. Selector
+27/29 accepted 0x00107840; selector 60 uses fixture-derived safety fallback 0x00102104; selector 77 keeps
+0x00100080; selector 85 nonpositive stays 0x00101001. Focused soft3d_raster, default 46/46, core 38/38,
+STDIO/math/WAR 46/46 and ASan/UBSan 46/46 all pass; alternate 24/38 has the same 14 unrelated 64/68
+through 32/36 fixture failures, with soft3d_raster passing. P20-A02/A05 corrected; P20-A08 safety.
+Evidence: .agent_work/outbox/A5/raster_fix_final.md and raster_fix/final logs.
+B02 MIPS saved-set final acceptance: PASS 66/66. A3's original exact-revision check was superseded by
+read/decompile token-drift analysis (2348 saved -> 2552 initial spot-check -> 2569 final live), with
+unsaved_changes=false, function count 2741, canonical image/body bytes unchanged and zero function
+creations. Content identity, clean state and canonical bytes are the acceptance criteria. Evidence:
+.agent_work/outbox/A3/B02_writeback_verdict.json, B02_writeback_spotcheck.md, and
+writeback_B02_spotcheck/A3_change_token_acceptance.json.
+T01-06 MIPS annotation transfer: 241/243 targets applied, two duplicate-EOL skips held for A0 review
+(XBB-302 and XBB-311). Counts: 167 standalone rename/plate pairs, 74 inline/raw comments, 21 raw fallback
+comments, zero function creations, zero skipped outside duplicate review. Saved revisions T01 2690, T02 2732,
+T03 2797, T04 2881, T05 2971, T06 3032, all with unsaved_changes=false and function count 2741. T01 recovery
+restored first-row comments and preserved existing annotations; final live cross-batch validation passed.
+T07 will append REVIEW companion notes for the two shared addresses without replacing existing text.
+T07 MIPS annotation transfer: 34/34 main targets applied plus 2/2 REVIEW companion notes appended for
+XBB-302 and XBB-311. 24 standalone rename/plate pairs and 10 inline/raw comments, including 6 raw
+fallbacks. Existing comments preserved verbatim before one newline plus REVIEW. No function creations,
+skips or failures. One save at revision 1797276789350:30aee2ce:3093 with unsaved_changes=false and
+function count 2741. All readbacks/fresh decompilations passed. This completes validated annotation
+transfer: 277 new targets, with 116 earlier B01/B02 targets independently accepted previously.

@@ -1,0 +1,257 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-385",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000b446c",
+  "mips_addr": "0x80a20cc0",
+  "class_method": "Renderer::RenderSprite",
+  "proposed_name": "Renderer_RenderSprite",
+  "subsystem": "sprite",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "View-projection sprite setup uses strict near/far bounds and numerator 0x1000000",
+      "Source/destination/depth records lead to the same scaled-draw preparation body"
+    ],
+    "semantic_check": "Sprite submission uses viewProjection without model state, rejects W<=0x10000 and W>=0x8c0000, computes 0x1000000/W and adjusted-center projection, uses full texture bounds for null sourceRect, forms integer destination edges without rounding, stores (reciprocal>>8)<<16 and color>>8, then calls Texture_PrepareScaledDraw."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a20cc0",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000b446c.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000b446c.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000b446c.c",
+      ".agent_work/arm/raster/000b446c.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/a320/raster/renderer_candidates_a.json",
+      ".agent_work/a320/raster/early_candidates_b.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part1_worksheets/XBB-385.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part1_worksheets/XBB-385.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "near 0x10000",
+        "far 0x8c0000",
+        "numerator 0x1000000"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "source +0x1f8..+0x204",
+        "destination +0x208..+0x214",
+        "depth +0x218",
+        "intensity +0x21c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000b446c implements strict near/far bounds, numerator 0x1000000, source/destination records +0x1f8..+0x21c and the scaled-preparation call.",
+          "mips": "0x80a20f04..0x80a20f28 implements W>0x10000 and W<0x8c0000 using 0x8bffff comparison; 0x80a21524..0x80a21540 stores packed depth/intensity; 0x80a2154c calls 0x80a12da0."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "near 0x10000",
+        "far 0x8c0000",
+        "numerator 0x1000000"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "source +0x1f8..+0x204",
+        "destination +0x208..+0x214",
+        "depth +0x218",
+        "intensity +0x21c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000b446c implements strict near/far bounds, numerator 0x1000000, source/destination records +0x1f8..+0x21c and the scaled-preparation call.",
+          "mips": "0x80a20f04..0x80a20f28 implements W>0x10000 and W<0x8c0000 using 0x8bffff comparison; 0x80a21524..0x80a21540 stores packed depth/intensity; 0x80a2154c calls 0x80a12da0."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, strings, CFG, call neighborhoods and descriptor hashes are corroborative anchors.",
+    "constant_rule": "Thresholds, record strides, shifts, masks, stack offsets and selector bases are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Sprite submission uses viewProjection without model state, rejects W<=0x10000 and W>=0x8c0000, computes 0x1000000/W and adjusted-center projection, uses full texture bounds for null sourceRect, forms integer destination edges without rounding, stores (reciprocal>>8)<<16 and color>>8, then calls Texture_PrepareScaledDraw.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000b446c implements strict near/far bounds, numerator 0x1000000, source/destination records +0x1f8..+0x21c and the scaled-preparation call.",
+        "mips": "0x80a20f04..0x80a20f28 implements W>0x10000 and W<0x8c0000 using 0x8bffff comparison; 0x80a21524..0x80a21540 stores packed depth/intensity; 0x80a2154c calls 0x80a12da0."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "FixedDivide is a shared helper dependency. Malformed rectangles, null textures and source-bound memory behavior remain unverified boundaries."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Sprite submission uses viewProjection without model state, rejects W<=0x10000 and W>=0x8c0000, computes 0x1000000/W and adjusted-center projection, uses full texture bounds for null sourceRect, forms integer destination edges without rounding, stores (reciprocal>>8)<<16 and color>>8, then calls Texture_PrepareScaledDraw.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-385",
+      "claim": "RenderSprite preserves strict W bounds, view-projection/adjusted centers, source/destination setup and packed depth/intensity.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Sprite and target-span APIs",
+      "arm_addr": "0x000b446c",
+      "mips_addr": "0x80a20cc0",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000b446c.asm",
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A3/B04_part1_worksheets/XBB-385.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "All branch/jump delay slots are bound to their sites, including delay-slot stores, multiplies and argument setup; jal/jalr return is PC+8 and no slot is moved into a target block."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Direct/indirect calls, thunks and inline bodies are normalized without bal/bgezal-zero, t9/PIC or phantom-function artifacts; callback jalr remains an edge."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including far thresholds, viewport centers, selector bases and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; halfword/byte/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, signedness, fixed-product extraction and division/helper dataflow are normalized before comparison: Sprite submission uses viewProjection without model state, rejects W<=0x10000 and W>=0x8c0000, computes 0x1000000/W and adjusted-center projection, uses full texture bounds for null sourceRect, forms integer destination edges without rounding, stores (reciprocal>>8)<<16 and color>>8, then calls Texture_PrepareScaledDraw."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness and delay-slot dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are identified as runtime support and their observable semantics are not dismissed as ABI-only."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges, callback tables and moved/raw bodies were checked; the four inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-385_80a20cc0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; table words, instruction bytes, halfwords and byte stores are decoded with target endianness."
+    }
+  ]
+}

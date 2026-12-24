@@ -1,0 +1,251 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-479",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00031dc4",
+  "mips_addr": "0x80a71120",
+  "class_method": "Raster::SelectShader",
+  "proposed_name": "Raster_SelectShader_Inlined",
+  "subsystem": "present",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Fade_StartFade has custom-versus fog/default selection into active +0x327c",
+      "delay slot loads persistent orientation at +0x3288 before BasicShader_SetEnabled"
+    ],
+    "semantic_check": "SelectShader gives a nonnull custom shader directly to active, otherwise selects FogShader when fog is enabled and BasicShader otherwise, then calls SetEnabled with persistent orientation +0x3288. A320's callee ignores that argument and stores zero instead of ARM's zero-to-one normalization."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a710ec",
+    "inline_site": "0x80a71120",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/00031dc4.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/00031dc4.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/00031dc4.c",
+      ".agent_work/arm/presentation/00031dc4.asm",
+      ".agent_work/arm/presentation/xrefs_to.json",
+      ".agent_work/a320/presentation/A2-V-006_disasm.json",
+      ".agent_work/a320/presentation/A2-V-006_function.json",
+      ".agent_work/a320/presentation/search_orientation_3288.json",
+      ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+      ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+      "Reverse_Docs/engine/symbian3rd_shaders.md",
+      ".agent_work/outbox/A3/B06_part1_worksheets/XBB-479.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_part1_worksheets/XBB-479.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "custom/fog/default selection",
+        "enabled 0 versus 1"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "active +0x327c",
+        "orientation +0x3288"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00031dc4 uses null/custom branches and fog-dependent default selection followed by SetEnabled with +0x1a88.",
+          "mips": "0x80a71130..0x80a71158 selects custom or default into +0x327c; 0x80a71160 calls 0x80a21840 with +0x3288, which stores enabled=0."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "custom/fog/default selection",
+        "enabled 0 versus 1"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "active +0x327c",
+        "orientation +0x3288"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00031dc4 uses null/custom branches and fog-dependent default selection followed by SetEnabled with +0x1a88.",
+          "mips": "0x80a71130..0x80a71158 selects custom or default into +0x327c; 0x80a71160 calls 0x80a21840 with +0x3288, which stores enabled=0."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, range/orientation constants and loop bounds are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "SelectShader gives a nonnull custom shader directly to active, otherwise selects FogShader when fog is enabled and BasicShader otherwise, then calls SetEnabled with persistent orientation +0x3288. A320's callee ignores that argument and stores zero instead of ARM's zero-to-one normalization.",
+    "pinpointed_change": "A320 resets enabled to zero regardless of persistent orientation rather than mapping zero to one and retaining nonzero.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x00031dc4 uses null/custom branches and fog-dependent default selection followed by SetEnabled with +0x1a88.",
+        "mips": "0x80a71130..0x80a71158 selects custom or default into +0x327c; 0x80a71160 calls 0x80a21840 with +0x3288, which stores enabled=0."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "External allocation, imported division, invalid memory and malformed-dimension outcomes remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "SelectShader gives a nonnull custom shader directly to active, otherwise selects FogShader when fog is enabled and BasicShader otherwise, then calls SetEnabled with persistent orientation +0x3288. A320's callee ignores that argument and stores zero instead of ARM's zero-to-one normalization. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-479",
+      "claim": "ARM SelectShader uses custom/fog/default selection then applies orientation with zero-to-one normalization; A320 setter forces zero.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_shaders.md",
+      "section": "Shared orientation traversal",
+      "arm_addr": "0x00031dc4",
+      "mips_addr": "0x80a71120",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/00031dc4.asm",
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A3/B06_part1_worksheets/XBB-479.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including enabled/reset/argument stores and saved-next operations; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including range, orientation and loop constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; source/destination byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "mult/div HI/LO, channel arithmetic, clamps and fixed helper dataflow are normalized before comparison: SelectShader gives a nonnull custom shader directly to active, otherwise selects FogShader when fog is enabled and BasicShader otherwise, then calls SetEnabled with persistent orientation +0x3288. A320's callee ignores that argument and stores zero instead of ARM's zero-to-one normalization."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for depth, counters, elapsed time and mode checks, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers remain runtime evidence and external zero-divisor outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-479_80a71120.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, RGB565 halfwords and 0x00RRGGBB words are decoded with target endianness and output representation is compared separately."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x00117768
+# Existing name: Stream_IsValid
+# Instruction count: 20
+0x00117768: mov r12,sp
+0x0011776c: stmdb sp!,{r11,r12,lr,pc}
+0x00117770: sub r11,r12,#0x4
+0x00117774: sub sp,sp,#0x8
+0x00117778: str r0,[r11,#-0x10]
+0x0011777c: mov r3,#0x0
+0x00117780: str r3,[r11,#-0x14]
+0x00117784: ldr r3,[r11,#-0x10]
+0x00117788: ldr r3,[r3,#0x4]
+0x0011778c: cmp r3,#0x0
+0x00117790: bne 0x001177a4
+0x00117794: ldr r3,[r11,#-0x10]
+0x00117798: ldr r3,[r3,#0x8]
+0x0011779c: cmp r3,#0x0
+0x001177a0: bne 0x001177ac
+0x001177a4: mov r3,#0x1
+0x001177a8: str r3,[r11,#-0x14]
+0x001177ac: ldr r0,[r11,#-0x14]
+0x001177b0: sub sp,r11,#0xc
+0x001177b4: ldmia sp,{r11,sp,pc}

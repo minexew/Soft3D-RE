@@ -1,0 +1,462 @@
+{
+  "program": "/7days_a320.bin",
+  "queries": {
+    "disasm_0x80a06bd8": {
+      "program": "7days_a320.bin",
+      "instructions": [
+        {
+          "address": "80a06bd8",
+          "instruction": "jr ra"
+        },
+        {
+          "address": "80a06bdc",
+          "instruction": "_nop"
+        }
+      ],
+      "count": 2,
+      "resolved_function": {
+        "name": "FUN_80a06bd8",
+        "address": "80a06bd8"
+      }
+    },
+    "disasm_0x80a06be0": {
+      "program": "7days_a320.bin",
+      "instructions": [
+        {
+          "address": "80a06be0",
+          "instruction": "jr ra"
+        },
+        {
+          "address": "80a06be4",
+          "instruction": "_nop"
+        }
+      ],
+      "count": 2,
+      "resolved_function": {
+        "name": "FUN_80a06be0",
+        "address": "80a06be0"
+      }
+    },
+    "disasm_0x80a660e4": {
+      "error": "Function not found: '0x80a660e4' (no function at or containing that address, and no function has that name)"
+    },
+    "disasm_0x80a66140": {
+      "program": "7days_a320.bin",
+      "instructions": [
+        {
+          "address": "80a66140",
+          "instruction": "addiu sp,sp,-0x20"
+        },
+        {
+          "address": "80a66144",
+          "instruction": "sw ra,0x18(sp)"
+        },
+        {
+          "address": "80a66148",
+          "instruction": "sw s1,0x14(sp)"
+        },
+        {
+          "address": "80a6614c",
+          "instruction": "sw s0,0x10(sp)"
+        },
+        {
+          "address": "80a66150",
+          "instruction": "move s1,a0"
+        },
+        {
+          "address": "80a66154",
+          "instruction": "addiu s0,a0,0x74"
+        },
+        {
+          "address": "80a66158",
+          "instruction": "jal 0x80a0a554"
+        },
+        {
+          "address": "80a6615c",
+          "instruction": "_move a0,s0"
+        },
+        {
+          "address": "80a66160",
+          "instruction": "jal 0x80a0a5a8"
+        },
+        {
+          "address": "80a66164",
+          "instruction": "_move a0,s0"
+        },
+        {
+          "address": "80a66168",
+          "instruction": "lw v1,0x94(s1)"
+        },
+        {
+          "address": "80a6616c",
+          "instruction": "lui at,0x7"
+        },
+        {
+          "address": "80a66170",
+          "instruction": "addu at,at,v1"
+        },
+        {
+          "address": "80a66174",
+          "instruction": "lw v1,-0x7c8c(at)"
+        },
+        {
+          "address": "80a66178",
+          "instruction": "sw v0,0x3260(v1)"
+        },
+        {
+          "address": "80a6617c",
+          "instruction": "lw v1,0x98(s1)"
+        },
+        {
+          "address": "80a66180",
+          "instruction": "lw v0,0x94(s1)"
+        },
+        {
+          "address": "80a66184",
+          "instruction": "lui at,0x7"
+        },
+        {
+          "address": "80a66188",
+          "instruction": "addu at,at,v0"
+        },
+        {
+          "address": "80a6618c",
+          "instruction": "lw v0,-0x7c8c(at)"
+        },
+        {
+          "address": "80a66190",
+          "instruction": "lw v0,0x3268(v0)"
+        },
+        {
+          "address": "80a66194",
+          "instruction": "sw v0,0xc(v1)"
+        },
+        {
+          "address": "80a66198",
+          "instruction": "lw v0,0x4c(v0)"
+        },
+        {
+          "address": "80a6619c",
+          "instruction": "sw v0,0x8(v1)"
+        },
+        {
+          "address": "80a661a0",
+          "instruction": "li v0,0x1"
+        },
+        {
+          "address": "80a661a4",
+          "instruction": "sw v0,0x8(s1)"
+        },
+        {
+          "address": "80a661a8",
+          "instruction": "lw v0,0x88(s1)"
+        },
+        {
+          "address": "80a661ac",
+          "instruction": "jal 0x80a06be0"
+        },
+        {
+          "address": "80a661b0",
+          "instruction": "_lw a0,0x4(v0)"
+        },
+        {
+          "address": "80a661b4",
+          "instruction": "lw ra,0x18(sp)"
+        },
+        {
+          "address": "80a661b8",
+          "instruction": "lw s1,0x14(sp)"
+        },
+        {
+          "address": "80a661bc",
+          "instruction": "lw s0,0x10(sp)"
+        },
+        {
+          "address": "80a661c0",
+          "instruction": "jr ra"
+        },
+        {
+          "address": "80a661c4",
+          "instruction": "_addiu sp,sp,0x20"
+        }
+      ],
+      "count": 34,
+      "resolved_function": {
+        "name": "FUN_80a66140",
+        "address": "80a66140"
+      }
+    },
+    "lifecycle_callers": {
+      "program": "7days_a320.bin",
+      "functions": {
+        "0x80a06bd8": {
+          "name": "FUN_80a06bd8",
+          "size": 8,
+          "address": "80a06bd8",
+          "signature": "undefined __stdcall FUN_80a06bd8(void)",
+          "entry_point": "80a06bd8",
+          "body_start": "80a06bd8",
+          "body_end": "80a06bdf",
+          "caller_count": 1,
+          "callers": [
+            {
+              "name": "FUN_80a660ec",
+              "address": "80a660ec"
+            }
+          ],
+          "callee_count": 0,
+          "callees": [],
+          "revision": {
+            "token": "1797196192458:30aee2ce:3",
+            "epoch": "30aee2ce",
+            "modification_number": 3,
+            "saved_time": 1797196192458,
+            "unsaved_changes": false,
+            "decompiled": false
+          }
+        },
+        "0x80a06be0": {
+          "name": "FUN_80a06be0",
+          "size": 8,
+          "address": "80a06be0",
+          "signature": "undefined __stdcall FUN_80a06be0(void)",
+          "entry_point": "80a06be0",
+          "body_start": "80a06be0",
+          "body_end": "80a06be7",
+          "caller_count": 1,
+          "callers": [
+            {
+              "name": "FUN_80a66140",
+              "address": "80a66140"
+            }
+          ],
+          "callee_count": 0,
+          "callees": [],
+          "revision": {
+            "token": "1797196192458:30aee2ce:3",
+            "epoch": "30aee2ce",
+            "modification_number": 3,
+            "saved_time": 1797196192458,
+            "unsaved_changes": false,
+            "decompiled": false
+          }
+        },
+        "0x80a660e4": {
+          "error": "Function not found: '0x80a660e4' (no function at or containing that address, and no function has that name)"
+        },
+        "0x80a66140": {
+          "name": "FUN_80a66140",
+          "size": 136,
+          "address": "80a66140",
+          "signature": "undefined __stdcall FUN_80a66140(int param_1)",
+          "entry_point": "80a66140",
+          "body_start": "80a66140",
+          "body_end": "80a661c7",
+          "caller_count": 0,
+          "callers": [],
+          "callee_count": 3,
+          "callees": [
+            {
+              "name": "FUN_80a06be0",
+              "address": "80a06be0"
+            },
+            {
+              "name": "FUN_80a0a554",
+              "address": "80a0a554"
+            },
+            {
+              "name": "FUN_80a0a5a8",
+              "address": "80a0a5a8"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:3",
+            "epoch": "30aee2ce",
+            "modification_number": 3,
+            "saved_time": 1797196192458,
+            "unsaved_changes": false,
+            "decompiled": false
+          }
+        }
+      },
+      "count": 3,
+      "requested": 4
+    },
+    "audio_b_functions": {
+      "program": "7days_a320.bin",
+      "functions": [
+        {
+          "name": "FUN_80a06b4c",
+          "address": "80a06b4c",
+          "xref_count": 1,
+          "is_external": false,
+          "tags": [],
+          "is_thunk": false
+        },
+        {
+          "name": "FUN_80a06bd8",
+          "address": "80a06bd8",
+          "xref_count": 1,
+          "is_external": false,
+          "tags": [],
+          "is_thunk": false
+        },
+        {
+          "name": "FUN_80a06be0",
+          "address": "80a06be0",
+          "xref_count": 1,
+          "is_external": false,
+          "tags": [],
+          "is_thunk": false
+        },
+        {
+          "name": "FUN_80a06be8",
+          "address": "80a06be8",
+          "xref_count": 4,
+          "is_external": false,
+          "tags": [],
+          "is_thunk": false
+        }
+      ],
+      "count": 4,
+      "offset": 0,
+      "limit": 50,
+      "total": 4
+    },
+    "engine_vtable_memory": {
+      "program": "7days_a320.bin",
+      "address": "80ae4170",
+      "length": 96,
+      "data": [
+        49,
+        51,
+        68,
+        105,
+        97,
+        108,
+        111,
+        103,
+        77,
+        97,
+        110,
+        97,
+        103,
+        101,
+        114,
+        0,
+        0,
+        0,
+        0,
+        0,
+        56,
+        66,
+        174,
+        128,
+        72,
+        92,
+        166,
+        128,
+        144,
+        93,
+        166,
+        128,
+        196,
+        100,
+        166,
+        128,
+        112,
+        138,
+        173,
+        128,
+        112,
+        138,
+        173,
+        128,
+        112,
+        138,
+        173,
+        128,
+        112,
+        138,
+        173,
+        128,
+        236,
+        96,
+        166,
+        128,
+        64,
+        97,
+        166,
+        128,
+        112,
+        138,
+        173,
+        128,
+        112,
+        138,
+        173,
+        128,
+        112,
+        138,
+        173,
+        128,
+        112,
+        138,
+        173,
+        128,
+        112,
+        138,
+        173,
+        128,
+        112,
+        138,
+        173,
+        128,
+        224,
+        94,
+        166,
+        128,
+        232,
+        255,
+        189,
+        39,
+        20,
+        0,
+        191,
+        175
+      ],
+      "hex": "31334469616c6f674d616e6167657200000000003842ae80485ca680905da680c464a680708aad80708aad80708aad80708aad80ec60a6804061a680708aad80708aad80708aad80708aad80708aad80708aad80e05ea680e8ffbd271400bfaf"
+    },
+    "lifecycle_xrefs": {
+      "program": "7days_a320.bin",
+      "references_by_address": {
+        "0x80a06bd8": [
+          {
+            "from_address": "80a66124",
+            "type": "UNCONDITIONAL_CALL",
+            "from_function": "FUN_80a660ec"
+          }
+        ],
+        "0x80a06be0": [
+          {
+            "from_address": "80a661ac",
+            "type": "UNCONDITIONAL_CALL",
+            "from_function": "FUN_80a66140"
+          }
+        ],
+        "0x80a660e4": [],
+        "0x80a66140": [
+          {
+            "from_address": "80ae41a8",
+            "type": "DATA"
+          },
+          {
+            "from_address": "80ae7538",
+            "type": "DATA"
+          }
+        ]
+      },
+      "count": 4
+    }
+  }
+}

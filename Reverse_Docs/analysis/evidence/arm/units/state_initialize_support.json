@@ -1,0 +1,140 @@
+[
+  {
+    "address": "00032c50",
+    "name": "PlayerStateSet_InitializeStates",
+    "signature": "void __stdcall PlayerStateSet_InitializeStates(PlayerStateSet * this, Player * owner)",
+    "body_end": "00032dfb",
+    "instruction_count": 107,
+    "callers": [
+      {
+        "name": "Scene_CreatePlayer",
+        "address": "0002bd6c"
+      }
+    ],
+    "callees": [
+      {
+        "name": "FillMemory",
+        "address": "000a76dc"
+      },
+      {
+        "name": "PlayerStateSet_CAttackA1_Register",
+        "address": "00036e74"
+      },
+      {
+        "name": "PlayerStateSet_CAttackA2_Register",
+        "address": "00036e24"
+      },
+      {
+        "name": "PlayerStateSet_CAttackA3_Register",
+        "address": "00036dd4"
+      },
+      {
+        "name": "PlayerStateSet_CAttackB1_Register",
+        "address": "00036d84"
+      },
+      {
+        "name": "PlayerStateSet_CAttackB2_Register",
+        "address": "00036d34"
+      },
+      {
+        "name": "PlayerStateSet_CAttackB3_Register",
+        "address": "00036ce4"
+      },
+      {
+        "name": "PlayerStateSet_CAttackC1_Register",
+        "address": "00036c94"
+      },
+      {
+        "name": "PlayerStateSet_CAttackC2_Register",
+        "address": "00036c44"
+      },
+      {
+        "name": "PlayerStateSet_CAttackC3_Register",
+        "address": "00036bf4"
+      },
+      {
+        "name": "PlayerStateSet_CDie_Register",
+        "address": "00036a64"
+      },
+      {
+        "name": "PlayerStateSet_CFPS_Register",
+        "address": "00036924"
+      },
+      {
+        "name": "PlayerStateSet_CHide_Register",
+        "address": "00036974"
+      },
+      {
+        "name": "PlayerStateSet_CHurt2_Register",
+        "address": "00036b54"
+      },
+      {
+        "name": "PlayerStateSet_CHurt3_Register",
+        "address": "00036b04"
+      },
+      {
+        "name": "PlayerStateSet_CHurt4_Register",
+        "address": "00036ab4"
+      },
+      {
+        "name": "PlayerStateSet_CHurt_Register",
+        "address": "00036ba4"
+      },
+      {
+        "name": "PlayerStateSet_CPush_Register",
+        "address": "00036a14"
+      },
+      {
+        "name": "PlayerStateSet_CQTE_Register",
+        "address": "000369c4"
+      },
+      {
+        "name": "PlayerStateSet_CRun_Register",
+        "address": "00036ec4"
+      },
+      {
+        "name": "State_Player_Register",
+        "address": "00036f14"
+      }
+    ],
+    "refs": [
+      "0x00036924",
+      "0x00036974",
+      "0x000369c4",
+      "0x00036a14",
+      "0x00036a64",
+      "0x00036ab4",
+      "0x00036b04",
+      "0x00036b54",
+      "0x00036ba4",
+      "0x00036bf4",
+      "0x00036c44",
+      "0x00036c94",
+      "0x00036ce4",
+      "0x00036d34",
+      "0x00036d84",
+      "0x00036dd4",
+      "0x00036e24",
+      "0x00036e74",
+      "0x00036ec4",
+      "0x00036f14",
+      "0x000a76dc"
+    ],
+    "mnemonics": {
+      "add": 36,
+      "bl": 21,
+      "ldmia": 1,
+      "ldr": 41,
+      "mov": 3,
+      "stmdb": 1,
+      "str": 1,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 42
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00032c50.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00032c50.asm",
+    "refreshed": true
+  }
+]

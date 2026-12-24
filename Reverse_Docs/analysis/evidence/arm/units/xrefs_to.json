@@ -1,0 +1,3302 @@
+{
+  "program": "out.bin",
+  "references_by_address": {
+    "0x000119c8": [
+      {
+        "from_address": "0013b0b8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b2a8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b498",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b688",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ba18",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bc08",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bf60",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c300",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c3d0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c548",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c688",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c6c0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c728",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c8c0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013d1b0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013db38",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013dd90",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013def0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e710",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e7e0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e8b0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013eba0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ef18",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001419e8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141b48",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141d20",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141e68",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142000",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142290",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142480",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001425f0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145540",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001456e8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001458c0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145a20",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145c10",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145e00",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00146020",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001461f8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bd38",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bf88",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c960",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015cd80",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015e020",
+        "type": "DATA"
+      }
+    ],
+    "0x000119ac": [
+      {
+        "from_address": "0013b0bc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b2ac",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b49c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b68c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ba1c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bc0c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bf64",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c304",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c3d4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c54c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c68c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c6c4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c72c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c8c4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013d1b4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013db3c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013dd94",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013def4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e714",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e7e4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e8b4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013eba4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ef1c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001419ec",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141b4c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141d24",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141e6c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142004",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142294",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142484",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001425f4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145544",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001456ec",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001458c4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145a24",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145c14",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145e04",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00146024",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001461fc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bd3c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bf8c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c964",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015cd84",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015e024",
+        "type": "DATA"
+      }
+    ],
+    "0x000ecb98": [],
+    "0x000ecc8c": [
+      {
+        "from_address": "000ecec4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MsgReceiverInterface_SendMessage"
+      }
+    ],
+    "0x000ece68": [],
+    "0x00026ba4": [
+      {
+        "from_address": "000269d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Trap_CtorDuplicate"
+      },
+      {
+        "from_address": "00026a38",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Trap_Ctor"
+      },
+      {
+        "from_address": "00027248",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Sword_CtorAlt"
+      },
+      {
+        "from_address": "00027440",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Sword_Ctor"
+      },
+      {
+        "from_address": "00029000",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "00029090",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "StayBox_Ctor"
+      },
+      {
+        "from_address": "0003ee2c",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "0003eebc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PickTrigger_Ctor"
+      },
+      {
+        "from_address": "000529e8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BspUnit_Ctor"
+      },
+      {
+        "from_address": "00052b58",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "LightTrigger_CtorDuplicate"
+      },
+      {
+        "from_address": "00052bb8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "LightTrigger_Ctor"
+      },
+      {
+        "from_address": "000548a4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "HideTrigger_CtorDuplicate"
+      },
+      {
+        "from_address": "0005499c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "HideTrigger_Ctor"
+      },
+      {
+        "from_address": "00071ce8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "EventTrigger_CtorDuplicate"
+      },
+      {
+        "from_address": "00071d6c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "EventTrigger_Ctor"
+      },
+      {
+        "from_address": "00075e10",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "DoorTrigger_CtorDuplicate"
+      },
+      {
+        "from_address": "00075eb8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "DoorTrigger_Ctor"
+      },
+      {
+        "from_address": "00077dc0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "CameraTrigger_CtorDuplicate"
+      },
+      {
+        "from_address": "00077f10",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "CameraTrigger_Ctor"
+      },
+      {
+        "from_address": "0008ac3c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ActTrigger_CtorDuplicate"
+      },
+      {
+        "from_address": "0008acfc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ActTrigger_Ctor"
+      },
+      {
+        "from_address": "0008f00c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ItemTrigger_CtorDuplicate"
+      },
+      {
+        "from_address": "0008f0b0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ItemTrigger_Ctor"
+      },
+      {
+        "from_address": "00093860",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "TalkTrigger_CtorDuplicate"
+      },
+      {
+        "from_address": "00093984",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "TalkTrigger_Ctor"
+      },
+      {
+        "from_address": "000d8cac",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "VisUnit_Ctor"
+      },
+      {
+        "from_address": "000d8db4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "VisUnit_CtorDuplicate"
+      }
+    ],
+    "0x00049924": [
+      {
+        "from_address": "00044a40",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddCollisionUnit"
+      },
+      {
+        "from_address": "00048c28",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      }
+    ],
+    "0x00026914": [
+      {
+        "from_address": "00032b60",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Things_QueryPoint"
+      },
+      {
+        "from_address": "000721f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_QueryPoint"
+      },
+      {
+        "from_address": "0013c3d8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c550",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c690",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c730",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c8c8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013db40",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013dd98",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013eba8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ef20",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001419f0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141d28",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141e70",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142008",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145548",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001458c8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00146200",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bd40",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c968",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015e028",
+        "type": "DATA"
+      }
+    ],
+    "0x0002682c": [
+      {
+        "from_address": "00032ab8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Things_QueryBounds"
+      },
+      {
+        "from_address": "0007229c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_QueryBounds"
+      },
+      {
+        "from_address": "0013c3e0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c558",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c698",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c738",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c8d0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013db48",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013dda0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ebb0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ef28",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001419f8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141d30",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141e78",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142010",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145550",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001458d0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00146208",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bd48",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c970",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015e030",
+        "type": "DATA"
+      }
+    ],
+    "0x0002689c": [
+      {
+        "from_address": "00032b10",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Things_QuerySegment"
+      },
+      {
+        "from_address": "0007224c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_QuerySegment"
+      },
+      {
+        "from_address": "0013c3dc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c554",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c694",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c734",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c8cc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013db44",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013dd9c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ebac",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ef24",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001419f4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141d2c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141e74",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0014200c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0014554c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001458cc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00146204",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bd44",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c96c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015e02c",
+        "type": "DATA"
+      }
+    ],
+    "0x000267a0": [
+      {
+        "from_address": "000263d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "VisUnit_SaveState"
+      },
+      {
+        "from_address": "00026b44",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Trap_SaveState"
+      },
+      {
+        "from_address": "000299e4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "StayBox_SaveState"
+      },
+      {
+        "from_address": "0003f460",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PickTrigger_SaveState"
+      },
+      {
+        "from_address": "00052fd0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "LightTrigger_SaveState"
+      },
+      {
+        "from_address": "00054eb8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "HideTrigger_SaveState"
+      },
+      {
+        "from_address": "00071f54",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "EventTrigger_SaveState"
+      },
+      {
+        "from_address": "00076538",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "DoorTrigger_SaveState"
+      },
+      {
+        "from_address": "00078960",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "CameraTrigger_SaveState"
+      },
+      {
+        "from_address": "0008b37c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ActTrigger_SaveState"
+      },
+      {
+        "from_address": "0008f2a4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ItemTrigger_SaveState"
+      },
+      {
+        "from_address": "000948e0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "TalkTrigger_SaveState"
+      },
+      {
+        "from_address": "0013c6a8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c748",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015e040",
+        "type": "DATA"
+      }
+    ],
+    "0x00026334": [
+      {
+        "from_address": "00025ecc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "VisUnit_LoadState"
+      },
+      {
+        "from_address": "00026b84",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Trap_LoadState"
+      },
+      {
+        "from_address": "00029a30",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "StayBox_LoadState"
+      },
+      {
+        "from_address": "0003f4e0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PickTrigger_LoadState"
+      },
+      {
+        "from_address": "00053020",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "LightTrigger_LoadState"
+      },
+      {
+        "from_address": "00054f4c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "HideTrigger_LoadState"
+      },
+      {
+        "from_address": "00071fb8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "EventTrigger_LoadState"
+      },
+      {
+        "from_address": "000765ec",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "DoorTrigger_LoadState"
+      },
+      {
+        "from_address": "00078a48",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "CameraTrigger_LoadState"
+      },
+      {
+        "from_address": "0008b418",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ActTrigger_LoadState"
+      },
+      {
+        "from_address": "0008f328",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ItemTrigger_LoadState"
+      },
+      {
+        "from_address": "00094a88",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "TalkTrigger_LoadState"
+      },
+      {
+        "from_address": "0013c6ac",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c74c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015e044",
+        "type": "DATA"
+      }
+    ],
+    "0x000ef53c": [
+      {
+        "from_address": "0003fd2c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_Ctor"
+      },
+      {
+        "from_address": "000404d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_CtorDuplicate"
+      }
+    ],
+    "0x000ef6d0": [],
+    "0x00049860": [
+      {
+        "from_address": "00043fe0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_EntityFactory"
+      },
+      {
+        "from_address": "00044068",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_EntityFactory"
+      },
+      {
+        "from_address": "0004439c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddEventTrigger"
+      },
+      {
+        "from_address": "000444b0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddPickTrigger"
+      },
+      {
+        "from_address": "00044600",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddDoorTrigger"
+      },
+      {
+        "from_address": "000446fc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddActTrigger"
+      },
+      {
+        "from_address": "00044814",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddHideTrigger"
+      },
+      {
+        "from_address": "000448dc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddItemTrigger"
+      },
+      {
+        "from_address": "000449f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddTalkTrigger"
+      },
+      {
+        "from_address": "00044a9c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddCollisionUnit"
+      },
+      {
+        "from_address": "00044b68",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddTrap"
+      },
+      {
+        "from_address": "00044fe8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddThing"
+      },
+      {
+        "from_address": "00045b58",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddEnemy"
+      },
+      {
+        "from_address": "00048c68",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00048d24",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00048de0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00048e98",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00048f58",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00048fe4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00049098",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00049160",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00049234",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "000492fc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "000493f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00049490",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00049558",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      }
+    ],
+    "0x000ef95c": [
+      {
+        "from_address": "0003f40c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PickTrigger_TryPickUp"
+      },
+      {
+        "from_address": "00045cbc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_RemoveEnemy"
+      },
+      {
+        "from_address": "000dbe30",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Things_Update"
+      }
+    ],
+    "0x000efa74": [
+      {
+        "from_address": "00017cb8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "000180c4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "000186b8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019010",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019610",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001a034",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001a628",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001afc4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001b5b8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0006a28c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_RemoveInteractionTrigger"
+      },
+      {
+        "from_address": "0006bec0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_RemoveCollisionUnit"
+      },
+      {
+        "from_address": "0006c080",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_RemoveTrap"
+      },
+      {
+        "from_address": "0006d120",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_RemoveThing"
+      }
+    ],
+    "0x000ef8dc": [
+      {
+        "from_address": "00043bb8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_Reset"
+      },
+      {
+        "from_address": "000ef644",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUnitManager_Ctor"
+      },
+      {
+        "from_address": "000ef7d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUnitManager_CtorDuplicate"
+      },
+      {
+        "from_address": "0015d4a8",
+        "type": "DATA"
+      }
+    ],
+    "0x000efb90": [
+      {
+        "from_address": "00043b60",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_Reset"
+      },
+      {
+        "from_address": "00043b70",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_Reset"
+      },
+      {
+        "from_address": "00043b80",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_Reset"
+      },
+      {
+        "from_address": "00043b90",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_Reset"
+      },
+      {
+        "from_address": "00043ba0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_Reset"
+      },
+      {
+        "from_address": "00043bb0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_Reset"
+      }
+    ],
+    "0x000f0274": [
+      {
+        "from_address": "00045354",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_Update"
+      },
+      {
+        "from_address": "0015d4b0",
+        "type": "DATA"
+      }
+    ],
+    "0x000f0318": [
+      {
+        "from_address": "0013e2b4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015d4b4",
+        "type": "DATA"
+      }
+    ],
+    "0x000f03b4": [
+      {
+        "from_address": "00045434",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_SubmitRenderables"
+      },
+      {
+        "from_address": "0015d4b8",
+        "type": "DATA"
+      }
+    ],
+    "0x000ef854": [
+      {
+        "from_address": "00017430",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Spawn"
+      },
+      {
+        "from_address": "0001754c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Spawn"
+      },
+      {
+        "from_address": "00017648",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Spawn"
+      },
+      {
+        "from_address": "00017750",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Spawn"
+      },
+      {
+        "from_address": "00017858",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Spawn"
+      },
+      {
+        "from_address": "00017960",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Spawn"
+      },
+      {
+        "from_address": "00017c40",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00017cc8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00017d18",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00017e20",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00017f48",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00018244",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "000185a8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "000185e8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00018d80",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00018dd0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00018e48",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00018f30",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019190",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019500",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019540",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019db8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019e08",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019e80",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019f68",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001a1b4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001a518",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001a558",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001ad28",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001ad78",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001adf0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001aed8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001b144",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001b4a8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001b4e8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001b880",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001b904",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00029874",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "StayBox_SpawnEnemies"
+      },
+      {
+        "from_address": "00029918",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "StayBox_DespawnEnemies"
+      },
+      {
+        "from_address": "0004442c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddPickTrigger"
+      },
+      {
+        "from_address": "000473a4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_SpawnMapItems"
+      },
+      {
+        "from_address": "000476dc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_SpawnMapEnemies"
+      },
+      {
+        "from_address": "000493e0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      },
+      {
+        "from_address": "00068100",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_PlayerHearEnemy"
+      },
+      {
+        "from_address": "000681b4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_PlayerHearThing"
+      },
+      {
+        "from_address": "00068cf8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEventTriggerCount"
+      },
+      {
+        "from_address": "00068d60",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEventTriggerText"
+      },
+      {
+        "from_address": "00068dc8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_IsEventTriggerInside"
+      },
+      {
+        "from_address": "00068f70",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_EnablePickTrigger"
+      },
+      {
+        "from_address": "0006923c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetDoorTriggerItem"
+      },
+      {
+        "from_address": "000692a4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetDoorTriggerLockedText"
+      },
+      {
+        "from_address": "0006930c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_EnableDoorTrigger"
+      },
+      {
+        "from_address": "0006948c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetActTriggerOptionCount"
+      },
+      {
+        "from_address": "000694f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetActTriggerString"
+      },
+      {
+        "from_address": "000695b4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_GetActTriggerSelection"
+      },
+      {
+        "from_address": "00069634",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_ClearActTriggerSelection"
+      },
+      {
+        "from_address": "0006969c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetActTriggerCamera"
+      },
+      {
+        "from_address": "000697d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_EnableActTrigger"
+      },
+      {
+        "from_address": "00069a34",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetHideTriggerLimits"
+      },
+      {
+        "from_address": "00069ad8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_EnableHideTrigger"
+      },
+      {
+        "from_address": "00069c6c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_AddItemTriggerItem"
+      },
+      {
+        "from_address": "00069cdc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_EnableItemTrigger"
+      },
+      {
+        "from_address": "00069ecc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetTalkTriggerCameraPosition"
+      },
+      {
+        "from_address": "00069fe0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_AddTalkTriggerCamera"
+      },
+      {
+        "from_address": "0006a05c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_AddTalkTriggerLine"
+      },
+      {
+        "from_address": "0006a108",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_IsTalkTriggerActive"
+      },
+      {
+        "from_address": "0006a188",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_IsTalkTriggerCompleted"
+      },
+      {
+        "from_address": "0006a214",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_EnableTalkTrigger"
+      },
+      {
+        "from_address": "0006a444",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_PersistEnemy"
+      },
+      {
+        "from_address": "0006a4a4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemyNormalRendering"
+      },
+      {
+        "from_address": "0006a530",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemyAnimation"
+      },
+      {
+        "from_address": "0006a608",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_IsEnemyAnimationFinished"
+      },
+      {
+        "from_address": "0006a688",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_IsEnemyRemoved"
+      },
+      {
+        "from_address": "0006a734",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_GetEnemyHealth"
+      },
+      {
+        "from_address": "0006a7a8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemyHealth"
+      },
+      {
+        "from_address": "0006a870",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_GetEnemyAttackPower"
+      },
+      {
+        "from_address": "0006a8e4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemyAttackPower"
+      },
+      {
+        "from_address": "0006a95c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemyDirection"
+      },
+      {
+        "from_address": "0006aa50",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_TeleportEnemy"
+      },
+      {
+        "from_address": "0006ab48",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_MoveEnemyTo"
+      },
+      {
+        "from_address": "0006ac58",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_EnemyHearSound"
+      },
+      {
+        "from_address": "0006ad80",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_EnemyBoundsInside"
+      },
+      {
+        "from_address": "0006aed8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_FollowEnemy"
+      },
+      {
+        "from_address": "0006af40",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_AttackEnemy"
+      },
+      {
+        "from_address": "0006afdc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_RemoveEnemy"
+      },
+      {
+        "from_address": "0006b174",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_PauseEnemy"
+      },
+      {
+        "from_address": "0006b378",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_StopEnemy"
+      },
+      {
+        "from_address": "0006b74c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_AddStayBoxEnemy"
+      },
+      {
+        "from_address": "0006b854",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetStayBoxReturnPosition"
+      },
+      {
+        "from_address": "0006b978",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_AddEnemyWaypoint"
+      },
+      {
+        "from_address": "0006ba04",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemyWaypointLoop"
+      },
+      {
+        "from_address": "0006ba84",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_ClearEnemyWaypoints"
+      },
+      {
+        "from_address": "0006bae8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemyPerceptionRange"
+      },
+      {
+        "from_address": "0006bb70",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_IsEnemyAlerted"
+      },
+      {
+        "from_address": "0006bbf0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemyAnimationResource"
+      },
+      {
+        "from_address": "0006bc8c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemySoundResource"
+      },
+      {
+        "from_address": "0006bd28",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetEnemyAlertSpeed"
+      },
+      {
+        "from_address": "0006c2d0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_AddThing"
+      },
+      {
+        "from_address": "0006c358",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingDirection"
+      },
+      {
+        "from_address": "0006c424",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetPickableItem"
+      },
+      {
+        "from_address": "0006c494",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingCollision"
+      },
+      {
+        "from_address": "0006c4fc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingIntensityBounce"
+      },
+      {
+        "from_address": "0006c5a0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingVisible"
+      },
+      {
+        "from_address": "0006c608",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_IsThingVisible"
+      },
+      {
+        "from_address": "0006c678",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingAnimation"
+      },
+      {
+        "from_address": "0006c754",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingAnimationPaused"
+      },
+      {
+        "from_address": "0006c7c4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_IsThingAnimationPaused"
+      },
+      {
+        "from_address": "0006c828",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingAnimationTime"
+      },
+      {
+        "from_address": "0006c898",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_GetThingAnimationTime"
+      },
+      {
+        "from_address": "0006c8fc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_IsThingAnimationFinished"
+      },
+      {
+        "from_address": "0006c960",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingBreakModel"
+      },
+      {
+        "from_address": "0006ca1c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingBreakAnimation"
+      },
+      {
+        "from_address": "0006ca90",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetBreakableSound"
+      },
+      {
+        "from_address": "0006cb00",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetPushableSound"
+      },
+      {
+        "from_address": "0006cbb4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_RotateThingX"
+      },
+      {
+        "from_address": "0006cc6c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_RotateThingY"
+      },
+      {
+        "from_address": "0006cd24",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_RotateThingZ"
+      },
+      {
+        "from_address": "0006cdf4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingPosition"
+      },
+      {
+        "from_address": "0006ceb0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_MoveThing"
+      },
+      {
+        "from_address": "0006cfa0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_MoveThingTowards"
+      },
+      {
+        "from_address": "0006d028",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_DestroyThing"
+      },
+      {
+        "from_address": "0006d0a8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingDepthBias"
+      },
+      {
+        "from_address": "0006d168",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_ThingExists"
+      },
+      {
+        "from_address": "0006d1d4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_ConsumeBreakableEvent"
+      },
+      {
+        "from_address": "0006d244",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_ThingBoundsInside"
+      },
+      {
+        "from_address": "0006d38c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_ThingBoundsOutside"
+      },
+      {
+        "from_address": "0006d4d4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingLighting"
+      },
+      {
+        "from_address": "0006d544",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetPushableEnabled"
+      },
+      {
+        "from_address": "0006d5b0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingTexture"
+      },
+      {
+        "from_address": "0006d63c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_GetMagicCubeOrientation"
+      },
+      {
+        "from_address": "000942d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "TalkTrigger_StartDialogue"
+      }
+    ],
+    "0x000efc60": [],
+    "0x000efe64": [],
+    "0x000f0070": [
+      {
+        "from_address": "0001054c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Worm_Update"
+      },
+      {
+        "from_address": "000105b0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Worm_Update"
+      },
+      {
+        "from_address": "00025a0c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateThrownSaw"
+      },
+      {
+        "from_address": "00033494",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PlayerStateSet_CRun_Update"
+      },
+      {
+        "from_address": "000e7804",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PhysicUnit_QueryUnitCollision"
+      }
+    ],
+    "0x000d9374": [
+      {
+        "from_address": "00023730",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_LoadResources"
+      },
+      {
+        "from_address": "00025f54",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "VisUnit_LoadState"
+      },
+      {
+        "from_address": "0002be60",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Scene_CreatePlayer"
+      },
+      {
+        "from_address": "0002d5d0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Scene_Update"
+      },
+      {
+        "from_address": "0003aacc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Player_LoadYoungModel"
+      },
+      {
+        "from_address": "0003ad58",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Player_LoadAdultModel"
+      },
+      {
+        "from_address": "00044e18",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddThing"
+      },
+      {
+        "from_address": "00072c08",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_LoadResources"
+      },
+      {
+        "from_address": "0008c5ac",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_Spawn"
+      }
+    ],
+    "0x000ee190": [
+      {
+        "from_address": "00012524",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_Update"
+      },
+      {
+        "from_address": "0001bc0c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Update"
+      },
+      {
+        "from_address": "000217ec",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "DarkKen_Update"
+      },
+      {
+        "from_address": "00023f78",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_Update"
+      },
+      {
+        "from_address": "00073908",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Update"
+      },
+      {
+        "from_address": "0008c76c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_Update"
+      },
+      {
+        "from_address": "00092c78",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FatMaid_Update"
+      },
+      {
+        "from_address": "000d9ca4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "VisUnit_Update"
+      }
+    ],
+    "0x000ee0a8": [
+      {
+        "from_address": "000d9cb0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "VisUnit_Update"
+      }
+    ],
+    "0x000d98c0": [
+      {
+        "from_address": "0013b0ec",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b2dc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b4cc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b6bc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ba4c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bc3c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bf94",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c334",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c404",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013d1e4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013db6c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013df24",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e744",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e814",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e8e4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141b7c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141e9c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001422c4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001424b4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142624",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0014571c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145a54",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145c44",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145e34",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00146054",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bd6c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bfbc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c994",
+        "type": "DATA"
+      }
+    ],
+    "0x000d9780": [
+      {
+        "from_address": "000e7878",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PhysicUnit_SetAnimation"
+      },
+      {
+        "from_address": "0013c400",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bd68",
+        "type": "DATA"
+      }
+    ],
+    "0x000d9fdc": [
+      {
+        "from_address": "0006d0d0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingDepthBias"
+      }
+    ],
+    "0x000dc07c": [
+      {
+        "from_address": "0006d4fc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_SetThingLighting"
+      }
+    ],
+    "0x000da08c": [
+      {
+        "from_address": "0001281c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "00012b58",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_UpdateLeap"
+      },
+      {
+        "from_address": "00012ec4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_UpdateLeap"
+      },
+      {
+        "from_address": "00012f38",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_UpdateLeap"
+      },
+      {
+        "from_address": "00012fac",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_UpdateLeap"
+      },
+      {
+        "from_address": "000131f8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_UpdateIdle"
+      },
+      {
+        "from_address": "00013418",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_UpdateChase"
+      },
+      {
+        "from_address": "00014438",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Sam_Die"
+      },
+      {
+        "from_address": "00018868",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00018d70",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019918",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019da8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001a908",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001ad18",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001b784",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001b8dc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001bfcc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_BeginAttack"
+      },
+      {
+        "from_address": "0001c0b8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_BeginAttack"
+      },
+      {
+        "from_address": "0001c9e4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "0001cd78",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_TryBeginLeap"
+      },
+      {
+        "from_address": "0001d320",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateLeap"
+      },
+      {
+        "from_address": "0001da88",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_SetNavigationEnabled"
+      },
+      {
+        "from_address": "00020f7c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "DarkKen_UpdateIdle"
+      },
+      {
+        "from_address": "000212fc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "DarkKen_UpdateAttack"
+      },
+      {
+        "from_address": "00024334",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateIdle"
+      },
+      {
+        "from_address": "00024484",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateIdle"
+      },
+      {
+        "from_address": "000244a4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateIdle"
+      },
+      {
+        "from_address": "00024988",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "00024bb8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateChargeAttack"
+      },
+      {
+        "from_address": "000250d0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateChargeAttack"
+      },
+      {
+        "from_address": "00025158",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateChargeAttack"
+      },
+      {
+        "from_address": "0002521c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdatePickup"
+      },
+      {
+        "from_address": "000253d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateSlam"
+      },
+      {
+        "from_address": "0002563c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateThrow"
+      },
+      {
+        "from_address": "00025860",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateThrownSaw"
+      },
+      {
+        "from_address": "00025938",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateThrownSaw"
+      },
+      {
+        "from_address": "000259c4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateThrownSaw"
+      },
+      {
+        "from_address": "00025a4c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateThrownSaw"
+      },
+      {
+        "from_address": "000358c4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PlayerStateSet_CPush_Enter"
+      },
+      {
+        "from_address": "00035fc8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PlayerStateSet_CPush_Update"
+      },
+      {
+        "from_address": "00073ff8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_BeginChase"
+      },
+      {
+        "from_address": "000741f8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_UpdateAlertDelay"
+      },
+      {
+        "from_address": "00074d74",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_BeginAttack"
+      },
+      {
+        "from_address": "0007543c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Damage"
+      },
+      {
+        "from_address": "000754a0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Damage"
+      },
+      {
+        "from_address": "000756ac",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Die"
+      },
+      {
+        "from_address": "00075928",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_SetNavigationEnabled"
+      },
+      {
+        "from_address": "0007594c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_SetNavigationEnabled"
+      },
+      {
+        "from_address": "000827a8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Breakable_Update"
+      },
+      {
+        "from_address": "0008ca04",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateIdle"
+      },
+      {
+        "from_address": "0008cd3c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_BeginAttack"
+      },
+      {
+        "from_address": "0008cd98",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_BeginAttack"
+      },
+      {
+        "from_address": "0008d350",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "0008da3c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateCharge"
+      },
+      {
+        "from_address": "0008de4c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateCharge"
+      },
+      {
+        "from_address": "0008def4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateCharge"
+      },
+      {
+        "from_address": "0008df98",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateCharge"
+      },
+      {
+        "from_address": "0008e3f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateQte"
+      },
+      {
+        "from_address": "0008e648",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateQte"
+      },
+      {
+        "from_address": "0008e738",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateQte"
+      },
+      {
+        "from_address": "0008e7f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateQte"
+      },
+      {
+        "from_address": "0008e808",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateQte"
+      },
+      {
+        "from_address": "00090a20",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lamper_BeginAttack"
+      },
+      {
+        "from_address": "0009178c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Weed_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "000917f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Weed_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "00092ad8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FatMaid_UpdateThrow"
+      },
+      {
+        "from_address": "00093088",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FatMaid_UpdateProjectile"
+      },
+      {
+        "from_address": "00093128",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FatMaid_UpdateProjectile"
+      },
+      {
+        "from_address": "0009339c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FatMaid_UpdateProjectile"
+      },
+      {
+        "from_address": "00093458",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FatMaid_UpdateProjectile"
+      }
+    ],
+    "0x000da37c": [
+      {
+        "from_address": "000124e0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_Update"
+      },
+      {
+        "from_address": "00012730",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "00012e98",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_UpdateLeap"
+      },
+      {
+        "from_address": "00012f0c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_UpdateLeap"
+      },
+      {
+        "from_address": "00012f80",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_UpdateLeap"
+      },
+      {
+        "from_address": "00014424",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Sam_Die"
+      },
+      {
+        "from_address": "00018084",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00018c0c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "00019c94",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001ac54",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001b6f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_UpdateEncounter"
+      },
+      {
+        "from_address": "0001bbc0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Update"
+      },
+      {
+        "from_address": "0001be88",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_BeginAttack"
+      },
+      {
+        "from_address": "0001c940",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "0001d9a8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Die"
+      },
+      {
+        "from_address": "0001da48",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_SetNavigationEnabled"
+      },
+      {
+        "from_address": "0001eaac",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Kate_UpdateIdle"
+      },
+      {
+        "from_address": "000217a8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "DarkKen_Update"
+      },
+      {
+        "from_address": "00023f34",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_Update"
+      },
+      {
+        "from_address": "00024890",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "00024f2c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateChargeAttack"
+      },
+      {
+        "from_address": "00025000",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateChargeAttack"
+      },
+      {
+        "from_address": "0002507c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateChargeAttack"
+      },
+      {
+        "from_address": "000250bc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateChargeAttack"
+      },
+      {
+        "from_address": "00025144",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_UpdateChargeAttack"
+      },
+      {
+        "from_address": "00033150",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PlayerStateSet_CRun_Exit"
+      },
+      {
+        "from_address": "0003cff8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Player_BeginHide"
+      },
+      {
+        "from_address": "0007231c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_StopSound"
+      },
+      {
+        "from_address": "00072d3c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Reset"
+      },
+      {
+        "from_address": "00073170",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Spawn"
+      },
+      {
+        "from_address": "000738b4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Update"
+      },
+      {
+        "from_address": "00074078",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_StopMotion"
+      },
+      {
+        "from_address": "000746f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_UpdateIdle"
+      },
+      {
+        "from_address": "00074ce8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_BeginAttack"
+      },
+      {
+        "from_address": "0007530c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Damage"
+      },
+      {
+        "from_address": "00075670",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Die"
+      },
+      {
+        "from_address": "00075890",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_SetNavigationEnabled"
+      },
+      {
+        "from_address": "0008c728",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_Update"
+      },
+      {
+        "from_address": "0008cc18",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_BeginAttack"
+      },
+      {
+        "from_address": "0008d288",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "0008de20",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateCharge"
+      },
+      {
+        "from_address": "0008dec8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateCharge"
+      },
+      {
+        "from_address": "0008e718",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateQte"
+      },
+      {
+        "from_address": "0008e7c0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_UpdateQte"
+      },
+      {
+        "from_address": "0008edc0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_Die"
+      },
+      {
+        "from_address": "000908b4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lamper_Spawn"
+      },
+      {
+        "from_address": "00090990",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lamper_BeginAttack"
+      },
+      {
+        "from_address": "00090ab0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lamper_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "0009166c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Weed_ReceivePlayerAttack"
+      },
+      {
+        "from_address": "00092c34",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FatMaid_Update"
+      },
+      {
+        "from_address": "000da0c8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "VisUnit_PlaySoundData"
+      },
+      {
+        "from_address": "000da23c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "VisUnit_PlaySoundByIndex"
+      }
+    ],
+    "0x000263b8": [
+      {
+        "from_address": "0003263c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Things_SaveState"
+      },
+      {
+        "from_address": "0003d514",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Player_SaveState"
+      },
+      {
+        "from_address": "00075a1c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_SaveState"
+      },
+      {
+        "from_address": "0013c3f0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141e88",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bd58",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c980",
+        "type": "DATA"
+      }
+    ],
+    "0x00025eac": [
+      {
+        "from_address": "0003278c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Things_LoadState"
+      },
+      {
+        "from_address": "0003d2b8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Player_LoadState"
+      },
+      {
+        "from_address": "00075a88",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_LoadState"
+      },
+      {
+        "from_address": "0013c3f4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013db5c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141e8c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bd5c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c984",
+        "type": "DATA"
+      }
+    ],
+    "0x000e5f10": [
+      {
+        "from_address": "000766d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Creature_Ctor"
+      },
+      {
+        "from_address": "00076814",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "000db620",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Things_Ctor"
+      },
+      {
+        "from_address": "000db6d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Things_CtorDuplicate"
+      }
+    ],
+    "0x000e64b8": [
+      {
+        "from_address": "0003b604",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Player_Update"
+      },
+      {
+        "from_address": "00073cf4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Update"
+      },
+      {
+        "from_address": "000dbe3c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Things_Update"
+      },
+      {
+        "from_address": "00141e80",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c978",
+        "type": "DATA"
+      }
+    ],
+    "0x000e6b78": [
+      {
+        "from_address": "0013b100",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b2f0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b4e0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b6d0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ba60",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bc50",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bfa8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c348",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013d1f8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013db80",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013df38",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e758",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e828",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e8f8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141b90",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141eb0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001422d8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001424c8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00142638",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145730",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145a68",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145c58",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145e48",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00146068",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bfd0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c9a8",
+        "type": "DATA"
+      }
+    ],
+    "0x000e74b4": [
+      {
+        "from_address": "0013b104",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b2f4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b4e4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013b6d4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013ba64",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bc54",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013bfac",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013c34c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013d1fc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013db84",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013df3c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e75c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e82c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013e8fc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141b94",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00141eb4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001422dc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001424cc",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0014263c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145734",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145a6c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145c5c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "00145e4c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0014606c",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bfd4",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015c9ac",
+        "type": "DATA"
+      }
+    ],
+    "0x000e75f4": [
+      {
+        "from_address": "000456d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddEnemy"
+      },
+      {
+        "from_address": "000457f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddEnemy"
+      },
+      {
+        "from_address": "000459b8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddEnemy"
+      },
+      {
+        "from_address": "00045b24",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddEnemy"
+      },
+      {
+        "from_address": "000e69c0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PhysicUnit_Update"
+      }
+    ],
+    "0x000e6238": [
+      {
+        "from_address": "0001252c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Victor_Update"
+      },
+      {
+        "from_address": "0001bc14",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lord_Update"
+      },
+      {
+        "from_address": "000217f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "DarkKen_Update"
+      },
+      {
+        "from_address": "00023f80",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay5_Update"
+      },
+      {
+        "from_address": "0003b55c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Player_Update"
+      },
+      {
+        "from_address": "00073920",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Enemy_Update"
+      },
+      {
+        "from_address": "0008c774",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BullyDay3_Update"
+      },
+      {
+        "from_address": "00092c80",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FatMaid_Update"
+      },
+      {
+        "from_address": "000e6b04",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PhysicUnit_Update"
+      }
+    ],
+    "0x000e78a8": [
+      {
+        "from_address": "000e64ac",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "PhysicUnit_UpdateShadow"
+      }
+    ],
+    "0x000db5e0": [
+      {
+        "from_address": "000322d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Pushable_CtorDuplicate"
+      },
+      {
+        "from_address": "00032378",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Pushable_Ctor"
+      },
+      {
+        "from_address": "0003f864",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Pickable_CtorDuplicate"
+      },
+      {
+        "from_address": "0003f910",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Pickable_Ctor"
+      },
+      {
+        "from_address": "00082570",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "0008261c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Breakable_Ctor"
+      }
+    ],
+    "0x000db698": [
+      {
+        "from_address": "00044c14",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_AddThing"
+      },
+      {
+        "from_address": "00048cc4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "MyGameUnitMgr_LoadUnitState"
+      }
+    ],
+    "0x000dbc18": [
+      {
+        "from_address": "0003252c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Pushable_Update"
+      },
+      {
+        "from_address": "0003f994",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Pickable_Update"
+      },
+      {
+        "from_address": "000827f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Breakable_Update"
+      },
+      {
+        "from_address": "0015bfa0",
+        "type": "DATA"
+      }
+    ],
+    "0x000dbf3c": [
+      {
+        "from_address": "0013d200",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0013df40",
+        "type": "DATA"
+      },
+      {
+        "from_address": "001424d0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015bfd8",
+        "type": "DATA"
+      }
+    ],
+    "0x000dbf90": [
+      {
+        "from_address": "0006cfd0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameSI_MoveThingTowards"
+      }
+    ],
+    "0x0003261c": [
+      {
+        "from_address": "00032564",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Pushable_SaveState"
+      },
+      {
+        "from_address": "0003fa3c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Pickable_SaveState"
+      },
+      {
+        "from_address": "000828c0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Breakable_SaveState"
+      },
+      {
+        "from_address": "0015bfa8",
+        "type": "DATA"
+      }
+    ]
+  },
+  "count": 50
+}

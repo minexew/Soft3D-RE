@@ -1,0 +1,26 @@
+{
+  "program": "out.bin",
+  "name": "AudioData",
+  "size": 288,
+  "alignment": 1,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 280,
+      "type": "Resource",
+      "name": "base"
+    },
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "uint",
+      "name": "dwPcmSampleCount"
+    },
+    {
+      "offset": 284,
+      "size": 4,
+      "type": "short *",
+      "name": "pPcmBuffer"
+    }
+  ]
+}

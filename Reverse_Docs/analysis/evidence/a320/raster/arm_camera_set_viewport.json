@@ -1,0 +1,53 @@
+{
+  "program": "out.bin",
+  "functions": {
+    "0x000fd41c": {
+      "name": "Camera_SetViewport",
+      "size": 120,
+      "address": "000fd41c",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "void __stdcall Camera_SetViewport(Camera * this, int left, int top, uint width, uint height)",
+      "entry_point": "000fd41c",
+      "body_start": "000fd41c",
+      "body_end": "000fd493",
+      "decompiled_code": "\n// Camera SetViewport. Stores copied left/top/width/height bounds and updates embedded Viewport;\n// renderer application is separate wrapper behavior.\n\nvoid Camera_SetViewport(Camera *this,int left,int top,uint width,uint height)\n\n{\n  this->aViewportBounds[0] = left;\n  this->aViewportBounds[1] = top;\n  this->aViewportBounds[2] = width;\n  this->aViewportBounds[3] = height;\n  Viewport_SetBounds((RendererViewport *)this->aViewport,left,top,width,height);\n  return;\n}\n\n",
+      "refs": [
+        "0x000d75e0"
+      ],
+      "caller_count": 0,
+      "callers": [],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "Viewport_SetBounds",
+          "address": "000d75e0"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 1,
+  "requested": 1
+}

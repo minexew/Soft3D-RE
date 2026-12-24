@@ -1,0 +1,145 @@
+[
+  {
+    "id": "A2-B-001",
+    "source_xbb": "XBB-523",
+    "arm_addr": "0x000d49c8",
+    "mips_addr": "0x80a0cff8",
+    "disassembly": ".agent_work/a320/blitter/A2-B-001_disasm.json",
+    "function": ".agent_work/a320/blitter/A2-B-001_function.json",
+    "raw_instruction_site": false,
+    "inline_site": false,
+    "descriptor_slot": null
+  },
+  {
+    "id": "A2-B-002",
+    "source_xbb": "XBB-524",
+    "arm_addr": "0x000d4cb0",
+    "mips_addr": "0x80a0d1d0",
+    "disassembly": ".agent_work/a320/blitter/A2-B-002_disasm.json",
+    "function": ".agent_work/a320/blitter/A2-B-002_function.json",
+    "raw_instruction_site": false,
+    "inline_site": false,
+    "descriptor_slot": null
+  },
+  {
+    "id": "A2-B-003",
+    "source_xbb": "XBB-525",
+    "arm_addr": "0x000d53c0",
+    "mips_addr": "0x80ae1efc",
+    "disassembly": ".agent_work/a320/blitter/A2-B-003_disasm.json",
+    "function": ".agent_work/a320/blitter/A2-B-003_function.json",
+    "raw_instruction_site": false,
+    "inline_site": false,
+    "descriptor_slot": null
+  },
+  {
+    "id": "A2-B-004",
+    "source_xbb": "XBB-526",
+    "arm_addr": "0x000d48f8",
+    "mips_addr": "0x80a0cf98",
+    "disassembly": ".agent_work/a320/blitter/A2-B-004_disasm.json",
+    "function": ".agent_work/a320/blitter/A2-B-004_function.json",
+    "raw_instruction_site": false,
+    "inline_site": false,
+    "descriptor_slot": null
+  },
+  {
+    "id": "A2-B-005",
+    "source_xbb": "XBB-527",
+    "arm_addr": "0x000cff90",
+    "mips_addr": "0x80a0d870",
+    "disassembly": ".agent_work/a320/blitter/A2-B-005_disasm.json",
+    "function": null,
+    "raw_instruction_site": true,
+    "inline_site": false,
+    "descriptor_slot": 0
+  },
+  {
+    "id": "A2-B-006",
+    "source_xbb": "XBB-528",
+    "arm_addr": "0x000d0138",
+    "mips_addr": "0x80a0d914",
+    "disassembly": ".agent_work/a320/blitter/A2-B-006_disasm.json",
+    "function": ".agent_work/a320/blitter/A2-B-006_function.json",
+    "raw_instruction_site": false,
+    "inline_site": false,
+    "descriptor_slot": 1
+  },
+  {
+    "id": "A2-B-007",
+    "source_xbb": "XBB-529",
+    "arm_addr": "0x000d0314",
+    "mips_addr": "0x80a0da10",
+    "disassembly": ".agent_work/a320/blitter/A2-B-007_disasm.json",
+    "function": ".agent_work/a320/blitter/A2-B-007_function.json",
+    "raw_instruction_site": false,
+    "inline_site": false,
+    "descriptor_slot": 2
+  },
+  {
+    "id": "A2-B-008",
+    "source_xbb": "XBB-530",
+    "arm_addr": "0x000d04f0",
+    "mips_addr": "0x80a0db0c",
+    "disassembly": ".agent_work/a320/blitter/A2-B-008_disasm.json",
+    "function": null,
+    "raw_instruction_site": true,
+    "inline_site": false,
+    "descriptor_slot": 3
+  },
+  {
+    "id": "A2-B-009",
+    "source_xbb": "XBB-531",
+    "arm_addr": "0x000d06cc",
+    "mips_addr": "0x80a0dbe4",
+    "disassembly": ".agent_work/a320/blitter/A2-B-009_disasm.json",
+    "function": null,
+    "raw_instruction_site": true,
+    "inline_site": false,
+    "descriptor_slot": 4
+  },
+  {
+    "id": "A2-B-010",
+    "source_xbb": "XBB-532",
+    "arm_addr": "0x000d08a8",
+    "mips_addr": "0x80a0dcb0",
+    "disassembly": ".agent_work/a320/blitter/A2-B-010_disasm.json",
+    "function": null,
+    "raw_instruction_site": true,
+    "inline_site": false,
+    "descriptor_slot": 5
+  },
+  {
+    "id": "A2-B-011",
+    "source_xbb": "XBB-533",
+    "arm_addr": "0x000d32c8",
+    "mips_addr": "0x80a0f0bc",
+    "disassembly": ".agent_work/a320/blitter/A2-B-011_disasm.json",
+    "function": ".agent_work/a320/blitter/A2-B-011_function.json",
+    "raw_instruction_site": false,
+    "inline_site": false,
+    "descriptor_slot": 24
+  },
+  {
+    "id": "A2-B-012",
+    "source_xbb": "XBB-534",
+    "arm_addr": "0x000d3500",
+    "mips_addr": "0x80a0f230",
+    "disassembly": ".agent_work/a320/blitter/A2-B-012_disasm.json",
+    "function": ".agent_work/a320/blitter/A2-B-012_function.json",
+    "raw_instruction_site": false,
+    "inline_site": false,
+    "descriptor_slot": 25
+  },
+  {
+    "id": "A2-B-013",
+    "source_xbb": "XBB-535",
+    "arm_addr": "0x000c80bc",
+    "mips_addr": "0x80a0f2d4",
+    "disassembly": ".agent_work/a320/blitter/A2-B-013_disasm.json",
+    "function": ".agent_work/a320/blitter/A2-B-013_function.json",
+    "raw_instruction_site": false,
+    "inline_site": true,
+    "descriptor_slot": null
+  }
+]

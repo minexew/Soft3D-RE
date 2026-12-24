@@ -1,0 +1,39 @@
+{
+  "source": "MIPS loads/stores in functions_primary.json and raw descriptor bodies",
+  "object_fields": {
+    "0x00": "target width",
+    "0x04": "target height",
+    "0x08": "target pixels",
+    "0x10": "primary texture",
+    "0x14": "secondary texture",
+    "0x18": "transparent-enabled byte",
+    "0x19": "transparent key byte",
+    "0x1c": "mode",
+    "0x20": "target cursor",
+    "0x24": "secondary cursor",
+    "0x28": "primary cursor",
+    "0x2c": "sourceLeft",
+    "0x30": "sourceTop",
+    "0x34": "sourceRight",
+    "0x38": "sourceBottom",
+    "0x3c": "destinationLeft",
+    "0x40": "destinationTop",
+    "0x44": "destinationRight",
+    "0x48": "destinationBottom",
+    "0x4c": "scaleX",
+    "0x50": "scaleY",
+    "0x58": "pixelHigh",
+    "0x5c": "descriptor array base (8-byte entries)",
+    "0x11c/0x120": "descriptor 24 target/auxiliary",
+    "0x124/0x128": "descriptor 25 target/auxiliary",
+    "0x12c": "active target",
+    "0x130": "active auxiliary"
+  },
+  "texture_fields": {
+    "0x28": "width",
+    "0x2c": "height",
+    "0x4c": "pixels",
+    "0x54": "palette"
+  },
+  "notes": "Offsets are independently derived from MIPS accesses; ARM padding and layouts were not imported."
+}

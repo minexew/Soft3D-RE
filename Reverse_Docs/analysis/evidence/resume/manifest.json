@@ -1,0 +1,463 @@
+{
+  "generated_utc": "2026-12-14T20:21:17.836542+00:00",
+  "repository_root": "/home/administrator/Repos/7Days/Soft3D-RE",
+  "programs": {
+    "arm": {
+      "project_path": "/7days.bin",
+      "display": "out.bin",
+      "language": "ARM:LE:32:v5t",
+      "endian": "little",
+      "address_rule": "Corrected offsets; do not add 0x8000 again"
+    },
+    "a320": {
+      "project_path": "/7days_a320.bin",
+      "display": "7days_a320.bin",
+      "language": "MIPS:LE:32:default",
+      "endian": "little",
+      "address_rule": "VA=0x80a00000+raw_file_offset"
+    }
+  },
+  "ledger": {
+    "path": ".agent_work/ledger.jsonl",
+    "rows": 556,
+    "classes": {
+      "SAME": 286,
+      "PLATFORM": 131,
+      "DELTA": 75,
+      "RUNTIME": 21,
+      "UNRESOLVED": 13,
+      "REWRITE": 29,
+      "ABI-COSMETIC": 1
+    },
+    "sha256": "af7cb7db8382dd50ed6eb204b938eb1041c969a453b2d94436ec030fded37c0a"
+  },
+  "modified_tracked_files": [
+    "Reverse_Docs/README.md",
+    "Reverse_Docs/analysis/s2dsdk_correlation.md",
+    "Reverse_Docs/engine/gameengine_api.md",
+    "Reverse_Docs/engine/resmanager_api.md",
+    "Reverse_Docs/engine/soft3d_geometry.md",
+    "Reverse_Docs/engine/symbian3rd_audio.md",
+    "Reverse_Docs/engine/symbian3rd_debug.md",
+    "Reverse_Docs/engine/symbian3rd_raster.md",
+    "Reverse_Docs/engine/symbian3rd_shaders.md",
+    "Reverse_Docs/engine/symbian3rd_streams.md",
+    "Reverse_Docs/engine/symbian3rd_units.md",
+    "Reverse_Docs/formats/filepak_api.md",
+    "Reverse_Docs/formats/sdt_format.md",
+    "Reverse_Docs/status/parity/P04.md",
+    "Reverse_Docs/status/parity/P05.md",
+    "Reverse_Docs/status/parity/P09.md",
+    "Reverse_Docs/status/parity/P20.md",
+    "Reversed_Game/README.md",
+    "Reversed_Game/src/soft3d/Raster.cpp",
+    "Reversed_Game/src/soft3d/Raster.hpp",
+    "Reversed_Game/src/soft3d/Renderer.cpp",
+    "Reversed_Game/src/soft3d/Renderer.hpp",
+    "Reversed_Game/src/soft3d/Stream.cpp",
+    "Reversed_Game/tests/test_math.cpp",
+    "Reversed_Game/tests/test_raster.cpp",
+    "Reversed_Game/tests/test_stream.cpp"
+  ],
+  "naming_census": {
+    "auto_named": 2381,
+    "custom_named": 360,
+    "total": 2741,
+    "source": ".agent_work/outbox/A3/transfer_spotcheck.md"
+  },
+  "resource_inputs": {
+    "a320_spk": {
+      "path": "Reversed_Game/src/resources/a320_res_en.spk",
+      "sha256": "5266e08db5325151c1b5b8f06d727a90814ad2ac0e64302b35b2e1df0f1340f3"
+    },
+    "symbian_spk": {
+      "path": "Reversed_Game/src/resources/res.spk",
+      "sha256": "37b0b7645b80c8b55ff8e9aebe7d7ff1069a82a3d5ee1d2d84ac3d27b4448b02"
+    },
+    "unpacked_symbian": {
+      "path": "Tools/outdir",
+      "files": 3322,
+      "all_match_packed": true
+    }
+  },
+  "scripts": [
+    {
+      "source": "a320/A4_generate_artifacts.py",
+      "stored": "scripts/a320/A4_generate_artifacts.py",
+      "bytes": 56515,
+      "sha256": "aaf11f3227f8c1a65d38f38b44a062d259932e304ad0d336c44f99d487678862"
+    },
+    {
+      "source": "a320/absence/build_followup.py",
+      "stored": "scripts/a320/absence/build_followup.py",
+      "bytes": 27966,
+      "sha256": "50ceb795a63b1d14edd512994eb2cbad01a6195ac40de0d45c94bb37da1643a3"
+    },
+    {
+      "source": "a320/absence/scan_sound_wrapper.py",
+      "stored": "scripts/a320/absence/scan_sound_wrapper.py",
+      "bytes": 3399,
+      "sha256": "8e19b4bebaeb7eebac2f912dca822183e8b6c4ac55042b2e4020cf9548281d0b"
+    },
+    {
+      "source": "a320/blitter/build_blitter_matches.py",
+      "stored": "scripts/a320/blitter/build_blitter_matches.py",
+      "bytes": 26573,
+      "sha256": "850fcc6fff51184995af5ca1939388ea0dd42ba9e0f043f97ef541d0fdd84b40"
+    },
+    {
+      "source": "a320/blitter/validate_blitter_matches.py",
+      "stored": "scripts/a320/blitter/validate_blitter_matches.py",
+      "bytes": 15824,
+      "sha256": "b13844ab58a641886c222af90e8cb6dff53a3c7f91052e32884787ad4664d653"
+    },
+    {
+      "source": "a320/bootstrap_a320.py",
+      "stored": "scripts/a320/bootstrap_a320.py",
+      "bytes": 13130,
+      "sha256": "ae9bfa110fcc612220f232180ddc357a9ba9d3eca32768e393c745ee4f787616"
+    },
+    {
+      "source": "a320/generate_proposals.py",
+      "stored": "scripts/a320/generate_proposals.py",
+      "bytes": 27687,
+      "sha256": "26555fc931e34cb2d4b510ba8f92494481821b5eff81bc91996863a94d04f1f4"
+    },
+    {
+      "source": "a320/geometry/anchor_scan.py",
+      "stored": "scripts/a320/geometry/anchor_scan.py",
+      "bytes": 3847,
+      "sha256": "69cee39df16a26060ac61b380a23fcc78ff8ec7a67ab3f98f9243e9c3f84b7df"
+    },
+    {
+      "source": "a320/geometry/build_proposals.py",
+      "stored": "scripts/a320/geometry/build_proposals.py",
+      "bytes": 43613,
+      "sha256": "288b76a3cc3c2b4c47fb509496bebbb50e190696055a0e45f7b7dfbab37b467a"
+    },
+    {
+      "source": "a320/geometry/gaps/build_proposals.py",
+      "stored": "scripts/a320/geometry/gaps/build_proposals.py",
+      "bytes": 10606,
+      "sha256": "844f19da57e1ebbb580b9ed95f59cdb60adb5fb7fec52b8a287286cde05f616f"
+    },
+    {
+      "source": "a320/mcp_fetch.py",
+      "stored": "scripts/a320/mcp_fetch.py",
+      "bytes": 981,
+      "sha256": "a19225ce1008a7e92f6991d5cb7246e0b7a518884838c0940d2f444e414f0107"
+    },
+    {
+      "source": "a320/presentation/build_presentation_matches.py",
+      "stored": "scripts/a320/presentation/build_presentation_matches.py",
+      "bytes": 31038,
+      "sha256": "1d928beebf4834d4af6db660c5f6302b1e1f8c863933576eb407f5c960ec088d"
+    },
+    {
+      "source": "a320/raster/build_proposals.py",
+      "stored": "scripts/a320/raster/build_proposals.py",
+      "bytes": 36613,
+      "sha256": "a9f997ad8f6b79ece11717d800408187506f62c7a85a184d77baee3db2ddee5b"
+    },
+    {
+      "source": "a320/round2/generate_round2.py",
+      "stored": "scripts/a320/round2/generate_round2.py",
+      "bytes": 43821,
+      "sha256": "f3463c6df6a1d74e636b1e180c1705d70699264fbbf4529540a03c0953df308a"
+    },
+    {
+      "source": "a320/sdt/build_proposals.py",
+      "stored": "scripts/a320/sdt/build_proposals.py",
+      "bytes": 18022,
+      "sha256": "98b6b05a32936dd5a3be95cb3d580259424f363ba9f1bdb560baaf4d6f180a9a"
+    },
+    {
+      "source": "a320/transfer_T07.py",
+      "stored": "scripts/a320/transfer_T07.py",
+      "bytes": 34653,
+      "sha256": "42c72b7ff90fb632ef2fd4a325647df86bd32933417a64451fb5fffc04fe1fd8"
+    },
+    {
+      "source": "a320/transfer_annotations.py",
+      "stored": "scripts/a320/transfer_annotations.py",
+      "bytes": 34544,
+      "sha256": "b6e9be5b40d508f72d226fe0fb388cd400a0145c6dd5abfdd1f8c693d795c338"
+    },
+    {
+      "source": "a320/units/build_unit_matches.py",
+      "stored": "scripts/a320/units/build_unit_matches.py",
+      "bytes": 29679,
+      "sha256": "019df2205f9d2f66a94a47df51559506b5e6b8d3d6cc95a4fa3e221c7e712ffd"
+    },
+    {
+      "source": "a320/units/supplement/build_unit_supplement.py",
+      "stored": "scripts/a320/units/supplement/build_unit_supplement.py",
+      "bytes": 19292,
+      "sha256": "7105d1bfadd24fbb42b89c8a28cc331368d3a80f0da233e9d2fa6e03de080576"
+    },
+    {
+      "source": "a320/validate_transfer_final.py",
+      "stored": "scripts/a320/validate_transfer_final.py",
+      "bytes": 8811,
+      "sha256": "087bfe9b9bddc8f21074e7ccb6ba5d5a710fed73a57beed2936c9d863d38c95f"
+    },
+    {
+      "source": "a320/verify_b02_writeback.py",
+      "stored": "scripts/a320/verify_b02_writeback.py",
+      "bytes": 24104,
+      "sha256": "0ec84677d8626ddab96012a7c5f26f9ed2fb9e1664acacff43507e59947b23a8"
+    },
+    {
+      "source": "a320/writeback_B01_001_025/apply_batch.py",
+      "stored": "scripts/a320/writeback_B01_001_025/apply_batch.py",
+      "bytes": 17272,
+      "sha256": "c96893955a76ef5da2d9b619099ae3ed75b8ae6f8d4289c9c9099aeb96555e61"
+    },
+    {
+      "source": "a320/writeback_B01_026_050/apply_batch.py",
+      "stored": "scripts/a320/writeback_B01_026_050/apply_batch.py",
+      "bytes": 18481,
+      "sha256": "5efdefb026e7c6aef0ff1f178c1b92833136c9dad36c12493db50477afc77590"
+    },
+    {
+      "source": "arm/absence/build_absence_package.py",
+      "stored": "scripts/arm/absence/build_absence_package.py",
+      "bytes": 17296,
+      "sha256": "e94ff40c44f06c6f056847ff4b4750240e7410b7f1192b30010574a05c741e16"
+    },
+    {
+      "source": "arm/build_errata_manifest.py",
+      "stored": "scripts/arm/build_errata_manifest.py",
+      "bytes": 51567,
+      "sha256": "a010a33f00f9bf41fabbe0b3d5ae2ef036d615ce28995640fc9116803fdc34c0"
+    },
+    {
+      "source": "arm/build_package.py",
+      "stored": "scripts/arm/build_package.py",
+      "bytes": 46472,
+      "sha256": "78ffd7f5da57fe62ddf01618de7fbe01f83dfa80fc4ed9ed6d8dc860d2aec371"
+    },
+    {
+      "source": "arm/collect_native.py",
+      "stored": "scripts/arm/collect_native.py",
+      "bytes": 8527,
+      "sha256": "92c2993c9d112cd2965d68d34b6bbd8ccb00c053969b20db880bd544f4ddd682"
+    },
+    {
+      "source": "arm/geometry/build_geometry_package.py",
+      "stored": "scripts/arm/geometry/build_geometry_package.py",
+      "bytes": 25126,
+      "sha256": "98560328372817e6db2ce33fc237d63232ec9d0cc17b8eeec72e95f0ede7a675"
+    },
+    {
+      "source": "arm/geometry/collect_geometry.py",
+      "stored": "scripts/arm/geometry/collect_geometry.py",
+      "bytes": 8278,
+      "sha256": "39e95c682b1a8afc139a1a4404bb3491cf927b049349ba73345bf998281c44d3"
+    },
+    {
+      "source": "arm/presentation/build_blitter_package.py",
+      "stored": "scripts/arm/presentation/build_blitter_package.py",
+      "bytes": 22680,
+      "sha256": "b430b16c357c4ffab4ae8c85c327065778094aae5765020438bcac60e482e611"
+    },
+    {
+      "source": "arm/presentation/build_presentation_package.py",
+      "stored": "scripts/arm/presentation/build_presentation_package.py",
+      "bytes": 42816,
+      "sha256": "02d07661c7cb3156887367ae86c56d729fb518ca0a0b1b76f7975f1022e0252a"
+    },
+    {
+      "source": "arm/presentation/collect_blitter_arithmetic.py",
+      "stored": "scripts/arm/presentation/collect_blitter_arithmetic.py",
+      "bytes": 595,
+      "sha256": "41cbf6a0c9d002e86857341460c5f50fae5c8569f7c46ab89d09bae32bbe267e"
+    },
+    {
+      "source": "arm/presentation/collect_presentation.py",
+      "stored": "scripts/arm/presentation/collect_presentation.py",
+      "bytes": 20557,
+      "sha256": "136fd6e43fb81bd8e22561228661cce025e22214f317c85d5dfc485ded42ad4e"
+    },
+    {
+      "source": "arm/presentation/validate_blitter_package.py",
+      "stored": "scripts/arm/presentation/validate_blitter_package.py",
+      "bytes": 12324,
+      "sha256": "18684b231d28d4a5809a1901358d2992c411320e38bd1a26f6034b42415f79c1"
+    },
+    {
+      "source": "arm/presentation/validate_presentation_package.py",
+      "stored": "scripts/arm/presentation/validate_presentation_package.py",
+      "bytes": 15495,
+      "sha256": "7a642bcd3343fadce350aad97cf93d8dd244e948538b010a8674239233f417cb"
+    },
+    {
+      "source": "arm/raster/build_raster_package.py",
+      "stored": "scripts/arm/raster/build_raster_package.py",
+      "bytes": 34895,
+      "sha256": "36cfaa2477c6133b8236e771626fef624c5aaff2d96dde942a7e1cbb10a52a05"
+    },
+    {
+      "source": "arm/raster/collect_raster.py",
+      "stored": "scripts/arm/raster/collect_raster.py",
+      "bytes": 5897,
+      "sha256": "55a2c65ff12d64ea40102abb33ab2d7469f6b12836eeb91b2ba6b0e30469cea4"
+    },
+    {
+      "source": "arm/raster/validate_raster_package.py",
+      "stored": "scripts/arm/raster/validate_raster_package.py",
+      "bytes": 3820,
+      "sha256": "ffbeac6ed775f42f9f331601bc848d485052907027f4bdfbc84b23791965a5db"
+    },
+    {
+      "source": "arm/sdt/build_claims.py",
+      "stored": "scripts/arm/sdt/build_claims.py",
+      "bytes": 12717,
+      "sha256": "78566db3361a785e97a9bc6485b60712d80f1597b06b1b991adb31b406c2382c"
+    },
+    {
+      "source": "arm/sdt/collect_sdt.py",
+      "stored": "scripts/arm/sdt/collect_sdt.py",
+      "bytes": 3984,
+      "sha256": "91966f403813db82d1a86da39fbf15ff2eac139918f22c753cfdc2146f0bd6b8"
+    },
+    {
+      "source": "arm/units/build_unit_package.py",
+      "stored": "scripts/arm/units/build_unit_package.py",
+      "bytes": 28271,
+      "sha256": "c94ad73e9b049b3e3283e4e3fa78dd823a6dd6c7b20007159b1f23f9a26a3b68"
+    },
+    {
+      "source": "arm/units/collect_units.py",
+      "stored": "scripts/arm/units/collect_units.py",
+      "bytes": 4055,
+      "sha256": "b7cec02c5cbf8e121a7773c8d170ecca71235eb1cb29d893ede39eb615f963d8"
+    },
+    {
+      "source": "arm/units/validate_unit_package.py",
+      "stored": "scripts/arm/units/validate_unit_package.py",
+      "bytes": 3966,
+      "sha256": "e8f5669841717e2af675c0f983fcf7121dbccce89585b2df4daaf37f0c0c81c3"
+    },
+    {
+      "source": "outbox/A5/a320_inspect_str_sdt.py",
+      "stored": "scripts/outbox/A5/a320_inspect_str_sdt.py",
+      "bytes": 3344,
+      "sha256": "91079a90a0b566d20ca7cd212e0a3d84f4a09a8eafe654a6767c0556a08c5e3a"
+    },
+    {
+      "source": "outbox/A5/raster_fix/native_arm/run_triangle.py",
+      "stored": "scripts/outbox/A5/raster_fix/native_arm/run_triangle.py",
+      "bytes": 3771,
+      "sha256": "c7bc15e00efe7bdf712d611de21e7eec23d83a12a8ed4f0736fd6b6ca57f5a7a"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "XBB-222",
+      "arm_addr": "0x00117298",
+      "mips_addr": null,
+      "body": "Stream::Stream(size)",
+      "next_step": "inspect moved/outlined bodies outside the current stream neighborhood and expected size-constructor call sites before proposing an address; no writeback proposed. ARM baseline=A1-R-058. A2-ABS-001 leaves UNRESOLVED with next step: source=XBB-222; No correspondence or ARM-ONLY proposal is made. NEXT STEP: search uncalled moved bodies for allocation plus a four-byte clear and inspect any sized-construction callers before revisiting identity."
+    },
+    {
+      "id": "XBB-223",
+      "arm_addr": "0x00117388",
+      "mips_addr": null,
+      "body": "Stream::Stream(other)",
+      "next_step": "trace expected copy-constructor callers and inspect folded OutputStream copy construction before proposing an address; no writeback proposed. ARM baseline=A1-R-059. A2-ABS-002 leaves UNRESOLVED with next step: source=XBB-223; No correspondence or ARM-ONLY proposal is made. NEXT STEP: trace OutputStream_CopyFrom and uncalled moved copy-construction bodies, including folded base copies, before assigning an address."
+    },
+    {
+      "id": "XBB-228",
+      "arm_addr": "0x00117984",
+      "mips_addr": null,
+      "body": "InputStream::InputStream()",
+      "next_step": "inspect every caller passing zero to 0x80a5dcc0/0x80a5dd30 and prove whether default construction was folded before proposing a name; no writeback proposed. ARM baseline=A1-R-064. A2-ABS-004 leaves UNRESOLVED with next step: source=XBB-228; Null/zero calls to the from-memory body do not prove that default construction was folded. NEXT STEP: identify the A320 InputDataStream default-construction caller and prove the exact folded operation before proposing a name."
+    },
+    {
+      "id": "XBB-229",
+      "arm_addr": "0x00117a94",
+      "mips_addr": null,
+      "body": "InputStream::SetData",
+      "next_step": "trace the expected SetData consumer and inspect inlined replacement in stream constructors and state loaders before proposing an address; no writeback proposed. ARM baseline=A1-R-065. A2-ABS-005 leaves UNRESOLVED with next step: source=XBB-229; NEXT STEP: map MyClientSession_HandleResponse into A320 and inspect its two SetData operations, including inlined replacement, before deciding whether a body exists."
+    },
+    {
+      "id": "XBB-235",
+      "arm_addr": "0x00118be4",
+      "mips_addr": null,
+      "body": "OutputStream::Clear",
+      "next_step": "inspect Clear inlined into assignment/copy constructors and moved uncalled bodies before proposing an address; no writeback proposed. ARM baseline=A1-R-078. A2-ABS-006 leaves UNRESOLVED with next step: source=XBB-235; NEXT STEP: trace BeginRequest and SendEncryptedRequest counterparts and Clear inlined into assignment/copy constructors or moved uncalled bodies."
+    },
+    {
+      "id": "XBB-236",
+      "arm_addr": "0x00118c18",
+      "mips_addr": null,
+      "body": "OutputStream::Assign",
+      "next_step": "inspect copy constructors and uncalled moved bodies for an inlined Clear/Write sequence before proposing an address; no writeback proposed. ARM baseline=A1-R-079. A2-ABS-007 leaves UNRESOLVED with next step: source=XBB-236; NEXT STEP: inspect uncalled/moved bodies and thunks for an inlined Clear+Write sequence and tail calls before considering an absence classification."
+    },
+    {
+      "id": "XBB-237",
+      "arm_addr": "0x00118ccc",
+      "mips_addr": null,
+      "body": "OutputStream::Append",
+      "next_step": "search for size-1 cursor stores in uncalled/moved bodies and inspect whether append was inlined before proposing an address; no writeback proposed. ARM baseline=A1-R-080. A2-ABS-008 leaves UNRESOLVED with next step: source=XBB-237; NEXT STEP: complete uncalled/moved body and tail-thunk review for size-1 cursor stores and append inlining before considering ARM-ONLY."
+    },
+    {
+      "id": "XBB-244",
+      "arm_addr": "0x00117c08",
+      "mips_addr": null,
+      "body": "InputDataStream::InputDataStream()",
+      "next_step": "inspect zero-argument callers of 0x80a5de0c/0x80a5de3c and prove whether default construction was folded before proposing a name; no writeback proposed. ARM baseline=A1-R-094. A2-ABS-009 leaves UNRESOLVED with next step: source=XBB-244; NEXT STEP: identify the A320 MyClientSession constructor and prove whether its default stream construction was folded before assigning an address."
+    },
+    {
+      "id": "XBB-275",
+      "arm_addr": "0x0000edbc",
+      "mips_addr": null,
+      "body": "OutputDataStream::~OutputDataStream",
+      "next_step": "inspect whether its ordinary destruction is folded into OutputFileStream destructor bodies before assigning an address; no writeback proposed. ARM absence support=A1-ABS-001. A2-ABS-010 leaves UNRESOLVED with next step: source=XBB-275; NEXT STEP: trace MyClientSession_DtorDuplicate and prove whether ordinary OutputDataStream destruction is folded there; OutputFileStream base cleanup is not sufficient evidence."
+    },
+    {
+      "id": "XBB-276",
+      "arm_addr": "0x0000f850",
+      "mips_addr": null,
+      "body": "OutputDataStream::DeletingDtor",
+      "next_step": "inspect folded OutputFileStream deleting-destructor paths and the absent local vtable before assigning an address; no writeback proposed. ARM absence support=A1-ABS-002. A2-ABS-011 leaves UNRESOLVED with next step: source=XBB-276; NEXT STEP: inspect folded OutputFileStream/session deleting-destructor paths and the absent local vtable before assigning an address."
+    },
+    {
+      "id": "XBB-284",
+      "arm_addr": "0x000ab69c",
+      "mips_addr": null,
+      "body": "s3dIO::TellIoFile",
+      "next_step": "A1 should identify the exact ARM Tell body/caller, after which A2 can inspect nonstandard outlined forms and inlined consumers; no writeback proposed. ARM absence support=A1-ABS-009. ARM absence support=A1-ABS-011. ARM identity corrected: whole-file TellIoFile, not S3dFilePak_Tell or Stream_IsValid. A2-ABS-018 leaves UNRESOLVED with next step: source=XBB-284; EVIDENCE REQUEST: A1/A0 must identify the exact ARM Stream::Tell body or caller. Do not substitute TellIoFile 0x80a07684 or S3dFilePak_Tell 0x80a00aa0 for an unidentified Stream method. NEXT STEP: after exact ARM identity is supplied, inspect its inlined consumers and moved/outlined forms."
+    },
+    {
+      "id": "XBB-357",
+      "arm_addr": "0x000f5460",
+      "mips_addr": null,
+      "body": "AudioManager::PlaySoundByIndex (DialogManager table)",
+      "next_step": "Enumerate executable/orphaned gap bodies with any LW +0x2c or +0x28 access and review alternate DialogManager table-address computations (non-SLL scaling, different layout offsets, and register-indirect thunks) before considering ARM-ONLY. Current raw direct/indirect searches found no wrapper; do not remap the GameState wrapper 0x80a4b5c0, which belongs to XBB-362. Validation=A3/SDT_report.md. A2-ABS-023 leaves UNRESOLVED with next step: source=XBB-357; No correspondence or ARM-ONLY proposal is made. GameState wrapper 0x80a4b5c0 is a different narrow-slot consumer and is excluded. NEXT STEP: independent A3 review of the cached complete call/field scans; if a different DialogManager layout is suspected, document it before checking register-indirect or moved wrappers again."
+    },
+    {
+      "id": "XBB-363",
+      "arm_addr": "0x000afce8",
+      "mips_addr": "0x80a21d48",
+      "body": "Fixed::ReciprocalQuarter",
+      "next_step": "Characterize the external ARM __aeabi_idivmod(0x40000000,0) result and compare its observable runtime behavior with the MIPS break 0x7 path at 0x80a21d58. Nonzero division is confirmed; do not promote a full-domain SAME or REWRITE until the zero-divisor result is known. Validation=A3/B03_part2_report.md."
+    }
+  ],
+  "known_open_scopes": [
+    "Resource/AudioData production type migration requires versioned types and explicit migration of every user.",
+    "XBB-363 requires the external ARM zero-divisor result; no full-domain class is allowed.",
+    "XBB-357 requires alternate address computation and indirect-thunk review before any ONLY decision.",
+    "87 descriptor-only raster selector slots require bounded body mapping and validation.",
+    "Other geometry variants, game-specific classes, and remaining FUN_* functions are unassessed.",
+    "Alternate 32/36 real-resource fixtures fail on 14 tests using a 64/68 archive through the 32/36 reader."
+  ],
+  "verification": {
+    "initial_baseline": ".agent_work/outbox/A5/baseline.md",
+    "tell_failure_fix": ".agent_work/outbox/A5/tell_failure_fix.md",
+    "raster_fix": ".agent_work/outbox/A5/raster_fix_final.md",
+    "default_suite": "46/46 passed in the latest verified default run",
+    "alternate_note": "24/38 passed with 14 unrelated 64/68-through-32/36 fixture failures"
+  }
+}

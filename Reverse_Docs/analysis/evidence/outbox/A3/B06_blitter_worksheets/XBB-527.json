@@ -1,0 +1,267 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-527",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000cff90",
+  "mips_addr": "0x80a0d870",
+  "class_method": "ScreenBlitter::UnscaledCopy",
+  "proposed_name": "ScreenBlitter_UnscaledCopy",
+  "subsystem": "blitter-unscaled",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "descriptor slot 0 target 0x80a0d870; inline palette load uses lbu index, index*2 and texture palette +0x54",
+      "pixelHigh +0x58 is ORed with RGB565 and stored with sw in the inner-branch delay slot at 0x80a0d8dc",
+      "target advances width*4 and primary advances texture width +0x28 at 0x80a0d8e0..0x80a0d908"
+    ],
+    "semantic_check": "Descriptor 0 UnscaledCopy uses prepared source width/height, primary +0x28 and target +0x20 without further clipping. Each source byte indexes a 16-bit palette entry; target receives a full 32-bit pixelHigh|RGB565 word with no transparent test. Per row target advances targetWidth*4 and primary advances source texture width."
+  },
+  "body_identity": {
+    "kind": "raw-instruction-body",
+    "containing_function_entry": "0x80a0d870",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000cff90.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000cff90.c",
+    "mips_disassembly": ".agent_work/a320/blitter/A2-B-005_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000cff90.c",
+      ".agent_work/arm/presentation/000cff90.asm",
+      ".agent_work/arm/presentation/support_xrefs.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.bin",
+      ".agent_work/a320/blitter/A2-B-005_disasm.json",
+      ".agent_work/a320/blitter/descriptor_table_decoded.json",
+      ".agent_work/a320/blitter/field_layout.json",
+      ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+      "Reverse_Docs/formats/sdt_format.md",
+      ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-527.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-527.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "descriptor slot 0",
+        "raw instruction body",
+        "pixelHigh|RGB565",
+        "32-bit store"
+      ],
+      "callees": [
+        "ScreenBlitter_GetPaletteColor"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "source +0x2c..+0x38",
+        "primary +0x28",
+        "target +0x20",
+        "palette +0x54",
+        "pixelHigh +0x58"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000cff90 descriptor slot 0 performs palette lookup at 0x000d000c..0x000d0058 and the full target write at 0x000d00c8, with row-stride updates at 0x000d00dc..0x000d0130.",
+          "mips": "0x80a0d870 loads source index with lbu, doubles it and loads palette +0x54; 0x80a0d8cc..0x80a0d8d0 ORs pixelHigh and 0x80a0d8dc stores a full word; 0x80a0d8e0..0x80a0d908 advances row pointers."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "descriptor slot 0",
+        "raw instruction body",
+        "pixelHigh|RGB565",
+        "32-bit store"
+      ],
+      "callees": [
+        "ScreenBlitter_GetPaletteColor"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "source +0x2c..+0x38",
+        "primary +0x28",
+        "target +0x20",
+        "palette +0x54",
+        "pixelHigh +0x58"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000cff90 descriptor slot 0 performs palette lookup at 0x000d000c..0x000d0058 and the full target write at 0x000d00c8, with row-stride updates at 0x000d00dc..0x000d0130.",
+          "mips": "0x80a0d870 loads source index with lbu, doubles it and loads palette +0x54; 0x80a0d8cc..0x80a0d8d0 ORs pixelHigh and 0x80a0d8dc stores a full word; 0x80a0d8e0..0x80a0d908 advances row pointers."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, scales, masks and clipping/source-order constants are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Descriptor 0 UnscaledCopy uses prepared source width/height, primary +0x28 and target +0x20 without further clipping. Each source byte indexes a 16-bit palette entry; target receives a full 32-bit pixelHigh|RGB565 word with no transparent test. Per row target advances targetWidth*4 and primary advances source texture width.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000cff90 descriptor slot 0 performs palette lookup at 0x000d000c..0x000d0058 and the full target write at 0x000d00c8, with row-stride updates at 0x000d00dc..0x000d0130.",
+        "mips": "0x80a0d870 loads source index with lbu, doubles it and loads palette +0x54; 0x80a0d8cc..0x80a0d8d0 ORs pixelHigh and 0x80a0d8dc stores a full word; 0x80a0d8e0..0x80a0d908 advances row pointers."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Zero/negative dimensions, invalid palette indices and malformed source/target memory remain UNVERIFIED."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Descriptor 0 UnscaledCopy uses prepared source width/height, primary +0x28 and target +0x20 without further clipping. Each source byte indexes a 16-bit palette entry; target receives a full 32-bit pixelHigh|RGB565 word with no transparent test. Per row target advances targetWidth*4 and primary advances source texture width. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-527",
+      "claim": "UnscaledCopy preserves palette-indexed source order, full 32-bit output and unscaled row strides.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/sdt_format.md",
+      "section": "ScreenBlitter",
+      "arm_addr": "0x000cff90",
+      "mips_addr": "0x80a0d870",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000cff90.asm",
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-527.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including clipping/source updates and full/halfword result stores; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, descriptor dispatch, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; descriptor slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including source edges, scales, masks and float constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word loads and stores retain exact width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "mult/madd/mflo, inline fixed products, masked channel arithmetic and soft-float helper dataflow are normalized before comparison: Descriptor 0 UnscaledCopy uses prepared source width/height, primary +0x28 and target +0x20 without further clipping. Each source byte indexes a 16-bit palette entry; target receives a full 32-bit pixelHigh|RGB565 word with no transparent test. Per row target advances targetWidth*4 and primary advances source texture width."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for clipping, alpha and loop tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float helpers remain runtime evidence and zero-divisor/malformed-memory outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Expected callers, descriptors, inline expansions and raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-005_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, palette entries, RGB565 halfwords and 32-bit target words are decoded with target endianness and store width is compared separately."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "status": "PASSED",
+  "rows": 50,
+  "checkpoint_025": 25,
+  "checkpoint_050": 50,
+  "same": 42,
+  "delta": 8,
+  "inline": 4,
+  "raw": 4,
+  "evidence_errors": [],
+  "resolved_functions_checked": 46,
+  "raw_dry_run_sites_checked": 4,
+  "start_token": {
+    "program": "7days_a320.bin",
+    "token": "1797257493085:30aee2ce:2348",
+    "epoch": "30aee2ce",
+    "modification_number": 2348,
+    "saved_time": 1797257493085,
+    "unsaved_changes": false
+  },
+  "end_token": {
+    "program": "7days_a320.bin",
+    "token": "1797257493085:30aee2ce:2552",
+    "epoch": "30aee2ce",
+    "modification_number": 2552,
+    "saved_time": 1797257493085,
+    "unsaved_changes": false
+  },
+  "function_count": 2741,
+  "native_mutation_endpoints_called": 0,
+  "token_note": "The modification number advanced during shared-session analysis; no mutation endpoint was called by this task."
+}

@@ -1,0 +1,68 @@
+{
+  "method": "Decoded semantic model, not native execution. ARM follows 0x0009b908 restoring division and low-word OR folding. MIPS follows float32 conversion, exact power-of-two scaling, float32 division, and float32-to-int truncation/saturation from the reviewed helpers.",
+  "cases": [
+    {
+      "numerator": "0x12345678",
+      "denominator": "0x00000001",
+      "arm_result": "0x56781234",
+      "mips_result": "0x12345680",
+      "same": false
+    },
+    {
+      "numerator": "0x40000000",
+      "denominator": "0x00004000",
+      "arm_result": "0x00000001",
+      "mips_result": "0x00010000",
+      "same": false
+    },
+    {
+      "numerator": "0x00000001",
+      "denominator": "0x00000000",
+      "arm_result": "0x00000000",
+      "mips_result": "0x7fffffff",
+      "same": false
+    },
+    {
+      "numerator": "0xffffffff",
+      "denominator": "0x00000000",
+      "arm_result": "0x00000000",
+      "mips_result": "0x80000000",
+      "same": false
+    },
+    {
+      "numerator": "0x00000000",
+      "denominator": "0x00000000",
+      "arm_result": "0x00000000",
+      "mips_result": "0x00000000",
+      "same": true
+    },
+    {
+      "numerator": "0x00004000",
+      "denominator": "0x40000000",
+      "arm_result": "0x00000000",
+      "mips_result": "0x00000000",
+      "same": true
+    },
+    {
+      "numerator": "0x80000000",
+      "denominator": "0x00000001",
+      "arm_result": "0xffff8000",
+      "mips_result": "0x80000000",
+      "same": false
+    },
+    {
+      "numerator": "0x80000000",
+      "denominator": "0xffffffff",
+      "arm_result": "0x00008000",
+      "mips_result": "0x7fffffff",
+      "same": false
+    },
+    {
+      "numerator": "0x7fffffff",
+      "denominator": "0x00000001",
+      "arm_result": "0xffff7fff",
+      "mips_result": "0x7fffffff",
+      "same": false
+    }
+  ]
+}

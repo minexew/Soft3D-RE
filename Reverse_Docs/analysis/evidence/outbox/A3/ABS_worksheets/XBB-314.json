@@ -1,0 +1,268 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-314",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00061ca0",
+  "mips_addr": "0x80aad6e8",
+  "class_method": "FixedVec2::Dot",
+  "proposed_name": "FixedVec2_Dot_Inlined",
+  "subsystem": "vector",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ARM GameUIDlg_RenderMap computes X and Y fixed products separately and adds them with wrapping",
+      "A320 multiplies direction X at 0x80aad718 and Y at 0x80aad794, then adds at 0x80aad7d8 before length normalization"
+    ],
+    "semantic_check": "Both compute separate X and Y fixed products and add their 32-bit results with wrapping. A320 computes direction-X at 0x80aad718 and direction-Y at 0x80aad794, then adds at 0x80aad7d8 before the shared length normalization sequence."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80aad680",
+    "inline_site": "0x80aad6e8",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/absence/00061ca0.asm",
+    "arm_decompilation": ".agent_work/arm/absence/00061ca0.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/00061ca0.c",
+      ".agent_work/arm/geometry/00061ca0.asm",
+      ".agent_work/a320/geometry/mult_full.json",
+      ".agent_work/a320/geometry/mflo_full.json",
+      ".agent_work/a320/geometry/mfhi_candidates.json",
+      ".agent_work/a320/geometry/vector_late_candidates.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl",
+      ".agent_work/arm/absence/00061ca0.c",
+      ".agent_work/arm/absence/00061ca0.asm",
+      ".agent_work/arm/absence/0005af24.c",
+      ".agent_work/arm/absence/0005af24.asm",
+      ".agent_work/arm/absence/call_windows.json",
+      ".agent_work/arm/absence/absence_patterns.json",
+      ".agent_work/outbox/A1/arm_absence_support.jsonl",
+      ".agent_work/a320/absence/vec2_map_renderer.json",
+      ".agent_work/a320/absence/vec2_disasm_80aad680.json",
+      ".agent_work/a320/absence/arc_trigonometry_xrefs.json",
+      ".agent_work/a320/absence/map_1061_search.json",
+      ".agent_work/outbox/A2/mips_absence_followup.jsonl",
+      ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+      ".agent_work/outbox/A3/ABS_worksheets/XBB-314.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/ABS_worksheets/XBB-314.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "two fixed products",
+        "32-bit wrapped add"
+      ],
+      "callees": [
+        "FixedMultiply x2",
+        "FixedAdd"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "left/right X +0x00",
+        "left/right Y +0x04"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00061cc0 and 0x00061ce0 call FixedMultiply for X and Y; 0x00061cf4 calls FixedAdd and returns the wrapped 32-bit result.",
+          "mips": "0x80aad718 and 0x80aad794 form independent direction products and 0x80aad7d8 addu combines them before length normalization."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "two fixed products",
+        "32-bit wrapped add"
+      ],
+      "callees": [
+        "FixedMultiply x2",
+        "FixedAdd"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "left/right X +0x00",
+        "left/right Y +0x04"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00061cc0 and 0x00061ce0 call FixedMultiply for X and Y; 0x00061cf4 calls FixedAdd and returns the wrapped 32-bit result.",
+          "mips": "0x80aad718 and 0x80aad794 form independent direction products and 0x80aad7d8 addu combines them before length normalization."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Exact instructions determine behavior; call neighborhoods and structural fingerprints are corroborative only.",
+    "constant_rule": "Signed offsets, fixed constants, masks, widths and pointer scales are resolved under ARM/MIPS rules.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Both compute separate X and Y fixed products and add their 32-bit results with wrapping. A320 computes direction-X at 0x80aad718 and direction-Y at 0x80aad794, then adds at 0x80aad7d8 before the shared length normalization sequence.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00061cc0 and 0x00061ce0 call FixedMultiply for X and Y; 0x00061cf4 calls FixedAdd and returns the wrapped 32-bit result.",
+        "mips": "0x80aad718 and 0x80aad794 form independent direction products and 0x80aad7d8 addu combines them before length normalization."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Map-specific component ordering and fixed helper internals remain corroborating caller/dependency evidence, not a change to the two-product identity."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Same two-product dot arithmetic and wrapped add; no 64-bit accumulator inferred. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-314",
+      "claim": "Vec2 dot uses separate X/Y fixed products followed by one wrapped 32-bit add.",
+      "verdict": "CONFIRMED",
+      "doc_path": ".agent_work/outbox/A1/arm_absence_support.jsonl",
+      "section": "A1-ABS-015",
+      "arm_addr": "0x00061ca0",
+      "mips_addr": "0x80aad6e8",
+      "evidence_refs": [
+        ".agent_work/arm/absence/00061ca0.asm",
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A3/ABS_worksheets/XBB-314.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "All ordinary branch/jump delay slots are bound to their sites; underscore-marked slots are not moved into target blocks, and jal returns are PC+8."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Instruction streams are authoritative; Ghidra lifting is respected and decompiler ABI/type artifacts are excluded from semantic conclusions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Calls, tail edges, inline sites and raw bodies are normalized without bal/bgezal, t9/PIC or phantom-function artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including fixed-point and pointer constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native loads/stores retain access width, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Arithmetic/helper dataflow is normalized by signedness and HI/LO use where present: Both compute separate X and Y fixed products and add their 32-bit results with wrapping. A320 computes direction-X at 0x80aad718 and direction-Y at 0x80aad794, then adds at 0x80aad7d8 before the shared length normalization sequence."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness and actual dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "zero-register writes/discards and move/nop/li/la/clear pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime/soft-float helpers are identified by role and not treated as new shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "A1/A2 expected-call-site, inline/outlining, tail-merge/thunk and moved/raw-body searches were reviewed; inline/raw identities remain comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-314_80aad6e8.asm.json",
+        ".agent_work/outbox/A1/arm_absence_support.jsonl",
+        ".agent_work/outbox/A2/mips_absence_followup.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, halfwords and words are decoded with the target endianness."
+    }
+  ]
+}

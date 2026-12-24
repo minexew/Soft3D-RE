@@ -1,0 +1,1055 @@
+{
+  "program": "out.bin",
+  "references_by_address": {
+    "0x000b0454": [
+      {
+        "from_address": "000f18ac",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "S3dEngine_ctor"
+      },
+      {
+        "from_address": "000f1f14",
+        "type": "UNCONDITIONAL_CALL"
+      }
+    ],
+    "0x000b106c": [
+      {
+        "from_address": "00037f88",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GunFire_Render"
+      },
+      {
+        "from_address": "000f1460",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FakeShadow_Render"
+      },
+      {
+        "from_address": "00112c30",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "BillboardGroup_Render"
+      }
+    ],
+    "0x000b1404": [
+      {
+        "from_address": "000eb414",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Object_RenderNormal"
+      },
+      {
+        "from_address": "000ebd28",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Object_RenderWireframe"
+      }
+    ],
+    "0x000b1c38": [
+      {
+        "from_address": "000eb9d8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Object_RenderSecondaryStreams"
+      }
+    ],
+    "0x000b5144": [
+      {
+        "from_address": "000b1118",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_DrawSequential"
+      },
+      {
+        "from_address": "000b14c8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_DrawIndexed"
+      },
+      {
+        "from_address": "000b18f8",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "000b1d74",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_DrawIndexedTextured"
+      }
+    ],
+    "0x00050e4c": [
+      {
+        "from_address": "0004b8f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "AboutDlg_PrepareModelRenderer"
+      },
+      {
+        "from_address": "0005f524",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUIDlg_PrepareItemModels"
+      },
+      {
+        "from_address": "0005f918",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "GameUIDlg_PrepareItemModels"
+      },
+      {
+        "from_address": "000fcf88",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Camera_UpdateRoll"
+      }
+    ],
+    "0x000b3bb4": [
+      {
+        "from_address": "000ee82c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Lensflare_Render"
+      }
+    ],
+    "0x000b5988": [
+      {
+        "from_address": "000b2ecc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b2ee4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b2efc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b3330",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b3388",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b33e0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      }
+    ],
+    "0x000d77a8": [
+      {
+        "from_address": "000b59dc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ProjectVertex"
+      }
+    ],
+    "0x000b4a6c": [
+      {
+        "from_address": "000b2f34",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b3448",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000d6380",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipPolygonAndRasterize"
+      }
+    ],
+    "0x000b4be8": [
+      {
+        "from_address": "000b2f74",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b2f8c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b2fa4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b3488",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b34a0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b34b8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      }
+    ],
+    "0x000b5490": [
+      {
+        "from_address": "000b542c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_PrepareDrawState"
+      }
+    ],
+    "0x000b446c": [],
+    "0x000b2d54": [
+      {
+        "from_address": "000b1364",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_DrawSequential"
+      },
+      {
+        "from_address": "000b1730",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_DrawIndexed"
+      },
+      {
+        "from_address": "000b1b98",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "000b2030",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_DrawIndexedTextured"
+      }
+    ],
+    "0x000b20d4": [
+      {
+        "from_address": "000b11bc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_DrawSequential"
+      },
+      {
+        "from_address": "000b154c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_DrawIndexed"
+      }
+    ],
+    "0x000b23e0": [
+      {
+        "from_address": "000b19f0",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "000b1e4c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_DrawIndexedTextured"
+      }
+    ],
+    "0x000d5f2c": [
+      {
+        "from_address": "000d6328",
+        "type": "DATA",
+        "from_function": "Renderer_ClipPolygonAndRasterize"
+      },
+      {
+        "from_address": "0015bab8",
+        "type": "DATA"
+      }
+    ],
+    "0x000d5504": [
+      {
+        "from_address": "000d633c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipPolygonAndRasterize"
+      },
+      {
+        "from_address": "000d660c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipPolygonAndRasterize"
+      },
+      {
+        "from_address": "000d6718",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipPolygonAndRasterize"
+      },
+      {
+        "from_address": "000d6824",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipPolygonAndRasterize"
+      },
+      {
+        "from_address": "000d6930",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipPolygonAndRasterize"
+      }
+    ],
+    "0x000d75e0": [
+      {
+        "from_address": "000b01ec",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "000b0868",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ctor"
+      },
+      {
+        "from_address": "000fc894",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Camera_CtorDuplicate"
+      },
+      {
+        "from_address": "000fcf1c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Camera_Ctor"
+      },
+      {
+        "from_address": "000fd488",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Camera_SetViewport"
+      }
+    ],
+    "0x000c98c8": [
+      {
+        "from_address": "000b0250",
+        "type": "UNCONDITIONAL_CALL"
+      },
+      {
+        "from_address": "000b08cc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ctor"
+      }
+    ],
+    "0x000ca194": [
+      {
+        "from_address": "0003e384",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_SetTexture"
+      }
+    ],
+    "0x000b5918": [
+      {
+        "from_address": "000b2ffc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000b3510",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      }
+    ],
+    "0x000ca29c": [
+      {
+        "from_address": "000b32f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipAndRasterizeTriangle"
+      },
+      {
+        "from_address": "000d70ac",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipPolygonAndRasterize"
+      }
+    ],
+    "0x000ca600": [
+      {
+        "from_address": "000ca5e8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_PrepareTriangle"
+      }
+    ],
+    "0x000cba40": [
+      {
+        "from_address": "000d73ec",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_ClipPolygonAndRasterize"
+      }
+    ],
+    "0x000cbd38": [
+      {
+        "from_address": "000cbd20",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_PrepareClippedPolygon"
+      }
+    ],
+    "0x000cc24c": [
+      {
+        "from_address": "000cbd28",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_PrepareClippedPolygon"
+      }
+    ],
+    "0x000cdcb8": [
+      {
+        "from_address": "000ca8c8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizeTriangle"
+      }
+    ],
+    "0x000ce170": [
+      {
+        "from_address": "000cab50",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizeTriangle"
+      },
+      {
+        "from_address": "000cb26c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizeTriangle"
+      },
+      {
+        "from_address": "000cb708",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizeTriangle"
+      },
+      {
+        "from_address": "000cb934",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizeTriangle"
+      },
+      {
+        "from_address": "000cc768",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizePolygon"
+      },
+      {
+        "from_address": "000cce64",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizePolygon"
+      },
+      {
+        "from_address": "000cd488",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizePolygon"
+      },
+      {
+        "from_address": "000cdb84",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizePolygon"
+      }
+    ],
+    "0x000c93ac": [
+      {
+        "from_address": "000ce258",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_SetupEdge"
+      }
+    ],
+    "0x000ce27c": [
+      {
+        "from_address": "000caf98",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizeTriangle"
+      },
+      {
+        "from_address": "000cb6b4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizeTriangle"
+      },
+      {
+        "from_address": "000ccbb0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizePolygon"
+      },
+      {
+        "from_address": "000cd8d0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_RasterizePolygon"
+      }
+    ],
+    "0x000b60c8": [
+      {
+        "from_address": "0015b678",
+        "type": "DATA"
+      }
+    ],
+    "0x000b5d98": [
+      {
+        "from_address": "0015b660",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015b670",
+        "type": "DATA"
+      }
+    ],
+    "0x000ba10c": [
+      {
+        "from_address": "0015b728",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015b738",
+        "type": "DATA"
+      }
+    ],
+    "0x000beb58": [
+      {
+        "from_address": "0015b7f0",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015b800",
+        "type": "DATA"
+      }
+    ],
+    "0x000c36f4": [
+      {
+        "from_address": "0015b8b8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "0015b8c8",
+        "type": "DATA"
+      }
+    ],
+    "0x000c3b24": [
+      {
+        "from_address": "0015b8d0",
+        "type": "DATA"
+      }
+    ],
+    "0x000c4a18": [
+      {
+        "from_address": "0015b8f8",
+        "type": "DATA"
+      }
+    ],
+    "0x000b6f2c": [
+      {
+        "from_address": "0015b6a0",
+        "type": "DATA"
+      }
+    ],
+    "0x000b7b34": [
+      {
+        "from_address": "0015b6c0",
+        "type": "DATA"
+      }
+    ],
+    "0x000c8024": [
+      {
+        "from_address": "000b62b8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop05_TextureCopy"
+      },
+      {
+        "from_address": "000b6590",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop06_TextureBlend25"
+      },
+      {
+        "from_address": "000b6864",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop07_TextureBlend50"
+      },
+      {
+        "from_address": "000b6b38",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop08_TextureBlend75"
+      },
+      {
+        "from_address": "000b6e40",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop09_TextureDetail"
+      },
+      {
+        "from_address": "000b712c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop10_LitTextureCopy"
+      },
+      {
+        "from_address": "000b7430",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop11_LitTextureBlend25"
+      },
+      {
+        "from_address": "000b7730",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop12_LitTextureBlend50"
+      },
+      {
+        "from_address": "000b7a30",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop13_LitTextureBlend75"
+      },
+      {
+        "from_address": "000b7d64",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop14_LitTextureDetail"
+      },
+      {
+        "from_address": "000b8078",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop15_KeyedTextureCopy"
+      },
+      {
+        "from_address": "000b836c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop16_KeyedTextureBlend25"
+      },
+      {
+        "from_address": "000b865c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop17_KeyedTextureBlend50"
+      },
+      {
+        "from_address": "000b894c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop18_KeyedTextureBlend75"
+      },
+      {
+        "from_address": "000b8c70",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop19_KeyedTextureDetail"
+      },
+      {
+        "from_address": "000b8f78",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop20_KeyedLitTextureCopy"
+      },
+      {
+        "from_address": "000b9298",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop21_KeyedLitTextureBlend25"
+      },
+      {
+        "from_address": "000b95b4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop22_KeyedLitTextureBlend50"
+      },
+      {
+        "from_address": "000b98d0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop23_KeyedLitTextureBlend75"
+      },
+      {
+        "from_address": "000b9c20",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop24_KeyedLitTextureDetail"
+      },
+      {
+        "from_address": "000ba700",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop30_DepthTextureCopy"
+      },
+      {
+        "from_address": "000baa28",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop31_DepthTextureBlend25"
+      },
+      {
+        "from_address": "000bad4c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop32_DepthTextureBlend50"
+      },
+      {
+        "from_address": "000bb070",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop33_DepthTextureBlend75"
+      },
+      {
+        "from_address": "000bb3c8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop34_DepthTextureDetail"
+      },
+      {
+        "from_address": "000bb704",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop35_DepthLitTextureCopy"
+      },
+      {
+        "from_address": "000bba58",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop36_DepthLitTextureBlend25"
+      },
+      {
+        "from_address": "000bbda8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop37_DepthLitTextureBlend50"
+      },
+      {
+        "from_address": "000bc0f8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop38_DepthLitTextureBlend75"
+      },
+      {
+        "from_address": "000bc47c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop39_DepthLitTextureDetail"
+      },
+      {
+        "from_address": "000bc7e0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop40_DepthKeyedTextureCopy"
+      },
+      {
+        "from_address": "000bcb24",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop41_DepthKeyedTextureBlend25"
+      },
+      {
+        "from_address": "000bce64",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop42_DepthKeyedTextureBlend50"
+      },
+      {
+        "from_address": "000bd1a4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop43_DepthKeyedTextureBlend75"
+      },
+      {
+        "from_address": "000bd518",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop44_DepthKeyedTextureDetail"
+      },
+      {
+        "from_address": "000bd870",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop45_DepthKeyedLitTextureCopy"
+      },
+      {
+        "from_address": "000bdbe0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop46_DepthKeyedLitTextureBlend25"
+      },
+      {
+        "from_address": "000bdf4c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop47_DepthKeyedLitTextureBlend50"
+      },
+      {
+        "from_address": "000be2b8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop48_DepthKeyedLitTextureBlend75"
+      },
+      {
+        "from_address": "000be658",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop49_DepthKeyedLitTextureDetail"
+      },
+      {
+        "from_address": "000bf160",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop55_WriteTextureCopy"
+      },
+      {
+        "from_address": "000bf484",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop56_WriteTextureBlend25"
+      },
+      {
+        "from_address": "000bf7bc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop57_WriteTextureBlend50"
+      },
+      {
+        "from_address": "000bfaf4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop58_WriteTextureBlend75"
+      },
+      {
+        "from_address": "000bfe60",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop59_WriteTextureDetail"
+      },
+      {
+        "from_address": "000c01a0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop60_WriteLitTextureCopy"
+      },
+      {
+        "from_address": "000c04f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop61_WriteLitTextureBlend25"
+      },
+      {
+        "from_address": "000c0854",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop62_WriteLitTextureBlend50"
+      },
+      {
+        "from_address": "000c0bb8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop63_WriteLitTextureBlend75"
+      },
+      {
+        "from_address": "000c0f50",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop64_WriteLitTextureDetail"
+      },
+      {
+        "from_address": "000c12b8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop65_WriteKeyedTextureCopy"
+      },
+      {
+        "from_address": "000c15f8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop66_WriteKeyedTextureBlend25"
+      },
+      {
+        "from_address": "000c194c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop67_WriteKeyedTextureBlend50"
+      },
+      {
+        "from_address": "000c1ca0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop68_WriteKeyedTextureBlend75"
+      },
+      {
+        "from_address": "000c2028",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop69_WriteKeyedTextureDetail"
+      },
+      {
+        "from_address": "000c2384",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop70_WriteKeyedLitTextureCopy"
+      },
+      {
+        "from_address": "000c26f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop71_WriteKeyedLitTextureBlend25"
+      },
+      {
+        "from_address": "000c2a70",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop72_WriteKeyedLitTextureBlend50"
+      },
+      {
+        "from_address": "000c2df0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop73_WriteKeyedLitTextureBlend75"
+      },
+      {
+        "from_address": "000c31a4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop74_WriteKeyedLitTextureDetail"
+      },
+      {
+        "from_address": "000c3ec8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop81_TestWriteTextureBlend25"
+      },
+      {
+        "from_address": "000c421c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop82_TestWriteTextureBlend50"
+      },
+      {
+        "from_address": "000c4570",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop83_TestWriteTextureBlend75"
+      },
+      {
+        "from_address": "000c48f8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop84_TestWriteTextureDetail"
+      },
+      {
+        "from_address": "000c4ddc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop86_TestWriteLitTextureBlend25"
+      },
+      {
+        "from_address": "000c515c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop87_TestWriteLitTextureBlend50"
+      },
+      {
+        "from_address": "000c54dc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop88_TestWriteLitTextureBlend75"
+      },
+      {
+        "from_address": "000c5890",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop89_TestWriteLitTextureDetail"
+      },
+      {
+        "from_address": "000c5c14",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop90_TestWriteKeyedTextureCopy"
+      },
+      {
+        "from_address": "000c5f70",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop91_TestWriteKeyedTextureBlend25"
+      },
+      {
+        "from_address": "000c62e0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop92_TestWriteKeyedTextureBlend50"
+      },
+      {
+        "from_address": "000c6650",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop93_TestWriteKeyedTextureBlend75"
+      },
+      {
+        "from_address": "000c69f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop94_TestWriteKeyedTextureDetail"
+      },
+      {
+        "from_address": "000c6d6c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop95_TestWriteKeyedLitTextureCopy"
+      },
+      {
+        "from_address": "000c70f4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop96_TestWriteKeyedLitTextureBlend25"
+      },
+      {
+        "from_address": "000c7490",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop97_TestWriteKeyedLitTextureBlend50"
+      },
+      {
+        "from_address": "000c782c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop98_TestWriteKeyedLitTextureBlend75"
+      },
+      {
+        "from_address": "000c7bfc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop99_TestWriteKeyedLitTextureDetail"
+      },
+      {
+        "from_address": "001067c4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Bsp_TraverseLightmapSplat"
+      }
+    ],
+    "0x000c80bc": [
+      {
+        "from_address": "000b6eb4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop09_TextureDetail"
+      },
+      {
+        "from_address": "000b7dd8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop14_LitTextureDetail"
+      },
+      {
+        "from_address": "000b8ce4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop19_KeyedTextureDetail"
+      },
+      {
+        "from_address": "000b9c94",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop24_KeyedLitTextureDetail"
+      },
+      {
+        "from_address": "000bb43c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop34_DepthTextureDetail"
+      },
+      {
+        "from_address": "000bc4f0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop39_DepthLitTextureDetail"
+      },
+      {
+        "from_address": "000bd58c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop44_DepthKeyedTextureDetail"
+      },
+      {
+        "from_address": "000be6cc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop49_DepthKeyedLitTextureDetail"
+      },
+      {
+        "from_address": "000bfed8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop59_WriteTextureDetail"
+      },
+      {
+        "from_address": "000c0fc8",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop64_WriteLitTextureDetail"
+      },
+      {
+        "from_address": "000c20a0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop69_WriteKeyedTextureDetail"
+      },
+      {
+        "from_address": "000c321c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop74_WriteKeyedLitTextureDetail"
+      },
+      {
+        "from_address": "000c4970",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop84_TestWriteTextureDetail"
+      },
+      {
+        "from_address": "000c5908",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop89_TestWriteLitTextureDetail"
+      },
+      {
+        "from_address": "000c6a6c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop94_TestWriteKeyedTextureDetail"
+      },
+      {
+        "from_address": "000c7c74",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Raster_InnerLoop99_TestWriteKeyedLitTextureDetail"
+      },
+      {
+        "from_address": "000d3478",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ScreenBlitter_UnscaledSecondary"
+      },
+      {
+        "from_address": "000d36cc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ScreenBlitter_ScaledSecondary"
+      }
+    ],
+    "0x000cec48": [
+      {
+        "from_address": "000b4a60",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_RenderSprite"
+      }
+    ],
+    "0x000ce6b8": [],
+    "0x000ce804": [
+      {
+        "from_address": "00106d58",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_WriteColor32"
+      }
+    ],
+    "0x000ee7f8": [
+      {
+        "from_address": "0015d290",
+        "type": "DATA"
+      }
+    ],
+    "0x000eeb08": [
+      {
+        "from_address": "000eeaf4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Renderer_GetDepth"
+      }
+    ],
+    "0x001127c8": [
+      {
+        "from_address": "0015f6d8",
+        "type": "DATA"
+      }
+    ],
+    "0x000f1328": [
+      {
+        "from_address": "0015d5e0",
+        "type": "DATA"
+      }
+    ],
+    "0x000ce8a4": []
+  },
+  "count": 50
+}

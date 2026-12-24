@@ -1,0 +1,93 @@
+{
+  "program": "out.bin",
+  "matches": [
+    {
+      "address": "0013b00c",
+      "value": "11InputStream",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0013b01c",
+      "value": "15InputDataStream",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0013b030",
+      "value": "12OutputStream",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0013b040",
+      "value": "16OutputDataStream",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0014dc30",
+      "value": "29MMdaAudioOutputStreamCallback",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015a588",
+      "value": "application/octet-stream",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b4b0",
+      "value": "primitive count is 0!\n",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b4e0",
+      "value": "unsupported primitive type %d!\n",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b520",
+      "value": "vertex format is invalid!\n",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b558",
+      "value": "vertex buffer is not set!\n",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b590",
+      "value": "index buffer is not set!\n",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b5c4",
+      "value": "stream source is not set!\n",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015e844",
+      "value": "Bsp::LoadVertex.\n",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015e868",
+      "value": "Bsp::LoadFromFile %s: LoadVertex failed!\n",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015ff00",
+      "value": "6Stream",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015ff10",
+      "value": "16OutputFileStream",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0016003c",
+      "value": "15InputFileStream",
+      "encoding": "ascii"
+    }
+  ],
+  "total": 17,
+  "offset": 0,
+  "limit": 500
+}

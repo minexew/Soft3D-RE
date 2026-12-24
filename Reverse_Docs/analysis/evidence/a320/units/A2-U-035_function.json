@@ -1,0 +1,213 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80a787c4",
+  "function": {
+    "name": "FUN_80a787c4",
+    "size": 116,
+    "address": "80a787c4",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a787c4(int param_1, undefined4 param_2, undefined4 param_3, undefined4 param_4)",
+    "entry_point": "80a787c4",
+    "body_start": "80a787c4",
+    "body_end": "80a78837",
+    "decompiled_code": "\nvoid FUN_80a787c4(int param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  int iVar1;\n  \n  if (*(int *)(param_1 + 0x84) == 0) {\n    if (*(int *)(param_1 + 0x88) != -1) {\n      FUN_80a06ae8(*(int **)(*(int *)(param_1 + 0x80) + 4),*(int *)(param_1 + 0x88));\n    }\n    *(undefined4 *)(param_1 + 0x88) = 0xffffffff;\n  }\n  else if ((*(int *)(param_1 + 0x8c) != 0) &&\n          (iVar1 = *(int *)(*(int *)(param_1 + 0x8c) + 0x34), -1 < iVar1)) {\n    FUN_80a4bd30(*(int *)(param_1 + 0x80),iVar1,param_3,param_4);\n  }\n  return;\n}\n\n",
+    "refs": [
+      "0x80a06ae8",
+      "0x80a4bd30",
+      "0x80a78804",
+      "0x80a78824",
+      "0x80a7882c",
+      "0x80a78830"
+    ],
+    "caller_count": 39,
+    "callers": [
+      {
+        "name": "FUN_80a785e4",
+        "address": "80a785e4"
+      },
+      {
+        "name": "FUN_80a786dc",
+        "address": "80a786dc"
+      },
+      {
+        "name": "FUN_80a8482c",
+        "address": "80a8482c"
+      },
+      {
+        "name": "FUN_80a84c24",
+        "address": "80a84c24"
+      },
+      {
+        "name": "FUN_80a852d0",
+        "address": "80a852d0"
+      },
+      {
+        "name": "FUN_80a85b68",
+        "address": "80a85b68"
+      },
+      {
+        "name": "FUN_80a86830",
+        "address": "80a86830"
+      },
+      {
+        "name": "FUN_80a871e0",
+        "address": "80a871e0"
+      },
+      {
+        "name": "FUN_80a87f14",
+        "address": "80a87f14"
+      },
+      {
+        "name": "FUN_80a88620",
+        "address": "80a88620"
+      },
+      {
+        "name": "FUN_80a88b58",
+        "address": "80a88b58"
+      },
+      {
+        "name": "FUN_80a98c10",
+        "address": "80a98c10"
+      },
+      {
+        "name": "FUN_80a99d64",
+        "address": "80a99d64"
+      },
+      {
+        "name": "FUN_80a9a238",
+        "address": "80a9a238"
+      },
+      {
+        "name": "FUN_80a9a2b0",
+        "address": "80a9a2b0"
+      },
+      {
+        "name": "FUN_80a9aa48",
+        "address": "80a9aa48"
+      },
+      {
+        "name": "FUN_80a9af20",
+        "address": "80a9af20"
+      },
+      {
+        "name": "FUN_80a9b3a8",
+        "address": "80a9b3a8"
+      },
+      {
+        "name": "FUN_80a9b860",
+        "address": "80a9b860"
+      },
+      {
+        "name": "FUN_80a9bdf8",
+        "address": "80a9bdf8"
+      },
+      {
+        "name": "FUN_80a9c528",
+        "address": "80a9c528"
+      },
+      {
+        "name": "FUN_80a9c648",
+        "address": "80a9c648"
+      },
+      {
+        "name": "FUN_80a9dbf8",
+        "address": "80a9dbf8"
+      },
+      {
+        "name": "FUN_80ab34d4",
+        "address": "80ab34d4"
+      },
+      {
+        "name": "FUN_80ab368c",
+        "address": "80ab368c"
+      },
+      {
+        "name": "FUN_80ab3704",
+        "address": "80ab3704"
+      },
+      {
+        "name": "FUN_80ab5270",
+        "address": "80ab5270"
+      },
+      {
+        "name": "FUN_80ab832c",
+        "address": "80ab832c"
+      },
+      {
+        "name": "FUN_80ab85ac",
+        "address": "80ab85ac"
+      },
+      {
+        "name": "FUN_80ab924c",
+        "address": "80ab924c"
+      },
+      {
+        "name": "FUN_80aba660",
+        "address": "80aba660"
+      },
+      {
+        "name": "FUN_80aba6a4",
+        "address": "80aba6a4"
+      },
+      {
+        "name": "FUN_80ac761c",
+        "address": "80ac761c"
+      },
+      {
+        "name": "FUN_80ac88d0",
+        "address": "80ac88d0"
+      },
+      {
+        "name": "FUN_80acbf64",
+        "address": "80acbf64"
+      },
+      {
+        "name": "FUN_80ad3358",
+        "address": "80ad3358"
+      },
+      {
+        "name": "FUN_80ad3558",
+        "address": "80ad3558"
+      },
+      {
+        "name": "FUN_80ad3a78",
+        "address": "80ad3a78"
+      },
+      {
+        "name": "FUN_80ad5158",
+        "address": "80ad5158"
+      }
+    ],
+    "callee_count": 2,
+    "callees": [
+      {
+        "name": "FUN_80a06ae8",
+        "address": "80a06ae8"
+      },
+      {
+        "name": "FUN_80a4bd30",
+        "address": "80a4bd30"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

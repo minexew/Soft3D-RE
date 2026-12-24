@@ -1,0 +1,199 @@
+-- Soft3D build identifier: b5c485a1e-dirty
+-- Configuring done (0.4s)
+-- Generating done (1.2s)
+-- Build files have been written to: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/core
+[  1%] Building CXX object CMakeFiles/soft3d.dir/src/platform/File.cpp.o
+[  2%] Building CXX object CMakeFiles/soft3d.dir/src/platform/StdioLog.cpp.o
+[  3%] Building CXX object CMakeFiles/soft3d.dir/src/platform/linux/Memory.cpp.o
+[  3%] Building CXX object CMakeFiles/soft3d.dir/src/platform/SystemClock.cpp.o
+[  3%] Building CXX object CMakeFiles/soft3d.dir/src/platform/dummy/DummyVideoBackend.cpp.o
+[  4%] Building CXX object CMakeFiles/soft3d.dir/src/platform/dummy/DummyAudioBackend.cpp.o
+[  5%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/AudioData.cpp.o
+[  6%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/AudioDevice.cpp.o
+[  6%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Animation.cpp.o
+[  7%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/AudioManager.cpp.o
+[  7%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/BezierCurve3.cpp.o
+[  8%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/BspRender.cpp.o
+[  8%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Camera.cpp.o
+[ 10%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/BspCollision.cpp.o
+[  9%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/BasicShader.cpp.o
+[ 11%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Bsp.cpp.o
+[ 11%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/BspEffects.cpp.o
+[ 11%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Engine.cpp.o
+[ 12%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/CameraSpot.cpp.o
+[ 13%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Dialog.cpp.o
+[ 14%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Effects.cpp.o
+[ 15%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Font.cpp.o
+[ 15%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Fixed.cpp.o
+[ 16%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/GameConfig.cpp.o
+[ 18%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/GameEngine.cpp.o
+[ 18%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/MenuDialogs.cpp.o
+[ 18%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/GameUIDlg.cpp.o
+[ 19%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Geometry.cpp.o
+[ 19%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Object.cpp.o
+[ 20%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Input.cpp.o
+[ 20%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/MenuBackdrop.cpp.o
+[ 21%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/ObjectRes.cpp.o
+[ 22%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/PresentationShaders.cpp.o
+[ 23%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/ScreenBlitter.cpp.o
+[ 24%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Renderer.cpp.o
+[ 24%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/SoundInstance.cpp.o
+[ 24%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Raster.cpp.o
+[ 25%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/SimpleScript.cpp.o
+[ 25%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Resource.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Renderable.cpp.o
+[ 27%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/TextureRes.cpp.o
+[ 28%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Texture.cpp.o
+[ 29%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Stream.cpp.o
+[ 29%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/TextureTarget.cpp.o
+[ 31%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/s3dBaseMath.cpp.o
+[ 31%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/UiManager.cpp.o
+[ 31%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Units.cpp.o
+[ 32%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/VID_impl.cpp.o
+[ 32%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/s3dBase.cpp.o
+[ 33%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/s3dFilePak.cpp.o
+[ 33%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/s3dIO.cpp.o
+[ 34%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/s3dImageLoader.cpp.o
+[ 35%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/s3dLog.cpp.o
+[ 35%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/s3dResManager.cpp.o
+[ 36%] Linking CXX static library libsoft3d.a
+[ 36%] Built target soft3d
+[ 38%] Building CXX object CMakeFiles/soft3d_io_tests.dir/tests/test_s3dio.cpp.o
+[ 38%] Building CXX object CMakeFiles/soft3d_vidimpl_tests.dir/tests/test_vidimpl.cpp.o
+[ 39%] Building CXX object CMakeFiles/soft3d_geometry_tests.dir/tests/test_geometry.cpp.o
+[ 40%] Building CXX object CMakeFiles/soft3d_math_tests.dir/tests/test_math.cpp.o
+[ 41%] Building CXX object CMakeFiles/soft3d_raster_tests.dir/tests/test_raster.cpp.o
+[ 43%] Building CXX object CMakeFiles/soft3d_sdk_utility_tests.dir/tests/test_sdk_utility.cpp.o
+[ 43%] Building CXX object CMakeFiles/soft3d_image_tests.dir/tests/test_image.cpp.o
+[ 43%] Building CXX object CMakeFiles/soft3d_shader_tests.dir/tests/test_shaders.cpp.o
+[ 43%] Building CXX object CMakeFiles/soft3d_script_tests.dir/tests/test_script.cpp.o
+[ 44%] Building CXX object CMakeFiles/soft3d_sdk_resource_tests.dir/tests/test_sdk_resource.cpp.o
+[ 45%] Building CXX object CMakeFiles/soft3d_font_tests.dir/tests/test_font.cpp.o
+[ 45%] Building CXX object CMakeFiles/soft3d_sdk_consumer_tests.dir/tests/test_sdk_consumer.cpp.o
+[ 46%] Building CXX object CMakeFiles/soft3d_resmanager_tests.dir/tests/test_s3dresmanager.cpp.o
+[ 47%] Building CXX object CMakeFiles/soft3d_log_tests.dir/tests/test_s3dlog.cpp.o
+[ 47%] Building CXX object CMakeFiles/soft3d_bsp_tests.dir/tests/test_bsp.cpp.o
+[ 48%] Building CXX object CMakeFiles/soft3d_input_tests.dir/tests/test_input.cpp.o
+[ 48%] Building CXX object CMakeFiles/soft3d_unit_tests.dir/tests/test_units.cpp.o
+[ 48%] Building CXX object CMakeFiles/soft3d_effect_tests.dir/tests/test_effects.cpp.o
+[ 49%] Building CXX object CMakeFiles/soft3d_filepak_tests.dir/tests/test_s3dfilepak.cpp.o
+[ 50%] Building CXX object CMakeFiles/soft3d_spl_tests.dir/tests/test_spl.cpp.o
+[ 50%] Building CXX object CMakeFiles/soft3d_ui_tests.dir/tests/test_ui.cpp.o
+[ 51%] Building CXX object CMakeFiles/soft3d_stream_tests.dir/tests/test_stream.cpp.o
+[ 52%] Building CXX object CMakeFiles/soft3d_bsp_render_tests.dir/tests/test_bsprender.cpp.o
+[ 53%] Building CXX object CMakeFiles/soft3d_engine_tests.dir/tests/test_engine.cpp.o
+[ 54%] Building CXX object CMakeFiles/soft3d_audio_tests.dir/tests/test_audio.cpp.o
+[ 54%] Building CXX object CMakeFiles/soft3d_menu_tests.dir/tests/test_menu.cpp.o
+[ 54%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/CameraController.cpp.o
+[ 55%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/Boss.cpp.o
+[ 56%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/DebugConsole.cpp.o
+[ 57%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/GameSI.cpp.o
+[ 57%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/Enemy.cpp.o
+[ 57%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/GameUiController.cpp.o
+[ 58%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/GameData.cpp.o
+[ 60%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/License.cpp.o
+[ 60%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/Lord.cpp.o
+[ 60%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/PlayerStates.cpp.o
+[ 61%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/ResourceNames.cpp.o
+[ 61%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/MyGameUnitMgr.cpp.o
+[ 61%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/MaidBully.cpp.o
+[ 63%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/MapUnits.cpp.o
+[ 63%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/NamedEnemies.cpp.o
+[ 64%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/Player.cpp.o
+[ 64%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/Scene.cpp.o
+[ 67%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/SaveGame.cpp.o
+[ 67%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/SpecialEnemies.cpp.o
+[ 67%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/Sword.cpp.o
+[ 67%] Building CXX object CMakeFiles/seven_days_game.dir/src/game/Triggers.cpp.o
+[ 68%] Linking CXX executable soft3d_math_tests
+[ 68%] Built target soft3d_math_tests
+[ 68%] Linking CXX executable soft3d_geometry_tests
+[ 68%] Linking CXX executable soft3d_raster_tests
+[ 69%] Linking CXX executable soft3d_vidimpl_tests
+[ 69%] Built target soft3d_raster_tests
+[ 69%] Built target soft3d_geometry_tests
+[ 69%] Linking CXX executable soft3d_sdk_consumer_tests
+[ 69%] Linking CXX executable soft3d_io_tests
+[ 69%] Linking CXX executable soft3d_log_tests
+[ 70%] Linking CXX executable soft3d_resmanager_tests
+[ 71%] Linking CXX executable soft3d_sdk_utility_tests
+[ 73%] Linking CXX executable soft3d_font_tests
+[ 73%] Linking CXX executable soft3d_filepak_tests
+[ 74%] Linking CXX executable soft3d_image_tests
+[ 75%] Linking CXX executable soft3d_shader_tests
+[ 75%] Built target soft3d_vidimpl_tests
+[ 75%] Linking CXX executable soft3d_audio_tests
+[ 75%] Built target soft3d_io_tests
+[ 76%] Linking CXX executable soft3d_engine_tests
+[ 76%] Linking CXX executable soft3d_input_tests
+[ 76%] Built target soft3d_log_tests
+[ 76%] Linking CXX executable soft3d_sdk_resource_tests
+[ 77%] Linking CXX executable soft3d_effect_tests
+[ 77%] Linking CXX executable soft3d_spl_tests
+[ 77%] Built target soft3d_image_tests
+[ 78%] Linking CXX executable soft3d_ui_tests
+[ 79%] Linking CXX executable soft3d_bsp_tests
+[ 80%] Linking CXX executable soft3d_stream_tests
+[ 80%] Built target soft3d_font_tests
+[ 80%] Built target soft3d_filepak_tests
+[ 80%] Built target soft3d_sdk_consumer_tests
+[ 81%] Linking CXX executable soft3d_menu_tests
+[ 81%] Built target soft3d_audio_tests
+[ 81%] Linking CXX executable soft3d_unit_tests
+[ 81%] Built target soft3d_resmanager_tests
+[ 82%] Linking CXX executable soft3d_script_tests
+[ 82%] Built target soft3d_sdk_utility_tests
+[ 82%] Built target soft3d_effect_tests
+[ 83%] Linking CXX executable soft3d_bsp_render_tests
+[ 83%] Built target soft3d_shader_tests
+[ 83%] Built target soft3d_script_tests
+[ 84%] Linking CXX static library libseven_days_game.a
+[ 84%] Built target soft3d_sdk_resource_tests
+[ 84%] Built target soft3d_bsp_tests
+[ 84%] Built target soft3d_engine_tests
+[ 84%] Built target soft3d_unit_tests
+[ 84%] Built target soft3d_spl_tests
+[ 84%] Built target soft3d_input_tests
+[ 84%] Built target soft3d_ui_tests
+[ 84%] Built target soft3d_menu_tests
+[ 84%] Built target soft3d_stream_tests
+[ 84%] Built target seven_days_game
+[ 86%] Building CXX object CMakeFiles/seven_days_movie_tests.dir/src/app/Trace.cpp.o
+[ 86%] Building CXX object CMakeFiles/seven_days_movie_tests.dir/tests/test_movie.cpp.o
+[ 86%] Building CXX object CMakeFiles/seven_days_movie_tests.dir/src/app/Movie.cpp.o
+[ 86%] Building CXX object CMakeFiles/game_camera_tests.dir/tests/test_game_camera.cpp.o
+[ 87%] Building CXX object CMakeFiles/game_enemy_tests.dir/tests/test_game_enemy.cpp.o
+[ 88%] Building CXX object CMakeFiles/game_integration_tests.dir/tests/test_game_integration.cpp.o
+[ 88%] Building CXX object CMakeFiles/game_data_tests.dir/tests/test_game_data.cpp.o
+[ 88%] Building CXX object CMakeFiles/game_save_tests.dir/tests/test_game_save.cpp.o
+[ 88%] Building CXX object CMakeFiles/game_license_tests.dir/tests/test_game_license.cpp.o
+[ 89%] Building CXX object CMakeFiles/game_mapunit_tests.dir/tests/test_game_mapunits.cpp.o
+[ 90%] Building CXX object CMakeFiles/game_trigger_tests.dir/tests/test_game_triggers.cpp.o
+[ 90%] Building CXX object CMakeFiles/game_scene_tests.dir/tests/test_game_scene.cpp.o
+[ 91%] Building CXX object CMakeFiles/game_ui_tests.dir/tests/test_game_ui.cpp.o
+[ 92%] Building CXX object CMakeFiles/game_player_tests.dir/tests/test_game_player.cpp.o
+[ 92%] Built target soft3d_bsp_render_tests
+[ 93%] Linking CXX executable game_camera_tests
+[ 93%] Linking CXX executable game_trigger_tests
+[ 93%] Linking CXX executable game_mapunit_tests
+[ 94%] Linking CXX executable game_data_tests
+[ 95%] Linking CXX executable game_save_tests
+[ 96%] Linking CXX executable game_scene_tests
+[ 97%] Linking CXX executable game_player_tests
+[ 98%] Linking CXX executable game_ui_tests
+[ 98%] Linking CXX executable seven_days_movie_tests
+[ 98%] Linking CXX executable game_enemy_tests
+[ 99%] Linking CXX executable game_license_tests
+[100%] Linking CXX executable game_integration_tests
+[100%] Built target game_camera_tests
+[100%] Built target game_trigger_tests
+[100%] Built target game_mapunit_tests
+[100%] Built target game_data_tests
+[100%] Built target game_scene_tests
+[100%] Built target game_player_tests
+[100%] Built target game_save_tests
+[100%] Built target game_ui_tests
+[100%] Built target game_enemy_tests
+[100%] Built target seven_days_movie_tests
+[100%] Built target game_integration_tests
+[100%] Built target game_license_tests

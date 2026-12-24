@@ -1,0 +1,402 @@
+{
+  "program": "7days_a320.bin",
+  "functions": {
+    "0x80ae51d8": {
+      "name": "FUN_80ae51d8",
+      "size": 80,
+      "address": "80ae51d8",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80ae51d8(undefined4 * param_1, int param_2, int param_3, undefined4 param_4)",
+      "entry_point": "80ae51d8",
+      "body_start": "80ae51d8",
+      "body_end": "80ae5227",
+      "decompiled_code": "\nvoid FUN_80ae51d8(undefined4 *param_1,int param_2,int param_3,undefined4 param_4)\n\n{\n  undefined4 uVar1;\n  \n  if (param_2 < 0) {\n    param_2 = 0;\n  }\n  if (param_3 < 0) {\n    param_3 = 0;\n  }\n  *param_1 = 0;\n  param_1[1] = param_2;\n  param_1[2] = param_3;\n  uVar1 = 0;\n  if (0 < param_2) {\n    uVar1 = FUN_80ad8a30(param_2 << 2,param_2,param_3,param_4);\n  }\n  param_1[3] = uVar1;\n  return;\n}\n\n",
+      "refs": [
+        "0x80ad8a30",
+        "0x80ae5214"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "ResManager_ClearCache",
+          "address": "80a70b7c"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "FUN_80ad8a30",
+          "address": "80ad8a30"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80ae5228": {
+      "name": "FUN_80ae5228",
+      "size": 56,
+      "address": "80ae5228",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80ae5228(int param_1)",
+      "entry_point": "80ae5228",
+      "body_start": "80ae5228",
+      "body_end": "80ae525f",
+      "decompiled_code": "\nvoid FUN_80ae5228(int param_1)\n\n{\n  if (*(void **)(param_1 + 0xc) != (void *)0x0) {\n    FUN_80ad8950(*(void **)(param_1 + 0xc));\n    *(undefined4 *)(param_1 + 0xc) = 0;\n  }\n  return;\n}\n\n",
+      "refs": [
+        "0x80ad8950",
+        "0x80ae5254"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "ResManager_ClearCache",
+          "address": "80a70b7c"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "FUN_80ad8950",
+          "address": "80ad8950"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80ae52f0": {
+      "name": "FUN_80ae52f0",
+      "size": 8,
+      "address": "80ae52f0",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined4 __stdcall FUN_80ae52f0(undefined4 * param_1)",
+      "entry_point": "80ae52f0",
+      "body_start": "80ae52f0",
+      "body_end": "80ae52f7",
+      "decompiled_code": "\nundefined4 FUN_80ae52f0(undefined4 *param_1)\n\n{\n  return *param_1;\n}\n\n",
+      "refs": [],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "ResManager_ClearCache",
+          "address": "80a70b7c"
+        }
+      ],
+      "callee_count": 0,
+      "callees": [],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80ae52f8": {
+      "name": "FUN_80ae52f8",
+      "size": 124,
+      "address": "80ae52f8",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "int __stdcall FUN_80ae52f8(int * param_1, int param_2, undefined4 param_3, undefined4 param_4)",
+      "entry_point": "80ae52f8",
+      "body_start": "80ae52f8",
+      "body_end": "80ae5373",
+      "decompiled_code": "\nint FUN_80ae52f8(int *param_1,int param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  int iVar1;\n  \n  if (*param_1 <= param_2) {\n    iVar1 = param_2 + 1;\n    *param_1 = iVar1;\n    if (param_1[1] < iVar1) {\n      iVar1 = iVar1 - param_1[1];\n      if (iVar1 < param_1[2]) {\n        iVar1 = param_1[2];\n      }\n      FUN_80ae5440(param_1,iVar1 + param_1[1],1,param_4);\n    }\n  }\n  return param_2 * 4 + param_1[3];\n}\n\n",
+      "refs": [
+        "0x80ae5354",
+        "0x80ae5358",
+        "0x80ae5440"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "ResManager_ClearCache",
+          "address": "80a70b7c"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "FUN_80ae5440",
+          "address": "80ae5440"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80ae53cc": {
+      "name": "FUN_80ae53cc",
+      "size": 116,
+      "address": "80ae53cc",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "int __stdcall FUN_80ae53cc(int * param_1, undefined4 * param_2, undefined4 param_3, undefined4 param_4)",
+      "entry_point": "80ae53cc",
+      "body_start": "80ae53cc",
+      "body_end": "80ae543f",
+      "decompiled_code": "\nint FUN_80ae53cc(int *param_1,undefined4 *param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  int iVar1;\n  \n  iVar1 = *param_1;\n  *param_1 = iVar1 + 1;\n  if (param_1[1] < iVar1 + 1) {\n    FUN_80ae5440(param_1,param_1[1] + param_1[2],1,param_4);\n  }\n  *(undefined4 *)(*param_1 * 4 + param_1[3] + -4) = *param_2;\n  return *param_1 + -1;\n}\n\n",
+      "refs": [
+        "0x80ae540c",
+        "0x80ae5440"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "FUN_80ae5260",
+          "address": "80ae5260"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "FUN_80ae5440",
+          "address": "80ae5440"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80ae5440": {
+      "name": "FUN_80ae5440",
+      "size": 256,
+      "address": "80ae5440",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80ae5440(int * param_1, int param_2, uint param_3, undefined4 param_4)",
+      "entry_point": "80ae5440",
+      "body_start": "80ae5440",
+      "body_end": "80ae553f",
+      "decompiled_code": "\nvoid FUN_80ae5440(int *param_1,int param_2,uint param_3,undefined4 param_4)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  \n  if (param_2 != param_1[1]) {\n    if (param_2 == 0) {\n      if ((void *)param_1[3] != (void *)0x0) {\n        FUN_80ad8950((void *)param_1[3]);\n        param_1[3] = 0;\n      }\n      *param_1 = 0;\n      param_1[1] = 0;\n    }\n    else {\n      iVar1 = FUN_80ad8a30(param_2 << 2,param_2,param_3,param_4);\n      if ((param_3 & 0xff) == 0) {\n        *param_1 = 0;\n      }\n      else {\n        iVar4 = param_1[1];\n        if (param_2 <= param_1[1]) {\n          iVar4 = param_2;\n        }\n        iVar3 = 0;\n        if (0 < iVar4) {\n          iVar2 = 0;\n          do {\n            *(undefined4 *)(iVar2 + iVar1) = *(undefined4 *)(iVar2 + param_1[3]);\n            iVar3 = iVar3 + 1;\n            iVar2 = iVar3 * 4;\n          } while (iVar3 < iVar4);\n        }\n        if (param_2 < *param_1) {\n          *param_1 = param_2;\n        }\n      }\n      if ((void *)param_1[3] != (void *)0x0) {\n        FUN_80ad8950((void *)param_1[3]);\n        param_1[3] = 0;\n      }\n      param_1[3] = iVar1;\n      param_1[1] = param_2;\n    }\n  }\n  return;\n}\n\n",
+      "refs": [
+        "0x80ad8950",
+        "0x80ad8a30",
+        "0x80ae548c",
+        "0x80ae5498",
+        "0x80ae54c4",
+        "0x80ae54e8",
+        "0x80ae5500",
+        "0x80ae5504",
+        "0x80ae551c",
+        "0x80ae5524"
+      ],
+      "caller_count": 2,
+      "callers": [
+        {
+          "name": "FUN_80ae52f8",
+          "address": "80ae52f8"
+        },
+        {
+          "name": "FUN_80ae53cc",
+          "address": "80ae53cc"
+        }
+      ],
+      "callee_count": 2,
+      "callees": [
+        {
+          "name": "FUN_80ad8950",
+          "address": "80ad8950"
+        },
+        {
+          "name": "FUN_80ad8a30",
+          "address": "80ad8a30"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a70b7c": {
+      "name": "ResManager_ClearCache",
+      "size": 180,
+      "address": "80a70b7c",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall ResManager_ClearCache(int param_1, int param_2, undefined4 param_3, undefined4 param_4)",
+      "entry_point": "80a70b7c",
+      "body_start": "80a70b7c",
+      "body_end": "80a70c2f",
+      "decompiled_code": "\n// from ARM 0x000e5390, CONFIRMED, <ResManager destructor call graph; 64-entry pointer gather then\n// ResourceCache_ClearNodes>; A3 SAME: Same 64-entry pointer collection, destructor order and node\n// cleanup. [XBB-011]\n\nvoid ResManager_ClearCache(int param_1,int param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  undefined4 *puVar1;\n  int iVar2;\n  undefined4 uVar3;\n  int iVar4;\n  int aiStack_20 [4];\n  \n  uVar3 = 0x40;\n  FUN_80ae51d8(aiStack_20,0,0x40,param_4);\n  FUN_80ae5260((int *)(param_1 + param_2 * 8 + 8),aiStack_20,uVar3,param_4);\n  iVar4 = 0;\n  while( true ) {\n    iVar2 = FUN_80ae52f0(aiStack_20);\n    if (iVar2 <= iVar4) break;\n    puVar1 = (undefined4 *)FUN_80ae52f8(aiStack_20,iVar4,uVar3,param_4);\n    if ((int *)*puVar1 != (int *)0x0) {\n      (**(code **)(*(int *)*puVar1 + 4))();\n    }\n    iVar4 = iVar4 + 1;\n  }\n  ResourceCache_ClearNodes((int *)(param_1 + param_2 * 8 + 8));\n  FUN_80ae5228((int)aiStack_20);\n  return;\n}\n\n",
+      "refs": [
+        "0x80a70bc4",
+        "0x80a70bec",
+        "0x80a70bf0",
+        "0x80ae19f8",
+        "0x80ae51d8",
+        "0x80ae5228",
+        "0x80ae5260",
+        "0x80ae52f0",
+        "0x80ae52f8"
+      ],
+      "caller_count": 5,
+      "callers": [
+        {
+          "name": "FUN_80a9fcdc",
+          "address": "80a9fcdc"
+        },
+        {
+          "name": "FUN_80acd3f8",
+          "address": "80acd3f8"
+        },
+        {
+          "name": "FUN_80acd434",
+          "address": "80acd434"
+        },
+        {
+          "name": "FUN_80ae1440",
+          "address": "80ae1440"
+        },
+        {
+          "name": "ResManager_Dtor",
+          "address": "80ae13a0"
+        }
+      ],
+      "callee_count": 6,
+      "callees": [
+        {
+          "name": "FUN_80ae51d8",
+          "address": "80ae51d8"
+        },
+        {
+          "name": "FUN_80ae5228",
+          "address": "80ae5228"
+        },
+        {
+          "name": "FUN_80ae5260",
+          "address": "80ae5260"
+        },
+        {
+          "name": "FUN_80ae52f0",
+          "address": "80ae52f0"
+        },
+        {
+          "name": "FUN_80ae52f8",
+          "address": "80ae52f8"
+        },
+        {
+          "name": "ResourceCache_ClearNodes",
+          "address": "80ae19f8"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 7,
+  "requested": 7
+}

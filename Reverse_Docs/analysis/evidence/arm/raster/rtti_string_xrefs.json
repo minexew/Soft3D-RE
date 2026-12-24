@@ -1,0 +1,70 @@
+{
+  "program": "out.bin",
+  "references_by_address": {
+    "0x0013c8a0": [
+      {
+        "from_address": "0013c89c",
+        "type": "DATA"
+      }
+    ],
+    "0x0015b488": [
+      {
+        "from_address": "000b0c20",
+        "type": "PARAM"
+      },
+      {
+        "from_address": "000b0dfc",
+        "type": "PARAM",
+        "from_function": "Renderer_Dtor"
+      },
+      {
+        "from_address": "000b0fdc",
+        "type": "PARAM",
+        "from_function": "Renderer_DeletingDtor"
+      },
+      {
+        "from_address": "000b0ca8",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b0e88",
+        "type": "DATA"
+      },
+      {
+        "from_address": "000b1068",
+        "type": "DATA"
+      }
+    ],
+    "0x0015b614": [
+      {
+        "from_address": "0015b624",
+        "type": "DATA"
+      }
+    ],
+    "0x0015b984": [
+      {
+        "from_address": "0015b990",
+        "type": "DATA"
+      }
+    ],
+    "0x0015d294": [
+      {
+        "from_address": "0015d2a4",
+        "type": "DATA"
+      }
+    ],
+    "0x0015d5e4": [
+      {
+        "from_address": "0015d5f8",
+        "type": "DATA"
+      }
+    ],
+    "0x0015f6dc": [
+      {
+        "from_address": "0015f6f4",
+        "type": "DATA"
+      }
+    ]
+  },
+  "count": 7
+}

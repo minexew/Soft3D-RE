@@ -1,0 +1,90 @@
+{
+  "status": "PASSED",
+  "program": "/7days.bin",
+  "language": "ARM:LE:32:v5t LE",
+  "corrected_native_offsets": true,
+  "rows": 50,
+  "confidence": {
+    "CONFIRMED": 50
+  },
+  "support_bodies": 13,
+  "shared_schema_keys": [
+    "id",
+    "arm_addr",
+    "mips_addr",
+    "class_method",
+    "proposed_name",
+    "subsystem",
+    "match",
+    "class",
+    "direction",
+    "evidence_refs",
+    "portable_impact",
+    "actions_applied",
+    "status",
+    "owner",
+    "notes"
+  ],
+  "checkpoints": {
+    "025": "exact first 25 JSONL/TSV rows; ends A1-V-025 GrayShader_Ctor 0x00030fdc",
+    "050": "exact final JSONL/Markdown/TSV copies"
+  },
+  "native_bodies_verified": 63,
+  "evidence_refs_checked": 194,
+  "descriptor": {
+    "address": "0x0015b9d8",
+    "count": 26,
+    "bytes": 208,
+    "sha256": "b52a223551734f178d9906579f3d788c901548e50b5bfa7de76ab7bdb4324de9",
+    "all_auxiliary_zero": true,
+    "secondary_at_0xc0": "0x000d32c8"
+  },
+  "fixed_vtable_sha256": {
+    "Engine": "6b0308dd1dfa2733b84cc947eb411011ba736249c3aba9b58e513dceb1152ad3",
+    "GameEngine": "9c0a7f74cfbe6a72e0b3528c600717cff7c3577cfc014f07af54feea71157669",
+    "Renderer": "42d759e15d45866fca799f11b176c65341fa0af3c412e7f0141533f1f1d4cafe",
+    "Raster": "a929a68b85e3a3e19316569e97ae60ef1c96488dbe77c714e3bfb1f826daf0e4",
+    "Texture": "fe4b2d5e67a2e655282cd1b179e2481220c52b4fdef5a400d5b219686f5a1315"
+  },
+  "shader_vtable_sha256": {
+    "BasicShader": "6832b6beb69109b1ea5bfa00c7b6ac85a15bda1f2b4c2ae089ca96d7195dff67",
+    "FogShader": "71b24ac7b5495584809dd6ff8599f28dcfcc0e7cc156f129d8fbabb12a310d27",
+    "MotionBlurShader": "549e64632e4e7bc55acf23ca427f4cfcfaf5f3b2c0f1f5bfd9478384ffe79f3f",
+    "GrayShader": "f6b64948d9296175b40fcff750536921b4c4cc0afe1f285148d704bbe2222c8a",
+    "FadeShader": "765b368538702b6759c903c9b5f48b4f5a5e666e5295c04446a75a38ad0d9e2c",
+    "InkShader": "5a83bfb1372694d4b4c043f2a1c05f6a3cca5da8f1d95828fb2586fad1b13e83",
+    "BlindShader": "e9c9e4241d69cad9a096ee44ff1b4be8bbb3a187539091767b635780d314b5d7",
+    "TwistShader": "9bdb51da8ed38d61b71a43ae80ac1cc5bb1bd2f1176cc0dd9c86c140cfb749c5"
+  },
+  "shader_render_slots_verified": 8,
+  "drawfps_slot": {
+    "candidate": "DOC-WRONG-001",
+    "native_offset": "0x3c",
+    "documented_offset": "0x44",
+    "engine_target": "0x000f2c30",
+    "gameengine_target": "0x00070ab0"
+  },
+  "native_edits": 0,
+  "initial_token": "1797243878478:f9cca9e6:231",
+  "final_token": "1797243878478:f9cca9e6:231",
+  "unsaved_changes": false,
+  "unresolved_boundaries": [
+    "external division by zero",
+    "allocation/runtime failure",
+    "indeterminate constructor first use",
+    "malformed dimensions/rectangles/pointers",
+    "external stack/unwind outcomes"
+  ],
+  "artifact_sha256": {
+    "arm_presentation_claims.jsonl": "6da032459c83c9f2d59ddb09828acfa0b738b3981672ca5928196b08ac57b696",
+    "arm_presentation_claims.md": "da85f32734e75f5380a7a9c1d8d7770ef733b75cb58587322d5c6193d6f97315",
+    "arm_presentation_index.tsv": "7c4e4696e081ce80ad244b115b2e87316972fe1e1e2c675a750ac616446e0bfc",
+    "arm_presentation_claims.checkpoint-025.jsonl": "139cfec68575ccb67c37943be55fc55b694b85afc112dc8f0acfc5b856e559c6",
+    "arm_presentation_claims.checkpoint-025.md": "4e5de2735e1f85abfac7e9622d8f9caf1be4e68f15062932c102ec738ffc0a52",
+    "arm_presentation_index.checkpoint-025.tsv": "693a35aabe85483cb94061e559044c8e5cf1acbbcba7b06e922a0d2bb67e1ce8",
+    "arm_presentation_claims.checkpoint-050.jsonl": "6da032459c83c9f2d59ddb09828acfa0b738b3981672ca5928196b08ac57b696",
+    "arm_presentation_claims.checkpoint-050.md": "da85f32734e75f5380a7a9c1d8d7770ef733b75cb58587322d5c6193d6f97315",
+    "arm_presentation_index.checkpoint-050.tsv": "7c4e4696e081ce80ad244b115b2e87316972fe1e1e2c675a750ac616446e0bfc",
+    "presentation_requests.md": "5436bda4940149259001c07e80f5d06840e3301e29886d3bd57dc513bd0792b6"
+  }
+}

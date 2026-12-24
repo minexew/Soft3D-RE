@@ -1,0 +1,172 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-008",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000a0370",
+  "mips_addr": "0x80a00b98",
+  "class_method": "S3dFilePak_SetEngine",
+  "proposed_name": "S3dFilePak_SetEngine",
+  "subsystem": "FilePak",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "s3dFilePak vtable slot 2",
+      "+0x0c/+0x04 stores and log propagation"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000a0370.asm",
+    "arm_decompilation": ".agent_work/arm/000a0370.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-008_80a00b98.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/rtti_resource_candidates.tsv",
+      ".agent_work/a320/native/filepak_methods.json",
+      "Reverse_Docs/formats/filepak_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-008.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [],
+      "callees": [
+        "IO SetEngine",
+        "base SetEngine",
+        "log SetEngine"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "+0x0c IO engine",
+        "+0x04 base engine",
+        "+0x34 log"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000a038c..0x000a03b0 calls IO, base, then log at +0x34",
+          "mips": "0x80a00ba0/04 stores IO/base; 0x80a00ba8 calls log with +0x34 formed in delay slot"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [],
+      "callees": [
+        "inlined IO/base stores",
+        "log SetEngine"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "+0x0c IO engine",
+        "+0x04 base engine",
+        "+0x34 log"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000a038c..0x000a03b0 calls IO, base, then log at +0x34",
+          "mips": "0x80a00ba0/04 stores IO/base; 0x80a00ba8 calls log with +0x34 formed in delay slot"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS r0-r3/lr and O32 a0-a3/ra, returns, frames and delay slots normalized.",
+    "details": "Inlining and delay-slot argument formation normalized.",
+    "tail_calls_and_inlining": "Checked; call versus inlined-store differences are not new bodies.",
+    "constant_rule": "Constants shown are fully resolved; signed offsets retained."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "SetEngine propagates to embedded file IO, FilePak base, then log including its IO.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000a038c..0x000a03b0 calls IO, base, then log at +0x34",
+        "mips": "0x80a00ba0/04 stores IO/base; 0x80a00ba8 calls log with +0x34 formed in delay slot"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "abi_rule": "Inlining plus AAPCS/O32 mapping",
+    "portable_impact": "none",
+    "rationale": "Same engine propagation and order; MIPS inlines IO/base stores and calls the log helper.",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a"
+  },
+  "arm_doc_claims": [
+    {
+      "claim": "SetEngine propagates to embedded file IO, FilePak base, then log including its IO.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/filepak_api.md",
+      "evidence_refs": [
+        ".agent_work/arm/000a0370.asm",
+        ".agent_work/a320/A3_XBB-008_80a00b98.asm.json"
+      ]
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "All branch/jump delay slots stay with their sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Ghidra lifting checked against raw instruction listing; decompiler artifacts excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Direct/indirect calls and thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constant sequences checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branches interpreted by condition signedness, not ARM-flag shape."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and move/nop/li/la pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE Ghidra decode; no FPU instruction or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY or missing-body claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI, not semantic differences."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs verified little-endian; Ghidra decoded instructions used."
+    }
+  ]
+}

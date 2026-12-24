@@ -1,0 +1,226 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-317",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x001292a0",
+  "mips_addr": "0x80a43304",
+  "class_method": "FixedVec2::TransformMatrix",
+  "proposed_name": "TransformVec2",
+  "subsystem": "vector",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Rows (0,4)+12 and (1,5)+13 match native matrix storage",
+      "Separate fixed multiplies/adds and two output stores match ARM"
+    ],
+    "semantic_check": "Matrix loads, translation terms, separate product/add order and X/Y stores match."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a43304",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/001292a0.asm",
+    "arm_decompilation": ".agent_work/arm/geometry/001292a0.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-317_80a43304.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/001292a0.c",
+      ".agent_work/arm/geometry/001292a0.asm",
+      ".agent_work/a320/geometry/transform2_80a43304.asm.json",
+      ".agent_work/a320/geometry/vector_candidates_a.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl",
+      "Reverse_Docs/engine/soft3d_geometry.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B03_part2_worksheets/XBB-317.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "matrix entries 0/4/12 and 1/5/13"
+      ],
+      "callees": [
+        "separate fixed product networks"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "matrix entries 0/4/12 and 1/5/13"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x001292a0 loads native entries 0/4/12 and 1/5/13, uses separate FixedMultiply and FixedAdd translation.",
+          "mips": "0x80a43304 repeats the same affine rows and separate product/add sequences with X/Y output stores."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "matrix entries 0/4/12 and 1/5/13"
+      ],
+      "callees": [
+        "separate fixed product networks"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "matrix entries 0/4/12 and 1/5/13"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x001292a0 loads native entries 0/4/12 and 1/5/13, uses separate FixedMultiply and FixedAdd translation.",
+          "mips": "0x80a43304 repeats the same affine rows and separate product/add sequences with X/Y output stores."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; table hashes, CFG and call neighborhoods are corroborative only.",
+    "constant_rule": "Matrix indices, shifts, thresholds and literal constants are resolved under ARM/MIPS rules before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Matrix loads, translation terms, separate product/add order and X/Y stores match.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x001292a0 loads native entries 0/4/12 and 1/5/13, uses separate FixedMultiply and FixedAdd translation.",
+        "mips": "0x80a43304 repeats the same affine rows and separate product/add sequences with X/Y output stores."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Same affine Vec2 transform; per-product limb formation matches the established fixed multiply behavior.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-317",
+      "claim": "TransformVec2 uses affine rows (0,4)+12 and (1,5)+13 with separate fixed products/adds and output,input,matrix order.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-V02",
+      "arm_addr": "0x001292a0",
+      "mips_addr": "0x80a43304",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/001292a0.asm",
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json",
+        ".agent_work/outbox/A3/B03_part2_worksheets/XBB-317.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; pair classification and remaining runtime ambiguities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "Delay slots are bound to their branch/jump sites; leading underscores are not target-block instructions, and likely nullification is not ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "Calls, thunks, inline and raw sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and all LUI/ADDIU, LUI/ORI, literal and shift constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "Matrix entries are derived from native word loads rather than a host Matrix4 type or unaligned pair assumption."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "mult/div HI/LO, mfhi/mflo, signedness and per-product versus accumulated arithmetic are normalized explicitly."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "Expected callers, inline/outlining, duplicates, thunks and moved/raw bodies were checked; inline/raw identities remain comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-317_80a43304.asm.json"
+      ],
+      "notes": "Both programs are little-endian; no wrong-endian manual instruction decoding is used."
+    }
+  ]
+}

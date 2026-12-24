@@ -1,0 +1,92 @@
+{
+  "function": {
+    "address": "001241fc",
+    "name": "Fixed_GetReciprocalTable",
+    "signature": "undefined * __stdcall Fixed_GetReciprocalTable(void)",
+    "body_end": "0012420f",
+    "instruction_count": 5,
+    "callers": [
+      {
+        "name": "Bsp_RasterizeLightmappedSpans",
+        "address": "00104e14"
+      },
+      {
+        "name": "FixedMat4_ProjectPointNormalized",
+        "address": "000b42c0"
+      },
+      {
+        "name": "Raster_ComputeAttributeDeltas",
+        "address": "000cdcb8"
+      },
+      {
+        "name": "Raster_ComputePolygonAttributeDeltas",
+        "address": "000cdf14"
+      },
+      {
+        "name": "Raster_InterpolateEdge",
+        "address": "000d5c6c"
+      },
+      {
+        "name": "Renderer_ClipBottomEdge",
+        "address": "000d5dcc"
+      },
+      {
+        "name": "Renderer_ClipLeftEdge",
+        "address": "000d59ac"
+      },
+      {
+        "name": "Renderer_ClipRightEdge",
+        "address": "000d5b0c"
+      },
+      {
+        "name": "Viewport_ProjectVertex",
+        "address": "000d77a8"
+      }
+    ],
+    "callees": [],
+    "refs": [
+      "0x00124210",
+      "0x00158080",
+      "0x00160080<0x00124210"
+    ],
+    "mnemonics": {
+      "ldmia": 1,
+      "ldr": 1,
+      "mov": 1,
+      "stmdb": 1,
+      "sub": 1
+    },
+    "load_store_offsets": {},
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/raster/001241fc.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/raster/001241fc.asm",
+    "refreshed": true
+  },
+  "table_prefix": {
+    "program": "out.bin",
+    "address": "00160080",
+    "length": 16,
+    "data": [
+      255,
+      255,
+      255,
+      127,
+      0,
+      0,
+      0,
+      64,
+      0,
+      0,
+      0,
+      32,
+      85,
+      85,
+      85,
+      21
+    ],
+    "hex": "ffffff7f000000400000002055555515"
+  },
+  "full_table_address": "0x00160080",
+  "full_table_entries": 65536,
+  "full_table_sha256": "fa2fc3c28cd4b018701f321a7d3ae83f09352eb69da1805648818424e77861e3",
+  "full_table_prior_evidence": ".agent_work/arm/geometry/tables/table_hashes.json"
+}

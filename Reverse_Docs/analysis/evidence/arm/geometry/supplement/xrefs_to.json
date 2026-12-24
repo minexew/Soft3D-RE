@@ -1,0 +1,108 @@
+{
+  "program": "out.bin",
+  "references_by_address": {
+    "0x000afce8": [
+      {
+        "from_address": "000af6cc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FogShader_BuildAttenuationTable"
+      },
+      {
+        "from_address": "000af740",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FogShader_BuildAttenuationTable"
+      },
+      {
+        "from_address": "000af7ec",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FogShader_BuildAttenuationTable"
+      },
+      {
+        "from_address": "000af814",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "FogShader_BuildAttenuationTable"
+      },
+      {
+        "from_address": "000ed69c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ObjectMaterial_SetIntensityBounce"
+      }
+    ],
+    "0x000ec4a4": [
+      {
+        "from_address": "000eaa28",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Object_UpdateTransform"
+      },
+      {
+        "from_address": "000ee1d4",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "ObjectGroup_UpdateTransforms"
+      }
+    ],
+    "0x001069a8": [
+      {
+        "from_address": "00100834",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Bsp_RenderFace"
+      }
+    ],
+    "0x001069f8": [
+      {
+        "from_address": "001069cc",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Fixed_ReciprocalSigned16"
+      },
+      {
+        "from_address": "001069e0",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Fixed_ReciprocalSigned16"
+      }
+    ],
+    "0x00106b90": [
+      {
+        "from_address": "00101610",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Bsp_ProjectPolygon"
+      },
+      {
+        "from_address": "00101778",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Bsp_ProjectPolygon"
+      },
+      {
+        "from_address": "00106d88",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Fixed_ReciprocalSigned17"
+      },
+      {
+        "from_address": "00106d9c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Fixed_ReciprocalSigned17"
+      }
+    ],
+    "0x00106d64": [
+      {
+        "from_address": "00105b10",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Bsp_SampleLightFace"
+      },
+      {
+        "from_address": "0010612c",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Bsp_TraverseLightmapSplat"
+      }
+    ],
+    "0x00123f80": [
+      {
+        "from_address": "0011b100",
+        "type": "UNCONDITIONAL_CALL",
+        "from_function": "Matrix4_Multiply"
+      }
+    ],
+    "0x00128f50": [],
+    "0x0012907c": [],
+    "0x0012c47c": []
+  },
+  "count": 10
+}

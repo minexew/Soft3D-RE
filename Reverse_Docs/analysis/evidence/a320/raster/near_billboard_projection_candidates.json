@@ -1,0 +1,369 @@
+{
+  "program": "7days_a320.bin",
+  "functions": {
+    "0x80a0ba5c": {
+      "name": "FUN_80a0ba5c",
+      "size": 1132,
+      "address": "80a0ba5c",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a0ba5c(int param_1, int param_2, int param_3, int param_4)",
+      "entry_point": "80a0ba5c",
+      "body_start": "80a0ba5c",
+      "body_end": "80a0bec7",
+      "decompiled_code": "\nvoid FUN_80a0ba5c(int param_1,int param_2,int param_3,int param_4)\n\n{\n  int iVar1;\n  uint uVar2;\n  uint uVar3;\n  uint uVar4;\n  uint uVar5;\n  uint uVar6;\n  uint uVar7;\n  uint uVar8;\n  int iVar9;\n  \n  iVar1 = *(int *)(param_2 + 0x10);\n  iVar9 = *(int *)(param_3 + 0x10);\n  uVar2 = FUN_80adbdc0(0x10000 - iVar1);\n  uVar2 = FUN_80adb9d0(uVar2,DAT_80aeaac0);\n  uVar3 = FUN_80adbdc0(iVar9 - iVar1);\n  uVar3 = FUN_80adb9d0(uVar3,DAT_80aeaac0);\n  uVar2 = FUN_80adbbc0(uVar2,uVar3);\n  uVar2 = FUN_80adb9d0(uVar2,DAT_80aeaac4);\n  uVar3 = FUN_80adbe80(uVar2);\n  uVar4 = *(int *)(param_3 + 4) - *(int *)(param_2 + 4);\n  uVar8 = (int)uVar3 >> 0x1f;\n  uVar2 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n  uVar5 = (uVar8 ^ uVar3) - uVar8;\n  uVar6 = uVar2 & 0xffff;\n  uVar2 = uVar2 >> 0x10;\n  uVar7 = uVar5 & 0xffff;\n  uVar5 = uVar5 >> 0x10;\n  uVar5 = uVar7 * uVar2 + uVar6 * uVar5 + (uVar6 * uVar7 >> 0x10) + uVar2 * uVar5 * 0x10000 &\n          0x7fffffff;\n  uVar2 = -uVar5;\n  if (-1 < (int)(uVar4 ^ uVar3)) {\n    uVar2 = uVar5;\n  }\n  *(uint *)(param_4 + 4) = *(int *)(param_2 + 4) + uVar2;\n  uVar4 = *(int *)(param_3 + 8) - *(int *)(param_2 + 8);\n  uVar2 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n  uVar5 = (uVar8 ^ uVar3) - uVar8;\n  uVar6 = uVar2 & 0xffff;\n  uVar2 = uVar2 >> 0x10;\n  uVar7 = uVar5 & 0xffff;\n  uVar5 = uVar5 >> 0x10;\n  uVar5 = uVar7 * uVar2 + uVar6 * uVar5 + (uVar6 * uVar7 >> 0x10) + uVar2 * uVar5 * 0x10000 &\n          0x7fffffff;\n  uVar2 = -uVar5;\n  if (-1 < (int)(uVar4 ^ uVar3)) {\n    uVar2 = uVar5;\n  }\n  *(uint *)(param_4 + 8) = *(int *)(param_2 + 8) + uVar2;\n  *(undefined4 *)(param_4 + 0x10) = 0x10000;\n  uVar4 = *(int *)(param_3 + 0x28) - *(int *)(param_2 + 0x28);\n  uVar2 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n  uVar5 = (uVar8 ^ uVar3) - uVar8;\n  uVar6 = uVar2 & 0xffff;\n  uVar2 = uVar2 >> 0x10;\n  uVar7 = uVar5 & 0xffff;\n  uVar5 = uVar5 >> 0x10;\n  uVar5 = uVar7 * uVar2 + uVar6 * uVar5 + (uVar6 * uVar7 >> 0x10) + uVar2 * uVar5 * 0x10000 &\n          0x7fffffff;\n  uVar2 = -uVar5;\n  if (-1 < (int)(uVar4 ^ uVar3)) {\n    uVar2 = uVar5;\n  }\n  *(uint *)(param_4 + 0x28) = *(int *)(param_2 + 0x28) + uVar2;\n  uVar4 = *(int *)(param_3 + 0x2c) - *(int *)(param_2 + 0x2c);\n  uVar2 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n  uVar5 = (uVar8 ^ uVar3) - uVar8;\n  uVar6 = uVar2 & 0xffff;\n  uVar2 = uVar2 >> 0x10;\n  uVar7 = uVar5 & 0xffff;\n  uVar5 = uVar5 >> 0x10;\n  uVar5 = uVar7 * uVar2 + uVar6 * uVar5 + (uVar6 * uVar7 >> 0x10) + uVar2 * uVar5 * 0x10000 &\n          0x7fffffff;\n  uVar2 = -uVar5;\n  if (-1 < (int)(uVar4 ^ uVar3)) {\n    uVar2 = uVar5;\n  }\n  *(uint *)(param_4 + 0x2c) = *(int *)(param_2 + 0x2c) + uVar2;\n  uVar4 = *(int *)(param_3 + 0x30) - *(int *)(param_2 + 0x30);\n  uVar2 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n  uVar8 = (uVar8 ^ uVar3) - uVar8;\n  uVar5 = uVar2 & 0xffff;\n  uVar2 = uVar2 >> 0x10;\n  uVar6 = uVar8 & 0xffff;\n  uVar8 = uVar8 >> 0x10;\n  uVar8 = uVar6 * uVar2 + uVar5 * uVar8 + (uVar5 * uVar6 >> 0x10) + uVar2 * uVar8 * 0x10000 &\n          0x7fffffff;\n  uVar2 = -uVar8;\n  if (-1 < (int)(uVar4 ^ uVar3)) {\n    uVar2 = uVar8;\n  }\n  *(uint *)(param_4 + 0x30) = *(int *)(param_2 + 0x30) + uVar2;\n  uVar3 = *(uint *)(param_4 + 4);\n  uVar4 = *(uint *)(param_1 + 0x20);\n  uVar2 = ((int)uVar3 >> 0x1f ^ uVar3) - ((int)uVar3 >> 0x1f);\n  uVar8 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n  uVar5 = uVar2 & 0xffff;\n  uVar2 = uVar2 >> 0x10;\n  uVar6 = uVar8 & 0xffff;\n  uVar8 = uVar8 >> 0x10;\n  uVar8 = uVar6 * uVar2 + uVar5 * uVar8 + (uVar5 * uVar6 >> 0x10) + uVar2 * uVar8 * 0x10000 &\n          0x7fffffff;\n  uVar2 = -uVar8;\n  if (-1 < (int)(uVar3 ^ uVar4)) {\n    uVar2 = uVar8;\n  }\n  *(int *)(param_4 + 0x14) = (int)(uVar2 + *(int *)(param_1 + 0x28) + 0xffff) >> 0x10;\n  uVar2 = -*(int *)(param_4 + 8);\n  uVar4 = *(uint *)(param_1 + 0x24);\n  uVar3 = ((int)uVar2 >> 0x1f ^ uVar2) - ((int)uVar2 >> 0x1f);\n  uVar8 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n  uVar5 = uVar3 & 0xffff;\n  uVar3 = uVar3 >> 0x10;\n  uVar6 = uVar8 & 0xffff;\n  uVar8 = uVar8 >> 0x10;\n  uVar8 = uVar6 * uVar3 + uVar5 * uVar8 + (uVar5 * uVar6 >> 0x10) + uVar3 * uVar8 * 0x10000 &\n          0x7fffffff;\n  uVar3 = -uVar8;\n  if (-1 < (int)(uVar2 ^ uVar4)) {\n    uVar3 = uVar8;\n  }\n  *(int *)(param_4 + 0x18) = (int)(uVar3 + *(int *)(param_1 + 0x2c) + 0xffff) >> 0x10;\n  *(undefined4 *)(param_4 + 0xc) = 0x1000000;\n  return;\n}\n\n",
+      "refs": [
+        "0x80adb9d0",
+        "0x80adbbc0",
+        "0x80adbdc0",
+        "0x80adbe80",
+        "0x80aeaac0",
+        "0x80aeaac4"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "FUN_80a0bec8",
+          "address": "80a0bec8"
+        }
+      ],
+      "callee_count": 4,
+      "callees": [
+        {
+          "name": "FUN_80adb9d0",
+          "address": "80adb9d0"
+        },
+        {
+          "name": "FUN_80adbbc0",
+          "address": "80adbbc0"
+        },
+        {
+          "name": "FUN_80adbdc0",
+          "address": "80adbdc0"
+        },
+        {
+          "name": "FUN_80adbe80",
+          "address": "80adbe80"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1819",
+        "epoch": "30aee2ce",
+        "modification_number": 1819,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a4c17c": {
+      "name": "FUN_80a4c17c",
+      "size": 1176,
+      "address": "80a4c17c",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a4c17c(int param_1)",
+      "entry_point": "80a4c17c",
+      "body_start": "80a4c17c",
+      "body_end": "80a4c613",
+      "decompiled_code": "\nvoid FUN_80a4c17c(int param_1)\n\n{\n  uint uVar1;\n  uint uVar2;\n  uint uVar3;\n  int iVar4;\n  uint uVar5;\n  undefined4 *puVar6;\n  int *piVar7;\n  undefined4 *puVar8;\n  uint uVar9;\n  uint uVar10;\n  undefined4 uVar11;\n  uint uVar12;\n  int iVar13;\n  undefined4 uVar14;\n  undefined4 uVar15;\n  int *piVar16;\n  int iVar17;\n  int iVar18;\n  undefined4 local_60 [7];\n  undefined4 local_44;\n  undefined4 local_40;\n  undefined4 local_3c;\n  undefined4 local_38;\n  undefined4 local_34;\n  int local_30;\n  int local_2c;\n  int local_28;\n  undefined4 local_24;\n  undefined4 local_20;\n  uint local_1c;\n  \n  *(undefined1 *)(*(int *)(param_1 + 8) + 0x68334) = 0;\n  iVar18 = *(int *)(param_1 + 8);\n  iVar17 = *(int *)(param_1 + 0x20);\n  *(int *)(iVar18 + 0x68380) = iVar17;\n  FUN_80a10a50(*(int *)(iVar18 + 0x68374),iVar17);\n  if (iVar17 != 0) {\n    *(undefined1 *)(*(int *)(iVar18 + 0x68374) + 0x364e) = *(undefined1 *)(iVar17 + 0x45);\n    *(undefined1 *)(*(int *)(iVar18 + 0x68374) + 0x3650) = *(undefined1 *)(iVar17 + 0x46);\n  }\n  *(undefined4 *)(*(int *)(param_1 + 8) + 0x6832c) = 0;\n  iVar17 = *(int *)(param_1 + 8);\n  *(undefined4 *)(iVar17 + 0x68324) = 0;\n  *(undefined4 *)(iVar17 + 0x68328) = 0;\n  *(undefined4 *)(*(int *)(*(int *)(param_1 + 8) + 0x68374) + 0x3654) =\n       *(undefined4 *)(param_1 + 0x24);\n  *(undefined4 *)(*(int *)(param_1 + 8) + 0x68330) = 0;\n  iVar17 = *(int *)(param_1 + 8);\n  *(undefined4 *)(iVar17 + 0x68384) = 0;\n  *(undefined4 *)(iVar17 + 0x2e8) = 0;\n  iVar18 = *(int *)(*(int *)(param_1 + 0x10) + 0x14);\n  iVar13 = *(int *)(*(int *)(param_1 + 0x10) + 0x1c);\n  uVar5 = *(int *)(*(int *)(param_1 + 0x10) + 0x20) - iVar18;\n  uVar1 = *(int *)(*(int *)(param_1 + 0x10) + 0x28) - iVar13;\n  iVar17 = *(int *)(param_1 + 0x10);\n  puVar8 = local_60;\n  puVar6 = (undefined4 *)(iVar17 + 0x124);\n  do {\n    uVar11 = puVar6[1];\n    uVar14 = puVar6[2];\n    uVar15 = puVar6[3];\n    *puVar8 = *puVar6;\n    puVar8[1] = uVar11;\n    puVar8[2] = uVar14;\n    puVar8[3] = uVar15;\n    puVar6 = puVar6 + 4;\n    puVar8 = puVar8 + 4;\n  } while (puVar6 != (undefined4 *)(iVar17 + 0x164));\n  iVar17 = 0;\n  if (0 < *(short *)(param_1 + 0x1a)) {\n    do {\n      piVar16 = *(int **)(iVar17 * 4 + *(int *)(param_1 + 0x1c));\n      local_20 = 0;\n      uVar2 = piVar16[2] - iVar18;\n      uVar3 = ((int)uVar2 >> 0x1f ^ uVar2) - ((int)uVar2 >> 0x1f);\n      uVar10 = ((int)uVar5 >> 0x1f ^ uVar5) - ((int)uVar5 >> 0x1f);\n      uVar9 = uVar3 & 0xffff;\n      uVar3 = uVar3 >> 0x10;\n      uVar12 = uVar10 & 0xffff;\n      uVar10 = uVar10 >> 0x10;\n      local_1c = uVar12 * uVar3 + uVar9 * uVar10 + (uVar9 * uVar12 >> 0x10) +\n                 uVar3 * uVar10 * 0x10000 & 0x7fffffff;\n      if ((int)(uVar2 ^ uVar5) < 0) {\n        local_1c = -local_1c;\n      }\n      uVar3 = piVar16[4] - iVar13;\n      uVar2 = ((int)uVar3 >> 0x1f ^ uVar3) - ((int)uVar3 >> 0x1f);\n      uVar10 = ((int)uVar1 >> 0x1f ^ uVar1) - ((int)uVar1 >> 0x1f);\n      uVar9 = uVar2 & 0xffff;\n      uVar2 = uVar2 >> 0x10;\n      uVar12 = uVar10 & 0xffff;\n      uVar10 = uVar10 >> 0x10;\n      uVar9 = uVar12 * uVar2 + uVar9 * uVar10 + (uVar9 * uVar12 >> 0x10) + uVar2 * uVar10 * 0x10000\n              & 0x7fffffff;\n      uVar2 = -uVar9;\n      if (-1 < (int)(uVar3 ^ uVar1)) {\n        uVar2 = uVar9;\n      }\n      if (-1 < (int)(local_1c + uVar2)) {\n        local_30 = piVar16[2];\n        local_2c = piVar16[3];\n        local_28 = piVar16[4];\n        iVar4 = *(int *)(param_1 + 8);\n        *(undefined4 *)(iVar4 + 0x14) = local_60[0];\n        *(undefined4 *)(iVar4 + 0x18) = local_60[1];\n        *(undefined4 *)(iVar4 + 0x1c) = local_60[2];\n        *(undefined4 *)(iVar4 + 0x20) = local_60[3];\n        *(undefined4 *)(iVar4 + 0x24) = local_60[4];\n        *(undefined4 *)(iVar4 + 0x28) = local_60[5];\n        *(undefined4 *)(iVar4 + 0x2c) = local_60[6];\n        *(undefined4 *)(iVar4 + 0x30) = local_44;\n        *(undefined4 *)(iVar4 + 0x34) = local_40;\n        *(undefined4 *)(iVar4 + 0x38) = local_3c;\n        *(undefined4 *)(iVar4 + 0x3c) = local_38;\n        *(undefined4 *)(iVar4 + 0x40) = local_34;\n        *(int *)(iVar4 + 0x44) = local_30;\n        *(int *)(iVar4 + 0x48) = local_2c;\n        *(int *)(iVar4 + 0x4c) = local_28;\n        *(undefined4 *)(iVar4 + 0x50) = local_24;\n        *(undefined1 *)(iVar4 + 0x68320) = 1;\n        piVar7 = *(int **)(param_1 + 0x38);\n        *piVar7 = -*piVar16;\n        piVar7[1] = -piVar16[1];\n        piVar7 = (int *)(*(int *)(param_1 + 0x2c) * 4 + *(int *)(param_1 + 0x38));\n        *piVar7 = -*piVar16;\n        piVar7[1] = piVar16[1];\n        piVar7 = (int *)(*(int *)(param_1 + 0x2c) * 8 + *(int *)(param_1 + 0x38));\n        *piVar7 = *piVar16;\n        piVar7[1] = -piVar16[1];\n        piVar7 = (int *)(*(int *)(param_1 + 0x2c) * 0xc + *(int *)(param_1 + 0x38));\n        *piVar7 = *piVar16;\n        piVar7[1] = piVar16[1];\n        *(int *)(*(int *)(param_1 + 8) + 0x2fc) = param_1 + 0x28;\n        FUN_80a1b7bc(*(int *)(param_1 + 8),5,0,2);\n      }\n      iVar17 = iVar17 + 1;\n    } while (iVar17 < *(short *)(param_1 + 0x1a));\n  }\n  *(undefined4 *)(*(int *)(*(int *)(param_1 + 8) + 0x68374) + 0x3654) = 0;\n  *(undefined4 *)(*(int *)(param_1 + 8) + 0x68330) = 2;\n  *(undefined1 *)(*(int *)(param_1 + 8) + 0x68334) = 1;\n  return;\n}\n\n",
+      "refs": [
+        "0x80a10a50",
+        "0x80a1b7bc",
+        "0x80a4c204",
+        "0x80a4c2cc",
+        "0x80a4c310",
+        "0x80a4c5a4",
+        "0x80a4c5b8"
+      ],
+      "caller_count": 0,
+      "callers": [],
+      "callee_count": 2,
+      "callees": [
+        {
+          "name": "FUN_80a10a50",
+          "address": "80a10a50"
+        },
+        {
+          "name": "FUN_80a1b7bc",
+          "address": "80a1b7bc"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1819",
+        "epoch": "30aee2ce",
+        "modification_number": 1819,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a131a0": {
+      "name": "FUN_80a131a0",
+      "size": 8,
+      "address": "80a131a0",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined4 __stdcall FUN_80a131a0(int param_1)",
+      "entry_point": "80a131a0",
+      "body_start": "80a131a0",
+      "body_end": "80a131a7",
+      "decompiled_code": "\nundefined4 FUN_80a131a0(int param_1)\n\n{\n  return *(undefined4 *)(param_1 + 0x327c);\n}\n\n",
+      "refs": [],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "FUN_80a217bc",
+          "address": "80a217bc"
+        }
+      ],
+      "callee_count": 0,
+      "callees": [],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1819",
+        "epoch": "30aee2ce",
+        "modification_number": 1819,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a12bd8": {
+      "name": "FUN_80a12bd8",
+      "size": 60,
+      "address": "80a12bd8",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a12bd8(int param_1, int param_2, int param_3, int param_4, undefined2 param_5)",
+      "entry_point": "80a12bd8",
+      "body_start": "80a12bd8",
+      "body_end": "80a12c13",
+      "decompiled_code": "\nvoid FUN_80a12bd8(int param_1,int param_2,int param_3,int param_4,undefined2 param_5)\n\n{\n  undefined2 *puVar1;\n  \n  puVar1 = (undefined2 *)\n           ((param_3 * *(int *)(param_1 + 0x220) + param_2) * 4 +\n            *(int *)(*(int *)(param_1 + 0x3268) + 0x4c) + 2);\n  do {\n    *puVar1 = param_5;\n    param_4 = param_4 + -1;\n    puVar1 = puVar1 + 2;\n  } while (param_4 != 0);\n  return;\n}\n\n",
+      "refs": [
+        "0x80a12bfc"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "FUN_80a59060",
+          "address": "80a59060"
+        }
+      ],
+      "callee_count": 0,
+      "callees": [],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1819",
+        "epoch": "30aee2ce",
+        "modification_number": 1819,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a12c14": {
+      "name": "FUN_80a12c14",
+      "size": 56,
+      "address": "80a12c14",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a12c14(int param_1, int param_2, int param_3, int param_4, undefined4 param_5)",
+      "entry_point": "80a12c14",
+      "body_start": "80a12c14",
+      "body_end": "80a12c4b",
+      "decompiled_code": "\nvoid FUN_80a12c14(int param_1,int param_2,int param_3,int param_4,undefined4 param_5)\n\n{\n  undefined4 *puVar1;\n  \n  puVar1 = (undefined4 *)\n           ((param_3 * *(int *)(param_1 + 0x220) + param_2) * 4 +\n           *(int *)(*(int *)(param_1 + 0x3268) + 0x4c));\n  do {\n    *puVar1 = param_5;\n    param_4 = param_4 + -1;\n    puVar1 = puVar1 + 1;\n  } while (param_4 != 0);\n  return;\n}\n\n",
+      "refs": [
+        "0x80a12c34"
+      ],
+      "caller_count": 3,
+      "callers": [
+        {
+          "name": "FUN_80a590cc",
+          "address": "80a590cc"
+        },
+        {
+          "name": "FUN_80a5913c",
+          "address": "80a5913c"
+        },
+        {
+          "name": "FUN_80a591a8",
+          "address": "80a591a8"
+        }
+      ],
+      "callee_count": 0,
+      "callees": [],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1819",
+        "epoch": "30aee2ce",
+        "modification_number": 1819,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a1f760": {
+      "name": "FUN_80a1f760",
+      "size": 1820,
+      "address": "80a1f760",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined4 __stdcall FUN_80a1f760(int param_1, uint * param_2, uint * param_3)",
+      "entry_point": "80a1f760",
+      "body_start": "80a1f760",
+      "body_end": "80a1fe7b",
+      "decompiled_code": "\nundefined4 FUN_80a1f760(int param_1,uint *param_2,uint *param_3)\n\n{\n  uint uVar1;\n  uint uVar2;\n  undefined4 uVar3;\n  uint uVar4;\n  uint uVar5;\n  uint uVar6;\n  uint uVar7;\n  uint uVar8;\n  uint uVar9;\n  \n  uVar1 = *(uint *)(param_1 + 0x120);\n  uVar4 = *param_3;\n  uVar2 = ((int)uVar1 >> 0x1f ^ uVar1) - ((int)uVar1 >> 0x1f);\n  uVar5 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n  uVar6 = uVar2 & 0xffff;\n  uVar2 = uVar2 >> 0x10;\n  uVar7 = uVar5 & 0xffff;\n  uVar5 = uVar5 >> 0x10;\n  uVar2 = uVar7 * uVar2 + uVar6 * uVar5 + (uVar6 * uVar7 >> 0x10) + uVar2 * uVar5 * 0x10000 &\n          0x7fffffff;\n  if ((int)(uVar1 ^ uVar4) < 0) {\n    uVar2 = -uVar2;\n  }\n  uVar4 = *(uint *)(param_1 + 0x130);\n  uVar6 = param_3[1];\n  uVar1 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n  uVar5 = ((int)uVar6 >> 0x1f ^ uVar6) - ((int)uVar6 >> 0x1f);\n  uVar7 = uVar1 & 0xffff;\n  uVar1 = uVar1 >> 0x10;\n  uVar8 = uVar5 & 0xffff;\n  uVar5 = uVar5 >> 0x10;\n  uVar5 = uVar8 * uVar1 + uVar7 * uVar5 + (uVar7 * uVar8 >> 0x10) + uVar1 * uVar5 * 0x10000 &\n          0x7fffffff;\n  uVar1 = -uVar5;\n  if (-1 < (int)(uVar4 ^ uVar6)) {\n    uVar1 = uVar5;\n  }\n  uVar5 = *(uint *)(param_1 + 0x140);\n  uVar7 = param_3[2];\n  uVar4 = ((int)uVar5 >> 0x1f ^ uVar5) - ((int)uVar5 >> 0x1f);\n  uVar6 = ((int)uVar7 >> 0x1f ^ uVar7) - ((int)uVar7 >> 0x1f);\n  uVar8 = uVar4 & 0xffff;\n  uVar4 = uVar4 >> 0x10;\n  uVar9 = uVar6 & 0xffff;\n  uVar6 = uVar6 >> 0x10;\n  uVar6 = uVar9 * uVar4 + uVar8 * uVar6 + (uVar8 * uVar9 >> 0x10) + uVar4 * uVar6 * 0x10000 &\n          0x7fffffff;\n  uVar4 = -uVar6;\n  if (-1 < (int)(uVar5 ^ uVar7)) {\n    uVar4 = uVar6;\n  }\n  uVar2 = uVar2 + uVar1 + uVar4 + *(int *)(param_1 + 0x150);\n  param_2[2] = uVar2;\n  uVar3 = 0;\n  if (0xffff < (int)uVar2) {\n    uVar1 = *(uint *)(param_1 + 0x114);\n    uVar4 = *param_3;\n    uVar2 = ((int)uVar1 >> 0x1f ^ uVar1) - ((int)uVar1 >> 0x1f);\n    uVar5 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n    uVar6 = uVar2 & 0xffff;\n    uVar2 = uVar2 >> 0x10;\n    uVar7 = uVar5 & 0xffff;\n    uVar5 = uVar5 >> 0x10;\n    uVar2 = uVar7 * uVar2 + uVar6 * uVar5 + (uVar6 * uVar7 >> 0x10) + uVar2 * uVar5 * 0x10000 &\n            0x7fffffff;\n    if ((int)(uVar1 ^ uVar4) < 0) {\n      uVar2 = -uVar2;\n    }\n    uVar4 = *(uint *)(param_1 + 0x124);\n    uVar6 = param_3[1];\n    uVar1 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n    uVar5 = ((int)uVar6 >> 0x1f ^ uVar6) - ((int)uVar6 >> 0x1f);\n    uVar7 = uVar1 & 0xffff;\n    uVar1 = uVar1 >> 0x10;\n    uVar8 = uVar5 & 0xffff;\n    uVar5 = uVar5 >> 0x10;\n    uVar5 = uVar8 * uVar1 + uVar7 * uVar5 + (uVar7 * uVar8 >> 0x10) + uVar1 * uVar5 * 0x10000 &\n            0x7fffffff;\n    uVar1 = -uVar5;\n    if (-1 < (int)(uVar4 ^ uVar6)) {\n      uVar1 = uVar5;\n    }\n    uVar5 = *(uint *)(param_1 + 0x134);\n    uVar7 = param_3[2];\n    uVar4 = ((int)uVar5 >> 0x1f ^ uVar5) - ((int)uVar5 >> 0x1f);\n    uVar6 = ((int)uVar7 >> 0x1f ^ uVar7) - ((int)uVar7 >> 0x1f);\n    uVar8 = uVar4 & 0xffff;\n    uVar4 = uVar4 >> 0x10;\n    uVar9 = uVar6 & 0xffff;\n    uVar6 = uVar6 >> 0x10;\n    uVar6 = uVar9 * uVar4 + uVar8 * uVar6 + (uVar8 * uVar9 >> 0x10) + uVar4 * uVar6 * 0x10000 &\n            0x7fffffff;\n    uVar4 = -uVar6;\n    if (-1 < (int)(uVar5 ^ uVar7)) {\n      uVar4 = uVar6;\n    }\n    *param_2 = uVar2 + uVar1 + uVar4 + *(int *)(param_1 + 0x144);\n    uVar1 = *(uint *)(param_1 + 0x118);\n    uVar4 = *param_3;\n    uVar2 = ((int)uVar1 >> 0x1f ^ uVar1) - ((int)uVar1 >> 0x1f);\n    uVar5 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n    uVar6 = uVar2 & 0xffff;\n    uVar2 = uVar2 >> 0x10;\n    uVar7 = uVar5 & 0xffff;\n    uVar5 = uVar5 >> 0x10;\n    uVar2 = uVar7 * uVar2 + uVar6 * uVar5 + (uVar6 * uVar7 >> 0x10) + uVar2 * uVar5 * 0x10000 &\n            0x7fffffff;\n    if ((int)(uVar1 ^ uVar4) < 0) {\n      uVar2 = -uVar2;\n    }\n    uVar4 = *(uint *)(param_1 + 0x128);\n    uVar6 = param_3[1];\n    uVar1 = ((int)uVar4 >> 0x1f ^ uVar4) - ((int)uVar4 >> 0x1f);\n    uVar5 = ((int)uVar6 >> 0x1f ^ uVar6) - ((int)uVar6 >> 0x1f);\n    uVar7 = uVar1 & 0xffff;\n    uVar1 = uVar1 >> 0x10;\n    uVar8 = uVar5 & 0xffff;\n    uVar5 = uVar5 >> 0x10;\n    uVar5 = uVar8 * uVar1 + uVar7 * uVar5 + (uVar7 * uVar8 >> 0x10) + uVar1 * uVar5 * 0x10000 &\n            0x7fffffff;\n    uVar1 = -uVar5;\n    if (-1 < (int)(uVar4 ^ uVar6)) {\n      uVar1 = uVar5;\n    }\n    uVar5 = *(uint *)(param_1 + 0x138);\n    uVar7 = param_3[2];\n    uVar4 = ((int)uVar5 >> 0x1f ^ uVar5) - ((int)uVar5 >> 0x1f);\n    uVar6 = ((int)uVar7 >> 0x1f ^ uVar7) - ((int)uVar7 >> 0x1f);\n    uVar8 = uVar4 & 0xffff;\n    uVar4 = uVar4 >> 0x10;\n    uVar9 = uVar6 & 0xffff;\n    uVar6 = uVar6 >> 0x10;\n    uVar6 = uVar9 * uVar4 + uVar8 * uVar6 + (uVar8 * uVar9 >> 0x10) + uVar4 * uVar6 * 0x10000 &\n            0x7fffffff;\n    uVar4 = -uVar6;\n    if (-1 < (int)(uVar5 ^ uVar7)) {\n      uVar4 = uVar6;\n    }\n    param_2[1] = uVar2 + uVar1 + uVar4 + *(int *)(param_1 + 0x148);\n    uVar2 = FUN_80adbdc0(0x1000000);\n    uVar2 = FUN_80adb9d0(uVar2,DAT_80aeaac0);\n    uVar1 = FUN_80adbdc0(param_2[2]);\n    uVar1 = FUN_80adb9d0(uVar1,DAT_80aeaac0);\n    uVar2 = FUN_80adbbc0(uVar2,uVar1);\n    uVar2 = FUN_80adb9d0(uVar2,DAT_80aeaac4);\n    uVar1 = FUN_80adbe80(uVar2);\n    param_2[2] = uVar1;\n    uVar5 = *param_2;\n    uVar4 = ((int)uVar5 >> 0x1f ^ uVar5) - ((int)uVar5 >> 0x1f);\n    uVar2 = ((int)uVar1 >> 0x1f ^ uVar1) - ((int)uVar1 >> 0x1f);\n    uVar6 = uVar4 & 0xffff;\n    uVar4 = uVar4 >> 0x10;\n    uVar7 = uVar2 & 0xffff;\n    uVar2 = uVar2 >> 0x10;\n    uVar4 = uVar7 * uVar4 + uVar6 * uVar2 + (uVar6 * uVar7 >> 0x10) + uVar4 * uVar2 * 0x10000 &\n            0x7fffffff;\n    uVar2 = -uVar4;\n    if (-1 < (int)(uVar5 ^ uVar1)) {\n      uVar2 = uVar4;\n    }\n    uVar5 = *(uint *)(param_1 + 0x1ac);\n    uVar1 = ((int)uVar2 >> 0x1f ^ (int)uVar2 >> 8) - ((int)uVar2 >> 0x1f);\n    uVar4 = ((int)uVar5 >> 0x1f ^ uVar5) - ((int)uVar5 >> 0x1f);\n    uVar6 = uVar1 & 0xffff;\n    uVar1 = uVar1 >> 0x10;\n    uVar7 = uVar4 & 0xffff;\n    uVar4 = uVar4 >> 0x10;\n    uVar4 = uVar7 * uVar1 + uVar6 * uVar4 + (uVar6 * uVar7 >> 0x10) + uVar1 * uVar4 * 0x10000 &\n            0x7fffffff;\n    uVar1 = -uVar4;\n    if (-1 < (int)(uVar2 ^ uVar5)) {\n      uVar1 = uVar4;\n    }\n    *param_2 = *(int *)(param_1 + 0x1b4) + uVar1;\n    uVar1 = param_2[1];\n    uVar5 = param_2[2];\n    uVar2 = ((int)uVar1 >> 0x1f ^ uVar1) - ((int)uVar1 >> 0x1f);\n    uVar4 = ((int)uVar5 >> 0x1f ^ uVar5) - ((int)uVar5 >> 0x1f);\n    uVar6 = uVar2 & 0xffff;\n    uVar2 = uVar2 >> 0x10;\n    uVar7 = uVar4 & 0xffff;\n    uVar4 = uVar4 >> 0x10;\n    uVar4 = uVar7 * uVar2 + uVar6 * uVar4 + (uVar6 * uVar7 >> 0x10) + uVar2 * uVar4 * 0x10000 &\n            0x7fffffff;\n    uVar2 = -uVar4;\n    if (-1 < (int)(uVar1 ^ uVar5)) {\n      uVar2 = uVar4;\n    }\n    uVar5 = *(uint *)(param_1 + 0x1b0);\n    uVar1 = ((int)uVar2 >> 0x1f ^ (int)uVar2 >> 8) - ((int)uVar2 >> 0x1f);\n    uVar4 = ((int)uVar5 >> 0x1f ^ uVar5) - ((int)uVar5 >> 0x1f);\n    uVar6 = uVar1 & 0xffff;\n    uVar1 = uVar1 >> 0x10;\n    uVar7 = uVar4 & 0xffff;\n    uVar4 = uVar4 >> 0x10;\n    uVar4 = uVar7 * uVar1 + uVar6 * uVar4 + (uVar6 * uVar7 >> 0x10) + uVar1 * uVar4 * 0x10000 &\n            0x7fffffff;\n    uVar1 = -uVar4;\n    if (-1 < (int)(uVar2 ^ uVar5)) {\n      uVar1 = uVar4;\n    }\n    param_2[1] = *(int *)(param_1 + 0x1b8) - uVar1;\n    param_2[2] = (int)param_2[2] >> 8;\n    uVar3 = 1;\n  }\n  return uVar3;\n}\n\n",
+      "refs": [
+        "0x80a1fe60",
+        "0x80adb9d0",
+        "0x80adbbc0",
+        "0x80adbdc0",
+        "0x80adbe80",
+        "0x80aeaac0",
+        "0x80aeaac4"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "FUN_80a681ec",
+          "address": "80a681ec"
+        }
+      ],
+      "callee_count": 4,
+      "callees": [
+        {
+          "name": "FUN_80adb9d0",
+          "address": "80adb9d0"
+        },
+        {
+          "name": "FUN_80adbbc0",
+          "address": "80adbbc0"
+        },
+        {
+          "name": "FUN_80adbdc0",
+          "address": "80adbdc0"
+        },
+        {
+          "name": "FUN_80adbe80",
+          "address": "80adbe80"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1819",
+        "epoch": "30aee2ce",
+        "modification_number": 1819,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a22ac4": {
+      "name": "FUN_80a22ac4",
+      "size": 552,
+      "address": "80a22ac4",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a22ac4(int param_1, int param_2)",
+      "entry_point": "80a22ac4",
+      "body_start": "80a22ac4",
+      "body_end": "80a22ceb",
+      "decompiled_code": "\nvoid FUN_80a22ac4(int param_1,int param_2)\n\n{\n  int iVar1;\n  uint uVar2;\n  uint uVar3;\n  uint uVar4;\n  uint uVar5;\n  uint uVar6;\n  uint uVar7;\n  uint uVar8;\n  uint uVar9;\n  \n  iVar1 = *(int *)(param_2 + 0x10) >> 2;\n  if (iVar1 == 0) {\n    trap(7);\n  }\n  uVar9 = 0x40000000 / iVar1 << 8;\n  uVar2 = *(uint *)(param_2 + 4);\n  uVar8 = (int)uVar9 >> 0x1f;\n  uVar3 = ((int)uVar2 >> 0x1f ^ uVar2) - ((int)uVar2 >> 0x1f);\n  uVar4 = (uVar8 ^ (int)uVar9 >> 8) - uVar8;\n  uVar5 = uVar3 & 0xffff;\n  uVar3 = uVar3 >> 0x10;\n  uVar6 = uVar4 & 0xffff;\n  uVar4 = uVar4 >> 0x10;\n  uVar4 = uVar6 * uVar3 + uVar5 * uVar4 + (uVar5 * uVar6 >> 0x10) + uVar3 * uVar4 * 0x10000 &\n          0x7fffffff;\n  uVar3 = -uVar4;\n  if (-1 < (int)(uVar2 ^ uVar9)) {\n    uVar3 = uVar4;\n  }\n  uVar5 = *(uint *)(param_1 + 0x18);\n  uVar2 = ((int)uVar3 >> 0x1f ^ uVar3) - ((int)uVar3 >> 0x1f);\n  uVar4 = ((int)uVar5 >> 0x1f ^ uVar5) - ((int)uVar5 >> 0x1f);\n  uVar6 = uVar2 & 0xffff;\n  uVar2 = uVar2 >> 0x10;\n  uVar7 = uVar4 & 0xffff;\n  uVar4 = uVar4 >> 0x10;\n  uVar4 = uVar7 * uVar2 + uVar6 * uVar4 + (uVar6 * uVar7 >> 0x10) + uVar2 * uVar4 * 0x10000 &\n          0x7fffffff;\n  uVar2 = -uVar4;\n  if (-1 < (int)(uVar3 ^ uVar5)) {\n    uVar2 = uVar4;\n  }\n  *(int *)(param_2 + 0x14) = (int)(uVar2 + *(int *)(param_1 + 0x20) + 0xffff) >> 0x10;\n  uVar3 = -*(int *)(param_2 + 8);\n  uVar2 = ((int)uVar3 >> 0x1f ^ uVar3) - ((int)uVar3 >> 0x1f);\n  uVar8 = (uVar8 ^ (int)uVar9 >> 8) - uVar8;\n  uVar4 = uVar2 & 0xffff;\n  uVar2 = uVar2 >> 0x10;\n  uVar5 = uVar8 & 0xffff;\n  uVar8 = uVar8 >> 0x10;\n  uVar4 = uVar5 * uVar2 + uVar4 * uVar8 + (uVar4 * uVar5 >> 0x10) + uVar2 * uVar8 * 0x10000 &\n          0x7fffffff;\n  uVar2 = -uVar4;\n  if (-1 < (int)(uVar3 ^ uVar9)) {\n    uVar2 = uVar4;\n  }\n  uVar8 = *(uint *)(param_1 + 0x1c);\n  uVar3 = ((int)uVar2 >> 0x1f ^ uVar2) - ((int)uVar2 >> 0x1f);\n  uVar4 = ((int)uVar8 >> 0x1f ^ uVar8) - ((int)uVar8 >> 0x1f);\n  uVar5 = uVar3 & 0xffff;\n  uVar3 = uVar3 >> 0x10;\n  uVar6 = uVar4 & 0xffff;\n  uVar4 = uVar4 >> 0x10;\n  uVar4 = uVar6 * uVar3 + uVar5 * uVar4 + (uVar5 * uVar6 >> 0x10) + uVar3 * uVar4 * 0x10000 &\n          0x7fffffff;\n  uVar3 = -uVar4;\n  if (-1 < (int)(uVar2 ^ uVar8)) {\n    uVar3 = uVar4;\n  }\n  *(int *)(param_2 + 0x18) = (int)(uVar3 + *(int *)(param_1 + 0x24) + 0xffff) >> 0x10;\n  *(uint *)(param_2 + 0xc) = uVar9;\n  return;\n}\n\n",
+      "refs": [
+        "0x80a22ae4"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "FUN_80a1e0e0",
+          "address": "80a1e0e0"
+        }
+      ],
+      "callee_count": 0,
+      "callees": [],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1819",
+        "epoch": "30aee2ce",
+        "modification_number": 1819,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 7,
+  "requested": 7
+}

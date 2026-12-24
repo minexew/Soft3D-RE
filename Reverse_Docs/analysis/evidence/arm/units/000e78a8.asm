@@ -1,0 +1,28 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000e78a8
+# Existing name: PhysicUnit_UpdateShadowTransform
+# Instruction count: 24
+0x000e78a8: mov r12,sp
+0x000e78ac: stmdb sp!,{r11,r12,lr,pc}
+0x000e78b0: sub r11,r12,#0x4
+0x000e78b4: sub sp,sp,#0x8
+0x000e78b8: str r0,[r11,#-0x10]
+0x000e78bc: str r1,[r11,#-0x14]
+0x000e78c0: ldr r3,[r11,#-0x10]
+0x000e78c4: ldr r3,[r3,#0x60]
+0x000e78c8: cmp r3,#0x0
+0x000e78cc: beq 0x000e78e4
+0x000e78d0: ldr r3,[r11,#-0x10]
+0x000e78d4: ldr r0,[r3,#0x60]
+0x000e78d8: ldr r1,[r11,#-0x14]
+0x000e78dc: bl 0x00022348
+0x000e78e0: b 0x000e78f4
+0x000e78e4: ldr r3,[r11,#-0x10]
+0x000e78e8: ldr r0,[r3,#0x64]
+0x000e78ec: ldr r1,[r11,#-0x14]
+0x000e78f0: bl 0x000f12f8
+0x000e78f4: ldr r3,[r11,#-0x10]
+0x000e78f8: mov r2,#0x1
+0x000e78fc: strb r2,[r3,#0x5d]
+0x000e7900: sub sp,r11,#0xc
+0x000e7904: ldmia sp,{r11,sp,pc}

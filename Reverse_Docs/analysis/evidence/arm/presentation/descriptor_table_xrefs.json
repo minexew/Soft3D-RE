@@ -1,0 +1,26 @@
+{
+  "program": "out.bin",
+  "references": [
+    {
+      "from_address": "000d4290",
+      "type": "READ",
+      "from_function": "ScreenBlitter_CtorDuplicate"
+    },
+    {
+      "from_address": "000d4620",
+      "type": "READ",
+      "from_function": "ScreenBlitter_Ctor"
+    },
+    {
+      "from_address": "000d4500",
+      "type": "DATA"
+    },
+    {
+      "from_address": "000d4890",
+      "type": "DATA"
+    }
+  ],
+  "count": 4,
+  "offset": 0,
+  "total": 4
+}

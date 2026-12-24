@@ -1,0 +1,249 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-428",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000ece68",
+  "mips_addr": "0x80a6a340",
+  "class_method": "MsgReceiverInterface::SendMessage",
+  "proposed_name": "MsgReceiverInterface_SendMessage",
+  "subsystem": "messaging",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "indirect call through vtable+0x08 obtains the queue",
+      "direct call to 0x80a6a450 is conditional on a nonnull queue"
+    ],
+    "semantic_check": "SendMessage invokes virtual slot 2 to obtain a queue and calls AddMessage only for a nonnull queue."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a6a340",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/000ece68.asm",
+    "arm_decompilation": ".agent_work/arm/units/000ece68.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/000ece68.c",
+      ".agent_work/arm/units/000ece68.asm",
+      ".agent_work/arm/units/xrefs_to.json",
+      ".agent_work/a320/units/A2-U-005_disasm.json",
+      ".agent_work/a320/units/A2-U-005_function.json",
+      ".agent_work/a320/units/rtti_vtables_decoded.json",
+      ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+      ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_part1_worksheets/XBB-428.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_part1_worksheets/XBB-428.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "slot 2",
+        "null queue suppresses append"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "vtable +0x08"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000ece68 performs indirect vtable+0x08 dispatch followed by conditional direct AddMessage.",
+          "mips": "0x80a6a35c..0x80a6a368 loads/calls vtable+0x08; 0x80a6a36c skips on null; 0x80a6a37c calls 0x80a6a450 otherwise."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "slot 2",
+        "null queue suppresses append"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "vtable +0x08"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000ece68 performs indirect vtable+0x08 dispatch followed by conditional direct AddMessage.",
+          "mips": "0x80a6a35c..0x80a6a368 loads/calls vtable+0x08; 0x80a6a36c skips on null; 0x80a6a37c calls 0x80a6a450 otherwise."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, bucket scales, message strides and persistence helper identities are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "SendMessage invokes virtual slot 2 to obtain a queue and calls AddMessage only for a nonnull queue.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000ece68 performs indirect vtable+0x08 dispatch followed by conditional direct AddMessage.",
+        "mips": "0x80a6a35c..0x80a6a368 loads/calls vtable+0x08; 0x80a6a36c skips on null; 0x80a6a37c calls 0x80a6a450 otherwise."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Invalid counts/indices, null objects, allocation failures and malformed stack/memory results remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "SendMessage invokes virtual slot 2 to obtain a queue and calls AddMessage only for a nonnull queue.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-428",
+      "claim": "SendMessage appends only through a nonnull virtual queue.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "Messages",
+      "arm_addr": "0x000ece68",
+      "mips_addr": "0x80a6a340",
+      "evidence_refs": [
+        ".agent_work/arm/units/000ece68.asm",
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A3/B05_part1_worksheets/XBB-428.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including saved-next loads, stores and argument setup; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities are preserved."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including bucket scaling and field offsets."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "mult/div HI/LO, shifts, count scaling and fixed helper dataflow are normalized where present; persistence encoding is compared by actual writer/reader identity: SendMessage invokes virtual slot 2 to obtain a queue and calls AddMessage only for a nonnull queue."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for bounds, IDs, counters and bucket indices, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers are identified by role and not promoted to shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-428_80a6a340.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, signed16 fields and persistence helpers are decoded with target endianness, while ARM/A320 stream byte order is compared explicitly."
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-364",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x001069f8",
+  "mips_addr": "0x80ae2f3c",
+  "class_method": "Fixed::ReciprocalUnsigned16",
+  "proposed_name": "FixedReciprocalUnsigned16",
+  "subsystem": "scalar",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Threshold ladder 10000/40000/100000/400000/1000000/4000000 matches the documented ARM family",
+      "Index shifts 0,2,4,6,8,10,12 and result shifts +2,0,-2,-4,-6,-8,-10 match"
+    ],
+    "semantic_check": "Thresholds 10000/40000/100000/400000/1000000/4000000, index shifts 0,2,4,6,8,10,12, result shifts +2,0,-2,-4,-6,-8,-10 and zero behavior match through the shared reciprocal table."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80ae2f3c",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/A3_001069f8.asm.json",
+    "arm_decompilation": null,
+    "mips_disassembly": ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json",
+    "mips_existing_evidence": [
+      "Reverse_Docs/engine/soft3d_geometry.md",
+      "Reverse_Docs/engine/soft3d_sdk_inventory.md",
+      ".agent_work/a320/geometry/reciprocal_callers.json",
+      ".agent_work/a320/geometry/anchor_scan.json",
+      ".agent_work/a320/geometry/table_anchors.tsv",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl",
+      "Reverse_Docs/engine/soft3d_geometry.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B03_part2_worksheets/XBB-364.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "seven thresholds",
+        "table entry 0=0x7fffffff",
+        "zero result 0xfffffffc",
+        "reciprocal SHA-256 fa2fc3c28cd4b018701f321a7d3ae83f09352eb69da1805648818424e77861e3"
+      ],
+      "callees": [
+        "reciprocal table accessor 0x80a23c5c"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "16-bit reciprocal table index"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x001069f8 has seven unsigned branches and table calls with the documented index/result shifts.",
+          "mips": "0x80ae2f3c..0x80ae3038 has the same unsigned thresholds, index shifts and arithmetic result shifts; its first branch returns table[0]<<2, hence 0xfffffffc at zero."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "seven thresholds",
+        "table entry 0=0x7fffffff",
+        "zero result 0xfffffffc",
+        "reciprocal SHA-256 fa2fc3c28cd4b018701f321a7d3ae83f09352eb69da1805648818424e77861e3"
+      ],
+      "callees": [
+        "reciprocal table accessor 0x80a23c5c"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "16-bit reciprocal table index"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x001069f8 has seven unsigned branches and table calls with the documented index/result shifts.",
+          "mips": "0x80ae2f3c..0x80ae3038 has the same unsigned thresholds, index shifts and arithmetic result shifts; its first branch returns table[0]<<2, hence 0xfffffffc at zero."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; table hashes, CFG and call neighborhoods are corroborative only.",
+    "constant_rule": "Matrix indices, shifts, thresholds and literal constants are resolved under ARM/MIPS rules before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "Thresholds 10000/40000/100000/400000/1000000/4000000, index shifts 0,2,4,6,8,10,12, result shifts +2,0,-2,-4,-6,-8,-10 and zero behavior match through the shared reciprocal table.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x001069f8 has seven unsigned branches and table calls with the documented index/result shifts.",
+        "mips": "0x80ae2f3c..0x80ae3038 has the same unsigned thresholds, index shifts and arithmetic result shifts; its first branch returns table[0]<<2, hence 0xfffffffc at zero."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "Same complete unsigned16 threshold ladder and result semantics; table bytes are corroboration, not the sole proof.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-364",
+      "claim": "ReciprocalUnsigned16 uses seven unsigned ranges, 16-bit index truncation and arithmetic result shifts; zero produces 0xfffffffc.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-S16",
+      "arm_addr": "0x001069f8",
+      "mips_addr": "0x80ae2f3c",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/A3_001069f8.asm.json",
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json",
+        ".agent_work/outbox/A3/B03_part2_worksheets/XBB-364.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; pair classification and remaining runtime ambiguities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "Delay slots are bound to their branch/jump sites; leading underscores are not target-block instructions, and likely nullification is not ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "Calls, thunks, inline and raw sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and all LUI/ADDIU, LUI/ORI, literal and shift constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native word/component accesses retain width and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "mult/div HI/LO, mfhi/mflo, signedness and per-product versus accumulated arithmetic are normalized explicitly."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "All seven comparisons are sltu/unsigned ARM BHI/LS forms; boundary equality follows the same next-range path."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "Expected callers, inline/outlining, duplicates, thunks and moved/raw bodies were checked; inline/raw identities remain comment-only."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-364_80ae2f3c.asm.json"
+      ],
+      "notes": "Both programs are little-endian; no wrong-endian manual instruction decoding is used."
+    }
+  ]
+}

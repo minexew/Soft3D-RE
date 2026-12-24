@@ -1,0 +1,62 @@
+{
+  "verdict": "PASS",
+  "accepted": 66,
+  "targets": 66,
+  "per_part": {
+    "B02_part1": {
+      "targets": 25,
+      "accepted": 25
+    },
+    "B02_part2": {
+      "targets": 25,
+      "accepted": 25
+    },
+    "B02_part3": {
+      "targets": 16,
+      "accepted": 16
+    }
+  },
+  "content_discrepancies": [],
+  "saved_revision": "1797257493085:30aee2ce:2348",
+  "initial_spotcheck_revision": "1797257493085:30aee2ce:2552",
+  "live_revision": "1797257493085:30aee2ce:2569",
+  "unsaved_changes": false,
+  "function_count": 2741,
+  "canonical_image_sha256": "040ef60443cf937f3bd73f403593251a25d91aeb0021df9be69faeaa86123234",
+  "body_bytes_unchanged": true,
+  "function_creations": 0,
+  "acceptance_criteria": [
+    "content identity",
+    "clean unsaved state",
+    "canonical bytes",
+    "zero function creations"
+  ],
+  "superseded_check": {
+    "name": "revision_exact",
+    "reason": "Read/decompile activity advances the modification token without mutation endpoints or content changes; exact equality with A2's saved token is therefore not a valid saved-state criterion."
+  },
+  "token_drift_evidence": {
+    "generic_units_start": "1797257493085:30aee2ce:2348",
+    "generic_units_end": "1797257493085:30aee2ce:2552",
+    "native_mutation_endpoints_called": 0,
+    "current_token": {
+      "program": "7days_a320.bin",
+      "token": "1797257493085:30aee2ce:2569",
+      "epoch": "30aee2ce",
+      "modification_number": 2569,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false
+    }
+  },
+  "evidence_refs": [
+    ".agent_work/outbox/A3/B02_writeback_spotcheck.jsonl",
+    ".agent_work/outbox/A3/B02_writeback_spotcheck.md",
+    ".agent_work/a320/writeback_B02_final/validation.json",
+    ".agent_work/a320/writeback_B02_spotcheck/A3_change_token_acceptance.json",
+    ".agent_work/a320/writeback_B02_spotcheck/A3_function_count_acceptance.json",
+    ".agent_work/a320/units/final_validation.json",
+    ".agent_work/a320/units/end_change_token.json"
+  ],
+  "owner": "A3",
+  "actions_applied": []
+}

@@ -1,0 +1,102 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a6a340",
+      "instruction": "addiu sp,sp,-0x20"
+    },
+    {
+      "address": "80a6a344",
+      "instruction": "sw ra,0x1c(sp)"
+    },
+    {
+      "address": "80a6a348",
+      "instruction": "sw s2,0x18(sp)"
+    },
+    {
+      "address": "80a6a34c",
+      "instruction": "sw s1,0x14(sp)"
+    },
+    {
+      "address": "80a6a350",
+      "instruction": "sw s0,0x10(sp)"
+    },
+    {
+      "address": "80a6a354",
+      "instruction": "move s0,a1"
+    },
+    {
+      "address": "80a6a358",
+      "instruction": "move s1,a2"
+    },
+    {
+      "address": "80a6a35c",
+      "instruction": "lw v0,0x0(a0)"
+    },
+    {
+      "address": "80a6a360",
+      "instruction": "lw v0,0x8(v0)"
+    },
+    {
+      "address": "80a6a364",
+      "instruction": "jalr v0"
+    },
+    {
+      "address": "80a6a368",
+      "instruction": "_move s2,a3"
+    },
+    {
+      "address": "80a6a36c",
+      "instruction": "beq v0,zero,0x80a6a384"
+    },
+    {
+      "address": "80a6a370",
+      "instruction": "_move a0,v0"
+    },
+    {
+      "address": "80a6a374",
+      "instruction": "move a1,s0"
+    },
+    {
+      "address": "80a6a378",
+      "instruction": "move a2,s1"
+    },
+    {
+      "address": "80a6a37c",
+      "instruction": "jal 0x80a6a450"
+    },
+    {
+      "address": "80a6a380",
+      "instruction": "_move a3,s2"
+    },
+    {
+      "address": "80a6a384",
+      "instruction": "lw ra,0x1c(sp)"
+    },
+    {
+      "address": "80a6a388",
+      "instruction": "lw s2,0x18(sp)"
+    },
+    {
+      "address": "80a6a38c",
+      "instruction": "lw s1,0x14(sp)"
+    },
+    {
+      "address": "80a6a390",
+      "instruction": "lw s0,0x10(sp)"
+    },
+    {
+      "address": "80a6a394",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a6a398",
+      "instruction": "_addiu sp,sp,0x20"
+    }
+  ],
+  "count": 23,
+  "resolved_function": {
+    "name": "FUN_80a6a340",
+    "address": "80a6a340"
+  }
+}

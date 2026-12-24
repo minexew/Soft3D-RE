@@ -1,0 +1,241 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-295",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0001deac",
+  "mips_addr": "0x80a43634",
+  "class_method": "Fixed::Divide",
+  "proposed_name": "FixedDivide_Inlined",
+  "subsystem": "scalar",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ARM 0x0009b908 uses restoring 64-bit division with equal-bit exit, index&31 quotient bits, sign wrapping, and low-word OR folding",
+      "MIPS helpers implement float32 conversion, multiply/divide, and integer conversion with signed special values",
+      "Denominator zero returns zero on ARM but signed saturation on A320; 0/0 returns zero on both"
+    ],
+    "semantic_check": "A320 replaces ARM's exact restoring fixed-point divider with soft-float arithmetic. Float32 conversion rounds large integers, high quotients no longer use ARM's index&31 OR folding, and nonzero/zero returns signed saturation rather than zero. Confirmed examples: 0x12345678/1 gives ARM 0x56781234 vs A320 0x12345680; 0x40000000/0x4000 gives ARM 1 vs A320 0x10000; ±1/0 gives ARM 0 vs A320 0x7fffffff or 0x80000000."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a43510",
+    "inline_site": "0x80a43634",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/0001deac.asm",
+    "arm_decompilation": ".agent_work/arm/geometry/0001deac.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-295_80a43634.asm.json",
+    "helper_disassembly": [
+      ".agent_work/a320/A3_XBB-295_helper_80adbdc0.asm.json",
+      ".agent_work/a320/A3_XBB-295_helper_80adb9d0.asm.json",
+      ".agent_work/a320/A3_XBB-295_helper_80adbbc0.asm.json",
+      ".agent_work/a320/A3_XBB-295_helper_80adbe80.asm.json"
+    ],
+    "helper_decompilation": ".agent_work/a320/A3_XBB-295_helpers_decompiled.json",
+    "arm_divider_disassembly": ".agent_work/arm/geometry/A3_0009b908.asm.json",
+    "arm_divider_decompilation": ".agent_work/arm/geometry/A3_0009b908_decompiled.json",
+    "type_helper_decompilation": ".agent_work/a320/A3_XBB-295_type_helpers.json",
+    "special_values": ".agent_work/a320/A3_XBB-295_special_values.json",
+    "arithmetic_model": ".agent_work/a320/A3_XBB-295_arithmetic.json",
+    "new_decompile_round_trips": 3,
+    "worksheet": ".agent_work/outbox/A3/B03_divide_worksheet.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "float 2^-16 = 0x37800000",
+        "quotient index &31",
+        "signed saturation 0x7fffffff/0x80000000",
+        "0/0 = 0"
+      ],
+      "callees": [
+        "ARM Fixed64_SetInt32",
+        "ARM Fixed64_ShiftLeft",
+        "ARM Fixed64_DivideSignedWithRemainder",
+        "MIPS float32 conversion/multiply/divide/int conversion"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "Vec2 TransformPerspective reciprocal-w temporary"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0009ba80 subs shift difference and BLE skips quotient generation on equal highest-set positions; 0x0009bac8 AND index,0x1f; 0x0009bad4/0x0009bad8 OR quotient bits by selected word; 0x0009b97c..0x0009b988 returns zero for denominator zero.",
+          "mips": "0x80adbdc0 converts int32 to soft-float; 0x80adb9d0 multiplies by 0x37800000=2^-16; 0x80adbbc0 divides soft-float values; 0x80adbe80 truncates or saturates to signed int. Zero denominator gives signed infinity and 0x7fffffff/0x80000000, while 0/0 uses the zero constant at 0x80b34eb0."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "float 2^-16 = 0x37800000",
+        "quotient index &31",
+        "signed saturation 0x7fffffff/0x80000000",
+        "0/0 = 0"
+      ],
+      "callees": [
+        "ARM Fixed64_SetInt32",
+        "ARM Fixed64_ShiftLeft",
+        "ARM Fixed64_DivideSignedWithRemainder",
+        "MIPS float32 conversion/multiply/divide/int conversion"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "Vec2 TransformPerspective reciprocal-w temporary"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0009ba80 subs shift difference and BLE skips quotient generation on equal highest-set positions; 0x0009bac8 AND index,0x1f; 0x0009bad4/0x0009bad8 OR quotient bits by selected word; 0x0009b97c..0x0009b988 returns zero for denominator zero.",
+          "mips": "0x80adbdc0 converts int32 to soft-float; 0x80adb9d0 multiplies by 0x37800000=2^-16; 0x80adbbc0 divides soft-float values; 0x80adbe80 truncates or saturates to signed int. Zero denominator gives signed infinity and 0x7fffffff/0x80000000, while 0/0 uses the zero constant at 0x80b34eb0."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Soft-float helpers are used to establish actual semantics, not dismissed as ABI-only differences.",
+    "constant_rule": "Float exponent/sign/mantissa fields, power-of-two scaling and quotient index masks are resolved explicitly.",
+    "inlining": "FixedDivide remains an inline instruction identity; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "A320 replaces ARM's exact restoring fixed-point divider with soft-float arithmetic. Float32 conversion rounds large integers, high quotients no longer use ARM's index&31 OR folding, and nonzero/zero returns signed saturation rather than zero. Confirmed examples: 0x12345678/1 gives ARM 0x56781234 vs A320 0x12345680; 0x40000000/0x4000 gives ARM 1 vs A320 0x10000; ±1/0 gives ARM 0 vs A320 0x7fffffff or 0x80000000.",
+    "pinpointed_change": "A320 replaces ARM's exact restoring fixed-point divider with soft-float arithmetic. Float32 conversion rounds large integers, high quotients no longer use ARM's index&31 OR folding, and nonzero/zero returns signed saturation rather than zero. Confirmed examples: 0x12345678/1 gives ARM 0x56781234 vs A320 0x12345680; 0x40000000/0x4000 gives ARM 1 vs A320 0x10000; ±1/0 gives ARM 0 vs A320 0x7fffffff or 0x80000000.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x0009ba80 subs shift difference and BLE skips quotient generation on equal highest-set positions; 0x0009bac8 AND index,0x1f; 0x0009bad4/0x0009bad8 OR quotient bits by selected word; 0x0009b97c..0x0009b988 returns zero for denominator zero.",
+        "mips": "0x80adbdc0 converts int32 to soft-float; 0x80adb9d0 multiplies by 0x37800000=2^-16; 0x80adbbc0 divides soft-float values; 0x80adbe80 truncates or saturates to signed int. Zero denominator gives signed infinity and 0x7fffffff/0x80000000, while 0/0 uses the zero constant at 0x80b34eb0."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "No unresolved 32-bit FixedDivide input boundary remains. Other users of the soft-float helpers are outside this row's scope."
+  },
+  "verdict": {
+    "class": "REWRITE",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed soft-float versus restoring-fixed-point REWRITE with exact quotient and denominator-zero differences; direction unknown.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-295",
+      "claim": "ARM FixedDivide returns zero for denominator zero; nonzero division uses restoring highest-bit comparisons, index&31 quotient bits and low-word OR folding with sign wrapping.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-S02",
+      "arm_addr": "0x0001deac",
+      "mips_addr": "0x80a43634",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/A3_0009b908.asm.json",
+        ".agent_work/arm/geometry/0001deac.asm",
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json",
+        ".agent_work/outbox/A3/B03_divide_worksheet.json"
+      ],
+      "notes": "ARM instructions now expose the complete documented behavior. The A320 soft-float replacement is evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "All jal/branch delay slots in the seven-call sequence and helper loops are bound to their sites; leading underscores are not target-block instructions."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Instruction streams and bounded decompilation agree; soft-float helper types and decompiler artifacts are not used as core-layout evidence."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "All four helpers and the ARM divider are retained as call edges; inline FixedDivide remains comment-only with no new function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "The 0x37800000 constant is resolved as float 2^-16; exponent/sign/mantissa fields and index&31 are resolved explicitly."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native fields retain width and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "ARM restoring division is compared with float32 conversion/multiply/divide and integer conversion, including special types and HI/LO dataflow."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Signed/unsigned branch conditions are normalized by actual float type, exponent, sign and restoring comparisons, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "The helpers are recognized as soft-float runtime support and used only to establish observable XBB-295 semantics."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Expected call sites and helper roles are fully mapped; inline identity is comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "O32 frames and register saves are normalized as ABI details."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_helpers_decompiled.json"
+      ],
+      "notes": "Both programs are little-endian; float bit patterns and instruction bytes are decoded little-endian."
+    }
+  ]
+}

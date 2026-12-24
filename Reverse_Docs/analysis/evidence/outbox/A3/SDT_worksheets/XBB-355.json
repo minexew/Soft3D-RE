@@ -1,0 +1,241 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-355",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000f3f40",
+  "mips_addr": "0x80a62148",
+  "class_method": "DialogManager::DialogManager",
+  "proposed_name": "DialogManager_Ctor",
+  "subsystem": "str.sdt-consumer",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "DialogManager vtable 0x80ae3dd0 and name-vector initialization at 0x80a62178..0x80a621a0 match the owning type",
+      "Stores at 0x80a621d0..0x80a621e4 copy param_2[0..2] to +0x28/+0x2c/+0x30; +0x2c receives the screen height, not a sound table"
+    ],
+    "semantic_check": "ARM leaves +0x2c unwritten in the constructor and obtains dimensions through descriptor getters into +0x30/+0x34. A320 instead copies descriptor words 0/1/2 to +0x28/+0x2c/+0x30; the caller chain supplies 320/240, so +0x2c is screen height, not sound data."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a62148",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/sdt/000f3f40.asm",
+    "arm_decompilation": ".agent_work/arm/sdt/000f3f40.c",
+    "mips_disassembly": ".agent_work/a320/sdt/disasm_80a62148.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/sdt/000f3f40.c",
+      ".agent_work/arm/sdt/000f3f40.asm",
+      ".agent_work/a320/sdt/disasm_80a62148.json",
+      ".agent_work/a320/sdt/constructor_and_audio_candidates.json",
+      ".agent_work/a320/sdt/field_2c_search.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A1/arm_sdt_claims.jsonl",
+      ".agent_work/outbox/A2/mips_sdt_matches.jsonl",
+      "Reverse_Docs/formats/sdt_format.md",
+      ".agent_work/a320/A3_SDT_game_main_80a0041c.asm.json",
+      ".agent_work/a320/A3_SDT_dialog_ctor_caller_80a9ecb0.asm.json",
+      ".agent_work/a320/A3_SDT_dialog_ctor_caller_80a9eb78.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/SDT_worksheets/XBB-355.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "descriptor width 0x140=320",
+        "descriptor height 0xf0=240",
+        "A320 dimension offsets +0x28/+0x2c/+0x30"
+      ],
+      "callees": [
+        "DialogManager/name-vector construction",
+        "A320_GameMain descriptor setup",
+        "Engine/DialogManager constructors"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "ARM sound pointer +0x2c unwritten",
+        "A320 screen height +0x2c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "DialogManager_Ctor 0x000f3f40..0x000f40fb has no +0x2c store; 0x000f3fe4..0x000f3ff8 calls descriptor getters and stores results at +0x30/+0x34. Parser later stores +0x2c at 0x000f53b0.",
+          "mips": "0x80a621d0..0x80a621e4 loads param2[0..2] and stores +0x28/+0x2c/+0x30. A320_GameMain 0x80a0040c/0x80a00414 supplies 0x140/0xf0 to descriptor setup, passes sp+0x10 at 0x80a00450; engine ctor moves a2 to s2 at 0x80a9ecd4 and DialogManager receives it at 0x80a9ed74."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "descriptor width 0x140=320",
+        "descriptor height 0xf0=240",
+        "A320 dimension offsets +0x28/+0x2c/+0x30"
+      ],
+      "callees": [
+        "DialogManager/name-vector construction",
+        "A320_GameMain descriptor setup",
+        "Engine/DialogManager constructors"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "ARM sound pointer +0x2c unwritten",
+        "A320 screen height +0x2c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "DialogManager_Ctor 0x000f3f40..0x000f40fb has no +0x2c store; 0x000f3fe4..0x000f3ff8 calls descriptor getters and stores results at +0x30/+0x34. Parser later stores +0x2c at 0x000f53b0.",
+          "mips": "0x80a621d0..0x80a621e4 loads param2[0..2] and stores +0x28/+0x2c/+0x30. A320_GameMain 0x80a0040c/0x80a00414 supplies 0x140/0xf0 to descriptor setup, passes sp+0x10 at 0x80a00450; engine ctor moves a2 to s2 at 0x80a9ecd4 and DialogManager receives it at 0x80a9ed74."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; resource payload sizes and structural fingerprints are supporting anchors only.",
+    "constant_rule": "Record endianness, offsets, slot widths, counts and literal sources are resolved independently of host layouts.",
+    "inlining": "Inline identities are comment-only; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM leaves +0x2c unwritten in the constructor and obtains dimensions through descriptor getters into +0x30/+0x34. A320 instead copies descriptor words 0/1/2 to +0x28/+0x2c/+0x30; the caller chain supplies 320/240, so +0x2c is screen height, not sound data.",
+    "pinpointed_change": "A320 reuses +0x2c as the second dimension field and initializes it to 240, whereas ARM leaves the distinct sound pointer unwritten until parsing. No soundCount or null sound-table store is inferred in either constructor.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "DialogManager_Ctor 0x000f3f40..0x000f40fb has no +0x2c store; 0x000f3fe4..0x000f3ff8 calls descriptor getters and stores results at +0x30/+0x34. Parser later stores +0x2c at 0x000f53b0.",
+        "mips": "0x80a621d0..0x80a621e4 loads param2[0..2] and stores +0x28/+0x2c/+0x30. A320_GameMain 0x80a0040c/0x80a00414 supplies 0x140/0xf0 to descriptor setup, passes sp+0x10 at 0x80a00450; engine ctor moves a2 to s2 at 0x80a9ecd4 and DialogManager receives it at 0x80a9ed74."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed constructor field-layout/initialization DELTA; screen height is established by the complete caller chain, not by assuming the ARM field role.",
+    "next_step": null,
+    "absence_review": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-355",
+      "claim": "ARM DialogManager_Ctor does not initialize the sound-name pointer at +0x2c; ParseStrSdtTable populates it later.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/sdt_format.md",
+      "section": "str.sdt sound table and manager construction",
+      "arm_addr": "0x000f3f40",
+      "mips_addr": "0x80a62148",
+      "evidence_refs": [
+        ".agent_work/arm/sdt/000f3f40.asm",
+        ".agent_work/a320/sdt/disasm_80a62148.json",
+        ".agent_work/outbox/A3/SDT_worksheets/XBB-355.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and unresolved absence review are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "Delay slots are bound to their branch/jump sites; leading underscores are not target-block instructions, and likely nullification is not ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "Calls, tail edges, thunks and inline sites are normalized without phantom functions or PC-anchor artifacts."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "Signed immediates, offsets, literal pointers and LUI/ADDIU versus LUI/ORI constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/word accesses retain width and signedness."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "No mult/div HI/LO equivalence is assumed; shifts and arithmetic are normalized by signedness and actual dataflow."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "Both duplicate constructors and both engine constructors were checked, plus A320_GameMain's descriptor argument; no sound-table body is invented from the +0x2c store."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a62148.json"
+      ],
+      "notes": "Both programs are little-endian; instruction decoding and explicitly big-endian record fields are not conflated."
+    }
+  ]
+}

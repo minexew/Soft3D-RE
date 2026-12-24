@@ -1,0 +1,88 @@
+[  0%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Stream.cpp.o
+[  1%] Linking CXX static library libsoft3d.a
+[ 33%] Built target soft3d
+[ 34%] Linking CXX executable soft3d_vidimpl_tests
+[ 35%] Linking CXX executable soft3d_sdk_utility_tests
+[ 36%] Linking CXX executable soft3d_log_tests
+[ 37%] Linking CXX executable soft3d_math_tests
+[ 37%] Linking CXX executable soft3d_resmanager_tests
+[ 37%] Linking CXX executable soft3d_raster_tests
+[ 37%] Linking CXX executable soft3d_script_tests
+[ 37%] Linking CXX executable soft3d_image_tests
+[ 37%] Linking CXX executable soft3d_input_tests
+[ 39%] Linking CXX executable soft3d_filepak_tests
+[ 39%] Linking CXX executable soft3d_bsp_render_tests
+[ 41%] Linking CXX executable soft3d_font_tests
+[ 41%] Linking CXX executable soft3d_sdk_consumer_tests
+[ 41%] Linking CXX executable soft3d_effect_tests
+[ 42%] Linking CXX executable soft3d_io_tests
+[ 42%] Linking CXX executable soft3d_geometry_tests
+[ 42%] Linking CXX executable soft3d_unit_tests
+[ 42%] Building CXX object CMakeFiles/soft3d_audio_tests.dir/tests/test_audio.cpp.o
+[ 43%] Linking CXX executable soft3d_menu_tests
+[ 43%] Linking CXX executable soft3d_bsp_tests
+[ 43%] Linking CXX executable soft3d_ui_tests
+[ 43%] Linking CXX executable soft3d_engine_tests
+[ 45%] Linking CXX executable soft3d_sdl_input_tests
+[ 45%] Linking CXX executable soft3d_shader_tests
+[ 46%] Linking CXX executable soft3d_sdl_video_tests
+[ 46%] Linking CXX executable soft3d_sdk_resource_tests
+[ 46%] Building CXX object CMakeFiles/soft3d_stream_tests.dir/tests/test_stream.cpp.o
+[ 47%] Linking CXX executable soft3d_spl_tests
+[ 47%] Built target soft3d_math_tests
+[ 48%] Built target soft3d_sdl_input_tests
+[ 57%] Built target soft3d_io_tests
+[ 62%] Built target seven_days_game
+[ 62%] Built target soft3d_geometry_tests
+[ 63%] Built target soft3d_log_tests
+[ 64%] Built target soft3d_vidimpl_tests
+[ 65%] Built target soft3d_image_tests
+[ 66%] Built target soft3d_filepak_tests
+[ 67%] Linking CXX executable game_camera_tests
+[ 68%] Linking CXX executable game_enemy_tests
+[ 69%] Built target soft3d_sdl_video_tests
+[ 70%] Linking CXX executable game_scene_tests
+[ 71%] Linking CXX executable game_mapunit_tests
+[ 72%] Linking CXX executable game_save_tests
+[ 72%] Linking CXX executable game_integration_tests
+[ 72%] Linking CXX executable game_ui_tests
+[ 72%] Linking CXX executable game_license_tests
+[ 72%] Linking CXX executable game_trigger_tests
+[ 73%] Linking CXX executable game_data_tests
+[ 74%] Linking CXX executable game_player_tests
+[ 74%] Linking CXX executable seven_days_movie_tests
+[ 74%] Linking CXX executable seven_days
+[ 74%] Built target soft3d_font_tests
+[ 75%] Built target soft3d_raster_tests
+[ 76%] Built target soft3d_resmanager_tests
+[ 76%] Built target soft3d_sdk_utility_tests
+[ 77%] Built target soft3d_effect_tests
+[ 78%] Linking CXX executable soft3d_audio_tests
+[ 79%] Built target soft3d_shader_tests
+[ 80%] Built target soft3d_script_tests
+[ 81%] Built target soft3d_bsp_tests
+[ 81%] Built target soft3d_sdk_resource_tests
+[ 81%] Built target soft3d_audio_tests
+[ 82%] Linking CXX executable soft3d_stream_tests
+[ 83%] Built target soft3d_sdk_consumer_tests
+[ 84%] Built target soft3d_unit_tests
+[ 84%] Built target soft3d_spl_tests
+[ 84%] Built target soft3d_menu_tests
+[ 85%] Built target soft3d_engine_tests
+[ 85%] Built target soft3d_bsp_render_tests
+[ 86%] Built target soft3d_ui_tests
+[ 87%] Built target soft3d_input_tests
+[ 87%] Built target soft3d_stream_tests
+[ 87%] Built target game_camera_tests
+[ 87%] Built target game_data_tests
+[ 88%] Built target game_mapunit_tests
+[ 88%] Built target game_player_tests
+[ 89%] Built target game_ui_tests
+[ 89%] Built target game_scene_tests
+[ 90%] Built target game_trigger_tests
+[ 90%] Built target game_save_tests
+[ 91%] Built target game_integration_tests
+[ 93%] Built target seven_days_movie_tests
+[ 94%] Built target game_license_tests
+[ 94%] Built target game_enemy_tests
+[100%] Built target seven_days

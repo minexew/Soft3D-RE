@@ -1,0 +1,271 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-487",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000aeb30",
+  "mips_addr": "0x80a217e0",
+  "class_method": "BasicShader::Constructor",
+  "proposed_name": "BasicShader_Ctor",
+  "subsystem": "basic-shader",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "vtable 0x80ae2770 plus descriptor width/height/aspect stores",
+      "enabled at +0x10 is zero, with independent duplicate at 0x80a21810"
+    ],
+    "semantic_check": "BasicShader construction installs vtable, obtains width/height/aspect from descriptor and sets enabled=0 on A320 rather than enabled=1 on ARM. The 0x14-byte base retains aspect ratio. Independent duplicate 0x80a21810 is instruction-identical."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a217e0",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000aeb30.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000aeb30.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000aeb30.c",
+      ".agent_work/arm/presentation/000aeb30.asm",
+      ".agent_work/arm/presentation/xrefs_to.json",
+      ".agent_work/arm/presentation/shader_vtable_slots.json",
+      ".agent_work/a320/presentation/A2-V-014_disasm.json",
+      ".agent_work/a320/presentation/A2-V-014_function.json",
+      ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+      ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+      "Reverse_Docs/engine/symbian3rd_shaders.md",
+      ".agent_work/outbox/A3/B06_part1_worksheets/XBB-487.json",
+      ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_part1_worksheets/XBB-487.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "base 0x14",
+        "enabled 0 versus 1",
+        "duplicate 0x80a21810"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "width +0x04",
+        "height +0x08",
+        "aspect +0x0c",
+        "enabled +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000aeb30 installs vtable 0x0015b438 and stores width/height/aspect/enabled=1.",
+          "mips": "0x80a217e0 installs 0x80ae2770 and descriptor fields then 0x80a2180c stores enabled=0; duplicate 0x80a21810 repeats the same instructions."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "base 0x14",
+        "enabled 0 versus 1",
+        "duplicate 0x80a21810"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "width +0x04",
+        "height +0x08",
+        "aspect +0x0c",
+        "enabled +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000aeb30 installs vtable 0x0015b438 and stores width/height/aspect/enabled=1.",
+          "mips": "0x80a217e0 installs 0x80ae2770 and descriptor fields then 0x80a2180c stores enabled=0; duplicate 0x80a21810 repeats the same instructions."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, range/orientation constants and loop bounds are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "BasicShader construction installs vtable, obtains width/height/aspect from descriptor and sets enabled=0 on A320 rather than enabled=1 on ARM. The 0x14-byte base retains aspect ratio. Independent duplicate 0x80a21810 is instruction-identical.",
+    "pinpointed_change": "A320 initializes BasicShader enabled to zero rather than ARM's one.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000aeb30 installs vtable 0x0015b438 and stores width/height/aspect/enabled=1.",
+        "mips": "0x80a217e0 installs 0x80ae2770 and descriptor fields then 0x80a2180c stores enabled=0; duplicate 0x80a21810 repeats the same instructions."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "External allocation, imported division, invalid memory and malformed-dimension outcomes remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "BasicShader construction installs vtable, obtains width/height/aspect from descriptor and sets enabled=0 on A320 rather than enabled=1 on ARM. The 0x14-byte base retains aspect ratio. Independent duplicate 0x80a21810 is instruction-identical.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-487",
+      "claim": "ARM BasicShader constructor sets enabled=1; A320 sets zero.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_shaders.md",
+      "section": "BasicShader",
+      "arm_addr": "0x000aeb30",
+      "mips_addr": "0x80a217e0",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000aeb30.asm",
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A3/B06_part1_worksheets/XBB-487.json",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including enabled/reset/argument stores and saved-next operations; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including range, orientation and loop constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; source/destination byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "mult/div HI/LO, channel arithmetic, clamps and fixed helper dataflow are normalized before comparison: BasicShader construction installs vtable, obtains width/height/aspect from descriptor and sets enabled=0 on A320 rather than enabled=1 on ARM. The 0x14-byte base retains aspect ratio. Independent duplicate 0x80a21810 is instruction-identical."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for depth, counters, elapsed time and mode checks, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers remain runtime evidence and external zero-divisor outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-487_80a217e0.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/A3_XBB-487_duplicate_80a21810.asm.json"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, RGB565 halfwords and 0x00RRGGBB words are decoded with target endianness and output representation is compared separately."
+    }
+  ]
+}

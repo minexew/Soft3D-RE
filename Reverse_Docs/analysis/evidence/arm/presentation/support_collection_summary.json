@@ -1,0 +1,1247 @@
+[
+  {
+    "address": "000d49c8",
+    "name": "ScreenBlitter_BlitUnscaled",
+    "signature": "void __stdcall ScreenBlitter_BlitUnscaled(void * this, int32_t x, int32_t y, int32_t * sourceRect)",
+    "body_start": "000d49c8",
+    "body_end": "000d4caf",
+    "instruction_count": 186,
+    "callers": [
+      {
+        "name": "AboutDlg_Update",
+        "address": "0004bbc8"
+      },
+      {
+        "name": "Dialog_BlitVisualAtPoint",
+        "address": "000f8344"
+      },
+      {
+        "name": "GameUIDlg_DrawSmallNumber",
+        "address": "0005faac"
+      },
+      {
+        "name": "GameUIDlg_RenderDialog",
+        "address": "0005e570"
+      },
+      {
+        "name": "GameUIDlg_RenderFiles",
+        "address": "0005cf24"
+      },
+      {
+        "name": "GameUIDlg_RenderGunHud",
+        "address": "00060d6c"
+      },
+      {
+        "name": "GameUIDlg_RenderHideMask",
+        "address": "0005ddbc"
+      },
+      {
+        "name": "GameUIDlg_RenderInteractionPrompt",
+        "address": "0005a518"
+      },
+      {
+        "name": "GameUIDlg_RenderMap",
+        "address": "0005af24"
+      },
+      {
+        "name": "GameUIDlg_RenderQte",
+        "address": "0005a6cc"
+      },
+      {
+        "name": "GameUIDlg_Update",
+        "address": "000566cc"
+      },
+      {
+        "name": "Lensflare_Render",
+        "address": "000ee7f8"
+      },
+      {
+        "name": "LoadDlg_DrawSaveNumber",
+        "address": "0004b2b8"
+      },
+      {
+        "name": "MainUIDlg_DrawAuthorization",
+        "address": "000507f4"
+      },
+      {
+        "name": "Scene_SubmitRenderables",
+        "address": "0002f088"
+      }
+    ],
+    "callees": [
+      {
+        "name": "GetTextureHeight",
+        "address": "00031ee8"
+      },
+      {
+        "name": "GetTexturePixels",
+        "address": "00071a5c"
+      },
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_SelectMode",
+        "address": "000d53c0"
+      }
+    ],
+    "refs": [
+      "0x00031ee8",
+      "0x00031f10",
+      "0x00071a5c",
+      "0x000d49fc",
+      "0x000d4a1c",
+      "0x000d4a4c",
+      "0x000d4a64",
+      "0x000d4a88",
+      "0x000d4aa8",
+      "0x000d4ae0",
+      "0x000d4af8",
+      "0x000d4b1c",
+      "0x000d4b3c",
+      "0x000d4b74",
+      "0x000d4c28",
+      "0x000d4c60",
+      "0x000d4c8c",
+      "0x000d53c0"
+    ],
+    "mnemonics": {
+      "add": 11,
+      "and": 2,
+      "b": 7,
+      "beq": 3,
+      "bge": 2,
+      "bgt": 4,
+      "bl": 6,
+      "ble": 2,
+      "blx": 1,
+      "bne": 1,
+      "cmp": 12,
+      "eor": 1,
+      "ldmia": 3,
+      "ldr": 78,
+      "mov": 11,
+      "mul": 2,
+      "rsb": 8,
+      "stmdb": 1,
+      "stmia": 2,
+      "str": 24,
+      "sub": 5
+    },
+    "load_store_offsets": {
+      "-0x18": 26,
+      "-0x1c": 7,
+      "-0x20": 7,
+      "-0x24": 3,
+      "-0x28": 4,
+      "-0x2c": 4,
+      "-0x30": 5,
+      "-0x34": 5,
+      "-0x48": 6,
+      "-0x4c": 6,
+      "-0x50": 3,
+      "-0x54": 3,
+      "0x0": 5,
+      "0x10": 5,
+      "0x12c": 2,
+      "0x130": 3,
+      "0x14": 2,
+      "0x20": 1,
+      "0x24": 1,
+      "0x28": 1,
+      "0x4": 2,
+      "0x8": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000d49c8.c",
+    "asm_cache": ".agent_work/arm/presentation/000d49c8.asm",
+    "refreshed": true,
+    "descriptor": null
+  },
+  {
+    "address": "000d4cb0",
+    "name": "ScreenBlitter_BlitScaled",
+    "signature": "void __stdcall ScreenBlitter_BlitScaled(void * this, int32_t * destination, int32_t * sourceRect)",
+    "body_start": "000d4cb0",
+    "body_end": "000d51bb",
+    "instruction_count": 323,
+    "callers": [
+      {
+        "name": "Dialog_BlitVisualInRect",
+        "address": "000f8248"
+      },
+      {
+        "name": "Dialog_RenderElement",
+        "address": "000fac78"
+      }
+    ],
+    "callees": [
+      {
+        "name": "FixedDivide",
+        "address": "0001deac"
+      },
+      {
+        "name": "FixedMultiply",
+        "address": "00011158"
+      },
+      {
+        "name": "Fixed_Copy",
+        "address": "00010d60"
+      },
+      {
+        "name": "Fixed_Set",
+        "address": "00010d98"
+      },
+      {
+        "name": "GetTextureHeight",
+        "address": "00031ee8"
+      },
+      {
+        "name": "GetTexturePixels",
+        "address": "00071a5c"
+      },
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_SelectMode",
+        "address": "000d53c0"
+      }
+    ],
+    "refs": [
+      "0x00010d60",
+      "0x00010d98",
+      "0x00011158",
+      "0x0001deac",
+      "0x00031ee8",
+      "0x00031f10",
+      "0x00071a5c",
+      "0x000d4ce0",
+      "0x000d4d00",
+      "0x000d4d30",
+      "0x000d4e2c",
+      "0x000d4ea0",
+      "0x000d4ebc",
+      "0x000d4f1c",
+      "0x000d4f30",
+      "0x000d4fa4",
+      "0x000d4fc0",
+      "0x000d5020",
+      "0x000d5134",
+      "0x000d516c",
+      "0x000d5198",
+      "0x000d53c0"
+    ],
+    "mnemonics": {
+      "add": 20,
+      "and": 2,
+      "b": 7,
+      "beq": 3,
+      "bge": 2,
+      "bgt": 2,
+      "bl": 24,
+      "ble": 2,
+      "blt": 2,
+      "blx": 1,
+      "bne": 1,
+      "cmp": 12,
+      "eor": 1,
+      "ldmia": 4,
+      "ldr": 123,
+      "mov": 53,
+      "mul": 3,
+      "rsb": 10,
+      "stmdb": 1,
+      "stmia": 3,
+      "str": 24,
+      "sub": 23
+    },
+    "load_store_offsets": {
+      "-0x18": 40,
+      "-0x1c": 24,
+      "-0x20": 3,
+      "-0x28": 4,
+      "-0x2c": 4,
+      "-0x30": 6,
+      "-0x34": 6,
+      "-0x48": 1,
+      "-0x54": 1,
+      "-0x70": 3,
+      "-0x74": 3,
+      "0x0": 13,
+      "0x10": 7,
+      "0x12c": 2,
+      "0x130": 3,
+      "0x14": 2,
+      "0x20": 1,
+      "0x24": 1,
+      "0x28": 2,
+      "0x4": 10,
+      "0x8": 6,
+      "0xc": 5
+    },
+    "c_cache": ".agent_work/arm/presentation/000d4cb0.c",
+    "asm_cache": ".agent_work/arm/presentation/000d4cb0.asm",
+    "refreshed": true,
+    "descriptor": null
+  },
+  {
+    "address": "000d53c0",
+    "name": "ScreenBlitter_SelectMode",
+    "signature": "void __stdcall ScreenBlitter_SelectMode(void * this, uint8_t scaled)",
+    "body_start": "000d53c0",
+    "body_end": "000d5503",
+    "instruction_count": 81,
+    "callers": [
+      {
+        "name": "ScreenBlitter_BlitScaled",
+        "address": "000d4cb0"
+      },
+      {
+        "name": "ScreenBlitter_BlitUnscaled",
+        "address": "000d49c8"
+      }
+    ],
+    "callees": [],
+    "refs": [
+      "0x000d5440",
+      "0x000d545c",
+      "0x000d54b4",
+      "0x000d54fc"
+    ],
+    "mnemonics": {
+      "add": 16,
+      "b": 4,
+      "beq": 4,
+      "cmp": 4,
+      "ldmia": 5,
+      "ldr": 17,
+      "ldrb": 3,
+      "mov": 15,
+      "stmdb": 1,
+      "stmia": 4,
+      "str": 4,
+      "strb": 1,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 13,
+      "-0x11": 3,
+      "-0x18": 5,
+      "0x14": 1,
+      "0x18": 1,
+      "0x1c": 2
+    },
+    "c_cache": ".agent_work/arm/presentation/000d53c0.c",
+    "asm_cache": ".agent_work/arm/presentation/000d53c0.asm",
+    "refreshed": true,
+    "descriptor": null
+  },
+  {
+    "address": "000d48f8",
+    "name": "ScreenBlitter_Clear",
+    "signature": "void __stdcall ScreenBlitter_Clear(int * this, byte red, byte green, byte blue)",
+    "body_start": "000d48f8",
+    "body_end": "000d49c7",
+    "instruction_count": 52,
+    "callers": [
+      {
+        "name": "MainUIDlg_Update",
+        "address": "0004f0cc"
+      },
+      {
+        "name": "Scene_DrawAuthorization",
+        "address": "000302fc"
+      }
+    ],
+    "callees": [
+      {
+        "name": "PackRgb565",
+        "address": "0001dda4"
+      }
+    ],
+    "refs": [
+      "0x0001dda4",
+      "0x000d498c",
+      "0x000d49c0"
+    ],
+    "mnemonics": {
+      "add": 1,
+      "b": 1,
+      "beq": 1,
+      "bl": 1,
+      "cmp": 1,
+      "ldmia": 1,
+      "ldr": 14,
+      "ldrb": 3,
+      "ldrh": 1,
+      "mov": 8,
+      "mul": 2,
+      "stmdb": 1,
+      "str": 6,
+      "strb": 3,
+      "sub": 8
+    },
+    "load_store_offsets": {
+      "-0x10": 6,
+      "-0x11": 2,
+      "-0x12": 2,
+      "-0x13": 2,
+      "-0x1c": 1,
+      "-0x20": 4,
+      "-0x24": 4,
+      "0x0": 3,
+      "0x4": 2,
+      "0x8": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000d48f8.c",
+    "asm_cache": ".agent_work/arm/presentation/000d48f8.asm",
+    "refreshed": true,
+    "descriptor": null
+  },
+  {
+    "address": "000cff90",
+    "name": "ScreenBlitter_UnscaledCopy",
+    "signature": "void __stdcall ScreenBlitter_UnscaledCopy(void * this)",
+    "body_start": "000cff90",
+    "body_end": "000d0137",
+    "instruction_count": 106,
+    "callers": [
+      {
+        "name": "ScreenBlitter_Ctor",
+        "address": "000d4568"
+      },
+      {
+        "name": "ScreenBlitter_CtorDuplicate",
+        "address": "000d41d8"
+      }
+    ],
+    "callees": [
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_GetPaletteColor",
+        "address": "000d3e1c"
+      }
+    ],
+    "refs": [
+      "0x00031f10",
+      "0x000cfff8",
+      "0x000d000c",
+      "0x000d00dc",
+      "0x000d0130",
+      "0x000d3e1c"
+    ],
+    "mnemonics": {
+      "add": 5,
+      "and": 4,
+      "b": 2,
+      "beq": 2,
+      "bic": 2,
+      "bl": 2,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 43,
+      "ldrb": 1,
+      "ldrh": 1,
+      "mov": 10,
+      "orr": 3,
+      "rsb": 2,
+      "stmdb": 1,
+      "str": 20,
+      "sub": 5
+    },
+    "load_store_offsets": {
+      "-0x18": 16,
+      "-0x1c": 2,
+      "-0x20": 2,
+      "-0x24": 2,
+      "-0x28": 2,
+      "-0x2c": 4,
+      "-0x30": 5,
+      "-0x3c": 5,
+      "-0x40": 4,
+      "-0x44": 4,
+      "0x0": 5,
+      "0x10": 2,
+      "0x20": 3,
+      "0x28": 4,
+      "0x2c": 1,
+      "0x30": 1,
+      "0x34": 1,
+      "0x38": 1,
+      "0x58": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000cff90.c",
+    "asm_cache": ".agent_work/arm/presentation/000cff90.asm",
+    "refreshed": true,
+    "descriptor": 0
+  },
+  {
+    "address": "000d0138",
+    "name": "ScreenBlitter_UnscaledAdd",
+    "signature": "void __stdcall ScreenBlitter_UnscaledAdd(void * this)",
+    "body_start": "000d0138",
+    "body_end": "000d0313",
+    "instruction_count": 119,
+    "callers": [
+      {
+        "name": "ScreenBlitter_Ctor",
+        "address": "000d4568"
+      },
+      {
+        "name": "ScreenBlitter_CtorDuplicate",
+        "address": "000d41d8"
+      }
+    ],
+    "callees": [
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_AddRgb565",
+        "address": "000d3ea4"
+      },
+      {
+        "name": "ScreenBlitter_GetPaletteColor",
+        "address": "000d3e1c"
+      }
+    ],
+    "refs": [
+      "0x00031f10",
+      "0x000d01a0",
+      "0x000d01b4",
+      "0x000d02b8",
+      "0x000d030c",
+      "0x000d3e1c",
+      "0x000d3ea4"
+    ],
+    "mnemonics": {
+      "add": 7,
+      "and": 4,
+      "b": 2,
+      "beq": 2,
+      "bic": 2,
+      "bl": 3,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 50,
+      "ldrb": 1,
+      "mov": 13,
+      "orr": 3,
+      "rsb": 2,
+      "stmdb": 1,
+      "str": 20,
+      "sub": 6
+    },
+    "load_store_offsets": {
+      "-0x10": 18,
+      "-0x14": 2,
+      "-0x18": 2,
+      "-0x1c": 2,
+      "-0x20": 2,
+      "-0x24": 4,
+      "-0x28": 7,
+      "-0x34": 4,
+      "-0x38": 4,
+      "-0x3c": 4,
+      "0x0": 6,
+      "0x10": 2,
+      "0x20": 5,
+      "0x28": 4,
+      "0x2c": 1,
+      "0x30": 1,
+      "0x34": 1,
+      "0x38": 1,
+      "0x58": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000d0138.c",
+    "asm_cache": ".agent_work/arm/presentation/000d0138.asm",
+    "refreshed": true,
+    "descriptor": 1
+  },
+  {
+    "address": "000d0314",
+    "name": "ScreenBlitter_UnscaledSubtract",
+    "signature": "undefined __stdcall ScreenBlitter_UnscaledSubtract(int * param_1)",
+    "body_start": "000d0314",
+    "body_end": "000d04ef",
+    "instruction_count": 119,
+    "callers": [
+      {
+        "name": "ScreenBlitter_Ctor",
+        "address": "000d4568"
+      },
+      {
+        "name": "ScreenBlitter_CtorDuplicate",
+        "address": "000d41d8"
+      }
+    ],
+    "callees": [
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_GetPaletteColor",
+        "address": "000d3e1c"
+      },
+      {
+        "name": "ScreenBlitter_SubtractRgb565",
+        "address": "000d4044"
+      }
+    ],
+    "refs": [
+      "0x00031f10",
+      "0x000d037c",
+      "0x000d0390",
+      "0x000d0494",
+      "0x000d04e8",
+      "0x000d3e1c",
+      "0x000d4044"
+    ],
+    "mnemonics": {
+      "add": 7,
+      "and": 4,
+      "b": 2,
+      "beq": 2,
+      "bic": 2,
+      "bl": 3,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 50,
+      "ldrb": 1,
+      "mov": 13,
+      "orr": 3,
+      "rsb": 2,
+      "stmdb": 1,
+      "str": 20,
+      "sub": 6
+    },
+    "load_store_offsets": {
+      "-0x10": 18,
+      "-0x14": 2,
+      "-0x18": 2,
+      "-0x1c": 2,
+      "-0x20": 2,
+      "-0x24": 4,
+      "-0x28": 7,
+      "-0x34": 4,
+      "-0x38": 4,
+      "-0x3c": 4,
+      "0x0": 6,
+      "0x10": 2,
+      "0x20": 5,
+      "0x28": 4,
+      "0x2c": 1,
+      "0x30": 1,
+      "0x34": 1,
+      "0x38": 1,
+      "0x58": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000d0314.c",
+    "asm_cache": ".agent_work/arm/presentation/000d0314.asm",
+    "refreshed": true,
+    "descriptor": 2
+  },
+  {
+    "address": "000d04f0",
+    "name": "ScreenBlitter_UnscaledBlend75Dst25Src",
+    "signature": "undefined __stdcall ScreenBlitter_UnscaledBlend75Dst25Src(int * param_1)",
+    "body_start": "000d04f0",
+    "body_end": "000d06cb",
+    "instruction_count": 119,
+    "callers": [
+      {
+        "name": "ScreenBlitter_Ctor",
+        "address": "000d4568"
+      },
+      {
+        "name": "ScreenBlitter_CtorDuplicate",
+        "address": "000d41d8"
+      }
+    ],
+    "callees": [
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_Blend75Dst25Src",
+        "address": "000c7d38"
+      },
+      {
+        "name": "ScreenBlitter_GetPaletteColor",
+        "address": "000d3e1c"
+      }
+    ],
+    "refs": [
+      "0x00031f10",
+      "0x000c7d38",
+      "0x000d0558",
+      "0x000d056c",
+      "0x000d0670",
+      "0x000d06c4",
+      "0x000d3e1c"
+    ],
+    "mnemonics": {
+      "add": 7,
+      "and": 4,
+      "b": 2,
+      "beq": 2,
+      "bic": 2,
+      "bl": 3,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 50,
+      "ldrb": 1,
+      "mov": 13,
+      "orr": 3,
+      "rsb": 2,
+      "stmdb": 1,
+      "str": 20,
+      "sub": 6
+    },
+    "load_store_offsets": {
+      "-0x10": 18,
+      "-0x14": 2,
+      "-0x18": 2,
+      "-0x1c": 2,
+      "-0x20": 2,
+      "-0x24": 4,
+      "-0x28": 7,
+      "-0x34": 4,
+      "-0x38": 4,
+      "-0x3c": 4,
+      "0x0": 6,
+      "0x10": 2,
+      "0x20": 5,
+      "0x28": 4,
+      "0x2c": 1,
+      "0x30": 1,
+      "0x34": 1,
+      "0x38": 1,
+      "0x58": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000d04f0.c",
+    "asm_cache": ".agent_work/arm/presentation/000d04f0.asm",
+    "refreshed": true,
+    "descriptor": 3
+  },
+  {
+    "address": "000d06cc",
+    "name": "ScreenBlitter_UnscaledBlend50",
+    "signature": "undefined __stdcall ScreenBlitter_UnscaledBlend50(int * param_1)",
+    "body_start": "000d06cc",
+    "body_end": "000d08a7",
+    "instruction_count": 119,
+    "callers": [
+      {
+        "name": "ScreenBlitter_Ctor",
+        "address": "000d4568"
+      },
+      {
+        "name": "ScreenBlitter_CtorDuplicate",
+        "address": "000d41d8"
+      }
+    ],
+    "callees": [
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_Blend50Rgb565",
+        "address": "000c7e44"
+      },
+      {
+        "name": "ScreenBlitter_GetPaletteColor",
+        "address": "000d3e1c"
+      }
+    ],
+    "refs": [
+      "0x00031f10",
+      "0x000c7e44",
+      "0x000d0734",
+      "0x000d0748",
+      "0x000d084c",
+      "0x000d08a0",
+      "0x000d3e1c"
+    ],
+    "mnemonics": {
+      "add": 7,
+      "and": 4,
+      "b": 2,
+      "beq": 2,
+      "bic": 2,
+      "bl": 3,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 50,
+      "ldrb": 1,
+      "mov": 13,
+      "orr": 3,
+      "rsb": 2,
+      "stmdb": 1,
+      "str": 20,
+      "sub": 6
+    },
+    "load_store_offsets": {
+      "-0x10": 18,
+      "-0x14": 2,
+      "-0x18": 2,
+      "-0x1c": 2,
+      "-0x20": 2,
+      "-0x24": 4,
+      "-0x28": 7,
+      "-0x34": 4,
+      "-0x38": 4,
+      "-0x3c": 4,
+      "0x0": 6,
+      "0x10": 2,
+      "0x20": 5,
+      "0x28": 4,
+      "0x2c": 1,
+      "0x30": 1,
+      "0x34": 1,
+      "0x38": 1,
+      "0x58": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000d06cc.c",
+    "asm_cache": ".agent_work/arm/presentation/000d06cc.asm",
+    "refreshed": true,
+    "descriptor": 4
+  },
+  {
+    "address": "000d08a8",
+    "name": "ScreenBlitter_UnscaledBlend25Dst75Src",
+    "signature": "undefined __stdcall ScreenBlitter_UnscaledBlend25Dst75Src(int * param_1)",
+    "body_start": "000d08a8",
+    "body_end": "000d0a83",
+    "instruction_count": 119,
+    "callers": [
+      {
+        "name": "ScreenBlitter_Ctor",
+        "address": "000d4568"
+      },
+      {
+        "name": "ScreenBlitter_CtorDuplicate",
+        "address": "000d41d8"
+      }
+    ],
+    "callees": [
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_Blend25Dst75Src",
+        "address": "000c7f18"
+      },
+      {
+        "name": "ScreenBlitter_GetPaletteColor",
+        "address": "000d3e1c"
+      }
+    ],
+    "refs": [
+      "0x00031f10",
+      "0x000c7f18",
+      "0x000d0910",
+      "0x000d0924",
+      "0x000d0a28",
+      "0x000d0a7c",
+      "0x000d3e1c"
+    ],
+    "mnemonics": {
+      "add": 7,
+      "and": 4,
+      "b": 2,
+      "beq": 2,
+      "bic": 2,
+      "bl": 3,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 50,
+      "ldrb": 1,
+      "mov": 13,
+      "orr": 3,
+      "rsb": 2,
+      "stmdb": 1,
+      "str": 20,
+      "sub": 6
+    },
+    "load_store_offsets": {
+      "-0x10": 18,
+      "-0x14": 2,
+      "-0x18": 2,
+      "-0x1c": 2,
+      "-0x20": 2,
+      "-0x24": 4,
+      "-0x28": 7,
+      "-0x34": 4,
+      "-0x38": 4,
+      "-0x3c": 4,
+      "0x0": 6,
+      "0x10": 2,
+      "0x20": 5,
+      "0x28": 4,
+      "0x2c": 1,
+      "0x30": 1,
+      "0x34": 1,
+      "0x38": 1,
+      "0x58": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000d08a8.c",
+    "asm_cache": ".agent_work/arm/presentation/000d08a8.asm",
+    "refreshed": true,
+    "descriptor": 5
+  },
+  {
+    "address": "000d32c8",
+    "name": "ScreenBlitter_UnscaledSecondary",
+    "signature": "undefined __stdcall ScreenBlitter_UnscaledSecondary(int * param_1)",
+    "body_start": "000d32c8",
+    "body_end": "000d34ff",
+    "instruction_count": 142,
+    "callers": [
+      {
+        "name": "ScreenBlitter_Ctor",
+        "address": "000d4568"
+      },
+      {
+        "name": "ScreenBlitter_CtorDuplicate",
+        "address": "000d41d8"
+      }
+    ],
+    "callees": [
+      {
+        "name": "Color565_Ctor",
+        "address": "00031020"
+      },
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_BlendSecondaryAlpha",
+        "address": "000c80bc"
+      },
+      {
+        "name": "ScreenBlitter_GetPaletteColor",
+        "address": "000d3e1c"
+      },
+      {
+        "name": "memcpy",
+        "address": "0013a21c"
+      }
+    ],
+    "refs": [
+      "0x00031020",
+      "0x00031f10",
+      "0x000c80bc",
+      "0x000d3338",
+      "0x000d334c",
+      "0x000d347c",
+      "0x000d348c",
+      "0x000d34f8",
+      "0x000d3e1c",
+      "0x0013a21c"
+    ],
+    "mnemonics": {
+      "add": 9,
+      "and": 4,
+      "b": 2,
+      "beq": 2,
+      "bic": 2,
+      "bl": 5,
+      "bls": 1,
+      "cmp": 3,
+      "ldmia": 1,
+      "ldr": 57,
+      "ldrb": 4,
+      "mov": 15,
+      "orr": 3,
+      "rsb": 2,
+      "stmdb": 1,
+      "str": 21,
+      "strb": 1,
+      "sub": 9
+    },
+    "load_store_offsets": {
+      "-0x10": 21,
+      "-0x14": 2,
+      "-0x18": 2,
+      "-0x1c": 3,
+      "-0x20": 2,
+      "-0x2d": 3,
+      "-0x34": 4,
+      "-0x38": 8,
+      "-0x44": 4,
+      "-0x48": 4,
+      "-0x4c": 4,
+      "0x0": 7,
+      "0x10": 2,
+      "0x20": 5,
+      "0x24": 3,
+      "0x28": 4,
+      "0x2c": 1,
+      "0x30": 1,
+      "0x34": 1,
+      "0x38": 1,
+      "0x58": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000d32c8.c",
+    "asm_cache": ".agent_work/arm/presentation/000d32c8.asm",
+    "refreshed": true,
+    "descriptor": 24
+  },
+  {
+    "address": "000d3500",
+    "name": "ScreenBlitter_ScaledSecondary",
+    "signature": "undefined __stdcall ScreenBlitter_ScaledSecondary(int * param_1)",
+    "body_start": "000d3500",
+    "body_end": "000d37bf",
+    "instruction_count": 176,
+    "callers": [
+      {
+        "name": "ScreenBlitter_Ctor",
+        "address": "000d4568"
+      },
+      {
+        "name": "ScreenBlitter_CtorDuplicate",
+        "address": "000d41d8"
+      }
+    ],
+    "callees": [
+      {
+        "name": "Color565_Ctor",
+        "address": "00031020"
+      },
+      {
+        "name": "FixedAddAssign",
+        "address": "00013af4"
+      },
+      {
+        "name": "Fixed_Copy",
+        "address": "00010d60"
+      },
+      {
+        "name": "Fixed_Set",
+        "address": "00010d98"
+      },
+      {
+        "name": "GetTexturePixels",
+        "address": "00071a5c"
+      },
+      {
+        "name": "GetTextureWidth",
+        "address": "00031f10"
+      },
+      {
+        "name": "ScreenBlitter_BlendSecondaryAlpha",
+        "address": "000c80bc"
+      },
+      {
+        "name": "ScreenBlitter_GetPaletteColor",
+        "address": "000d3e1c"
+      },
+      {
+        "name": "memcpy",
+        "address": "0013a21c"
+      }
+    ],
+    "refs": [
+      "0x00010d60",
+      "0x00010d98",
+      "0x00013af4",
+      "0x00031020",
+      "0x00031f10",
+      "0x00071a5c",
+      "0x000c80bc",
+      "0x000d3580",
+      "0x000d3598",
+      "0x000d36d0",
+      "0x000d36f4",
+      "0x000d37b8",
+      "0x000d3e1c",
+      "0x0013a21c"
+    ],
+    "mnemonics": {
+      "add": 13,
+      "and": 4,
+      "b": 2,
+      "beq": 1,
+      "bge": 2,
+      "bic": 2,
+      "bl": 13,
+      "cmp": 3,
+      "ldmia": 1,
+      "ldr": 65,
+      "ldrb": 3,
+      "mov": 27,
+      "mul": 1,
+      "orr": 3,
+      "rsb": 2,
+      "stmdb": 1,
+      "str": 19,
+      "sub": 14
+    },
+    "load_store_offsets": {
+      "-0x18": 25,
+      "-0x1c": 2,
+      "-0x20": 2,
+      "-0x24": 1,
+      "-0x28": 1,
+      "-0x2c": 4,
+      "-0x30": 3,
+      "-0x40": 4,
+      "-0x44": 7,
+      "-0x4c": 4,
+      "-0x54": 4,
+      "-0x58": 4,
+      "0x0": 5,
+      "0x10": 3,
+      "0x14": 1,
+      "0x19": 1,
+      "0x20": 5,
+      "0x24": 2,
+      "0x28": 2,
+      "0x2c": 1,
+      "0x30": 1,
+      "0x3c": 1,
+      "0x40": 1,
+      "0x44": 1,
+      "0x48": 1,
+      "0x58": 1
+    },
+    "c_cache": ".agent_work/arm/presentation/000d3500.c",
+    "asm_cache": ".agent_work/arm/presentation/000d3500.asm",
+    "refreshed": true,
+    "descriptor": 25
+  },
+  {
+    "address": "000c80bc",
+    "name": "ScreenBlitter_BlendSecondaryAlpha",
+    "signature": "void __stdcall ScreenBlitter_BlendSecondaryAlpha(uint16_t * destination, uint16_t * source, uint8_t alpha)",
+    "body_start": "000c80bc",
+    "body_end": "000c82e7",
+    "instruction_count": 139,
+    "callers": [
+      {
+        "name": "Raster_InnerLoop09_TextureDetail",
+        "address": "000b6c20"
+      },
+      {
+        "name": "Raster_InnerLoop14_LitTextureDetail",
+        "address": "000b7b34"
+      },
+      {
+        "name": "Raster_InnerLoop19_KeyedTextureDetail",
+        "address": "000b8a34"
+      },
+      {
+        "name": "Raster_InnerLoop24_KeyedLitTextureDetail",
+        "address": "000b99d4"
+      },
+      {
+        "name": "Raster_InnerLoop34_DepthTextureDetail",
+        "address": "000bb174"
+      },
+      {
+        "name": "Raster_InnerLoop39_DepthLitTextureDetail",
+        "address": "000bc218"
+      },
+      {
+        "name": "Raster_InnerLoop44_DepthKeyedTextureDetail",
+        "address": "000bd2a8"
+      },
+      {
+        "name": "Raster_InnerLoop49_DepthKeyedLitTextureDetail",
+        "address": "000be3d8"
+      },
+      {
+        "name": "Raster_InnerLoop59_WriteTextureDetail",
+        "address": "000bfc0c"
+      },
+      {
+        "name": "Raster_InnerLoop64_WriteLitTextureDetail",
+        "address": "000c0cec"
+      },
+      {
+        "name": "Raster_InnerLoop69_WriteKeyedTextureDetail",
+        "address": "000c1db8"
+      },
+      {
+        "name": "Raster_InnerLoop74_WriteKeyedLitTextureDetail",
+        "address": "000c2f24"
+      },
+      {
+        "name": "Raster_InnerLoop84_TestWriteTextureDetail",
+        "address": "000c4688"
+      },
+      {
+        "name": "Raster_InnerLoop89_TestWriteLitTextureDetail",
+        "address": "000c5610"
+      },
+      {
+        "name": "Raster_InnerLoop94_TestWriteKeyedTextureDetail",
+        "address": "000c6768"
+      },
+      {
+        "name": "Raster_InnerLoop99_TestWriteKeyedLitTextureDetail",
+        "address": "000c7960"
+      },
+      {
+        "name": "ScreenBlitter_ScaledSecondary",
+        "address": "000d3500"
+      },
+      {
+        "name": "ScreenBlitter_UnscaledSecondary",
+        "address": "000d32c8"
+      }
+    ],
+    "callees": [],
+    "refs": [
+      "0x0000f800",
+      "0x000c80ec",
+      "0x000c815c",
+      "0x000c82e0"
+    ],
+    "mnemonics": {
+      "add": 1,
+      "and": 11,
+      "b": 2,
+      "bhi": 1,
+      "bls": 1,
+      "cmp": 2,
+      "ldmia": 1,
+      "ldr": 15,
+      "ldrb": 17,
+      "mov": 55,
+      "mul": 1,
+      "orr": 17,
+      "rsb": 1,
+      "stmdb": 1,
+      "str": 5,
+      "strb": 5,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 6,
+      "-0x14": 5,
+      "-0x15": 4,
+      "-0x1c": 2,
+      "-0x20": 7,
+      "0x0": 9,
+      "0x1": 9
+    },
+    "c_cache": ".agent_work/arm/presentation/000c80bc.c",
+    "asm_cache": ".agent_work/arm/presentation/000c80bc.asm",
+    "refreshed": true,
+    "descriptor": null
+  }
+]

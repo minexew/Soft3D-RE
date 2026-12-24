@@ -1,0 +1,31 @@
+{
+  "program": "7days_a320.bin",
+  "functions": {
+    "0x80a12c4c": {
+      "error": "Function not found: '0x80a12c4c' (no function at or containing that address, and no function has that name)"
+    },
+    "0x80a12ca0": {
+      "error": "Function not found: '0x80a12ca0' (no function at or containing that address, and no function has that name)"
+    },
+    "0x80a12cd0": {
+      "error": "Function not found: '0x80a12cd0' (no function at or containing that address, and no function has that name)"
+    },
+    "0x80a12d00": {
+      "error": "Function not found: '0x80a12d00' (no function at or containing that address, and no function has that name)"
+    },
+    "0x80a131a8": {
+      "error": "Function not found: '0x80a131a8' (no function at or containing that address, and no function has that name)"
+    },
+    "0x80a131b0": {
+      "error": "Function not found: '0x80a131b0' (no function at or containing that address, and no function has that name)"
+    },
+    "0x80a131c0": {
+      "error": "Function not found: '0x80a131c0' (no function at or containing that address, and no function has that name)"
+    },
+    "0x80a131d0": {
+      "error": "Function not found: '0x80a131d0' (no function at or containing that address, and no function has that name)"
+    }
+  },
+  "count": 0,
+  "requested": 8
+}

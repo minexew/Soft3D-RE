@@ -1,0 +1,253 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-481",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00071c14",
+  "mips_addr": "0x80aa0228",
+  "class_method": "Raster::SetShaderEnabled",
+  "proposed_name": "Raster_SetShaderEnabled_Inlined",
+  "subsystem": "present",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "supplied orientation is stored at +0x3288 before the active-shader setter call",
+      "the called setter at 0x80a21840 ignores that value and stores enabled=0"
+    ],
+    "semantic_check": "SetShaderEnabled stores supplied orientation at +0x3288 and calls active-shader SetEnabled. A320's setter ignores that value and stores enabled=0; ARM writes the argument then maps zero to one and retains nonzero."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80aa01fc",
+    "inline_site": "0x80aa0228",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/00071c14.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/00071c14.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/00071c14.c",
+      ".agent_work/arm/presentation/00071c14.asm",
+      ".agent_work/arm/presentation/xrefs_to.json",
+      ".agent_work/arm/presentation/symbol_resolutions.json",
+      ".agent_work/arm/presentation/native_struct_layouts.json",
+      ".agent_work/a320/presentation/A2-V-008_disasm.json",
+      ".agent_work/a320/presentation/A2-V-008_function.json",
+      ".agent_work/a320/presentation/search_orientation_3288.json",
+      ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+      ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+      "Reverse_Docs/engine/symbian3rd_shaders.md",
+      ".agent_work/outbox/A3/B06_part1_worksheets/XBB-481.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_part1_worksheets/XBB-481.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "persistent orientation",
+        "enabled 0 versus 1"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "orientation +0x3288",
+        "active +0x327c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00071c14 stores orientation +0x1a88 before active-shader SetEnabled with zero-to-one normalization.",
+          "mips": "0x80aa0228 stores supplied orientation at +0x3288 then 0x80aa022c calls 0x80a21840 with active +0x327c, which writes zero."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "persistent orientation",
+        "enabled 0 versus 1"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "orientation +0x3288",
+        "active +0x327c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00071c14 stores orientation +0x1a88 before active-shader SetEnabled with zero-to-one normalization.",
+          "mips": "0x80aa0228 stores supplied orientation at +0x3288 then 0x80aa022c calls 0x80a21840 with active +0x327c, which writes zero."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, range/orientation constants and loop bounds are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "SetShaderEnabled stores supplied orientation at +0x3288 and calls active-shader SetEnabled. A320's setter ignores that value and stores enabled=0; ARM writes the argument then maps zero to one and retains nonzero.",
+    "pinpointed_change": "A320 ignores supplied orientation and stores zero rather than applying ARM's argument/zero-to-one semantics.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x00071c14 stores orientation +0x1a88 before active-shader SetEnabled with zero-to-one normalization.",
+        "mips": "0x80aa0228 stores supplied orientation at +0x3288 then 0x80aa022c calls 0x80a21840 with active +0x327c, which writes zero."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "External allocation, imported division, invalid memory and malformed-dimension outcomes remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "version-delta",
+    "rationale": "SetShaderEnabled stores supplied orientation at +0x3288 and calls active-shader SetEnabled. A320's setter ignores that value and stores enabled=0; ARM writes the argument then maps zero to one and retains nonzero. Inline/raw identity remains comment-only.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-481",
+      "claim": "ARM SetShaderEnabled applies supplied orientation with zero-to-one normalization; A320 setter forces zero.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_shaders.md",
+      "section": "Shared orientation traversal",
+      "arm_addr": "0x00071c14",
+      "mips_addr": "0x80aa0228",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/00071c14.asm",
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A3/B06_part1_worksheets/XBB-481.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including enabled/reset/argument stores and saved-next operations; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including range, orientation and loop constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; source/destination byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "mult/div HI/LO, channel arithmetic, clamps and fixed helper dataflow are normalized before comparison: SetShaderEnabled stores supplied orientation at +0x3288 and calls active-shader SetEnabled. A320's setter ignores that value and stores enabled=0; ARM writes the argument then maps zero to one and retains nonzero."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for depth, counters, elapsed time and mode checks, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers remain runtime evidence and external zero-divisor outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-481_80aa0228.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, RGB565 halfwords and 0x00RRGGBB words are decoded with target endianness and output representation is compared separately."
+    }
+  ]
+}

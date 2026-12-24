@@ -1,0 +1,335 @@
+{
+  "program": "7days_a320.bin",
+  "functions": {
+    "0x80a0cff8": {
+      "name": "FUN_80a0cff8",
+      "size": 472,
+      "address": "80a0cff8",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a0cff8(int * param_1, int param_2, int param_3, int * param_4)",
+      "entry_point": "80a0cff8",
+      "body_start": "80a0cff8",
+      "body_end": "80a0d1cf",
+      "decompiled_code": "\nvoid FUN_80a0cff8(int *param_1,int param_2,int param_3,int *param_4)\n\n{\n  code *pcVar1;\n  int iVar2;\n  int local_28;\n  int local_24;\n  int local_20;\n  int local_1c;\n  \n  if (param_1[4] != 0) {\n    if (param_4 == (int *)0x0) {\n      local_28 = 0;\n      local_20 = *(int *)(param_1[4] + 0x28);\n      local_24 = 0;\n      local_1c = *(int *)(param_1[4] + 0x2c);\n    }\n    else {\n      local_28 = *param_4;\n      local_24 = param_4[1];\n      local_20 = param_4[2];\n      local_1c = param_4[3];\n    }\n    if (param_2 < *param_1) {\n      if (param_2 < 0) {\n        local_28 = local_28 - param_2;\n        param_2 = 0;\n      }\n      if (0 < local_20 - local_28) {\n        iVar2 = (param_2 + (local_20 - local_28)) - *param_1;\n        if (0 < iVar2) {\n          local_20 = local_20 - iVar2;\n        }\n        if (param_3 < param_1[1]) {\n          if (param_3 < 0) {\n            local_24 = local_24 - param_3;\n            param_3 = 0;\n          }\n          if (0 < local_1c - local_24) {\n            iVar2 = (param_3 + (local_1c - local_24)) - param_1[1];\n            if (0 < iVar2) {\n              local_1c = local_1c - iVar2;\n            }\n            param_1[8] = (param_3 * *param_1 + param_2) * 4 + param_1[2];\n            param_1[0xb] = local_28;\n            param_1[0xc] = local_24;\n            param_1[0xd] = local_20;\n            param_1[0xe] = local_1c;\n            local_28 = *(int *)(param_1[4] + 0x28) * local_24 + local_28;\n            param_1[10] = *(int *)(param_1[4] + 0x4c) + local_28;\n            if (param_1[5] != 0) {\n              param_1[9] = *(int *)(param_1[5] + 0x4c) + local_28;\n            }\n            FUN_80ae1efc((int)param_1,'\\0');\n            if (((*(byte *)(param_1 + 0x4c) ^ 1) & 1) == 0) {\n              pcVar1 = *(code **)(*(int *)((int)param_1 + (param_1[0x4c] >> 1)) + param_1[0x4b]);\n            }\n            else {\n              pcVar1 = (code *)param_1[0x4b];\n            }\n            (*pcVar1)((int)param_1 + (param_1[0x4c] >> 1));\n          }\n        }\n      }\n    }\n  }\n  return;\n}\n\n",
+      "refs": [
+        "0x80a0d038",
+        "0x80a0d054",
+        "0x80a0d084",
+        "0x80a0d0a8",
+        "0x80a0d0d4",
+        "0x80a0d0f8",
+        "0x80a0d170",
+        "0x80a0d194",
+        "0x80a0d1b0",
+        "0x80a0d1c0",
+        "0x80a0d1c4",
+        "0x80ae1efc"
+      ],
+      "caller_count": 14,
+      "callers": [
+        {
+          "name": "FUN_80a60034",
+          "address": "80a60034"
+        },
+        {
+          "name": "FUN_80a61520",
+          "address": "80a61520"
+        },
+        {
+          "name": "FUN_80a681ec",
+          "address": "80a681ec"
+        },
+        {
+          "name": "FUN_80aaca18",
+          "address": "80aaca18"
+        },
+        {
+          "name": "FUN_80aacb20",
+          "address": "80aacb20"
+        },
+        {
+          "name": "FUN_80aad0d8",
+          "address": "80aad0d8"
+        },
+        {
+          "name": "FUN_80aae2e0",
+          "address": "80aae2e0"
+        },
+        {
+          "name": "FUN_80aaec48",
+          "address": "80aaec48"
+        },
+        {
+          "name": "FUN_80aaf1cc",
+          "address": "80aaf1cc"
+        },
+        {
+          "name": "FUN_80ab03ec",
+          "address": "80ab03ec"
+        },
+        {
+          "name": "FUN_80ab0ed0",
+          "address": "80ab0ed0"
+        },
+        {
+          "name": "FUN_80abc3ec",
+          "address": "80abc3ec"
+        },
+        {
+          "name": "FUN_80abcc54",
+          "address": "80abcc54"
+        },
+        {
+          "name": "FUN_80acf62c",
+          "address": "80acf62c"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "FUN_80ae1efc",
+          "address": "80ae1efc"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a0ccec": {
+      "name": "FUN_80a0ccec",
+      "size": 684,
+      "address": "80a0ccec",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a0ccec(undefined4 * param_1, undefined4 * param_2)",
+      "entry_point": "80a0ccec",
+      "body_start": "80a0ccec",
+      "body_end": "80a0cf97",
+      "decompiled_code": "\nvoid FUN_80a0ccec(undefined4 *param_1,undefined4 *param_2)\n\n{\n  param_1[2] = 0;\n  param_1[4] = 0;\n  param_1[5] = 0;\n  *(undefined1 *)(param_1 + 6) = 0;\n  param_1[7] = 0;\n  param_1[0x13] = 0;\n  param_1[0x14] = 0;\n  *(undefined2 *)(param_1 + 0x15) = 0;\n  param_1[0x16] = 0x7fff0000;\n  *param_1 = *param_2;\n  param_1[1] = param_2[1];\n  param_1[0x17] = PTR_LAB_80aeb230;\n  param_1[0x18] = DAT_80aeb234;\n  param_1[0x19] = PTR_FUN_80aeb238;\n  param_1[0x1a] = DAT_80aeb23c;\n  param_1[0x1b] = PTR_FUN_80aeb240;\n  param_1[0x1c] = DAT_80aeb244;\n  param_1[0x1d] = PTR_LAB_80aeb248;\n  param_1[0x1e] = DAT_80aeb24c;\n  param_1[0x1f] = PTR_LAB_80aeb250;\n  param_1[0x20] = DAT_80aeb254;\n  param_1[0x21] = PTR_LAB_80aeb258;\n  param_1[0x22] = DAT_80aeb25c;\n  param_1[0x23] = PTR_LAB_80aeb260;\n  param_1[0x24] = DAT_80aeb264;\n  param_1[0x25] = PTR_FUN_80aeb268;\n  param_1[0x26] = DAT_80aeb26c;\n  param_1[0x27] = PTR_FUN_80aeb270;\n  param_1[0x28] = DAT_80aeb274;\n  param_1[0x29] = PTR_LAB_80aeb278;\n  param_1[0x2a] = DAT_80aeb27c;\n  param_1[0x2b] = PTR_LAB_80aeb280;\n  param_1[0x2c] = DAT_80aeb284;\n  param_1[0x2d] = PTR_LAB_80aeb288;\n  param_1[0x2e] = DAT_80aeb28c;\n  param_1[0x2f] = PTR_LAB_80aeb290;\n  param_1[0x30] = DAT_80aeb294;\n  param_1[0x31] = PTR_FUN_80aeb298;\n  param_1[0x32] = DAT_80aeb29c;\n  param_1[0x33] = PTR_FUN_80aeb2a0;\n  param_1[0x34] = DAT_80aeb2a4;\n  param_1[0x35] = PTR_LAB_80aeb2a8;\n  param_1[0x36] = DAT_80aeb2ac;\n  param_1[0x37] = PTR_LAB_80aeb2b0;\n  param_1[0x38] = DAT_80aeb2b4;\n  param_1[0x39] = PTR_LAB_80aeb2b8;\n  param_1[0x3a] = DAT_80aeb2bc;\n  param_1[0x3b] = PTR_LAB_80aeb2c0;\n  param_1[0x3c] = DAT_80aeb2c4;\n  param_1[0x3d] = PTR_FUN_80aeb2c8;\n  param_1[0x3e] = DAT_80aeb2cc;\n  param_1[0x3f] = PTR_FUN_80aeb2d0;\n  param_1[0x40] = DAT_80aeb2d4;\n  param_1[0x41] = PTR_LAB_80aeb2d8;\n  param_1[0x42] = DAT_80aeb2dc;\n  param_1[0x43] = PTR_LAB_80aeb2e0;\n  param_1[0x44] = DAT_80aeb2e4;\n  param_1[0x45] = PTR_LAB_80aeb2e8;\n  param_1[0x46] = DAT_80aeb2ec;\n  param_1[0x47] = PTR_FUN_80aeb2f0;\n  param_1[0x48] = DAT_80aeb2f4;\n  param_1[0x49] = PTR_FUN_80aeb2f8;\n  param_1[0x4a] = DAT_80aeb2fc;\n  return;\n}\n\n",
+      "refs": [
+        "0x80a0d870<0x80aeb230",
+        "0x80a0d914<0x80aeb238",
+        "0x80a0da10<0x80aeb240",
+        "0x80a0db0c<0x80aeb248",
+        "0x80a0dbe4<0x80aeb250",
+        "0x80a0dcb0<0x80aeb258",
+        "0x80a0dd88<0x80aeb260",
+        "0x80a0de40<0x80aeb268",
+        "0x80a0df54<0x80aeb270",
+        "0x80a0e068<0x80aeb278",
+        "0x80a0e158<0x80aeb280",
+        "0x80a0e23c<0x80aeb288",
+        "0x80a0e32c<0x80aeb290",
+        "0x80a0e414<0x80aeb298",
+        "0x80a0e554<0x80aeb2a0",
+        "0x80a0e694<0x80aeb2a8",
+        "0x80a0e7b0<0x80aeb2b0",
+        "0x80a0e8c0<0x80aeb2b8",
+        "0x80a0e9dc<0x80aeb2c0",
+        "0x80a0eacc<0x80aeb2c8",
+        "0x80a0ec14<0x80aeb2d0",
+        "0x80a0ed5c<0x80aeb2d8",
+        "0x80a0ee80<0x80aeb2e0",
+        "0x80a0ef98<0x80aeb2e8",
+        "0x80a0f0bc<0x80aeb2f0",
+        "0x80a0f230<0x80aeb2f8",
+        "0x80aeb230",
+        "0x80aeb234",
+        "0x80aeb238",
+        "0x80aeb23c",
+        "0x80aeb240",
+        "0x80aeb244",
+        "0x80aeb248",
+        "0x80aeb24c",
+        "0x80aeb250",
+        "0x80aeb254",
+        "0x80aeb258",
+        "0x80aeb25c",
+        "0x80aeb260",
+        "0x80aeb264",
+        "0x80aeb268",
+        "0x80aeb26c",
+        "0x80aeb270",
+        "0x80aeb274",
+        "0x80aeb278",
+        "0x80aeb27c",
+        "0x80aeb280",
+        "0x80aeb284",
+        "0x80aeb288",
+        "0x80aeb28c",
+        "0x80aeb290",
+        "0x80aeb294",
+        "0x80aeb298",
+        "0x80aeb29c",
+        "0x80aeb2a0",
+        "0x80aeb2a4",
+        "0x80aeb2a8",
+        "0x80aeb2ac",
+        "0x80aeb2b0",
+        "0x80aeb2b4",
+        "0x80aeb2b8",
+        "0x80aeb2bc",
+        "0x80aeb2c0",
+        "0x80aeb2c4",
+        "0x80aeb2c8",
+        "0x80aeb2cc",
+        "0x80aeb2d0",
+        "0x80aeb2d4",
+        "0x80aeb2d8",
+        "0x80aeb2dc",
+        "0x80aeb2e0",
+        "0x80aeb2e4",
+        "0x80aeb2e8",
+        "0x80aeb2ec",
+        "0x80aeb2f0",
+        "0x80aeb2f4",
+        "0x80aeb2f8",
+        "0x80aeb2fc"
+      ],
+      "caller_count": 2,
+      "callers": [
+        {
+          "name": "FUN_80a65350",
+          "address": "80a65350"
+        },
+        {
+          "name": "FUN_80a65728",
+          "address": "80a65728"
+        }
+      ],
+      "callee_count": 0,
+      "callees": [],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a0d6f4": {
+      "name": "FUN_80a0d6f4",
+      "size": 368,
+      "address": "80a0d6f4",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a0d6f4(int * param_1, undefined2 * param_2, undefined4 param_3, int * param_4, int param_5)",
+      "entry_point": "80a0d6f4",
+      "body_start": "80a0d6f4",
+      "body_end": "80a0d863",
+      "decompiled_code": "\nvoid FUN_80a0d6f4(int *param_1,undefined2 *param_2,undefined4 param_3,int *param_4,int param_5)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  \n  param_1[0x16] = param_5;\n  *(undefined2 *)(param_1 + 0x15) = *param_2;\n  iVar3 = *param_4;\n  param_1[0xb] = iVar3;\n  iVar4 = param_4[1];\n  param_1[0xc] = iVar4;\n  iVar1 = param_4[2];\n  param_1[0xd] = iVar1;\n  iVar2 = param_4[3];\n  param_1[0xe] = iVar2;\n  if ((((-1 < iVar1) && (-1 < iVar2)) && (iVar3 <= *param_1)) && (iVar4 <= param_1[1])) {\n    if (iVar3 < 0) {\n      param_1[0xb] = 0;\n    }\n    if (*param_1 <= param_1[0xd]) {\n      param_1[0xd] = *param_1;\n    }\n    if (param_1[0xc] < 0) {\n      param_1[0xc] = 0;\n    }\n    if (param_1[1] <= param_1[0xe]) {\n      param_1[0xe] = param_1[1];\n    }\n    param_1[8] = (param_1[0xc] * *param_1 + param_1[0xb]) * 4 + param_1[2];\n    switch(param_3) {\n    case 0:\n      FUN_80a0f3ec(param_1);\n      break;\n    case 1:\n      FUN_80a0f45c(param_1);\n      break;\n    case 2:\n      FUN_80a0f50c(param_1);\n      break;\n    case 3:\n      FUN_80a0f5bc(param_1);\n      break;\n    case 4:\n      FUN_80a0f660(param_1);\n      break;\n    case 5:\n      FUN_80a0f6f8(param_1);\n    }\n    param_1[0x16] = 0x7fff0000;\n  }\n  return;\n}\n\n",
+      "refs": [
+        "0x80a0d76c",
+        "0x80a0d784",
+        "0x80a0d794",
+        "0x80a0d7ac",
+        "0x80a0d7f4<0x80aeb300",
+        "0x80a0d850",
+        "0x80a0d854",
+        "0x80a0f3ec",
+        "0x80a0f45c",
+        "0x80a0f50c",
+        "0x80a0f5bc",
+        "0x80a0f660",
+        "0x80a0f6f8",
+        "0x80aeb300"
+      ],
+      "caller_count": 4,
+      "callers": [
+        {
+          "name": "FUN_80a95e40",
+          "address": "80a95e40"
+        },
+        {
+          "name": "FUN_80aad0d8",
+          "address": "80aad0d8"
+        },
+        {
+          "name": "FUN_80aaf0c8",
+          "address": "80aaf0c8"
+        },
+        {
+          "name": "FUN_80aaf1cc",
+          "address": "80aaf1cc"
+        }
+      ],
+      "callee_count": 6,
+      "callees": [
+        {
+          "name": "FUN_80a0f3ec",
+          "address": "80a0f3ec"
+        },
+        {
+          "name": "FUN_80a0f45c",
+          "address": "80a0f45c"
+        },
+        {
+          "name": "FUN_80a0f50c",
+          "address": "80a0f50c"
+        },
+        {
+          "name": "FUN_80a0f5bc",
+          "address": "80a0f5bc"
+        },
+        {
+          "name": "FUN_80a0f660",
+          "address": "80a0f660"
+        },
+        {
+          "name": "FUN_80a0f6f8",
+          "address": "80a0f6f8"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2046",
+        "epoch": "30aee2ce",
+        "modification_number": 2046,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 3,
+  "requested": 3
+}

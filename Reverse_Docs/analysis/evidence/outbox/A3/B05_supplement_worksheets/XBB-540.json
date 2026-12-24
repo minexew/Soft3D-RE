@@ -1,0 +1,260 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-540",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00076aec",
+  "mips_addr": "0x80a964e8",
+  "class_method": "Creature::HearSound",
+  "proposed_name": "Creature_HearSound",
+  "subsystem": "creature",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "distance/range branch clears matching stale sound id or position",
+      "negative id uses position dedupe while nonnegative id uses sound-id dedupe",
+      "heard position +0x6e0 and sound id +0x6ec are updated only for a new event"
+    ],
+    "semantic_check": "HearSound computes distance from the current position and accepts a new in-range event only below the supplied range. Nonnegative ids dedupe by sound id; negative ids dedupe by position. Out-of-range input clears a matching stale sound id to -1 and a matching heard position to zero, returning false; new events update the corresponding state and return true."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a964e8",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/00076aec.asm",
+    "arm_decompilation": ".agent_work/arm/units/00076aec.c",
+    "mips_disassembly": ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/00076aec.c",
+      ".agent_work/arm/units/00076aec.asm",
+      ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+      ".agent_work/a320/units/supplement/A2-US-005_function.json",
+      ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+      ".agent_work/arm/units/support_collection_summary.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-540.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-540.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "signed distance >=0 and <range",
+        "negative id position dedupe",
+        "stale sound id -1"
+      ],
+      "callees": [
+        "FixedVec3_Length",
+        "FixedLess"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "position +0x0c",
+        "heard position +0x6e0",
+        "sound id +0x6ec"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00076b1c computes distance and 0x00076b3c checks range; 0x00076b54..0x00076b84 handles sound-id dedupe/update, 0x00076b9c..0x00076bc8 position dedupe/update, and 0x00076bd0..0x00076c7c clears matching stale state outside range.",
+          "mips": "0x80a96514 computes distance and 0x80a96520..0x80a9652c checks signed-nonnegative/below-range; 0x80a9653c..0x80a9654c handles ids, 0x80a96550..0x80a965bc positions, and 0x80a965c8..0x80a96638 clears matching stale id/position."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "signed distance >=0 and <range",
+        "negative id position dedupe",
+        "stale sound id -1"
+      ],
+      "callees": [
+        "FixedVec3_Length",
+        "FixedLess"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "position +0x0c",
+        "heard position +0x6e0",
+        "sound id +0x6ec"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00076b1c computes distance and 0x00076b3c checks range; 0x00076b54..0x00076b84 handles sound-id dedupe/update, 0x00076b9c..0x00076bc8 position dedupe/update, and 0x00076bd0..0x00076c7c clears matching stale state outside range.",
+          "mips": "0x80a96514 computes distance and 0x80a96520..0x80a9652c checks signed-nonnegative/below-range; 0x80a9653c..0x80a9654c handles ids, 0x80a96550..0x80a965bc positions, and 0x80a965c8..0x80a96638 clears matching stale id/position."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, navigation bounds, state strides and trace fractions are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "HearSound computes distance from the current position and accepts a new in-range event only below the supplied range. Nonnegative ids dedupe by sound id; negative ids dedupe by position. Out-of-range input clears a matching stale sound id to -1 and a matching heard position to zero, returning false; new events update the corresponding state and return true.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x00076b1c computes distance and 0x00076b3c checks range; 0x00076b54..0x00076b84 handles sound-id dedupe/update, 0x00076b9c..0x00076bc8 position dedupe/update, and 0x00076bd0..0x00076c7c clears matching stale state outside range.",
+        "mips": "0x80a96514 computes distance and 0x80a96520..0x80a9652c checks signed-nonnegative/below-range; 0x80a9653c..0x80a9654c handles ids, 0x80a96550..0x80a965bc positions, and 0x80a965c8..0x80a96638 clears matching stale id/position."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Invalid counts/indices, null objects, allocation failures and malformed native data remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "HearSound computes distance from the current position and accepts a new in-range event only below the supplied range. Nonnegative ids dedupe by sound id; negative ids dedupe by position. Out-of-range input clears a matching stale sound id to -1 and a matching heard position to zero, returning false; new events update the corresponding state and return true.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-540",
+      "claim": "Hearing preserves range, id/position dedupe, new-event state updates and matching stale-state clearing.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "Creature",
+      "arm_addr": "0x00076aec",
+      "mips_addr": "0x80a964e8",
+      "evidence_refs": [
+        ".agent_work/arm/units/00076aec.asm",
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-540.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including state stores, saved-next operations, query arguments and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including navigation bounds, state strides and trace fractions."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; field/result accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "mult/div HI/LO, fixed-point distance/projection/fraction arithmetic and helper dataflow are normalized before comparison: HearSound computes distance from the current position and accepts a new in-range event only below the supplied range. Nonnegative ids dedupe by sound id; negative ids dedupe by position. Out-of-range input clears a matching stale sound id to -1 and a matching heard position to zero, returning false; new events update the corresponding state and return true."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for hearing, navigation, state and plane tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime helpers remain runtime evidence and malformed-data outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only, including Player's seventh StateSet argument."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-005_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes and native fields are decoded with target endianness while ARM BE/wide versus A320 LE/narrow persistence is compared separately."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "address": "00036f14",
+    "name": "State_Player_Register",
+    "signature": "void __stdcall State_Player_Register(undefined this, PlayerStateSet * states)",
+    "body_end": "00036f63",
+    "instruction_count": 20,
+    "callers": [
+      {
+        "name": "PlayerStateSet_InitializeStates",
+        "address": "00032c50"
+      }
+    ],
+    "callees": [],
+    "refs": [],
+    "mnemonics": {
+      "add": 1,
+      "blx": 1,
+      "ldmia": 1,
+      "ldr": 6,
+      "mov": 4,
+      "stmdb": 1,
+      "str": 2,
+      "strb": 1,
+      "sub": 3
+    },
+    "load_store_offsets": {
+      "-0x10": 3,
+      "-0x14": 3,
+      "0x0": 2,
+      "0x4": 1
+    },
+    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00036f14.c",
+    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/units/00036f14.asm",
+    "refreshed": true
+  }
+]

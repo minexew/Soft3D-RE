@@ -1,0 +1,52 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x00061d0c
+# Existing name: PackRgb565Void
+# Instruction count: 48
+0x00061d0c: mov r12,sp
+0x00061d10: stmdb sp!,{r11,r12,lr,pc}
+0x00061d14: sub r11,r12,#0x4
+0x00061d18: sub sp,sp,#0x8
+0x00061d1c: str r0,[r11,#-0x10]
+0x00061d20: mov r0,r3
+0x00061d24: mov r3,r1
+0x00061d28: strb r3,[r11,#-0x11]
+0x00061d2c: mov r3,r2
+0x00061d30: strb r3,[r11,#-0x12]
+0x00061d34: mov r3,r0
+0x00061d38: strb r3,[r11,#-0x13]
+0x00061d3c: ldr r12,[r11,#-0x10]
+0x00061d40: ldrb r3,[r11,#-0x11]
+0x00061d44: mov r3,r3, lsr #0x3
+0x00061d48: and r3,r3,#0xff
+0x00061d4c: mov r2,r3, lsl #0xb
+0x00061d50: ldrb r3,[r11,#-0x12]
+0x00061d54: mov r3,r3, lsr #0x2
+0x00061d58: and r3,r3,#0xff
+0x00061d5c: mov r3,r3, lsl #0x5
+0x00061d60: orr r1,r2,r3
+0x00061d64: ldrb r3,[r11,#-0x13]
+0x00061d68: mov r3,r3, lsr #0x3
+0x00061d6c: and r3,r3,#0xff
+0x00061d70: mov r2,r3
+0x00061d74: mov r3,r1
+0x00061d78: orr r0,r2,r3
+0x00061d7c: mov r3,r0, lsl #0x10
+0x00061d80: mov r3,r3, lsr #0x10
+0x00061d84: and r1,r3,#0xff
+0x00061d88: mov r3,#0x0
+0x00061d8c: mov r2,r3
+0x00061d90: mov r3,r1
+0x00061d94: orr r3,r2,r3
+0x00061d98: strb r3,[r12,#0x0]
+0x00061d9c: mov r3,r0, lsl #0x10
+0x00061da0: mov r3,r3, lsr #0x10
+0x00061da4: mov r3,r3, lsr #0x8
+0x00061da8: mov r3,r3, lsl #0x10
+0x00061dac: mov r1,r3, lsr #0x10
+0x00061db0: mov r3,#0x0
+0x00061db4: mov r2,r3
+0x00061db8: mov r3,r1
+0x00061dbc: orr r3,r2,r3
+0x00061dc0: strb r3,[r12,#0x1]
+0x00061dc4: sub sp,r11,#0xc
+0x00061dc8: ldmia sp,{r11,sp,pc}

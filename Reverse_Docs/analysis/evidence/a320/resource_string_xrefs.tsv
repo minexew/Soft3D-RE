@@ -1,0 +1,55 @@
+string_address	string	xref_from	xref_type	from_function	evidence_refs
+0x80ae1b50	8Resource	0x80ae1ac0	DATA		.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80ae1d34	10s3dFilePak	0x80ae1d2c	DATA		.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeaa04	LoadTGA %s: can't find!\n	0x80a00c1c	PARAM	FUN_80a00bc0	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeaa20	LoadTGA %s: s3dftell returns EOF!\n	0x80a00c5c	PARAM	FUN_80a00bc0	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeaa44	LoadTGA %s: memory out!\n	0x80a00c84	PARAM	FUN_80a00bc0	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeb700	stream source is not set!\n	0x80a1bddc	PARAM	FUN_80a1bd08	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeb700	stream source is not set!\n	0x80a1c0bc	PARAM	FUN_80a1bfe8	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeb780	Texture::CreateFromPak %s: can't find!\n	0x80a224bc	PARAM	FUN_80a22478	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeb7a8	Texture::CreateFromFile %s: ftell return EOF!\n	0x80a224f8	PARAM	FUN_80a22478	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeb7a8	Texture::CreateFromFile %s: ftell return EOF!\n	0x80a22630	PARAM	FUN_80a22594	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeb7d8	Texture::CreateFromFile %s: memory out!\n	0x80a22520	PARAM	FUN_80a22478	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeb7d8	Texture::CreateFromFile %s: memory out!\n	0x80a22658	PARAM	FUN_80a22594	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeb808	Texture::CreateFromFile %s: can't find!\n	0x80a225f0	PARAM	FUN_80a22594	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2f920	Load Animation %s: can't find!\n	0x80a49828	PARAM	FUN_80a497ec	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2f940	Load Animation %s: ftell return EOF!\n	0x80a49868	PARAM	FUN_80a497ec	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2f968	Load Animation %s: memory out!\n	0x80a49890	PARAM	FUN_80a497ec	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2f9a8	 memory out %s \n	0x80a4aeb0	PARAM	FUN_80a4ade4	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2fbd8	Bsp::LoadLightmapStyles %s: can't find!\n	0x80a4dc40	PARAM	FUN_80a4dbe4	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2fc04	Bsp::LoadLightmapStyles %s: ftell return EOF!\n	0x80a4dc7c	PARAM	FUN_80a4dbe4	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2fc34	Bsp::LoadLightmapStyles %s: memory out!\n	0x80a4dca4	PARAM	FUN_80a4dbe4	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2fc78	Bsp::LoadFromFile %s: can't find!\n	0x80a4df18	PARAM	FUN_80a4de44	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2fc9c	Bsp::LoadFromFile %s: ftell return EOF!\n	0x80a4df6c	PARAM	FUN_80a4de44	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b2fcc8	Bsp::LoadFromFile %s: memory out!\n	0x80a4dfa0	PARAM	FUN_80a4de44	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b30658	Bsp::AllocCache: memory out 1!\n	0x80a597a0	PARAM	FUN_80a5976c	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b30678	Bsp::AllocCache: memory out 2!\n	0x80a59904	PARAM	FUN_80a5976c	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b306e0	Texture::CreateFromPak %s: can't find!\n	0x80a63928	PARAM	FUN_80a638dc	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b306e0	Texture::CreateFromPak %s: can't find!\n	0x80a63508	PARAM	FUN_80a634c0	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b30708	str::CreateFromFile %s: ftell return EOF!\n	0x80a63960	PARAM	FUN_80a638dc	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b30708	str::CreateFromFile %s: ftell return EOF!\n	0x80a63540	PARAM	FUN_80a634c0	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b30734	str::CreateFromFile %s: memory out!\n	0x80a63984	PARAM	FUN_80a638dc	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b30734	str::CreateFromFile %s: memory out!\n	0x80a63564	PARAM	FUN_80a634c0	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b308c0	%s.sau	0x80a70824	PARAM	FUN_80a70770	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b308c8	%s.soj	0x80a70834	PARAM	FUN_80a70770	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b308d0	%s.sai	0x80a70844	PARAM	FUN_80a70770	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b308d8	%s.stx	0x80a70854	PARAM	FUN_80a70770	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b308e0	.\common\	0x80a7086c	PARAM	FUN_80a70770	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b30a48	SimpleScript::LoadFromPak %s: can't find!\n	0x80a79cb0	PARAM	FUN_80a79c3c	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b30a74	SimpleScript::LoadFromPak %s: ftell return EOF!\n	0x80a79cec	PARAM	FUN_80a79c3c	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b30aa8	SimpleScript::LoadFromPak %s: memory out!\n	0x80a79d14	PARAM	FUN_80a79c3c	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b32310	.\common\	0x80a955b0	PARAM	FUN_80a954f0	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b32c40	.\common\	0x80aa5d9c	DATA	FUN_80aa5d50	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b32c40	.\common\	0x80aa431c	DATA	FUN_80aa42f4	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b32c40	.\common\	0x80aa33e8	PARAM	FUN_80aa3368	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b34630	.\common\	0x80ab1f14	DATA	FUN_80ab1ef8	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b34630	.\common\	0x80ab1f3c	DATA	FUN_80ab1ef8	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b34830	biankuang.stx	0x80abb450	PARAM	FUN_80abb38c	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b34840	jindu.stx	0x80abb48c	PARAM	FUN_80abb38c	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b34c88	.\common\	0x80acd23c	PARAM	FUN_80acd208	.agent_work/a320/list_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aea9f0	rb	0x80a00710	PARAM	FUN_80a006c8	.agent_work/a320/native/filepak_mode_string.json;.agent_work/a320/get_xrefs_to.json
+0x80b306d0	rb	0x80a5e58c	PARAM	FUN_80a5e51c	.agent_work/a320/native/mode_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b306d0	rb	0x80a5e694	PARAM	FUN_80a5e624	.agent_work/a320/native/mode_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b306d4	wb	0x80a5f254	PARAM	FUN_80a5f1d8	.agent_work/a320/native/mode_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80b306d4	wb	0x80a5f180	PARAM	FUN_80a5f104	.agent_work/a320/native/mode_strings.json;.agent_work/a320/get_xrefs_to.json
+0x80aeb804	rb	0x80a225d8	PARAM	FUN_80a22594	.agent_work/a320/native/texture_mode_string.json;.agent_work/a320/get_xrefs_to.json

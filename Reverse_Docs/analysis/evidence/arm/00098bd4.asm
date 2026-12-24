@@ -1,0 +1,31 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x00098bd4
+# Existing name: CopyWideString
+# Instruction count: 27
+0x00098bd4: mov r12,sp
+0x00098bd8: stmdb sp!,{r11,r12,lr,pc}
+0x00098bdc: sub r11,r12,#0x4
+0x00098be0: sub sp,sp,#0x10
+0x00098be4: str r0,[r11,#-0x10]
+0x00098be8: str r1,[r11,#-0x14]
+0x00098bec: ldr r3,[r11,#-0x10]
+0x00098bf0: str r3,[r11,#-0x18]
+0x00098bf4: ldr r2,[r11,#-0x18]
+0x00098bf8: ldr r3,[r11,#-0x14]
+0x00098bfc: ldrh r3,[r3,#0x0]
+0x00098c00: strh r3,[r2,#0x0]
+0x00098c04: mov r3,r3, lsl #0x10
+0x00098c08: mov r3,r3, lsr #0x10
+0x00098c0c: cmp r3,#0x0
+0x00098c10: beq 0x00098c30
+0x00098c14: ldr r3,[r11,#-0x18]
+0x00098c18: add r3,r3,#0x2
+0x00098c1c: str r3,[r11,#-0x18]
+0x00098c20: ldr r3,[r11,#-0x14]
+0x00098c24: add r3,r3,#0x2
+0x00098c28: str r3,[r11,#-0x14]
+0x00098c2c: b 0x00098bf4
+0x00098c30: ldr r3,[r11,#-0x10]
+0x00098c34: mov r0,r3
+0x00098c38: sub sp,r11,#0xc
+0x00098c3c: ldmia sp,{r11,sp,pc}

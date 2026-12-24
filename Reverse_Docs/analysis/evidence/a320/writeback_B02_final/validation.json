@@ -1,0 +1,28 @@
+{
+  "status": "PASSED",
+  "program": "/7days_a320.bin",
+  "targets_checked": 66,
+  "unique_ids": 66,
+  "unique_addresses": 66,
+  "applied": 66,
+  "standalone_renames": 43,
+  "inline_or_raw_comments": 23,
+  "raw_fallbacks": 10,
+  "fresh_decompilations": 54,
+  "function_creations": 0,
+  "conflicts": 0,
+  "save_calls": 3,
+  "revision_chain": [
+    "1797257219503:30aee2ce:2206",
+    "1797257397957:30aee2ce:2286",
+    "1797257493085:30aee2ce:2348"
+  ],
+  "final_revision": "1797257493085:30aee2ce:2348",
+  "unsaved_changes": false,
+  "function_count": 2741,
+  "canonical_image_sha256": "040ef60443cf937f3bd73f403593251a25d91aeb0021df9be69faeaa86123234",
+  "live_comments_checked": 66,
+  "live_functions_checked": 66,
+  "live_memory_reads_checked": 66,
+  "errors": []
+}

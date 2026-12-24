@@ -1,0 +1,259 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-386",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000b2d54",
+  "mips_addr": "0x80a1e0e0",
+  "class_method": "Renderer::ClipAndRasterizeTriangle",
+  "proposed_name": "Renderer_ClipAndRasterizeTriangle",
+  "subsystem": "clipping",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Invalid-palette 0x40, shared clip flags, and far flag 0x20 rejection match",
+      "Projection, winding, lighting, direct raster setup, and clipped-polygon branches preserve the ARM order"
+    ],
+    "semantic_check": "The triangle path rejects any 0x40 invalid palette, shared clip flags, or any far 0x20 before projection. Without near flags it projects/culls/lights the original triangle, applies texture/shading state, converts intensity and calls PrepareTriangle. Near clipping projects and recomputes screen flags, defers winding to the first three output vertices, then enters ClipPolygonAndRasterize; later fan triangles are not independently culled."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a1e0e0",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000b2d54.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000b2d54.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000b2d54.c",
+      ".agent_work/arm/raster/000b2d54.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/a320/raster/clip_raster_disasm_80a1e0e0.json",
+      ".agent_work/a320/raster/renderer_candidates_a.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part1_worksheets/XBB-386.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part1_worksheets/XBB-386.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "invalid palette 0x40",
+        "far 0x20",
+        "near 0x10",
+        "record stride 0x34"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "cache +0x00",
+        "clip flags +0x02",
+        "screen/depth/UV/intensity records",
+        "texture enable Raster +0x364d"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000b2d54 orders invalid/shared/far rejection, ProjectVertex, CheckTriangleWinding, ComputeVertexLighting, direct setup and clipped-polygon branches as described.",
+          "mips": "0x80a1e108..0x80a1e174 performs rejection; 0x80a1e1a4..0x80a1e230 projects/culls; 0x80a1e260..0x80a1e288 lights; 0x80a1e514 direct PrepareTriangle; 0x80a1e65c near-output winding and 0x80a1e720 clipped-polygon call."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "invalid palette 0x40",
+        "far 0x20",
+        "near 0x10",
+        "record stride 0x34"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "cache +0x00",
+        "clip flags +0x02",
+        "screen/depth/UV/intensity records",
+        "texture enable Raster +0x364d"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000b2d54 orders invalid/shared/far rejection, ProjectVertex, CheckTriangleWinding, ComputeVertexLighting, direct setup and clipped-polygon branches as described.",
+          "mips": "0x80a1e108..0x80a1e174 performs rejection; 0x80a1e1a4..0x80a1e230 projects/culls; 0x80a1e260..0x80a1e288 lights; 0x80a1e514 direct PrepareTriangle; 0x80a1e65c near-output winding and 0x80a1e720 clipped-polygon call."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, strings, CFG, call neighborhoods and descriptor hashes are corroborative anchors.",
+    "constant_rule": "Thresholds, record strides, shifts, masks, stack offsets and selector bases are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The triangle path rejects any 0x40 invalid palette, shared clip flags, or any far 0x20 before projection. Without near flags it projects/culls/lights the original triangle, applies texture/shading state, converts intensity and calls PrepareTriangle. Near clipping projects and recomputes screen flags, defers winding to the first three output vertices, then enters ClipPolygonAndRasterize; later fan triangles are not independently culled.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000b2d54 orders invalid/shared/far rejection, ProjectVertex, CheckTriangleWinding, ComputeVertexLighting, direct setup and clipped-polygon branches as described.",
+        "mips": "0x80a1e108..0x80a1e174 performs rejection; 0x80a1e1a4..0x80a1e230 projects/culls; 0x80a1e260..0x80a1e288 lights; 0x80a1e514 direct PrepareTriangle; 0x80a1e65c near-output winding and 0x80a1e720 clipped-polygon call."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Shared helper internals and malformed-input memory behavior are outside this scoped pair; no additional pair-level ambiguity was found."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "The triangle path rejects any 0x40 invalid palette, shared clip flags, or any far 0x20 before projection. Without near flags it projects/culls/lights the original triangle, applies texture/shading state, converts intensity and calls PrepareTriangle. Near clipping projects and recomputes screen flags, defers winding to the first three output vertices, then enters ClipPolygonAndRasterize; later fan triangles are not independently culled.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-386",
+      "claim": "ClipAndRasterizeTriangle preserves flag rejection, one-time winding, projection/lighting and direct versus clipped raster setup order.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Projection and clipping",
+      "arm_addr": "0x000b2d54",
+      "mips_addr": "0x80a1e0e0",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000b2d54.asm",
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A3/B04_part1_worksheets/XBB-386.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "All branch/jump delay slots are bound to their sites, including delay-slot stores, multiplies and argument setup; jal/jalr return is PC+8 and no slot is moved into a target block."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Direct/indirect calls, thunks and inline bodies are normalized without bal/bgezal-zero, t9/PIC or phantom-function artifacts; callback jalr remains an edge."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including far thresholds, viewport centers, selector bases and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; halfword/byte/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, signedness, fixed-product extraction and division/helper dataflow are normalized before comparison: The triangle path rejects any 0x40 invalid palette, shared clip flags, or any far 0x20 before projection. Without near flags it projects/culls/lights the original triangle, applies texture/shading state, converts intensity and calls PrepareTriangle. Near clipping projects and recomputes screen flags, defers winding to the first three output vertices, then enters ClipPolygonAndRasterize; later fan triangles are not independently culled."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness and delay-slot dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are identified as runtime support and their observable semantics are not dismissed as ABI-only."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges, callback tables and moved/raw bodies were checked; the four inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-386_80a1e0e0.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; table words, instruction bytes, halfwords and byte stores are decoded with target endianness."
+    }
+  ]
+}

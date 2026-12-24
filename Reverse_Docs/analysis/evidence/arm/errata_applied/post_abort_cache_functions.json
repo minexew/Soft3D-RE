@@ -1,0 +1,90 @@
+{
+  "program": "out.bin",
+  "functions": {
+    "0x000e5584": {
+      "name": "ResourceCache_Find",
+      "size": 188,
+      "address": "000e5584",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "int __stdcall ResourceCache_Find(ResourceCache * this, void * * resource, wchar16 * key)",
+      "decompiled_code": "\nint ResourceCache_Find(ResourceCache *this,void **resource,wchar16 *key)\n\n{\n  uint uVar1;\n  int iVar2;\n  ResourceCacheNode *local_24;\n  \n  uVar1 = ResourceCache_Hash(this,key);\n  local_24 = this->pBuckets[uVar1 * 2 + 1].pNext;\n  while( true ) {\n    if (local_24 == (ResourceCacheNode *)0x0) {\n      return 0;\n    }\n    iVar2 = wcscmp((ushort *)local_24,(ushort *)key);\n    if (iVar2 == 0) break;\n    local_24 = local_24[1].pNext;\n  }\n  *resource = local_24[1].pResource;\n  return 1;\n}\n\n",
+      "comments": [],
+      "revision": {
+        "token": "1797165507590:5169d957:38",
+        "epoch": "5169d957",
+        "modification_number": 38,
+        "saved_time": 1797165507590,
+        "unsaved_changes": true,
+        "decompiled": true
+      }
+    },
+    "0x000e570c": {
+      "name": "ResourceCache_Insert",
+      "size": 348,
+      "address": "000e570c",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "int __stdcall ResourceCache_Insert(ResourceCache * this, wchar16 * key, void * * resource)",
+      "decompiled_code": "\n// Verified native cache duplicate-key defect.\n// Insertion compares bucket-record garbage and never compares the last actual node, so duplicate\n// keys can link successfully. Portable rejects duplicates deterministically as an ownership-safety\n// difference; normal GetResource lookup-before-insert does not reach this edge.\n\nint ResourceCache_Insert(ResourceCache *this,wchar16 *key,void **resource)\n\n{\n  ResourceCacheNode *destination;\n  uint uVar1;\n  int iVar2;\n  int local_2c;\n  ResourceCacheNode *local_28;\n  \n  destination = operator_new(0x108);\n  if (destination == (ResourceCacheNode *)0x0) {\n    local_2c = 0;\n  }\n  else {\n    memset(destination,0,0x108);\n    uVar1 = ResourceCache_Hash(this,key);\n                    // When current->next is null, insertion proceeds without comparing\n                    // current->key; the last actual node is skipped.\n    for (local_28 = this->pBuckets + uVar1 * 2; local_28[1].pNext != (ResourceCacheNode *)0x0;\n        local_28 = local_28[1].pNext) {\n      iVar2 = wcscmp((ushort *)key,(ushort *)local_28);\n      if (iVar2 == 0) {\n        if (destination != (ResourceCacheNode *)0x0) {\n          operator_delete(destination);\n        }\n        return 0;\n      }\n    }\n    local_28[1].pNext = destination;\n    destination[1].pNext = (ResourceCacheNode *)0x0;\n    destination[1].pResource = *resource;\n    *(uint *)destination = uVar1;\n    CopyWideString((wchar16 *)destination,key);\n    local_2c = 1;\n  }\n  return local_2c;\n}\n\n",
+      "plate_comment": "Verified native cache duplicate-key defect.\nInsertion compares bucket-record garbage and never compares the last actual node, so duplicate keys can link successfully. Portable rejects duplicates deterministically as an ownership-safety difference; normal GetResource lookup-before-insert does not reach this edge.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "000e570c",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Verified native cache duplicate-key defect.\nInsertion compares bucket-record garbage and never compares the last actual node, so duplicate keys can link successfully. Portable rejects duplicates deterministically as an ownership-safety difference; normal GetResource lookup-before-insert does not reach this edge."
+        },
+        {
+          "address": "000e57b8",
+          "relative_offset": 172,
+          "kind": "eol",
+          "text": "When current->next is null, insertion proceeds without comparing current->key; the last actual node is skipped."
+        }
+      ],
+      "revision": {
+        "token": "1797165507590:5169d957:38",
+        "epoch": "5169d957",
+        "modification_number": 38,
+        "saved_time": 1797165507590,
+        "unsaved_changes": true,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 2,
+  "requested": 2
+}

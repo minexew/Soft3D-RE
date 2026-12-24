@@ -1,0 +1,34 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x001174b8
+# Existing name: Stream_CtorFromMemory
+# Instruction count: 30
+0x001174b8: mov r12,sp
+0x001174bc: stmdb sp!,{r4,r11,r12,lr,pc}
+0x001174c0: sub r11,r12,#0x4
+0x001174c4: sub sp,sp,#0x14
+0x001174c8: str r0,[r11,#-0x18]
+0x001174cc: str r1,[r11,#-0x1c]
+0x001174d0: str r2,[r11,#-0x20]
+0x001174d4: ldr r2,[r11,#-0x18]
+0x001174d8: ldr r3,[0x117530]
+0x001174dc: str r3,[r2,#0x0]
+0x001174e0: ldr r2,[r11,#-0x18]
+0x001174e4: ldr r3,[r11,#-0x20]
+0x001174e8: str r3,[r2,#0x8]
+0x001174ec: ldr r3,[r11,#-0x18]
+0x001174f0: ldr r3,[r3,#0x8]
+0x001174f4: cmp r3,#0x0
+0x001174f8: ble 0x00117520
+0x001174fc: ldr r4,[r11,#-0x18]
+0x00117500: ldr r0,[r11,#-0x20]
+0x00117504: bl 0x000a7578
+0x00117508: str r0,[r4,#0x4]
+0x0011750c: ldr r3,[r11,#-0x18]
+0x00117510: ldr r0,[r3,#0x4]
+0x00117514: ldr r1,[r11,#-0x1c]
+0x00117518: ldr r2,[r11,#-0x20]
+0x0011751c: bl 0x000a7670
+0x00117520: ldr r3,[r11,#-0x18]
+0x00117524: mov r0,r3
+0x00117528: sub sp,r11,#0x10
+0x0011752c: ldmia sp,{r4,r11,sp,pc}

@@ -1,0 +1,249 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-359",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0006ebc0",
+  "mips_addr": "0x80a9eed4",
+  "class_method": "GameEngine::Init",
+  "proposed_name": "GameEngine_Init",
+  "subsystem": "startup",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Language==2 selects uien at 0x80a9ef54..0x80a9ef88, otherwise ui, before calling 0x80a634c0",
+      "InitializeSoundResourceNames at 0x80a9efb0 precedes the inlined AudioManager table store at 0x80a9efbc..0x80a9efc0",
+      "The body returns zero at 0x80a9f234 and does not propagate the ARM common message-file error status 3"
+    ],
+    "semantic_check": "A320 preserves the language-dependent SDT load and InitializeSoundResourceNames then table-store order. Its full body has one return, clear v0=0, and no common message-file error-status-3 path."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a9eed4",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/sdt/0006ebc0.asm",
+    "arm_decompilation": ".agent_work/arm/sdt/0006ebc0.c",
+    "mips_disassembly": ".agent_work/a320/sdt/disasm_80a9eed4.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/sdt/0006ebc0.c",
+      ".agent_work/arm/sdt/0006ebc0.asm",
+      ".agent_work/arm/sdt/symbian_ui_str_analysis.json",
+      ".agent_work/a320/sdt/disasm_80a9eed4.json",
+      ".agent_work/a320/sdt/../round2/native/open_archive_callsite.json",
+      ".agent_work/a320/sdt/core_candidates.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/outbox/A1/arm_sdt_claims.jsonl",
+      ".agent_work/outbox/A2/mips_sdt_matches.jsonl",
+      "Reverse_Docs/engine/gameengine_api.md",
+      ".agent_work/a320/A3_SDT_instruction_review.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/SDT_worksheets/XBB-359.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "language 2",
+        "GameState table base +0x3d20",
+        "ARM table base +0x82a8",
+        "normal status 0",
+        "ARM message error 3"
+      ],
+      "callees": [
+        "LoadStrSdtResource",
+        "InitializeSoundResourceNames",
+        "inlined SetSoundNameTable",
+        "message loading"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "A320 manager +0x88",
+        "A320 table base +0x3d20",
+        "ARM table base +0x82a8"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0006ec6c compares language 2 and selects the two LoadStrSdtResource paths; 0x0006ecf4 initializes names; 0x0006ed00..0x0006ed10 sets +0x82a8. 0x0006f2c4 stores status 3 on message failure; 0x0006f35c stores normal 0.",
+          "mips": "0x80a9ef54..0x80a9ef88 selects uien/ui; 0x80a9efb0 calls initializer; 0x80a9efbc..0x80a9efc0 stores +0x3d20 at manager+0. All 223 instructions contain one jr ra at 0x80a9f248 with clear v0 at 0x80a9f234 and no status-3 assignment."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "language 2",
+        "GameState table base +0x3d20",
+        "ARM table base +0x82a8",
+        "normal status 0",
+        "ARM message error 3"
+      ],
+      "callees": [
+        "LoadStrSdtResource",
+        "InitializeSoundResourceNames",
+        "inlined SetSoundNameTable",
+        "message loading"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "A320 manager +0x88",
+        "A320 table base +0x3d20",
+        "ARM table base +0x82a8"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0006ec6c compares language 2 and selects the two LoadStrSdtResource paths; 0x0006ecf4 initializes names; 0x0006ed00..0x0006ed10 sets +0x82a8. 0x0006f2c4 stores status 3 on message failure; 0x0006f35c stores normal 0.",
+          "mips": "0x80a9ef54..0x80a9ef88 selects uien/ui; 0x80a9efb0 calls initializer; 0x80a9efbc..0x80a9efc0 stores +0x3d20 at manager+0. All 223 instructions contain one jr ra at 0x80a9f248 with clear v0 at 0x80a9f234 and no status-3 assignment."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; resource payload sizes and structural fingerprints are supporting anchors only.",
+    "constant_rule": "Record endianness, offsets, slot widths, counts and literal sources are resolved independently of host layouts.",
+    "inlining": "Inline identities are comment-only; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "A320 preserves the language-dependent SDT load and InitializeSoundResourceNames then table-store order. Its full body has one return, clear v0=0, and no common message-file error-status-3 path.",
+    "pinpointed_change": "A320 drops ARM's common message-file failure status 3 from this Init body while preserving the language and sound-table setup sequence.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x0006ec6c compares language 2 and selects the two LoadStrSdtResource paths; 0x0006ecf4 initializes names; 0x0006ed00..0x0006ed10 sets +0x82a8. 0x0006f2c4 stores status 3 on message failure; 0x0006f35c stores normal 0.",
+        "mips": "0x80a9ef54..0x80a9ef88 selects uien/ui; 0x80a9efb0 calls initializer; 0x80a9efbc..0x80a9efc0 stores +0x3d20 at manager+0. All 223 instructions contain one jr ra at 0x80a9f248 with clear v0 at 0x80a9f234 and no status-3 assignment."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed startup return-status DELTA; narrow table representation is evaluated in its own rows.",
+    "next_step": null,
+    "absence_review": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-359",
+      "claim": "ARM GameEngine_Init selects uien for language 2 and ui otherwise, initializes the separate GameState sound list and sets it on AudioManager; normal return is 0 and common message-file failure returns 3.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/gameengine_api.md",
+      "section": "GameEngine_Init startup and message loading",
+      "arm_addr": "0x0006ebc0",
+      "mips_addr": "0x80a9eed4",
+      "evidence_refs": [
+        ".agent_work/arm/sdt/0006ebc0.asm",
+        ".agent_work/a320/sdt/disasm_80a9eed4.json",
+        ".agent_work/outbox/A3/SDT_worksheets/XBB-359.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence and unresolved absence review are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "Delay slots are bound to their branch/jump sites; leading underscores are not target-block instructions, and likely nullification is not ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "Instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "The setter is an inline store between two direct calls, not a new standalone function; jalr engine virtual calls elsewhere in the body are not confused with this identity."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "Signed immediates, offsets, literal pointers and LUI/ADDIU versus LUI/ORI constants are resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/word accesses retain width and signedness."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "No mult/div HI/LO equivalence is assumed; shifts and arithmetic are normalized by signedness and actual dataflow."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "slt/sltu and branch polarity are interpreted with MIPS signedness rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "zero-register and move/nop/li/la/clear pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU/soft-float helper is reclassified."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "Expected callers, inline/outlining, duplicates, thunks and moved bodies were checked; inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/sdt/disasm_80a9eed4.json"
+      ],
+      "notes": "Both programs are little-endian; instruction decoding and explicitly big-endian record fields are not conflated."
+    }
+  ]
+}

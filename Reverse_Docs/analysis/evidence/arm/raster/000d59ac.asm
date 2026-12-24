@@ -1,0 +1,92 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000d59ac
+# Existing name: Renderer_ClipLeftEdge
+# Instruction count: 88
+0x000d59ac: mov r12,sp
+0x000d59b0: stmdb sp!,{r4,r5,r6,r7,r8,r9,r10,r11,r12,lr,pc}
+0x000d59b4: sub r11,r12,#0x4
+0x000d59b8: sub sp,sp,#0x1c
+0x000d59bc: str r0,[r11,#-0x30]
+0x000d59c0: str r1,[r11,#-0x34]
+0x000d59c4: str r2,[r11,#-0x38]
+0x000d59c8: str r3,[r11,#-0x3c]
+0x000d59cc: bl 0x001241fc
+0x000d59d0: str r0,[r11,#-0x40]
+0x000d59d4: ldr r0,[r11,#-0x34]
+0x000d59d8: ldr r1,[r11,#-0x38]
+0x000d59dc: ldr r2,[r11,#-0x3c]
+0x000d59e0: ldr r3,[r11,#-0x30]
+0x000d59e4: add r3,r3,#0x8
+0x000d59e8: str r3,[r11,#-0x44]
+0x000d59ec: ldr r8,[r11,#-0x44]
+0x000d59f0: ldr r5,[r0,#0x18]
+0x000d59f4: ldr r6,[r1,#0x18]
+0x000d59f8: ldr r7,[r8,#0x0]
+0x000d59fc: cmp r5,r6
+0x000d5a00: movlt r9,r1
+0x000d5a04: movlt r1,r0
+0x000d5a08: movlt r0,r9
+0x000d5a0c: movlt r9,r5
+0x000d5a10: movlt r5,r6
+0x000d5a14: movlt r6,r9
+0x000d5a18: ldr r3,[r0,#0x14]
+0x000d5a1c: ldr r4,[r1,#0x14]
+0x000d5a20: ldr lr,[r11,#-0x40]
+0x000d5a24: sub r8,r7,r3
+0x000d5a28: sub r9,r4,r3
+0x000d5a2c: movs r10,r9, asr #0x1f
+0x000d5a30: eorne r9,r9,r10
+0x000d5a34: subne r9,r9,r10
+0x000d5a38: eorne r8,r8,r10
+0x000d5a3c: subne r8,r8,r10
+0x000d5a40: mov r9,r9, lsl #0x2
+0x000d5a44: ldr r10,[lr,r9]
+0x000d5a48: sub r7,r4,r3
+0x000d5a4c: mov r10,r10, asr #0x6
+0x000d5a50: mul lr,r10,r8
+0x000d5a54: mov lr,lr, asr #0x8
+0x000d5a58: mul r8,lr,r7
+0x000d5a5c: add r8,r8,#0x8000
+0x000d5a60: mov r8,r8, asr #0x10
+0x000d5a64: add r8,r8,r3
+0x000d5a68: str r8,[r2,#0x14]
+0x000d5a6c: sub r7,r6,r5
+0x000d5a70: mul r8,lr,r7
+0x000d5a74: add r8,r8,#0x8000
+0x000d5a78: mov r8,r8, asr #0x10
+0x000d5a7c: add r8,r8,r5
+0x000d5a80: ldr r5,[r0,#0xc]
+0x000d5a84: ldr r6,[r1,#0xc]
+0x000d5a88: str r8,[r2,#0x18]
+0x000d5a8c: sub r7,r6,r5
+0x000d5a90: smull r8,r9,lr,r7
+0x000d5a94: mov r8,r8, lsr #0x10
+0x000d5a98: orr r8,r8,r9, lsl #0x10
+0x000d5a9c: add r8,r8,r5
+0x000d5aa0: ldr r5,[r0,#0x28]
+0x000d5aa4: ldr r6,[r1,#0x28]
+0x000d5aa8: str r8,[r2,#0xc]
+0x000d5aac: sub r7,r6,r5
+0x000d5ab0: smull r8,r9,r7,lr
+0x000d5ab4: mov r8,r8, lsr #0x10
+0x000d5ab8: orr r8,r8,r9, lsl #0x10
+0x000d5abc: add r8,r8,r5
+0x000d5ac0: ldr r5,[r0,#0x2c]
+0x000d5ac4: ldr r6,[r1,#0x2c]
+0x000d5ac8: str r8,[r2,#0x28]
+0x000d5acc: sub r7,r6,r5
+0x000d5ad0: smull r8,r9,r7,lr
+0x000d5ad4: mov r8,r8, lsr #0x10
+0x000d5ad8: orr r8,r8,r9, lsl #0x10
+0x000d5adc: add r8,r8,r5
+0x000d5ae0: ldr r5,[r0,#0x30]
+0x000d5ae4: ldr r6,[r1,#0x30]
+0x000d5ae8: str r8,[r2,#0x2c]
+0x000d5aec: sub r7,r6,r5
+0x000d5af0: smull r8,r9,r7,lr
+0x000d5af4: mov r8,r8, lsr #0x10
+0x000d5af8: orr r8,r8,r9, lsl #0x10
+0x000d5afc: add r8,r8,r5
+0x000d5b00: str r8,[r2,#0x30]
+0x000d5b04: sub sp,r11,#0x28
+0x000d5b08: ldmia sp,{r4,r5,r6,r7,r8,r9,r10,r11,sp,pc}

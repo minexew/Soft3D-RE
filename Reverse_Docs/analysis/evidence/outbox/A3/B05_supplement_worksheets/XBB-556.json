@@ -1,0 +1,257 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-556",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x001070c8",
+  "mips_addr": "0x80a518f8",
+  "class_method": "Bsp::FindLeaf",
+  "proposed_name": "Bsp_FindLeaf",
+  "subsystem": "bsp",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "plane distance>0 selects child slot 7 and other values select slot 8",
+      "negative child decoding stops directly at the referenced leaf"
+    ],
+    "semantic_check": "FindLeaf starts at the resolved root, computes plane distance, selects child slot +0x1c (serialized child 0) when distance>0 and +0x20 (child 1) otherwise, and stops at the first node whose contents differ from -1. Loader-resolved negative children map -n directly to leaf n on both targets."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a518f8",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/a320/units/supplement/arm/0x001070c8.asm.json",
+    "arm_decompilation": ".agent_work/a320/units/supplement/arm/functions_bsp.json",
+    "mips_disassembly": ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/units/supplement/arm/0x001070c8.asm.json",
+      ".agent_work/a320/units/supplement/arm/functions_bsp.json",
+      ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+      ".agent_work/a320/units/supplement/A2-US-021_function.json",
+      ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+      ".agent_work/arm/units/support_collection_summary.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-556.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-556.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "distance>0 child 0",
+        "otherwise child 1",
+        "-n directly to leaf n"
+      ],
+      "callees": [
+        "PlaneDistanceToPoint"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "root +0x3434c",
+        "child0 +0x1c",
+        "child1 +0x20"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00107144..0x001071b8 computes axis/general plane distance, 0x001071d4 tests >0 and 0x001071e4/0x001071f4 selects +0x1c/+0x20; 0x00107128..0x00107138 stops at a resolved leaf.",
+          "mips": "0x80a51940..0x80a51984 computes distance, 0x80a51988 branches nonpositive to +0x20 and positive to +0x1c at 0x80a51990/0x80a51998; 0x80a51930..0x80a51938 terminates when contents!=-1."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "distance>0 child 0",
+        "otherwise child 1",
+        "-n directly to leaf n"
+      ],
+      "callees": [
+        "PlaneDistanceToPoint"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "root +0x3434c",
+        "child0 +0x1c",
+        "child1 +0x20"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00107144..0x001071b8 computes axis/general plane distance, 0x001071d4 tests >0 and 0x001071e4/0x001071f4 selects +0x1c/+0x20; 0x00107128..0x00107138 stops at a resolved leaf.",
+          "mips": "0x80a51940..0x80a51984 computes distance, 0x80a51988 branches nonpositive to +0x20 and positive to +0x1c at 0x80a51990/0x80a51998; 0x80a51930..0x80a51938 terminates when contents!=-1."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, navigation bounds, state strides and trace fractions are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "FindLeaf starts at the resolved root, computes plane distance, selects child slot +0x1c (serialized child 0) when distance>0 and +0x20 (child 1) otherwise, and stops at the first node whose contents differ from -1. Loader-resolved negative children map -n directly to leaf n on both targets.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x00107144..0x001071b8 computes axis/general plane distance, 0x001071d4 tests >0 and 0x001071e4/0x001071f4 selects +0x1c/+0x20; 0x00107128..0x00107138 stops at a resolved leaf.",
+        "mips": "0x80a51940..0x80a51984 computes distance, 0x80a51988 branches nonpositive to +0x20 and positive to +0x1c at 0x80a51990/0x80a51998; 0x80a51930..0x80a51938 terminates when contents!=-1."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Invalid counts/indices, null objects, allocation failures and malformed native data remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "FindLeaf starts at the resolved root, computes plane distance, selects child slot +0x1c (serialized child 0) when distance>0 and +0x20 (child 1) otherwise, and stops at the first node whose contents differ from -1. Loader-resolved negative children map -n directly to leaf n on both targets.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-556",
+      "claim": "Leaf traversal uses child0 only for positive distance and direct resolved-leaf decoding.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "Leaf traversal",
+      "arm_addr": "0x001070c8",
+      "mips_addr": "0x80a518f8",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/arm/0x001070c8.asm.json",
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-556.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including state stores, saved-next operations, query arguments and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including navigation bounds, state strides and trace fractions."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; field/result accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "mult/div HI/LO, fixed-point distance/projection/fraction arithmetic and helper dataflow are normalized before comparison: FindLeaf starts at the resolved root, computes plane distance, selects child slot +0x1c (serialized child 0) when distance>0 and +0x20 (child 1) otherwise, and stops at the first node whose contents differ from -1. Loader-resolved negative children map -n directly to leaf n on both targets."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for hearing, navigation, state and plane tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime helpers remain runtime evidence and malformed-data outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only, including Player's seventh StateSet argument."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-021_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes and native fields are decoded with target endianness while ARM BE/wide versus A320 LE/narrow persistence is compared separately."
+    }
+  ]
+}

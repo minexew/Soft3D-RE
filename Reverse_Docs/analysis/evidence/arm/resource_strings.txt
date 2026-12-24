@@ -1,0 +1,83 @@
+{
+    "program": "out.bin",
+    "matches": [
+        {
+            "address": "0013cce0",
+            "value": ".\\common\\default.s3dsty",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0013cd10",
+            "value": ".\\common\\1000.spl",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0013cd34",
+            "value": ".\\common\\",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0013e240",
+            "value": ".\\common\\itemdata.sdt",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0013e26c",
+            "value": ".\\common\\%s%d.sdt",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0013edc8",
+            "value": ".\\common\\",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0014139c",
+            "value": ".\\common\\",
+            "encoding": "ascii"
+        },
+        {
+            "address": "00141664",
+            "value": ".\\common\\message.sdt",
+            "encoding": "ascii"
+        },
+        {
+            "address": "00141690",
+            "value": "common\\message.sdt",
+            "encoding": "ascii"
+        },
+        {
+            "address": "00141fd8",
+            "value": ".\\common\\",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0015c7e8",
+            "value": "%s.sau",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0015c7f8",
+            "value": "%s.soj",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0015c808",
+            "value": "%s.sai",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0015c818",
+            "value": "%s.stx",
+            "encoding": "ascii"
+        },
+        {
+            "address": "0015c828",
+            "value": ".\\common\\",
+            "encoding": "ascii"
+        }
+    ],
+    "total": 15,
+    "offset": 0,
+    "limit": 100
+}

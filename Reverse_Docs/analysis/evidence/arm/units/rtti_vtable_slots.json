@@ -1,0 +1,971 @@
+{
+  "program": "/7days.bin",
+  "classes": {
+    "MsgReceiverInterface": {
+      "vtable_address_point": "0x0013c6b8",
+      "typeinfo": "0x0013c6c8",
+      "typeinfo_name_pointer": "0x0013c6dc",
+      "base_typeinfo": "0x0008007f",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0013c6b8",
+          "target": "0x00026cc4",
+          "name": "MsgReceiverInterface_Dtor",
+          "signature": "MsgReceiverInterface * __stdcall MsgReceiverInterface_Dtor(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0013c6bc",
+          "target": "0x00026c74",
+          "name": "MsgReceiverInterface_DeletingDtor",
+          "signature": "MsgReceiverInterface * __stdcall MsgReceiverInterface_DeletingDtor(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0013c6c0",
+          "target": "0x000119c8",
+          "name": "MsgReceiverInterface_GetMsgReceiver",
+          "signature": "MsgReceiver * __stdcall MsgReceiverInterface_GetMsgReceiver(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 3,
+          "slot_address": "0x0013c6c4",
+          "target": "0x000119ac",
+          "name": "MsgReceiverInterface_ProcessMessages",
+          "signature": "void __stdcall MsgReceiverInterface_ProcessMessages(MsgReceiverInterface * this)"
+        }
+      ]
+    },
+    "GameUnit": {
+      "vtable_address_point": "0x0013c680",
+      "typeinfo": "0x0013c6d0",
+      "typeinfo_name_pointer": "0x0013c6f4",
+      "base_typeinfo": "0x0013c6c8",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0013c680",
+          "target": "0x00026e10",
+          "name": "GameUnit_Dtor",
+          "signature": "GameUnit * __stdcall GameUnit_Dtor(GameUnit * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0013c684",
+          "target": "0x00026d6c",
+          "name": "GameUnit_DeletingDtor",
+          "signature": "GameUnit * __stdcall GameUnit_DeletingDtor(GameUnit * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0013c688",
+          "target": "0x000119c8",
+          "name": "MsgReceiverInterface_GetMsgReceiver",
+          "signature": "MsgReceiver * __stdcall MsgReceiverInterface_GetMsgReceiver(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 3,
+          "slot_address": "0x0013c68c",
+          "target": "0x000119ac",
+          "name": "MsgReceiverInterface_ProcessMessages",
+          "signature": "void __stdcall MsgReceiverInterface_ProcessMessages(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 4,
+          "slot_address": "0x0013c690",
+          "target": "0x00026914",
+          "name": "GameUnit_QueryPoint",
+          "signature": "GameUnit * __stdcall GameUnit_QueryPoint(GameUnit * this, Vec3 * point)"
+        },
+        {
+          "slot": 5,
+          "slot_address": "0x0013c694",
+          "target": "0x0002689c",
+          "name": "GameUnit_QuerySegment",
+          "signature": "GameUnit * __stdcall GameUnit_QuerySegment(GameUnit * this, Vec3 * start, Vec3 * end)"
+        },
+        {
+          "slot": 6,
+          "slot_address": "0x0013c698",
+          "target": "0x0002682c",
+          "name": "GameUnit_QueryBounds",
+          "signature": "GameUnit * __stdcall GameUnit_QueryBounds(GameUnit * this, UnitBounds * bounds)"
+        },
+        {
+          "slot": 7,
+          "slot_address": "0x0013c69c",
+          "target": "0x00026d4c",
+          "name": "GameUnit_SubmitRenderables",
+          "signature": "void __stdcall GameUnit_SubmitRenderables(GameUnit * this, RenderQueues * queues)"
+        },
+        {
+          "slot": 8,
+          "slot_address": "0x0013c6a0",
+          "target": "0x00026d30",
+          "name": "GameUnit_Update",
+          "signature": "void __stdcall GameUnit_Update(GameUnit * this)"
+        },
+        {
+          "slot": 9,
+          "slot_address": "0x0013c6a4",
+          "target": "0x00026d14",
+          "name": "GameUnit_PostUpdate",
+          "signature": "void __stdcall GameUnit_PostUpdate(GameUnit * this)"
+        },
+        {
+          "slot": 10,
+          "slot_address": "0x0013c6a8",
+          "target": "0x000267a0",
+          "name": "GameUnit_SaveState",
+          "signature": "void __stdcall GameUnit_SaveState(GameUnit * this, OutputStream * stream)"
+        },
+        {
+          "slot": 11,
+          "slot_address": "0x0013c6ac",
+          "target": "0x00026334",
+          "name": "GameUnit_LoadState",
+          "signature": "void __stdcall GameUnit_LoadState(GameUnit * this, InputStream * stream)"
+        }
+      ]
+    },
+    "MsgReceiver": {
+      "vtable_address_point": "0x0015cd78",
+      "typeinfo": "0x0015ce78",
+      "typeinfo_name_pointer": "0x0015ce84",
+      "base_typeinfo": "0x0013c6c8",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015cd78",
+          "target": "0x000ecdb0",
+          "name": "MsgReceiver_Dtor",
+          "signature": "MsgReceiver * __stdcall MsgReceiver_Dtor(MsgReceiver * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015cd7c",
+          "target": "0x000ecd58",
+          "name": "MsgReceiver_DeletingDtor",
+          "signature": "MsgReceiver * __stdcall MsgReceiver_DeletingDtor(MsgReceiver * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015cd80",
+          "target": "0x000119c8",
+          "name": "MsgReceiverInterface_GetMsgReceiver",
+          "signature": "MsgReceiver * __stdcall MsgReceiverInterface_GetMsgReceiver(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 3,
+          "slot_address": "0x0015cd84",
+          "target": "0x000119ac",
+          "name": "MsgReceiverInterface_ProcessMessages",
+          "signature": "void __stdcall MsgReceiverInterface_ProcessMessages(MsgReceiverInterface * this)"
+        }
+      ]
+    },
+    "GameUnitManager": {
+      "vtable_address_point": "0x0015d498",
+      "typeinfo": "0x0015d4d0",
+      "typeinfo_name_pointer": "0x0015d4bc",
+      "base_typeinfo": "0x0013af80",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015d498",
+          "target": "0x000f04e4",
+          "name": "GameUnitManager_Dtor",
+          "signature": "GameUnitManager * __stdcall GameUnitManager_Dtor(GameUnitManager * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015d49c",
+          "target": "0x000f0468",
+          "name": "GameUnitManager_DeletingDtor",
+          "signature": "GameUnitManager * __stdcall GameUnitManager_DeletingDtor(GameUnitManager * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015d4a0",
+          "target": "0x00049b58",
+          "name": "GameUnitManager_SetEngine",
+          "signature": "void __stdcall GameUnitManager_SetEngine(GameUnitManager * this, Engine * engine)"
+        },
+        {
+          "slot": 3,
+          "slot_address": "0x0015d4a4",
+          "target": "0x000000bd",
+          "name": null,
+          "signature": null,
+          "sentinel": "pure/non-function"
+        },
+        {
+          "slot": 4,
+          "slot_address": "0x0015d4a8",
+          "target": "0x000ef8dc",
+          "name": "GameUnitManager_ResetBuckets",
+          "signature": "void __stdcall GameUnitManager_ResetBuckets(GameUnitManager * this)"
+        },
+        {
+          "slot": 5,
+          "slot_address": "0x0015d4ac",
+          "target": "0x000000bd",
+          "name": null,
+          "signature": null,
+          "sentinel": "pure/non-function"
+        },
+        {
+          "slot": 6,
+          "slot_address": "0x0015d4b0",
+          "target": "0x000f0274",
+          "name": "GameUnitManager_UpdateUnits",
+          "signature": "void __stdcall GameUnitManager_UpdateUnits(GameUnitManager * this)"
+        },
+        {
+          "slot": 7,
+          "slot_address": "0x0015d4b4",
+          "target": "0x000f0318",
+          "name": "GameUnitManager_PostUpdateUnits",
+          "signature": "void __stdcall GameUnitManager_PostUpdateUnits(GameUnitManager * this)"
+        },
+        {
+          "slot": 8,
+          "slot_address": "0x0015d4b8",
+          "target": "0x000f03b4",
+          "name": "GameUnitManager_SubmitUnits",
+          "signature": "void __stdcall GameUnitManager_SubmitUnits(GameUnitManager * this, RenderQueues * queues)"
+        }
+      ]
+    },
+    "VisUnit": {
+      "vtable_address_point": "0x0015bd30",
+      "typeinfo": "0x0015bd88",
+      "typeinfo_name_pointer": "0x0015bd7c",
+      "base_typeinfo": "0x0013c6d0",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015bd30",
+          "target": "0x000d9034",
+          "name": "VisUnit_Dtor",
+          "signature": "undefined __stdcall VisUnit_Dtor(undefined this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015bd34",
+          "target": "0x000d91d4",
+          "name": "VisUnit_DeletingDtor",
+          "signature": "undefined __stdcall VisUnit_DeletingDtor(undefined this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015bd38",
+          "target": "0x000119c8",
+          "name": "MsgReceiverInterface_GetMsgReceiver",
+          "signature": "MsgReceiver * __stdcall MsgReceiverInterface_GetMsgReceiver(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 3,
+          "slot_address": "0x0015bd3c",
+          "target": "0x000119ac",
+          "name": "MsgReceiverInterface_ProcessMessages",
+          "signature": "void __stdcall MsgReceiverInterface_ProcessMessages(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 4,
+          "slot_address": "0x0015bd40",
+          "target": "0x00026914",
+          "name": "GameUnit_QueryPoint",
+          "signature": "GameUnit * __stdcall GameUnit_QueryPoint(GameUnit * this, Vec3 * point)"
+        },
+        {
+          "slot": 5,
+          "slot_address": "0x0015bd44",
+          "target": "0x0002689c",
+          "name": "GameUnit_QuerySegment",
+          "signature": "GameUnit * __stdcall GameUnit_QuerySegment(GameUnit * this, Vec3 * start, Vec3 * end)"
+        },
+        {
+          "slot": 6,
+          "slot_address": "0x0015bd48",
+          "target": "0x0002682c",
+          "name": "GameUnit_QueryBounds",
+          "signature": "GameUnit * __stdcall GameUnit_QueryBounds(GameUnit * this, UnitBounds * bounds)"
+        },
+        {
+          "slot": 7,
+          "slot_address": "0x0015bd4c",
+          "target": "0x000d9db8",
+          "name": "VisUnit_SubmitRenderables",
+          "signature": "void __stdcall VisUnit_SubmitRenderables(undefined this, RenderQueues * queues)"
+        },
+        {
+          "slot": 8,
+          "slot_address": "0x0015bd50",
+          "target": "0x000d9c54",
+          "name": "VisUnit_Update",
+          "signature": "void __stdcall VisUnit_Update(undefined this)"
+        },
+        {
+          "slot": 9,
+          "slot_address": "0x0015bd54",
+          "target": "0x00011940",
+          "name": "VisUnit_PostUpdate",
+          "signature": "void __stdcall VisUnit_PostUpdate(undefined this)"
+        },
+        {
+          "slot": 10,
+          "slot_address": "0x0015bd58",
+          "target": "0x000263b8",
+          "name": "VisUnit_SaveState",
+          "signature": "void __stdcall VisUnit_SaveState(VisUnit * this, OutputStream * stream)"
+        },
+        {
+          "slot": 11,
+          "slot_address": "0x0015bd5c",
+          "target": "0x00025eac",
+          "name": "VisUnit_LoadState",
+          "signature": "void __stdcall VisUnit_LoadState(VisUnit * this, InputStream * stream)"
+        },
+        {
+          "slot": 12,
+          "slot_address": "0x0015bd60",
+          "target": "0x00011918",
+          "name": "VisUnit_LoadMaterials_ReturnOk",
+          "signature": "undefined4 __stdcall VisUnit_LoadMaterials_ReturnOk(void)"
+        },
+        {
+          "slot": 13,
+          "slot_address": "0x0015bd64",
+          "target": "0x000d95f4",
+          "name": "VisUnit_LoadMaterials",
+          "signature": "int __stdcall VisUnit_LoadMaterials(VisUnit * this, wchar16 * directory)"
+        },
+        {
+          "slot": 14,
+          "slot_address": "0x0015bd68",
+          "target": "0x000d9780",
+          "name": "VisUnit_SetAnimation",
+          "signature": "void __stdcall VisUnit_SetAnimation(VisUnit * this, Animation * animation, int direction, char loop)"
+        },
+        {
+          "slot": 15,
+          "slot_address": "0x0015bd6c",
+          "target": "0x000d98c0",
+          "name": "VisUnit_SetDirection",
+          "signature": "void __stdcall VisUnit_SetDirection(VisUnit * this, Vec3 * direction)"
+        },
+        {
+          "slot": 16,
+          "slot_address": "0x0015bd70",
+          "target": "0x000118c0",
+          "name": "VisUnit_SetAxisX",
+          "signature": "void __stdcall VisUnit_SetAxisX(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 17,
+          "slot_address": "0x0015bd74",
+          "target": "0x00011868",
+          "name": "VisUnit_SetAxisY",
+          "signature": "void __stdcall VisUnit_SetAxisY(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 18,
+          "slot_address": "0x0015bd78",
+          "target": "0x00011810",
+          "name": "VisUnit_SetAxisZ",
+          "signature": "void __stdcall VisUnit_SetAxisZ(undefined this, Vec3 * axis)"
+        }
+      ]
+    },
+    "PhysicUnit": {
+      "vtable_address_point": "0x0015c958",
+      "typeinfo": "0x0015c9c0",
+      "typeinfo_name_pointer": "0x0015c9b0",
+      "base_typeinfo": "0x0015bd88",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015c958",
+          "target": "0x000e7b5c",
+          "name": "PhysicUnit_Dtor",
+          "signature": "PhysicUnit * __stdcall PhysicUnit_Dtor(PhysicUnit * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015c95c",
+          "target": "0x000e7b04",
+          "name": "PhysicUnit_DeletingDtor",
+          "signature": "PhysicUnit * __stdcall PhysicUnit_DeletingDtor(PhysicUnit * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015c960",
+          "target": "0x000119c8",
+          "name": "MsgReceiverInterface_GetMsgReceiver",
+          "signature": "MsgReceiver * __stdcall MsgReceiverInterface_GetMsgReceiver(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 3,
+          "slot_address": "0x0015c964",
+          "target": "0x000119ac",
+          "name": "MsgReceiverInterface_ProcessMessages",
+          "signature": "void __stdcall MsgReceiverInterface_ProcessMessages(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 4,
+          "slot_address": "0x0015c968",
+          "target": "0x00026914",
+          "name": "GameUnit_QueryPoint",
+          "signature": "GameUnit * __stdcall GameUnit_QueryPoint(GameUnit * this, Vec3 * point)"
+        },
+        {
+          "slot": 5,
+          "slot_address": "0x0015c96c",
+          "target": "0x0002689c",
+          "name": "GameUnit_QuerySegment",
+          "signature": "GameUnit * __stdcall GameUnit_QuerySegment(GameUnit * this, Vec3 * start, Vec3 * end)"
+        },
+        {
+          "slot": 6,
+          "slot_address": "0x0015c970",
+          "target": "0x0002682c",
+          "name": "GameUnit_QueryBounds",
+          "signature": "GameUnit * __stdcall GameUnit_QueryBounds(GameUnit * this, UnitBounds * bounds)"
+        },
+        {
+          "slot": 7,
+          "slot_address": "0x0015c974",
+          "target": "0x000d9db8",
+          "name": "VisUnit_SubmitRenderables",
+          "signature": "void __stdcall VisUnit_SubmitRenderables(undefined this, RenderQueues * queues)"
+        },
+        {
+          "slot": 8,
+          "slot_address": "0x0015c978",
+          "target": "0x000e64b8",
+          "name": "PhysicUnit_Update",
+          "signature": "void __stdcall PhysicUnit_Update(PhysicUnit * this)"
+        },
+        {
+          "slot": 9,
+          "slot_address": "0x0015c97c",
+          "target": "0x00011940",
+          "name": "VisUnit_PostUpdate",
+          "signature": "void __stdcall VisUnit_PostUpdate(undefined this)"
+        },
+        {
+          "slot": 10,
+          "slot_address": "0x0015c980",
+          "target": "0x000263b8",
+          "name": "VisUnit_SaveState",
+          "signature": "void __stdcall VisUnit_SaveState(VisUnit * this, OutputStream * stream)"
+        },
+        {
+          "slot": 11,
+          "slot_address": "0x0015c984",
+          "target": "0x00025eac",
+          "name": "VisUnit_LoadState",
+          "signature": "void __stdcall VisUnit_LoadState(VisUnit * this, InputStream * stream)"
+        },
+        {
+          "slot": 12,
+          "slot_address": "0x0015c988",
+          "target": "0x00011918",
+          "name": "VisUnit_LoadMaterials_ReturnOk",
+          "signature": "undefined4 __stdcall VisUnit_LoadMaterials_ReturnOk(void)"
+        },
+        {
+          "slot": 13,
+          "slot_address": "0x0015c98c",
+          "target": "0x000d95f4",
+          "name": "VisUnit_LoadMaterials",
+          "signature": "int __stdcall VisUnit_LoadMaterials(VisUnit * this, wchar16 * directory)"
+        },
+        {
+          "slot": 14,
+          "slot_address": "0x0015c990",
+          "target": "0x000e7848",
+          "name": "PhysicUnit_SetAnimation",
+          "signature": "void __stdcall PhysicUnit_SetAnimation(PhysicUnit * this, Animation * animation, int direction, char loop)"
+        },
+        {
+          "slot": 15,
+          "slot_address": "0x0015c994",
+          "target": "0x000d98c0",
+          "name": "VisUnit_SetDirection",
+          "signature": "void __stdcall VisUnit_SetDirection(VisUnit * this, Vec3 * direction)"
+        },
+        {
+          "slot": 16,
+          "slot_address": "0x0015c998",
+          "target": "0x000118c0",
+          "name": "VisUnit_SetAxisX",
+          "signature": "void __stdcall VisUnit_SetAxisX(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 17,
+          "slot_address": "0x0015c99c",
+          "target": "0x00011868",
+          "name": "VisUnit_SetAxisY",
+          "signature": "void __stdcall VisUnit_SetAxisY(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 18,
+          "slot_address": "0x0015c9a0",
+          "target": "0x00011810",
+          "name": "VisUnit_SetAxisZ",
+          "signature": "void __stdcall VisUnit_SetAxisZ(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 19,
+          "slot_address": "0x0015c9a4",
+          "target": "0x000e77b4",
+          "name": "PhysicUnit_QueryUnitCollision",
+          "signature": "void __stdcall PhysicUnit_QueryUnitCollision(PhysicUnit * this)"
+        },
+        {
+          "slot": 20,
+          "slot_address": "0x0015c9a8",
+          "target": "0x000e6b78",
+          "name": "PhysicUnit_MoveSlide",
+          "signature": "void __stdcall PhysicUnit_MoveSlide(PhysicUnit * this)"
+        },
+        {
+          "slot": 21,
+          "slot_address": "0x0015c9ac",
+          "target": "0x000e74b4",
+          "name": "PhysicUnit_MoveSimple",
+          "signature": "void __stdcall PhysicUnit_MoveSimple(PhysicUnit * this)"
+        }
+      ]
+    },
+    "Things": {
+      "vtable_address_point": "0x0015bf80",
+      "typeinfo": "0x0015bfe4",
+      "typeinfo_name_pointer": "0x0015bfdc",
+      "base_typeinfo": "0x0015c9c0",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015bf80",
+          "target": "0x000db814",
+          "name": "Things_Dtor",
+          "signature": "Things * __stdcall Things_Dtor(Things * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015bf84",
+          "target": "0x000db8dc",
+          "name": "Things_DeletingDtor",
+          "signature": "Things * __stdcall Things_DeletingDtor(Things * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015bf88",
+          "target": "0x000119c8",
+          "name": "MsgReceiverInterface_GetMsgReceiver",
+          "signature": "MsgReceiver * __stdcall MsgReceiverInterface_GetMsgReceiver(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 3,
+          "slot_address": "0x0015bf8c",
+          "target": "0x000119ac",
+          "name": "MsgReceiverInterface_ProcessMessages",
+          "signature": "void __stdcall MsgReceiverInterface_ProcessMessages(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 4,
+          "slot_address": "0x0015bf90",
+          "target": "0x00032b24",
+          "name": "Things_QueryPoint",
+          "signature": "GameUnit * __stdcall Things_QueryPoint(Things * this, Vec3 * point)"
+        },
+        {
+          "slot": 5,
+          "slot_address": "0x0015bf94",
+          "target": "0x00032acc",
+          "name": "Things_QuerySegment",
+          "signature": "GameUnit * __stdcall Things_QuerySegment(Things * this, Vec3 * start, Vec3 * end)"
+        },
+        {
+          "slot": 6,
+          "slot_address": "0x0015bf98",
+          "target": "0x00032a7c",
+          "name": "Things_QueryBounds",
+          "signature": "GameUnit * __stdcall Things_QueryBounds(Things * this, UnitBounds * bounds)"
+        },
+        {
+          "slot": 7,
+          "slot_address": "0x0015bf9c",
+          "target": "0x00032990",
+          "name": "Things_SubmitRenderables",
+          "signature": "void __stdcall Things_SubmitRenderables(Things * this, RenderQueues * queues)"
+        },
+        {
+          "slot": 8,
+          "slot_address": "0x0015bfa0",
+          "target": "0x000dbc18",
+          "name": "Things_Update",
+          "signature": "void __stdcall Things_Update(Things * this)"
+        },
+        {
+          "slot": 9,
+          "slot_address": "0x0015bfa4",
+          "target": "0x00032934",
+          "name": "Things_PostUpdate",
+          "signature": "void __stdcall Things_PostUpdate(Things * this)"
+        },
+        {
+          "slot": 10,
+          "slot_address": "0x0015bfa8",
+          "target": "0x0003261c",
+          "name": "Things_SaveState",
+          "signature": "void __stdcall Things_SaveState(Things * this, OutputStream * stream)"
+        },
+        {
+          "slot": 11,
+          "slot_address": "0x0015bfac",
+          "target": "0x0003276c",
+          "name": "Things_LoadState",
+          "signature": "void __stdcall Things_LoadState(Things * this, InputStream * stream)"
+        },
+        {
+          "slot": 12,
+          "slot_address": "0x0015bfb0",
+          "target": "0x000dbac0",
+          "name": "Things_SetAnimationByName",
+          "signature": "int __stdcall Things_SetAnimationByName(Things * this, wchar16 * name, wchar16 * directory)"
+        },
+        {
+          "slot": 13,
+          "slot_address": "0x0015bfb4",
+          "target": "0x000328bc",
+          "name": "Things_LoadMaterials",
+          "signature": "int __stdcall Things_LoadMaterials(undefined this, void * directory)"
+        },
+        {
+          "slot": 14,
+          "slot_address": "0x0015bfb8",
+          "target": "0x000e7848",
+          "name": "PhysicUnit_SetAnimation",
+          "signature": "void __stdcall PhysicUnit_SetAnimation(PhysicUnit * this, Animation * animation, int direction, char loop)"
+        },
+        {
+          "slot": 15,
+          "slot_address": "0x0015bfbc",
+          "target": "0x000d98c0",
+          "name": "VisUnit_SetDirection",
+          "signature": "void __stdcall VisUnit_SetDirection(VisUnit * this, Vec3 * direction)"
+        },
+        {
+          "slot": 16,
+          "slot_address": "0x0015bfc0",
+          "target": "0x000118c0",
+          "name": "VisUnit_SetAxisX",
+          "signature": "void __stdcall VisUnit_SetAxisX(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 17,
+          "slot_address": "0x0015bfc4",
+          "target": "0x00011868",
+          "name": "VisUnit_SetAxisY",
+          "signature": "void __stdcall VisUnit_SetAxisY(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 18,
+          "slot_address": "0x0015bfc8",
+          "target": "0x00011810",
+          "name": "VisUnit_SetAxisZ",
+          "signature": "void __stdcall VisUnit_SetAxisZ(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 19,
+          "slot_address": "0x0015bfcc",
+          "target": "0x000e77b4",
+          "name": "PhysicUnit_QueryUnitCollision",
+          "signature": "void __stdcall PhysicUnit_QueryUnitCollision(PhysicUnit * this)"
+        },
+        {
+          "slot": 20,
+          "slot_address": "0x0015bfd0",
+          "target": "0x000e6b78",
+          "name": "PhysicUnit_MoveSlide",
+          "signature": "void __stdcall PhysicUnit_MoveSlide(PhysicUnit * this)"
+        },
+        {
+          "slot": 21,
+          "slot_address": "0x0015bfd4",
+          "target": "0x000e74b4",
+          "name": "PhysicUnit_MoveSimple",
+          "signature": "void __stdcall PhysicUnit_MoveSimple(PhysicUnit * this)"
+        },
+        {
+          "slot": 22,
+          "slot_address": "0x0015bfd8",
+          "target": "0x000dbf3c",
+          "name": "Things_StartDestruction",
+          "signature": "void __stdcall Things_StartDestruction(Things * this, ushort duration)"
+        }
+      ]
+    },
+    "Creature": {
+      "vtable_address_point": "0x00141e60",
+      "typeinfo": "0x00141edc",
+      "typeinfo_name_pointer": "0x00141ed0",
+      "base_typeinfo": "0x0015c9c0",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x00141e60",
+          "target": "0x00076964",
+          "name": "Creature_Dtor",
+          "signature": "Creature * __stdcall Creature_Dtor(Creature * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x00141e64",
+          "target": "0x000769bc",
+          "name": "Creature_DeletingDtor",
+          "signature": "Creature * __stdcall Creature_DeletingDtor(Creature * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x00141e68",
+          "target": "0x000119c8",
+          "name": "MsgReceiverInterface_GetMsgReceiver",
+          "signature": "MsgReceiver * __stdcall MsgReceiverInterface_GetMsgReceiver(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 3,
+          "slot_address": "0x00141e6c",
+          "target": "0x000119ac",
+          "name": "MsgReceiverInterface_ProcessMessages",
+          "signature": "void __stdcall MsgReceiverInterface_ProcessMessages(MsgReceiverInterface * this)"
+        },
+        {
+          "slot": 4,
+          "slot_address": "0x00141e70",
+          "target": "0x00026914",
+          "name": "GameUnit_QueryPoint",
+          "signature": "GameUnit * __stdcall GameUnit_QueryPoint(GameUnit * this, Vec3 * point)"
+        },
+        {
+          "slot": 5,
+          "slot_address": "0x00141e74",
+          "target": "0x0002689c",
+          "name": "GameUnit_QuerySegment",
+          "signature": "GameUnit * __stdcall GameUnit_QuerySegment(GameUnit * this, Vec3 * start, Vec3 * end)"
+        },
+        {
+          "slot": 6,
+          "slot_address": "0x00141e78",
+          "target": "0x0002682c",
+          "name": "GameUnit_QueryBounds",
+          "signature": "GameUnit * __stdcall GameUnit_QueryBounds(GameUnit * this, UnitBounds * bounds)"
+        },
+        {
+          "slot": 7,
+          "slot_address": "0x00141e7c",
+          "target": "0x000d9db8",
+          "name": "VisUnit_SubmitRenderables",
+          "signature": "void __stdcall VisUnit_SubmitRenderables(undefined this, RenderQueues * queues)"
+        },
+        {
+          "slot": 8,
+          "slot_address": "0x00141e80",
+          "target": "0x000e64b8",
+          "name": "PhysicUnit_Update",
+          "signature": "void __stdcall PhysicUnit_Update(PhysicUnit * this)"
+        },
+        {
+          "slot": 9,
+          "slot_address": "0x00141e84",
+          "target": "0x00011940",
+          "name": "VisUnit_PostUpdate",
+          "signature": "void __stdcall VisUnit_PostUpdate(undefined this)"
+        },
+        {
+          "slot": 10,
+          "slot_address": "0x00141e88",
+          "target": "0x000263b8",
+          "name": "VisUnit_SaveState",
+          "signature": "void __stdcall VisUnit_SaveState(VisUnit * this, OutputStream * stream)"
+        },
+        {
+          "slot": 11,
+          "slot_address": "0x00141e8c",
+          "target": "0x00025eac",
+          "name": "VisUnit_LoadState",
+          "signature": "void __stdcall VisUnit_LoadState(VisUnit * this, InputStream * stream)"
+        },
+        {
+          "slot": 12,
+          "slot_address": "0x00141e90",
+          "target": "0x00011918",
+          "name": "VisUnit_LoadMaterials_ReturnOk",
+          "signature": "undefined4 __stdcall VisUnit_LoadMaterials_ReturnOk(void)"
+        },
+        {
+          "slot": 13,
+          "slot_address": "0x00141e94",
+          "target": "0x000d95f4",
+          "name": "VisUnit_LoadMaterials",
+          "signature": "int __stdcall VisUnit_LoadMaterials(VisUnit * this, wchar16 * directory)"
+        },
+        {
+          "slot": 14,
+          "slot_address": "0x00141e98",
+          "target": "0x000e7848",
+          "name": "PhysicUnit_SetAnimation",
+          "signature": "void __stdcall PhysicUnit_SetAnimation(PhysicUnit * this, Animation * animation, int direction, char loop)"
+        },
+        {
+          "slot": 15,
+          "slot_address": "0x00141e9c",
+          "target": "0x000d98c0",
+          "name": "VisUnit_SetDirection",
+          "signature": "void __stdcall VisUnit_SetDirection(VisUnit * this, Vec3 * direction)"
+        },
+        {
+          "slot": 16,
+          "slot_address": "0x00141ea0",
+          "target": "0x000118c0",
+          "name": "VisUnit_SetAxisX",
+          "signature": "void __stdcall VisUnit_SetAxisX(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 17,
+          "slot_address": "0x00141ea4",
+          "target": "0x00011868",
+          "name": "VisUnit_SetAxisY",
+          "signature": "void __stdcall VisUnit_SetAxisY(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 18,
+          "slot_address": "0x00141ea8",
+          "target": "0x00011810",
+          "name": "VisUnit_SetAxisZ",
+          "signature": "void __stdcall VisUnit_SetAxisZ(undefined this, Vec3 * axis)"
+        },
+        {
+          "slot": 19,
+          "slot_address": "0x00141eac",
+          "target": "0x000e77b4",
+          "name": "PhysicUnit_QueryUnitCollision",
+          "signature": "void __stdcall PhysicUnit_QueryUnitCollision(PhysicUnit * this)"
+        },
+        {
+          "slot": 20,
+          "slot_address": "0x00141eb0",
+          "target": "0x000e6b78",
+          "name": "PhysicUnit_MoveSlide",
+          "signature": "void __stdcall PhysicUnit_MoveSlide(PhysicUnit * this)"
+        },
+        {
+          "slot": 21,
+          "slot_address": "0x00141eb4",
+          "target": "0x000e74b4",
+          "name": "PhysicUnit_MoveSimple",
+          "signature": "void __stdcall PhysicUnit_MoveSimple(PhysicUnit * this)"
+        },
+        {
+          "slot": 22,
+          "slot_address": "0x00141eb8",
+          "target": "0x00076c94",
+          "name": "Creature_NavigateTo",
+          "signature": "bool __stdcall Creature_NavigateTo(Creature * this, Vec3 * target, Fixed radius)"
+        },
+        {
+          "slot": 23,
+          "slot_address": "0x00141ebc",
+          "target": "0x00076a98",
+          "name": "Creature_SetNavigationEnabled",
+          "signature": "void __stdcall Creature_SetNavigationEnabled(Creature * this, char enabled)"
+        },
+        {
+          "slot": 24,
+          "slot_address": "0x00141ec0",
+          "target": "0x000778f0",
+          "name": "Creature_IsBoundsInside",
+          "signature": "bool __stdcall Creature_IsBoundsInside(Creature * this, UnitBounds * bounds)"
+        },
+        {
+          "slot": 25,
+          "slot_address": "0x00141ec4",
+          "target": "0x00077950",
+          "name": "Creature_IsPointInside",
+          "signature": "bool __stdcall Creature_IsPointInside(Creature * this, Vec3 * point)"
+        },
+        {
+          "slot": 26,
+          "slot_address": "0x00141ec8",
+          "target": "0x000779b0",
+          "name": "Creature_IsSegmentInside",
+          "signature": "bool __stdcall Creature_IsSegmentInside(Creature * this, Vec3 * start, Vec3 * end)"
+        },
+        {
+          "slot": 27,
+          "slot_address": "0x00141ecc",
+          "target": "0x00077a18",
+          "name": "Creature_IsWithinRadius",
+          "signature": "bool __stdcall Creature_IsWithinRadius(Creature * this, Vec3 * center, Vec3 * unused)"
+        }
+      ]
+    },
+    "PlayerStateSet": {
+      "vtable_address_point": "0x0013d318",
+      "typeinfo": "0x0013d8ec",
+      "typeinfo_name_pointer": "0x0013d8d8",
+      "base_typeinfo": "0x0013d150",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0013d318",
+          "target": "0x00032c24",
+          "name": "PlayerStateSet_GetInitialState",
+          "signature": "State_Player * __stdcall PlayerStateSet_GetInitialState(PlayerStateSet * this, Player * owner)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0013d31c",
+          "target": "0x00032c50",
+          "name": "PlayerStateSet_InitializeStates",
+          "signature": "void __stdcall PlayerStateSet_InitializeStates(PlayerStateSet * this, Player * owner)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0013d320",
+          "target": "0x00032194",
+          "name": "PlayerStateSet_RegisterState",
+          "signature": "void __stdcall PlayerStateSet_RegisterState(PlayerStateSet * this, int index, State_Player * state)"
+        }
+      ]
+    },
+    "StateMachine_Player": {
+      "vtable_address_point": "0x0013dd58",
+      "typeinfo": "0x0013dd60",
+      "typeinfo_name_pointer": "0x0013dd68",
+      "base_typeinfo": "0x74533231",
+      "slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0013dd58",
+          "target": "0x0003ed24",
+          "name": "StateMachine_Player_Dtor",
+          "signature": "StateMachine_Player * __stdcall StateMachine_Player_Dtor(StateMachine_Player * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0013dd5c",
+          "target": "0x0003ec34",
+          "name": "StateMachine_Player_DeletingDtor",
+          "signature": "StateMachine_Player * __stdcall StateMachine_Player_DeletingDtor(StateMachine_Player * this)"
+        }
+      ]
+    }
+  },
+  "function_lookup_decompiled": false,
+  "player_state_group_note": "PlayerStateSet own three methods are followed by embedded-state vtables and RTTI; 256 registration pointers and 20 embedded states remain object data, not vtable slots."
+}

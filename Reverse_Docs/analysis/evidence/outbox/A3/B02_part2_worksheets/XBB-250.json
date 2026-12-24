@@ -1,0 +1,193 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-250",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000f3450",
+  "mips_addr": "0x80a65728",
+  "class_method": "ResManager::ResManager (duplicate inlined body)",
+  "proposed_name": "ResManager_Ctor_Inlined_Duplicate",
+  "subsystem": "resmanager",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "second independent engine constructor",
+      "0x70 allocation, four 0x100 caches, FilePak +0x28"
+    ]
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": null,
+    "inline_site": "0x80a65728",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000f3450.asm",
+    "arm_decompilation": ".agent_work/arm/000f3450.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-250_80a65728.asm.json",
+    "mips_existing_evidence": [
+      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/native/cache_missing_methods.json",
+      ".agent_work/arm/000f3450.c",
+      ".agent_work/arm/000f3450.asm",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/a320/A3_XBB-206_80a65350.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B02_part2_worksheets/XBB-250.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x70 allocation",
+        "0x100 buckets x4",
+        "FilePak +0x28"
+      ],
+      "callees": [
+        "base/cache/FilePak ctors"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "caches +0x08..+0x25",
+        "FilePak +0x28"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000f34a4..0x000f34a8 cache ctor with 0x100; 0x000f3538 FilePak +0x28",
+          "mips": "0x80a65850 delay-slot LI 0x70; 0x80a65874..0x80a65888 cache loop with 0x100; 0x80a6588c..0x80a65890 FilePak +0x28"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x70 allocation",
+        "0x100 buckets x4",
+        "FilePak +0x28"
+      ],
+      "callees": [
+        "inlined base/cache/FilePak ctors"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "caches +0x08..+0x25",
+        "FilePak +0x28"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000f34a4..0x000f34a8 cache ctor with 0x100; 0x000f3538 FilePak +0x28",
+          "mips": "0x80a65850 delay-slot LI 0x70; 0x80a65874..0x80a65888 cache loop with 0x100; 0x80a6588c..0x80a65890 FilePak +0x28"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Duplicate inline range is independently reviewed; containing engine constructor is not renamed.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Inline/raw/duplicate sites are instruction identities, not reasons to create functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ResManager_Ctor constructs base, four 256-bucket caches and embedded FilePak at +0x28; allocation size is 0x70.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000f34a4..0x000f34a8 cache ctor with 0x100; 0x000f3538 FilePak +0x28",
+        "mips": "0x80a65850 delay-slot LI 0x70; 0x80a65874..0x80a65888 cache loop with 0x100; 0x80a6588c..0x80a65890 FilePak +0x28"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Second independent engine constructor repeats the same complete inlined manager construction; SAME."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-250",
+      "claim": "ResManager_Ctor constructs base, four 256-bucket caches and embedded FilePak at +0x28; allocation size is 0x70.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resmanager_api.md",
+      "section": "Native construction/destruction and stream behavior",
+      "arm_addr": "0x000f3450",
+      "mips_addr": "0x80a65728",
+      "evidence_refs": [
+        ".agent_work/arm/000f3450.asm",
+        ".agent_work/a320/A3_XBB-250_80a65728.asm.json",
+        ".agent_work/outbox/A3/B02_part2_worksheets/XBB-250.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; duplicate and inline identities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks/inline sites normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate bodies checked; no standalone/ONLY claim for inline/raw identities."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra/raw instruction decoding used."
+    }
+  ]
+}

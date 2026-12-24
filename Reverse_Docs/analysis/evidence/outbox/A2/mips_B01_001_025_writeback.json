@@ -1,0 +1,2284 @@
+{
+  "batch": "B01_001_025",
+  "program": "/7days_a320.bin",
+  "manifest": ".agent_work/outbox/A2/B01_001_025_writeback_manifest.jsonl",
+  "permitted_operations": [
+    "rename_function",
+    "set_comment(type=plate)"
+  ],
+  "status": "SAVED",
+  "tokens": {
+    "preflight": "1797196192458:30aee2ce:469",
+    "preflight_unsaved_changes": false,
+    "pre_save": "1797196192458:30aee2ce:519",
+    "pre_save_unsaved_changes": true,
+    "final": "1797236933471:30aee2ce:520",
+    "final_unsaved_changes": false
+  },
+  "applied": 25,
+  "skipped": 0,
+  "failed": 0,
+  "readbacks_passed": 25,
+  "not_attempted": 0,
+  "save": {
+    "called": true,
+    "success": true,
+    "status": "SAVED",
+    "response_cache": ".agent_work/a320/writeback_B01_001_025/save_program.json",
+    "token": "1797236933471:30aee2ce:520",
+    "unsaved_changes": false
+  },
+  "final_revision": "1797236933471:30aee2ce:520",
+  "targets": {
+    "XBB-001": {
+      "mips_addr": "0x80a0059c",
+      "arm_addr": "0x0009f8bc",
+      "proposed_name": "S3dFilePak_Ctor",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a0059c",
+        "signature": "undefined __stdcall FUN_80a0059c(undefined4 * param_1)",
+        "body_start": "80a0059c",
+        "body_end": "80a005e7",
+        "annotations": {
+          "address": "80a0059c",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-001.json",
+        "bytes_hex": "040080acae80023c181d4224000082ac0c0080acae80033c981b6324080083ac180080ac1c0080a4ffff02241e0082a4380080acae80023c701e4224340082ac400080ac0800e0033c0083ac"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-001.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-001.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-001.json",
+        "function": {
+          "name": "S3dFilePak_Ctor",
+          "size": 76,
+          "address": "80a0059c",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall S3dFilePak_Ctor(undefined4 * param_1)",
+          "entry_point": "80a0059c",
+          "body_start": "80a0059c",
+          "body_end": "80a005e7",
+          "decompiled_code": "\n// from ARM 0x0009f8bc, CONFIRMED, <RTTI s3dFilePak vtable 0x80ae1d18; manager+0x28 constructor\n// call>; A3 SAME: Same construction semantics; MIPS inlines member initialization while ARM calls\n// helpers. [XBB-001]\n\nvoid S3dFilePak_Ctor(undefined4 *param_1)\n\n{\n  param_1[1] = 0;\n  *param_1 = &PTR_FUN_80ae1d18;\n  param_1[3] = 0;\n  param_1[2] = &PTR_FUN_80ae1b98;\n  param_1[6] = 0;\n  *(undefined2 *)(param_1 + 7) = 0;\n  *(undefined2 *)((int)param_1 + 0x1e) = 0xffff;\n  param_1[0xe] = 0;\n  param_1[0xd] = &PTR_LAB_80ae1e70;\n  param_1[0x10] = 0;\n  param_1[0xf] = &PTR_FUN_80ae1b98;\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x0009f8bc, CONFIRMED, <RTTI s3dFilePak vtable 0x80ae1d18; manager+0x28 constructor call>; A3 SAME: Same construction semantics; MIPS inlines member initialization while ARM calls helpers. [XBB-001]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a0059c",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x0009f8bc, CONFIRMED, <RTTI s3dFilePak vtable 0x80ae1d18; manager+0x28 constructor call>; A3 SAME: Same construction semantics; MIPS inlines member initialization while ARM calls helpers. [XBB-001]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-001.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x0009f8bc, CONFIRMED, <RTTI s3dFilePak vtable 0x80ae1d18; manager+0x28 constructor call>; A3 SAME: Same construction semantics; MIPS inlines member initialization while ARM calls helpers. [XBB-001]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-002": {
+      "mips_addr": "0x80a006c8",
+      "arm_addr": "0x0009fbd8",
+      "proposed_name": "S3dFilePak_Open",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a006c8",
+        "signature": "undefined4 __stdcall FUN_80a006c8(int param_1, short * param_2, undefined4 param_3, undefined4 param_4)",
+        "body_start": "80a006c8",
+        "body_end": "80a00843",
+        "annotations": {
+          "address": "80a006c8",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-002.json",
+        "bytes_hex": "e0febd271c01bfaf1801b2af1401b1af1001b0af219080002180a0001800848c040080102188c0001028280c00000000180040ae1000a427b512280c2128000208004426af80063cf0a9c6242320280c2128000242004010030004240800502621200002212800008f1d280c02000624a11d280c21200002b380033cd052638c23104300140042aeffff03243400431008000424300051ae0800502621200002b380053cd052a58c8f1d280c213000003000428e1500401008005126f027280c1400448e05004014180042ae5a1d280c212000020a0228080400042408005026212000021800458ebf1d280c1400468e5a1d280c212000021800428e000043941c0043a606022808020042241c0045262120200202000624b41d280c010007241c004286008102002180020280801000f027280c21200002180042ae2120200221284000bf1d280c213000021800428e200042aeffff02241e0042a621200000211080001c01bf8f1801b28f1401b18f1001b08f0800e0032001bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-002.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-002.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-002.json",
+        "function": {
+          "name": "S3dFilePak_Open",
+          "size": 380,
+          "address": "80a006c8",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined4 __stdcall S3dFilePak_Open(int param_1, short * param_2, undefined4 param_3, undefined4 param_4)",
+          "entry_point": "80a006c8",
+          "body_start": "80a006c8",
+          "body_end": "80a00843",
+          "decompiled_code": "\n// from ARM 0x0009fbd8, CONFIRMED, <0x44-byte entry records; global archive base 0x150000; rb mode\n// 0x80aea9f0>; A3 PLATFORM: A320 adapts Open to narrow paths and an appended SPK at 0x150000;\n// archive table/status logic is otherwise corresponding. [XBB-002]\n\nundefined4 S3dFilePak_Open(int param_1,short *param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  int iVar1;\n  int iVar2;\n  undefined2 *puVar3;\n  undefined4 uVar4;\n  size_t sVar5;\n  char acStack_110 [256];\n  \n  if (*(void **)(param_1 + 0x18) != (void *)0x0) {\n    FUN_80a0a040(*(void **)(param_1 + 0x18));\n    *(undefined4 *)(param_1 + 0x18) = 0;\n  }\n  FUN_80a04ad4(acStack_110,(char *)param_2);\n  iVar1 = FUN_80a0808c(param_1 + 8,param_2,-0x7f515610,param_4);\n  uVar4 = 3;\n  if (iVar1 != 0) {\n    iVar1 = 0;\n    FUN_80a0763c(param_1 + 8,0);\n    iVar1 = FUN_80a07684(param_1 + 8,iVar1);\n    iVar1 = iVar1 - DAT_80b352d0;\n    *(int *)(param_1 + 0x14) = iVar1;\n    uVar4 = 8;\n    if (iVar1 != -1) {\n      *(undefined4 *)(param_1 + 0x30) = param_3;\n      iVar1 = DAT_80b352d0;\n      FUN_80a0763c(param_1 + 8,DAT_80b352d0);\n      if (*(int *)(param_1 + 0x30) == 0) {\n        FUN_80a076d0(param_1 + 8,param_1 + 0x1c,2);\n        sVar5 = *(short *)(param_1 + 0x1c) * 0x44;\n        uVar4 = FUN_80a09fc0(sVar5);\n        *(undefined4 *)(param_1 + 0x18) = uVar4;\n        FUN_80a076fc(param_1 + 8,uVar4,sVar5);\n        puVar3 = *(undefined2 **)(param_1 + 0x18);\n      }\n      else {\n        iVar2 = FUN_80a09fc0(*(size_t *)(param_1 + 0x14));\n        *(int *)(param_1 + 0x18) = iVar2;\n        if (iVar2 == 0) {\n          FUN_80a07568(param_1 + 8,iVar1);\n          return 4;\n        }\n        iVar1 = *(int *)(param_1 + 0x18);\n        FUN_80a076fc(param_1 + 8,iVar1,*(int *)(param_1 + 0x14));\n        FUN_80a07568(param_1 + 8,iVar1);\n        *(undefined2 *)(param_1 + 0x1c) = **(undefined2 **)(param_1 + 0x18);\n        puVar3 = *(undefined2 **)(param_1 + 0x18) + 1;\n      }\n      *(undefined2 **)(param_1 + 0x20) = puVar3;\n      *(undefined2 *)(param_1 + 0x1e) = 0xffff;\n      uVar4 = 0;\n    }\n  }\n  return uVar4;\n}\n\n",
+          "plate_comment": "from ARM 0x0009fbd8, CONFIRMED, <0x44-byte entry records; global archive base 0x150000; rb mode 0x80aea9f0>; A3 PLATFORM: A320 adapts Open to narrow paths and an appended SPK at 0x150000; archive table/status logic is otherwise corresponding. [XBB-002]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a006c8",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x0009fbd8, CONFIRMED, <0x44-byte entry records; global archive base 0x150000; rb mode 0x80aea9f0>; A3 PLATFORM: A320 adapts Open to narrow paths and an appended SPK at 0x150000; archive table/status logic is otherwise corresponding. [XBB-002]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-002.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x0009fbd8, CONFIRMED, <0x44-byte entry records; global archive base 0x150000; rb mode 0x80aea9f0>; A3 PLATFORM: A320 adapts Open to narrow paths and an appended SPK at 0x150000; archive table/status logic is otherwise corresponding. [XBB-002]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-003": {
+      "mips_addr": "0x80a00844",
+      "arm_addr": "0x0009fdf8",
+      "proposed_name": "S3dFilePak_Close",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a00844",
+        "signature": "undefined __stdcall FUN_80a00844(int param_1, int param_2)",
+        "body_start": "80a00844",
+        "body_end": "80a0088f",
+        "annotations": {
+          "address": "80a00844",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-003.json",
+        "bytes_hex": "e8ffbd271400bfaf1000b0af218080001800848c07008010ffff02241028280c00000000180000ae5a1d280c08000426ffff02241e0002a61c0000a61400bf8f1000b08f0800e0031800bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-003.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-003.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-003.json",
+        "function": {
+          "name": "S3dFilePak_Close",
+          "size": 76,
+          "address": "80a00844",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall S3dFilePak_Close(int param_1, int param_2)",
+          "entry_point": "80a00844",
+          "body_start": "80a00844",
+          "body_end": "80a0088f",
+          "decompiled_code": "\n// from ARM 0x0009fdf8, CONFIRMED, <FilePak destructor call neighborhood; +0x18/+0x1c/+0x1e resets>;\n// A3 SAME: Same guarded free/close and partial reset semantics. [XBB-003]\n\nvoid S3dFilePak_Close(int param_1,int param_2)\n\n{\n  if (*(void **)(param_1 + 0x18) != (void *)0x0) {\n    FUN_80a0a040(*(void **)(param_1 + 0x18));\n    *(undefined4 *)(param_1 + 0x18) = 0;\n    FUN_80a07568(param_1 + 8,param_2);\n  }\n  *(undefined2 *)(param_1 + 0x1e) = 0xffff;\n  *(undefined2 *)(param_1 + 0x1c) = 0;\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x0009fdf8, CONFIRMED, <FilePak destructor call neighborhood; +0x18/+0x1c/+0x1e resets>; A3 SAME: Same guarded free/close and partial reset semantics. [XBB-003]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a00844",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x0009fdf8, CONFIRMED, <FilePak destructor call neighborhood; +0x18/+0x1c/+0x1e resets>; A3 SAME: Same guarded free/close and partial reset semantics. [XBB-003]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-003.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x0009fdf8, CONFIRMED, <FilePak destructor call neighborhood; +0x18/+0x1c/+0x1e resets>; A3 SAME: Same guarded free/close and partial reset semantics. [XBB-003]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-004": {
+      "mips_addr": "0x80a00890",
+      "arm_addr": "0x0009fe60",
+      "proposed_name": "S3dFilePak_Select",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a00890",
+        "signature": "undefined4 __stdcall FUN_80a00890(int param_1, char * param_2)",
+        "body_start": "80a00890",
+        "body_end": "80a00a03",
+        "annotations": {
+          "address": "80a00890",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-004.json",
+        "bytes_hex": "d0ffbd272800bfaf2400b5af2000b4af1c00b3af1800b2af1400b1af1000b0af2198800021a8a0001800828c470040100500032435022808ffff02244e0228081e0070a61e0082a41c009184ffff3126150020062190000021105102438002000011100021105000801002002000638e21a04300212080020313280c2128a002eeff40100000000003004104000000004b02280801001226ffff11262a103202eeff4010211051021e0062862700400405000324400083924100829200120200251862004200829200140200251862004300829200160200251862001800648e21106400240062ae1e0063861c006286ffff422404006214000000001400628e730228082110820044008426400083904100829000120200251862004200829000140200251862004300829000160200251862001800628e21106200280062ae2400628e2c0062ae21180000211060002800bf8f2400b58f2000b48f1c00b38f1800b28f1400b18f1000b08f0800e0033000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-004.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-004.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-004.json",
+        "function": {
+          "name": "S3dFilePak_Select",
+          "size": 372,
+          "address": "80a00890",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined4 __stdcall S3dFilePak_Select(int param_1, char * param_2)",
+          "entry_point": "80a00890",
+          "body_start": "80a00890",
+          "body_end": "80a00a03",
+          "decompiled_code": "\n// from ARM 0x0009fe60, CONFIRMED, <16 loader callers; 0x44 binary-search stride; entry bounds\n// +0x24/+0x28/+0x2c>; A3 DELTA: Confirmed narrow-key delta: MIPS strcmp consumes the original\n// narrow name directly; ARM first converts UTF-16. Search/bounds/status logic matches. Direction\n// remains unknown. [XBB-004]\n\nundefined4 S3dFilePak_Select(int param_1,char *param_2)\n\n{\n  int iVar1;\n  undefined4 uVar2;\n  int iVar3;\n  int iVar4;\n  int iVar5;\n  char *unaff_s4;\n  \n  uVar2 = 5;\n  if (*(int *)(param_1 + 0x18) != 0) {\n    *(undefined2 *)(param_1 + 0x1e) = 0xffff;\n    iVar3 = *(short *)(param_1 + 0x1c) + -1;\n    iVar5 = 0;\n    if (-1 < iVar3) {\n      iVar4 = iVar3;\n      do {\n        iVar3 = iVar3 >> 1;\n        unaff_s4 = (char *)(iVar3 * 0x44 + *(int *)(param_1 + 0x20));\n        iVar1 = FUN_80a04c0c(unaff_s4,param_2);\n        if (iVar1 == 0) {\n          *(short *)(param_1 + 0x1e) = (short)iVar3;\n          break;\n        }\n        if (iVar1 < 0) {\n          iVar5 = iVar3 + 1;\n        }\n        else {\n          iVar4 = iVar3 + -1;\n        }\n        iVar3 = iVar5 + iVar4;\n      } while (iVar5 <= iVar4);\n    }\n    uVar2 = 5;\n    if (-1 < *(short *)(param_1 + 0x1e)) {\n      *(int *)(param_1 + 0x24) = *(int *)(unaff_s4 + 0x40) + *(int *)(param_1 + 0x18);\n      if ((int)*(short *)(param_1 + 0x1e) == *(short *)(param_1 + 0x1c) + -1) {\n        iVar3 = *(int *)(param_1 + 0x18) + *(int *)(param_1 + 0x14);\n      }\n      else {\n        iVar3 = *(int *)(unaff_s4 + 0x84) + *(int *)(param_1 + 0x18);\n      }\n      *(int *)(param_1 + 0x28) = iVar3;\n      *(undefined4 *)(param_1 + 0x2c) = *(undefined4 *)(param_1 + 0x24);\n      uVar2 = 0;\n    }\n  }\n  return uVar2;\n}\n\n",
+          "plate_comment": "from ARM 0x0009fe60, CONFIRMED, <16 loader callers; 0x44 binary-search stride; entry bounds +0x24/+0x28/+0x2c>; A3 DELTA: Confirmed narrow-key delta: MIPS strcmp consumes the original narrow name directly; ARM first converts UTF-16. Search/bounds/status logic matches. Direction remains unknown. [XBB-004]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a00890",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x0009fe60, CONFIRMED, <16 loader callers; 0x44 binary-search stride; entry bounds +0x24/+0x28/+0x2c>; A3 DELTA: Confirmed narrow-key delta: MIPS strcmp consumes the original narrow name directly; ARM first converts UTF-16. Search/bounds/status logic matches. Direction remains unknown. [XBB-004]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-004.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x0009fe60, CONFIRMED, <16 loader callers; 0x44 binary-search stride; entry bounds +0x24/+0x28/+0x2c>; A3 DELTA: Confirmed narrow-key delta: MIPS strcmp consumes the original narrow name directly; ARM first converts UTF-16. Search/bounds/status logic matches. Direction remains unknown. [XBB-004]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-005": {
+      "mips_addr": "0x80a00a04",
+      "arm_addr": "0x000a00e8",
+      "proposed_name": "S3dFilePak_Seek",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a00a04",
+        "signature": "undefined4 __stdcall FUN_80a00a04(int param_1, int param_2, int param_3)",
+        "body_start": "80a00a04",
+        "body_end": "80a00a8f",
+        "annotations": {
+          "address": "80a00a04",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-005.json",
+        "bytes_hex": "1e008384ffff02241e006210050007240500c014010002242400828c2110a2002c0082ac010002240500c214020002242c00828c2110a2002c0082ac020002240400c214000000002800828c2110a2002c0082ac2c00828c2400838c2b10430002004010000000002c0083ac2c00828c2800838c2b10620002004010213800002c0083ac0800e0032110e000"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-005.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-005.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-005.json",
+        "function": {
+          "name": "S3dFilePak_Seek",
+          "size": 140,
+          "address": "80a00a04",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined4 __stdcall S3dFilePak_Seek(int param_1, int param_2, int param_3)",
+          "entry_point": "80a00a04",
+          "body_start": "80a00a04",
+          "body_end": "80a00a8f",
+          "decompiled_code": "\n// from ARM 0x000a00e8, CONFIRMED, <shared FilePak call graph; origin branches 0/1/2 and unsigned\n// clamps>; A3 SAME: Same origin selection, unsigned inclusive clamps, invalid-origin success and\n// status behavior. [XBB-005]\n\nundefined4 S3dFilePak_Seek(int param_1,int param_2,int param_3)\n\n{\n  undefined4 uVar1;\n  \n  uVar1 = 5;\n  if (*(short *)(param_1 + 0x1e) != -1) {\n    if (param_3 == 0) {\n      *(int *)(param_1 + 0x2c) = param_2 + *(int *)(param_1 + 0x24);\n    }\n    if (param_3 == 1) {\n      *(int *)(param_1 + 0x2c) = param_2 + *(int *)(param_1 + 0x2c);\n    }\n    if (param_3 == 2) {\n      *(int *)(param_1 + 0x2c) = param_2 + *(int *)(param_1 + 0x28);\n    }\n    if (*(uint *)(param_1 + 0x2c) < *(uint *)(param_1 + 0x24)) {\n      *(uint *)(param_1 + 0x2c) = *(uint *)(param_1 + 0x24);\n    }\n    uVar1 = 0;\n    if (*(uint *)(param_1 + 0x28) < *(uint *)(param_1 + 0x2c)) {\n      *(uint *)(param_1 + 0x2c) = *(uint *)(param_1 + 0x28);\n    }\n  }\n  return uVar1;\n}\n\n",
+          "plate_comment": "from ARM 0x000a00e8, CONFIRMED, <shared FilePak call graph; origin branches 0/1/2 and unsigned clamps>; A3 SAME: Same origin selection, unsigned inclusive clamps, invalid-origin success and status behavior. [XBB-005]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a00a04",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000a00e8, CONFIRMED, <shared FilePak call graph; origin branches 0/1/2 and unsigned clamps>; A3 SAME: Same origin selection, unsigned inclusive clamps, invalid-origin success and status behavior. [XBB-005]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-005.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000a00e8, CONFIRMED, <shared FilePak call graph; origin branches 0/1/2 and unsigned clamps>; A3 SAME: Same origin selection, unsigned inclusive clamps, invalid-origin success and status behavior. [XBB-005]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-006": {
+      "mips_addr": "0x80a00a90",
+      "arm_addr": "0x000a01f0",
+      "proposed_name": "S3dFilePak_Tell",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a00a90",
+        "signature": "int __stdcall FUN_80a00a90(int param_1)",
+        "body_start": "80a00a90",
+        "body_end": "80a00ab3",
+        "annotations": {
+          "address": "80a00a90",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-006.json",
+        "bytes_hex": "1e008384ffff022404006210ffff05242c00838c2400828c232862000800e0032110a000"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-006.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-006.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-006.json",
+        "function": {
+          "name": "S3dFilePak_Tell",
+          "size": 36,
+          "address": "80a00a90",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "int __stdcall S3dFilePak_Tell(int param_1)",
+          "entry_point": "80a00a90",
+          "body_start": "80a00a90",
+          "body_end": "80a00ab3",
+          "decompiled_code": "\n// from ARM 0x000a01f0, CONFIRMED, <shared FilePak call graph; current-start subtraction at\n// +0x2c/+0x24>; A3 SAME: Same selection guard and subtraction. [XBB-006]\n\nint S3dFilePak_Tell(int param_1)\n\n{\n  int iVar1;\n  \n  iVar1 = -1;\n  if (*(short *)(param_1 + 0x1e) != -1) {\n    iVar1 = *(int *)(param_1 + 0x2c) - *(int *)(param_1 + 0x24);\n  }\n  return iVar1;\n}\n\n",
+          "plate_comment": "from ARM 0x000a01f0, CONFIRMED, <shared FilePak call graph; current-start subtraction at +0x2c/+0x24>; A3 SAME: Same selection guard and subtraction. [XBB-006]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a00a90",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000a01f0, CONFIRMED, <shared FilePak call graph; current-start subtraction at +0x2c/+0x24>; A3 SAME: Same selection guard and subtraction. [XBB-006]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-006.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000a01f0, CONFIRMED, <shared FilePak call graph; current-start subtraction at +0x2c/+0x24>; A3 SAME: Same selection guard and subtraction. [XBB-006]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-007": {
+      "mips_addr": "0x80a00ab4",
+      "arm_addr": "0x000a0244",
+      "proposed_name": "S3dFilePak_Read",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a00ab4",
+        "signature": "undefined4 __stdcall FUN_80a00ab4(int param_1, int * param_2, uint param_3)",
+        "body_start": "80a00ab4",
+        "body_end": "80a00b8f",
+        "annotations": {
+          "address": "80a00ab4",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-007.json",
+        "bytes_hex": "d8ffbd272000bfaf1c00b3af1800b2af1400b1af1000b0af219080002198a0002188c0001e008384ffff022423006210050004242c00448e2110c4002800438e2b106200030040100000000023886400010031263000428e0700401008005026212060022c00458e1728280c21302002d90228082c00428e2c00458e1800428e2328a200b380023cd052428c2128a200212000028f1d280c213000002120000221286002bf1d280c213020022c00428e211022022c0042ae21200000211080002000bf8f1c00b38f1800b28f1400b18f1000b08f0800e0032800bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-007.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-007.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-007.json",
+        "function": {
+          "name": "S3dFilePak_Read",
+          "size": 220,
+          "address": "80a00ab4",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined4 __stdcall S3dFilePak_Read(int param_1, int * param_2, uint param_3)",
+          "entry_point": "80a00ab4",
+          "body_start": "80a00ab4",
+          "body_end": "80a00b8f",
+          "decompiled_code": "\n// from ARM 0x000a0244, CONFIRMED, <shared FilePak call graph; end-current+1 boundary; 0x150000\n// streaming bias>; A3 PLATFORM: A320 retains the off-by-one and mode behavior but adds appended-SPK\n// base 0x150000 to streaming seek; platform packaging adaptation. [XBB-007]\n\nundefined4 S3dFilePak_Read(int param_1,int *param_2,uint param_3)\n\n{\n  int iVar1;\n  undefined4 uVar2;\n  \n  uVar2 = 5;\n  if (*(short *)(param_1 + 0x1e) != -1) {\n    if (*(uint *)(param_1 + 0x28) < param_3 + *(int *)(param_1 + 0x2c)) {\n      param_3 = (*(uint *)(param_1 + 0x28) - *(int *)(param_1 + 0x2c)) + 1;\n    }\n    if (*(int *)(param_1 + 0x30) == 0) {\n      FUN_80a0763c(param_1 + 8,(*(int *)(param_1 + 0x2c) - *(int *)(param_1 + 0x18)) + DAT_80b352d0)\n      ;\n      FUN_80a076fc(param_1 + 8,param_2,param_3);\n      iVar1 = *(int *)(param_1 + 0x2c);\n    }\n    else {\n      FUN_80a0a05c(param_2,*(int **)(param_1 + 0x2c),param_3);\n      iVar1 = *(int *)(param_1 + 0x2c);\n    }\n    *(uint *)(param_1 + 0x2c) = param_3 + iVar1;\n    uVar2 = 0;\n  }\n  return uVar2;\n}\n\n",
+          "plate_comment": "from ARM 0x000a0244, CONFIRMED, <shared FilePak call graph; end-current+1 boundary; 0x150000 streaming bias>; A3 PLATFORM: A320 retains the off-by-one and mode behavior but adds appended-SPK base 0x150000 to streaming seek; platform packaging adaptation. [XBB-007]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a00ab4",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000a0244, CONFIRMED, <shared FilePak call graph; end-current+1 boundary; 0x150000 streaming bias>; A3 PLATFORM: A320 retains the off-by-one and mode behavior but adds appended-SPK base 0x150000 to streaming seek; platform packaging adaptation. [XBB-007]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-007.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000a0244, CONFIRMED, <shared FilePak call graph; end-current+1 boundary; 0x150000 streaming bias>; A3 PLATFORM: A320 retains the off-by-one and mode behavior but adds appended-SPK base 0x150000 to streaming seek; platform packaging adaptation. [XBB-007]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-008": {
+      "mips_addr": "0x80a00b98",
+      "arm_addr": "0x000a0370",
+      "proposed_name": "S3dFilePak_SetEngine",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a00b98",
+        "signature": "undefined __stdcall FUN_80a00b98(int param_1, undefined4 param_2)",
+        "body_start": "80a00b98",
+        "body_end": "80a00bbb",
+        "annotations": {
+          "address": "80a00b98",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-008.json",
+        "bytes_hex": "e8ffbd271000bfaf0c0085ac040085ac4b0f280c340084241000bf8f0800e0031800bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-008.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-008.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-008.json",
+        "function": {
+          "name": "S3dFilePak_SetEngine",
+          "size": 36,
+          "address": "80a00b98",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall S3dFilePak_SetEngine(int param_1, undefined4 param_2)",
+          "entry_point": "80a00b98",
+          "body_start": "80a00b98",
+          "body_end": "80a00bbb",
+          "decompiled_code": "\n// from ARM 0x000a0370, CONFIRMED, <s3dFilePak vtable slot 2; +0x0c/+0x04 stores and log\n// propagation>; A3 SAME: Same engine propagation and order; MIPS inlines IO/base stores and calls\n// the log helper. [XBB-008]\n\nvoid S3dFilePak_SetEngine(int param_1,undefined4 param_2)\n\n{\n  *(undefined4 *)(param_1 + 0xc) = param_2;\n  *(undefined4 *)(param_1 + 4) = param_2;\n  FUN_80a03d2c(param_1 + 0x34,param_2);\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x000a0370, CONFIRMED, <s3dFilePak vtable slot 2; +0x0c/+0x04 stores and log propagation>; A3 SAME: Same engine propagation and order; MIPS inlines IO/base stores and calls the log helper. [XBB-008]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a00b98",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000a0370, CONFIRMED, <s3dFilePak vtable slot 2; +0x0c/+0x04 stores and log propagation>; A3 SAME: Same engine propagation and order; MIPS inlines IO/base stores and calls the log helper. [XBB-008]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-008.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000a0370, CONFIRMED, <s3dFilePak vtable slot 2; +0x0c/+0x04 stores and log propagation>; A3 SAME: Same engine propagation and order; MIPS inlines IO/base stores and calls the log helper. [XBB-008]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-009": {
+      "mips_addr": "0x80a70770",
+      "arm_addr": "0x000e4e78",
+      "proposed_name": "ResManager_GetResource",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a70770",
+        "signature": "int * __stdcall FUN_80a70770(int param_1, int param_2, int param_3, char * param_4, char * param_5)",
+        "body_start": "80a70770",
+        "body_end": "80a70b7b",
+        "annotations": {
+          "address": "80a70770",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-009.json",
+        "bytes_hex": "c8febd273001bfaf2c01b7af2801b6af2401b5af2001b4af1c01b3af1801b2af1401b1af1001b0af21a880002198a00021b8c0002180e0004801b18f1400a0afae80023c701e42241000a2af1c00a0afae80023c981b4224d100e0101800a2afac12280c2120e000cd0040100000000001000224120062120200622a05004010000000000a0060120000000018c2290800000000020002240d006212030002240f006212a800a42718c2290800000000b380053cc008a52416c22908a800a427b380053cc808a52416c22908a800a427b380053cd008a52416c22908a800a427b380053cd808a524941e280c21300002070020162e000224b380053ce008a524b512280cc800a42742c229082800a42700002382060062145c000224c800a427b512280c2128200236c229080000000005006214c800b027b380053cec08a52431c229082120000221200002b380053cf008a524b512280c0000000021200002d512280c21282002ac12280c2120200221102202ffff43805c000224060062102800a427b380053cf408a524d512280cc800a4272800a427b380053cf808a524c800a627941e280ca800a7270801a0af218000002800b227c010170021a0a202ae80163cb01bd626c01010002110a20208005124212020020801a527e8932b0c213040020801a28f0e00401001001026ffff10262a10f00207004010212020020d942b0c21284002080084262128400235942b0c0801a6271800b6afd3c229081000b6af0400022ae8ff4014c010100001000224150062120200622a05004010000000000a00601200000000c4c22908000000000200022413006212030002241800621200000000c4c22908000000005c622b0cb4000424218040000b2b290c21204000b0c229080801b0af5c622b0cdc0004242180400071b8290c21204000b0c229080801b0af5c622b0cf8000424218040000625290c21204000b0c229080801b0af5c622b0c0401042421804000040040acae80023ce0114224000002ae0c0000aeae80033c981b6324080003ae180000aeae80023c701e4224140002ae200000ae1c0003ae28000426212800002528280c4000062468000426212800002528280c2000062488000426212800002528280c20000624ae80023cc8114224000002ae0a88280cac0004260801b0af0801a48f0000828c0800428c09f840000400a58e2800a7260801a48fa800a52730c3290cc800a6270f004010c02017000801a48f06008010000000000000828c0400428c09f84000000000000801a0afae80023cb01b42241800a2af1000a2afd4c22908211000002120a402080084242800a52735942b0c0801a627ae80023cb01b42241800a2af1000a2af0801a28f3001bf8f2c01b78f2801b68f2401b58f2001b48f1c01b38f1801b28f1401b18f1001b08f0800e0033801bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-009.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-009.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-009.json",
+        "function": {
+          "name": "ResManager_GetResource",
+          "size": 1036,
+          "address": "80a70770",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "int * __stdcall ResManager_GetResource(int param_1, int param_2, int param_3, char * param_4, char * param_5)",
+          "entry_point": "80a70770",
+          "body_start": "80a70770",
+          "body_end": "80a70b7b",
+          "decompiled_code": "\n// from ARM 0x000e4e78, CONFIRMED, <four unique extension strings; four concrete RTTI vtables;\n// four-level cache call graph>; A3 DELTA: Confirmed narrow Resource layout/allocation delta (each\n// MIPS allocation is ARM-0x80) and narrow key domain; invalid-type fall-through is shared.\n// Direction unknown. [XBB-009]\n\nint * ResManager_GetResource(int param_1,int param_2,int param_3,char *param_4,char *param_5)\n\n{\n  int iVar1;\n  int iVar2;\n  int *piVar3;\n  char *pcVar4;\n  char *pcVar5;\n  int **ppiVar6;\n  int iVar7;\n  uint *puVar8;\n  char acStack_110 [128];\n  char acStack_90 [32];\n  char acStack_70 [64];\n  int *local_30 [2];\n  \n  if (param_4 == (char *)0x0) {\n    return (int *)0x0;\n  }\n  pcVar5 = param_4;\n  iVar1 = FUN_80a04ab0(param_4);\n  if (iVar1 == 0) {\n    return (int *)0x0;\n  }\n  if (param_2 == 1) {\n    pcVar4 = s__s_soj_80b308c8;\n  }\n  else if (param_2 < 2) {\n    if (param_2 != 0) goto LAB_80a70860;\n    pcVar4 = s__s_sau_80b308c0;\n  }\n  else if (param_2 == 2) {\n    pcVar4 = s__s_sai_80b308d0;\n  }\n  else {\n    if (param_2 != 3) goto LAB_80a70860;\n    pcVar4 = s__s_stx_80b308d8;\n  }\n  FUN_80a07a50((int)acStack_90,pcVar4,(uint)param_4,pcVar5);\nLAB_80a70860:\n  if (param_5 == (char *)0x0) {\n    FUN_80a04ad4(acStack_70,s___common__80b308e0);\n  }\n  else {\n    if (*param_5 == '.') {\n      FUN_80a04ad4(acStack_70,param_5);\n    }\n    else {\n      if (*param_5 == '\\\\') {\n        pcVar5 = &DAT_80b308ec;\n      }\n      else {\n        pcVar5 = &DAT_80b308f0;\n      }\n      FUN_80a04ad4(acStack_70,pcVar5);\n      FUN_80a04b54(acStack_70,param_5);\n    }\n    iVar1 = FUN_80a04ab0(param_5);\n    if (param_5[iVar1 + -1] != '\\\\') {\n      FUN_80a04b54(acStack_70,&DAT_80b308f4);\n    }\n  }\n  pcVar5 = acStack_90;\n  FUN_80a07a50((int)acStack_110,&DAT_80b308f8,(uint)acStack_70,pcVar5);\n  local_30[0] = (int *)0x0;\n  iVar2 = 0;\n  iVar1 = 0;\n  do {\n    puVar8 = (uint *)(param_1 + iVar2 + 8);\n    ppiVar6 = local_30;\n    pcVar4 = acStack_110;\n    ResourceCache_Find(puVar8,ppiVar6,acStack_110);\n    iVar7 = iVar1 + 1;\n    if (local_30[0] != (int *)0x0) {\n      if (param_3 < iVar1) {\n        ResourceCache_Remove(puVar8,acStack_110);\n        ResourceCache_Insert\n                  ((uint *)(param_1 + param_3 * 8 + 8),acStack_110,(uint *)local_30,pcVar5);\n        return local_30[0];\n      }\n      return local_30[0];\n    }\n    iVar2 = iVar7 * 8;\n    iVar1 = iVar7;\n  } while (iVar7 < 4);\n  if (param_2 == 1) {\n    piVar3 = (int *)FUN_80ad8970(0xdc,ppiVar6,pcVar4,pcVar5);\n    FUN_80a6e1c4(piVar3);\n    local_30[0] = piVar3;\n  }\n  else if (param_2 < 2) {\n    if (param_2 != 0) {\n      return (int *)0x0;\n    }\n    piVar3 = (int *)FUN_80ad8970(0xb4,ppiVar6,pcVar4,pcVar5);\n    FUN_80a4ac2c(piVar3);\n    local_30[0] = piVar3;\n  }\n  else if (param_2 == 2) {\n    piVar3 = (int *)FUN_80ad8970(0xf8,ppiVar6,pcVar4,pcVar5);\n    FUN_80a49418(piVar3);\n    local_30[0] = piVar3;\n  }\n  else {\n    if (param_2 != 3) {\n      return (int *)0x0;\n    }\n    piVar3 = (int *)FUN_80ad8970(0x104,ppiVar6,pcVar4,pcVar5);\n    piVar3[1] = 0;\n    *piVar3 = (int)&PTR_FUN_80ae11e0;\n    piVar3[3] = 0;\n    piVar3[2] = (int)&PTR_FUN_80ae1b98;\n    piVar3[6] = 0;\n    piVar3[5] = (int)&PTR_LAB_80ae1e70;\n    piVar3[8] = 0;\n    piVar3[7] = (int)&PTR_FUN_80ae1b98;\n    FUN_80a0a094((uint *)(piVar3 + 10),0,0x40);\n    FUN_80a0a094((uint *)(piVar3 + 0x1a),0,0x20);\n    FUN_80a0a094((uint *)(piVar3 + 0x22),0,0x20);\n    *piVar3 = (int)&PTR_FUN_80ae11c8;\n    FUN_80a22028(piVar3 + 0x2b);\n    local_30[0] = piVar3;\n  }\n  (**(code **)(*local_30[0] + 8))(local_30[0],*(undefined4 *)(param_1 + 4));\n  iVar2 = param_1 + 0x28;\n  iVar1 = Resource_Initialize(local_30[0],acStack_90,acStack_70,iVar2);\n  if (iVar1 == 0) {\n    ResourceCache_Insert((uint *)(param_1 + param_3 * 8 + 8),acStack_110,(uint *)local_30,iVar2);\n    return local_30[0];\n  }\n  if (local_30[0] != (int *)0x0) {\n    (**(code **)(*local_30[0] + 4))();\n  }\n  return (int *)0x0;\n}\n\n",
+          "plate_comment": "from ARM 0x000e4e78, CONFIRMED, <four unique extension strings; four concrete RTTI vtables; four-level cache call graph>; A3 DELTA: Confirmed narrow Resource layout/allocation delta (each MIPS allocation is ARM-0x80) and narrow key domain; invalid-type fall-through is shared. Direction unknown. [XBB-009]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a70770",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e4e78, CONFIRMED, <four unique extension strings; four concrete RTTI vtables; four-level cache call graph>; A3 DELTA: Confirmed narrow Resource layout/allocation delta (each MIPS allocation is ARM-0x80) and narrow key domain; invalid-type fall-through is shared. Direction unknown. [XBB-009]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-009.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e4e78, CONFIRMED, <four unique extension strings; four concrete RTTI vtables; four-level cache call graph>; A3 DELTA: Confirmed narrow Resource layout/allocation delta (each MIPS allocation is ARM-0x80) and narrow key domain; invalid-type fall-through is shared. Direction unknown. [XBB-009]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-010": {
+      "mips_addr": "0x80a70c30",
+      "arm_addr": "0x000e549c",
+      "proposed_name": "ResManager_ReleaseResource",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a70c30",
+        "signature": "undefined __stdcall FUN_80a70c30(int param_1, int * param_2)",
+        "body_start": "80a70c30",
+        "body_end": "80a70cbb",
+        "annotations": {
+          "address": "80a70c30",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-010.json",
+        "bytes_hex": "e0ffbd271c00bfaf1800b2af1400b1af1000b0af219080001600a0102180a000a800a28cffff42241200401ca800a2ac21880000c020110021204402080084240d942b0c2800052604004014010031260400222af8ff4014c0201100060000121c00bf8f0000028e0400428c09f84000212000021c00bf8f1800b28f1400b18f1000b08f0800e0032000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-010.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-010.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-010.json",
+        "function": {
+          "name": "ResManager_ReleaseResource",
+          "size": 140,
+          "address": "80a70c30",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall ResManager_ReleaseResource(int param_1, int * param_2)",
+          "entry_point": "80a70c30",
+          "body_start": "80a70c30",
+          "body_end": "80a70cbb",
+          "decompiled_code": "\n// from ARM 0x000e549c, CONFIRMED, <ResourceCache_Remove call graph; lw/addiu/sw at resource+0xa8>;\n// A3 DELTA: MIPS adds a decrement/positive guard at resource+0xa8 before ARM-like removal/deletion.\n// This is a confirmed behavioral delta; direction unknown. [XBB-010]\n\nvoid ResManager_ReleaseResource(int param_1,int *param_2)\n\n{\n  int iVar1;\n  int iVar2;\n  \n  if ((param_2 != (int *)0x0) && (iVar1 = param_2[0x2a], param_2[0x2a] = iVar1 + -1, iVar1 + -1 < 1)\n     ) {\n    iVar2 = 0;\n    iVar1 = 0;\n    do {\n      iVar1 = ResourceCache_Remove((uint *)(param_1 + iVar1 + 8),(char *)(param_2 + 10));\n      iVar2 = iVar2 + 1;\n      if (iVar1 != 0) break;\n      iVar1 = iVar2 * 8;\n    } while (iVar2 < 4);\n    if (param_2 != (int *)0x0) {\n      (**(code **)(*param_2 + 4))(param_2);\n    }\n  }\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x000e549c, CONFIRMED, <ResourceCache_Remove call graph; lw/addiu/sw at resource+0xa8>; A3 DELTA: MIPS adds a decrement/positive guard at resource+0xa8 before ARM-like removal/deletion. This is a confirmed behavioral delta; direction unknown. [XBB-010]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a70c30",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e549c, CONFIRMED, <ResourceCache_Remove call graph; lw/addiu/sw at resource+0xa8>; A3 DELTA: MIPS adds a decrement/positive guard at resource+0xa8 before ARM-like removal/deletion. This is a confirmed behavioral delta; direction unknown. [XBB-010]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-010.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e549c, CONFIRMED, <ResourceCache_Remove call graph; lw/addiu/sw at resource+0xa8>; A3 DELTA: MIPS adds a decrement/positive guard at resource+0xa8 before ARM-like removal/deletion. This is a confirmed behavioral delta; direction unknown. [XBB-010]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-011": {
+      "mips_addr": "0x80a70b7c",
+      "arm_addr": "0x000e5390",
+      "proposed_name": "ResManager_ClearCache",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a70b7c",
+        "signature": "undefined __stdcall FUN_80a70b7c(int param_1, int param_2, undefined4 param_3, undefined4 param_4)",
+        "body_start": "80a70b7c",
+        "body_end": "80a70c2f",
+        "annotations": {
+          "address": "80a70b7c",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-011.json",
+        "bytes_hex": "d0ffbd272c00bfaf2800b2af2400b1af2000b0af219080002188a0001000a4272128000076942b0c40000624c0201100212044020800842498942b0c1000a527fcc22908218000001000a427be942b0c212800020000448c05008010000000000000828c0400428c09f840000000000001001026bc942b0c1000a4272a100202f1ff4014c0201100212044027e862b0c080084248a942b0c1000a4272c00bf8f2800b28f2400b18f2000b08f0800e0033000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-011.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-011.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-011.json",
+        "function": {
+          "name": "ResManager_ClearCache",
+          "size": 180,
+          "address": "80a70b7c",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall ResManager_ClearCache(int param_1, int param_2, undefined4 param_3, undefined4 param_4)",
+          "entry_point": "80a70b7c",
+          "body_start": "80a70b7c",
+          "body_end": "80a70c2f",
+          "decompiled_code": "\n// from ARM 0x000e5390, CONFIRMED, <ResManager destructor call graph; 64-entry pointer gather then\n// ResourceCache_ClearNodes>; A3 SAME: Same 64-entry pointer collection, destructor order and node\n// cleanup. [XBB-011]\n\nvoid ResManager_ClearCache(int param_1,int param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  undefined4 *puVar1;\n  int iVar2;\n  undefined4 uVar3;\n  int iVar4;\n  int aiStack_20 [4];\n  \n  uVar3 = 0x40;\n  FUN_80ae51d8(aiStack_20,0,0x40,param_4);\n  FUN_80ae5260((int *)(param_1 + param_2 * 8 + 8),aiStack_20,uVar3,param_4);\n  iVar4 = 0;\n  while( true ) {\n    iVar2 = FUN_80ae52f0(aiStack_20);\n    if (iVar2 <= iVar4) break;\n    puVar1 = (undefined4 *)FUN_80ae52f8(aiStack_20,iVar4,uVar3,param_4);\n    if ((int *)*puVar1 != (int *)0x0) {\n      (**(code **)(*(int *)*puVar1 + 4))();\n    }\n    iVar4 = iVar4 + 1;\n  }\n  ResourceCache_ClearNodes((int *)(param_1 + param_2 * 8 + 8));\n  FUN_80ae5228((int)aiStack_20);\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x000e5390, CONFIRMED, <ResManager destructor call graph; 64-entry pointer gather then ResourceCache_ClearNodes>; A3 SAME: Same 64-entry pointer collection, destructor order and node cleanup. [XBB-011]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a70b7c",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e5390, CONFIRMED, <ResManager destructor call graph; 64-entry pointer gather then ResourceCache_ClearNodes>; A3 SAME: Same 64-entry pointer collection, destructor order and node cleanup. [XBB-011]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-011.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e5390, CONFIRMED, <ResManager destructor call graph; 64-entry pointer gather then ResourceCache_ClearNodes>; A3 SAME: Same 64-entry pointer collection, destructor order and node cleanup. [XBB-011]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-012": {
+      "mips_addr": "0x80a70cc0",
+      "arm_addr": "0x000e4db8",
+      "proposed_name": "Resource_Initialize",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a70cc0",
+        "signature": "undefined __stdcall FUN_80a70cc0(int * param_1, char * param_2, char * param_3, undefined4 param_4)",
+        "body_start": "80a70cc0",
+        "body_end": "80a70d73",
+        "annotations": {
+          "address": "80a70cc0",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-012.json",
+        "bytes_hex": "d0ffbd272800bfaf2400b5af2000b4af1c00b3af1800b2af1400b1af1000b0af2180800021a0a0002198c00021a8e00088008424b512280c2128c0006800122621204002b512280c212880022800112621202002b512280c2128600221202002d512280c21288002ac12280c2120400221105000640040a00000028e0c00428c212000022128200209f840002130a0022800bf8f2400b58f2000b48f1c00b38f1800b28f1400b18f1000b08f0800e0033000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-012.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-012.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-012.json",
+        "function": {
+          "name": "Resource_Initialize",
+          "size": 180,
+          "address": "80a70cc0",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall Resource_Initialize(int * param_1, char * param_2, char * param_3, undefined4 param_4)",
+          "entry_point": "80a70cc0",
+          "body_start": "80a70cc0",
+          "body_end": "80a70d73",
+          "decompiled_code": "\n// from ARM 0x000e4db8, CONFIRMED, <sole ResManager_GetResource caller; four-character extension\n// removal; virtual loader slot +0x0c>; A3 DELTA: Same initialization order and four-character\n// extension removal, with confirmed narrow buffers/offsets and string domain. Direction unknown.\n// [XBB-012]\n\nvoid Resource_Initialize(int *param_1,char *param_2,char *param_3,undefined4 param_4)\n\n{\n  int iVar1;\n  int *piVar2;\n  \n  FUN_80a04ad4((char *)(param_1 + 0x22),param_3);\n  FUN_80a04ad4((char *)(param_1 + 0x1a),param_2);\n  piVar2 = param_1 + 10;\n  FUN_80a04ad4((char *)piVar2,param_3);\n  FUN_80a04b54((char *)piVar2,param_2);\n  iVar1 = FUN_80a04ab0((char *)(param_1 + 0x1a));\n  *(undefined1 *)((int)param_1 + iVar1 + 100) = 0;\n  (**(code **)(*param_1 + 0xc))(param_1,piVar2,param_4);\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x000e4db8, CONFIRMED, <sole ResManager_GetResource caller; four-character extension removal; virtual loader slot +0x0c>; A3 DELTA: Same initialization order and four-character extension removal, with confirmed narrow buffers/offsets and string domain. Direction unknown. [XBB-012]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a70cc0",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e4db8, CONFIRMED, <sole ResManager_GetResource caller; four-character extension removal; virtual loader slot +0x0c>; A3 DELTA: Same initialization order and four-character extension removal, with confirmed narrow buffers/offsets and string domain. Direction unknown. [XBB-012]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-012.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e4db8, CONFIRMED, <sole ResManager_GetResource caller; four-character extension removal; virtual loader slot +0x0c>; A3 DELTA: Same initialization order and four-character extension removal, with confirmed narrow buffers/offsets and string domain. Direction unknown. [XBB-012]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-013": {
+      "mips_addr": "0x80ae124c",
+      "arm_addr": "0x0000f3d4",
+      "proposed_name": "Resource_SetEngine",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae124c",
+        "signature": "undefined __stdcall FUN_80ae124c(int param_1, undefined4 param_2)",
+        "body_start": "80ae124c",
+        "body_end": "80ae1287",
+        "annotations": {
+          "address": "80ae124c",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-013.json",
+        "bytes_hex": "e0ffbd271800bfaf1400b1af1000b0af218080002188a0000c0005ae4b0f280c14008424040011ae1800bf8f1400b18f1000b08f0800e0032000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-013.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-013.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-013.json",
+        "function": {
+          "name": "Resource_SetEngine",
+          "size": 60,
+          "address": "80ae124c",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall Resource_SetEngine(int param_1, undefined4 param_2)",
+          "entry_point": "80ae124c",
+          "body_start": "80ae124c",
+          "body_end": "80ae1287",
+          "decompiled_code": "\n// from ARM 0x0000f3d4, CONFIRMED, <Resource vtable slot 2; +0x0c IO, +0x14 log, +0x04 base\n// propagation>; A3 SAME: Same propagation order; MIPS inlines IO/base stores. [XBB-013]\n\nvoid Resource_SetEngine(int param_1,undefined4 param_2)\n\n{\n  *(undefined4 *)(param_1 + 0xc) = param_2;\n  FUN_80a03d2c(param_1 + 0x14,param_2);\n  *(undefined4 *)(param_1 + 4) = param_2;\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x0000f3d4, CONFIRMED, <Resource vtable slot 2; +0x0c IO, +0x14 log, +0x04 base propagation>; A3 SAME: Same propagation order; MIPS inlines IO/base stores. [XBB-013]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae124c",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x0000f3d4, CONFIRMED, <Resource vtable slot 2; +0x0c IO, +0x14 log, +0x04 base propagation>; A3 SAME: Same propagation order; MIPS inlines IO/base stores. [XBB-013]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-013.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x0000f3d4, CONFIRMED, <Resource vtable slot 2; +0x0c IO, +0x14 log, +0x04 base propagation>; A3 SAME: Same propagation order; MIPS inlines IO/base stores. [XBB-013]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-014": {
+      "mips_addr": "0x80ae1344",
+      "arm_addr": "0x0000f538",
+      "proposed_name": "TextureRes_SetEngine",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae1344",
+        "signature": "undefined __stdcall FUN_80ae1344(int param_1, undefined4 param_2)",
+        "body_start": "80ae1344",
+        "body_end": "80ae139f",
+        "annotations": {
+          "address": "80ae1344",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-014.json",
+        "bytes_hex": "e0ffbd271c00bfaf1800b2af1400b1af1000b0af218080002188a000ac009224b80005ae4b0f280cc0008424040051ae0c0011ae140004264b0f280c21282002040011ae1c00bf8f1800b28f1400b18f1000b08f0800e0032000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-014.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-014.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-014.json",
+        "function": {
+          "name": "TextureRes_SetEngine",
+          "size": 92,
+          "address": "80ae1344",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall TextureRes_SetEngine(int param_1, undefined4 param_2)",
+          "entry_point": "80ae1344",
+          "body_start": "80ae1344",
+          "body_end": "80ae139f",
+          "decompiled_code": "\n// from ARM 0x0000f538, CONFIRMED, <TextureRes vtable slot 2; embedded Texture engine/log/base\n// stores>; A3 SAME: Same two-phase engine propagation; embedded Texture offset maps ARM +0x12c to\n// MIPS +0xac under the independently established narrow Resource layout. [XBB-014]\n\nvoid TextureRes_SetEngine(int param_1,undefined4 param_2)\n\n{\n  *(undefined4 *)(param_1 + 0xb8) = param_2;\n  FUN_80a03d2c(param_1 + 0xc0,param_2);\n  *(undefined4 *)(param_1 + 0xb0) = param_2;\n  *(undefined4 *)(param_1 + 0xc) = param_2;\n  FUN_80a03d2c(param_1 + 0x14,param_2);\n  *(undefined4 *)(param_1 + 4) = param_2;\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x0000f538, CONFIRMED, <TextureRes vtable slot 2; embedded Texture engine/log/base stores>; A3 SAME: Same two-phase engine propagation; embedded Texture offset maps ARM +0x12c to MIPS +0xac under the independently established narrow Resource layout. [XBB-014]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae1344",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x0000f538, CONFIRMED, <TextureRes vtable slot 2; embedded Texture engine/log/base stores>; A3 SAME: Same two-phase engine propagation; embedded Texture offset maps ARM +0x12c to MIPS +0xac under the independently established narrow Resource layout. [XBB-014]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-014.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x0000f538, CONFIRMED, <TextureRes vtable slot 2; embedded Texture engine/log/base stores>; A3 SAME: Same two-phase engine propagation; embedded Texture offset maps ARM +0x12c to MIPS +0xac under the independently established narrow Resource layout. [XBB-014]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-015": {
+      "mips_addr": "0x80ae41c8",
+      "arm_addr": "0x000f385c",
+      "proposed_name": "ResourceCache_Ctor",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae41c8",
+        "signature": "undefined __stdcall FUN_80ae41c8(int * param_1, int param_2, undefined4 param_3, undefined4 param_4)",
+        "body_start": "80ae41c8",
+        "body_end": "80ae4237",
+        "annotations": {
+          "address": "80ae41c8",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-015.json",
+        "bytes_hex": "e8ffbd271400bfaf1000b0af21808000000085ac40210500212085008c622b0cc0200400040002ae0000028e0c004018212000000400028e4019040021186400c018030021186200040160ac010084240000028e2a108200f6ff4014000000001400bf8f1000b08f0800e0031800bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-015.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-015.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-015.json",
+        "function": {
+          "name": "ResourceCache_Ctor",
+          "size": 112,
+          "address": "80ae41c8",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall ResourceCache_Ctor(int * param_1, int param_2, undefined4 param_3, undefined4 param_4)",
+          "entry_point": "80ae41c8",
+          "body_start": "80ae41c8",
+          "body_end": "80ae4237",
+          "decompiled_code": "\n// from ARM 0x000f385c, CONFIRMED, <four calls with 0x100 from engine constructors; 0x108-byte\n// bucket allocation>; A3 SAME: Correspondence upgraded to CONFIRMED by independent stride and\n// initialization semantics plus manager call neighborhood; SAME. [XBB-015]\n\nvoid ResourceCache_Ctor(int *param_1,int param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  int iVar1;\n  \n  *param_1 = param_2;\n  iVar1 = FUN_80ad8a30(param_2 * 0x108,param_2,param_3,param_4);\n  param_1[1] = iVar1;\n  iVar1 = 0;\n  if (0 < *param_1) {\n    do {\n      *(undefined4 *)(iVar1 * 0x108 + param_1[1] + 0x104) = 0;\n      iVar1 = iVar1 + 1;\n    } while (iVar1 < *param_1);\n  }\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x000f385c, CONFIRMED, <four calls with 0x100 from engine constructors; 0x108-byte bucket allocation>; A3 SAME: Correspondence upgraded to CONFIRMED by independent stride and initialization semantics plus manager call neighborhood; SAME. [XBB-015]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae41c8",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000f385c, CONFIRMED, <four calls with 0x100 from engine constructors; 0x108-byte bucket allocation>; A3 SAME: Correspondence upgraded to CONFIRMED by independent stride and initialization semantics plus manager call neighborhood; SAME. [XBB-015]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-015.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000f385c, CONFIRMED, <four calls with 0x100 from engine constructors; 0x108-byte bucket allocation>; A3 SAME: Correspondence upgraded to CONFIRMED by independent stride and initialization semantics plus manager call neighborhood; SAME. [XBB-015]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-016": {
+      "mips_addr": "0x80ae19bc",
+      "arm_addr": "0x000f3908",
+      "proposed_name": "ResourceCache_Dtor",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae19bc",
+        "signature": "undefined __stdcall FUN_80ae19bc(int * param_1)",
+        "body_start": "80ae19bc",
+        "body_end": "80ae19f7",
+        "annotations": {
+          "address": "80ae19bc",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-016.json",
+        "bytes_hex": "e8ffbd271400bfaf1000b0af7e862b0c218080000400048e050080101400bf8f54622b0c00000000040000ae1400bf8f1000b08f0800e0031800bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-016.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-016.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-016.json",
+        "function": {
+          "name": "ResourceCache_Dtor",
+          "size": 60,
+          "address": "80ae19bc",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall ResourceCache_Dtor(int * param_1)",
+          "entry_point": "80ae19bc",
+          "body_start": "80ae19bc",
+          "body_end": "80ae19f7",
+          "decompiled_code": "\n// from ARM 0x000f3908, CONFIRMED, <ResManager destructor loop; ClearNodes then bucket-array free>;\n// A3 SAME: Correspondence upgraded to CONFIRMED by ordered ClearNodes/free/null and manager\n// destructor neighborhood; SAME. [XBB-016]\n\nvoid ResourceCache_Dtor(int *param_1)\n\n{\n  ResourceCache_ClearNodes(param_1);\n  if ((void *)param_1[1] != (void *)0x0) {\n    FUN_80ad8950((void *)param_1[1]);\n    param_1[1] = 0;\n  }\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x000f3908, CONFIRMED, <ResManager destructor loop; ClearNodes then bucket-array free>; A3 SAME: Correspondence upgraded to CONFIRMED by ordered ClearNodes/free/null and manager destructor neighborhood; SAME. [XBB-016]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae19bc",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000f3908, CONFIRMED, <ResManager destructor loop; ClearNodes then bucket-array free>; A3 SAME: Correspondence upgraded to CONFIRMED by ordered ClearNodes/free/null and manager destructor neighborhood; SAME. [XBB-016]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-016.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000f3908, CONFIRMED, <ResManager destructor loop; ClearNodes then bucket-array free>; A3 SAME: Correspondence upgraded to CONFIRMED by ordered ClearNodes/free/null and manager destructor neighborhood; SAME. [XBB-016]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-017": {
+      "mips_addr": "0x80ae4fa0",
+      "arm_addr": "0x000e5584",
+      "proposed_name": "ResourceCache_Find",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae4fa0",
+        "signature": "undefined4 __stdcall FUN_80ae4fa0(uint * param_1, undefined4 * param_2, char * param_3)",
+        "body_start": "80ae4fa0",
+        "body_end": "80ae5033",
+        "annotations": {
+          "address": "80ae4fa0",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-017.json",
+        "bytes_hex": "e0ffbd271c00bfaf1800b2af1400b1af1000b0af218080002190a0002188c000dd942b0c2128c0004019020021186200c01803000400028e218062000401108e0e00001221100000212000020313280c2128200205004014000000000001028e000042ae07942b08010002240401108ef6ff001621200002211000001c00bf8f1800b28f1400b18f1000b08f0800e0032000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-017.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-017.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-017.json",
+        "function": {
+          "name": "ResourceCache_Find",
+          "size": 148,
+          "address": "80ae4fa0",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined4 __stdcall ResourceCache_Find(uint * param_1, undefined4 * param_2, char * param_3)",
+          "entry_point": "80ae4fa0",
+          "body_start": "80ae4fa0",
+          "body_end": "80ae5033",
+          "decompiled_code": "\n// from ARM 0x000e5584, CONFIRMED, <ResManager_GetResource callee; 0x108 bucket stride and\n// +0x100/+0x104 fields>; A3 DELTA: Both compare keys at node+0x00, contradicting key+0x04\n// documentation. Actual pair delta is UTF-16 versus narrow comparison/hash domain; direction\n// unknown. [XBB-017]\n\nundefined4 ResourceCache_Find(uint *param_1,undefined4 *param_2,char *param_3)\n\n{\n  uint uVar1;\n  int iVar2;\n  char *pcVar3;\n  \n  uVar1 = ResourceCache_Hash(param_1,param_3);\n  pcVar3 = *(char **)(uVar1 * 0x108 + param_1[1] + 0x104);\n  while( true ) {\n    if (pcVar3 == (char *)0x0) {\n      return 0;\n    }\n    iVar2 = FUN_80a04c0c(pcVar3,param_3);\n    if (iVar2 == 0) break;\n    pcVar3 = *(char **)(pcVar3 + 0x104);\n  }\n  *param_2 = *(undefined4 *)(pcVar3 + 0x100);\n  return 1;\n}\n\n",
+          "plate_comment": "from ARM 0x000e5584, CONFIRMED, <ResManager_GetResource callee; 0x108 bucket stride and +0x100/+0x104 fields>; A3 DELTA: Both compare keys at node+0x00, contradicting key+0x04 documentation. Actual pair delta is UTF-16 versus narrow comparison/hash domain; direction unknown. [XBB-017]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae4fa0",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e5584, CONFIRMED, <ResManager_GetResource callee; 0x108 bucket stride and +0x100/+0x104 fields>; A3 DELTA: Both compare keys at node+0x00, contradicting key+0x04 documentation. Actual pair delta is UTF-16 versus narrow comparison/hash domain; direction unknown. [XBB-017]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-017.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e5584, CONFIRMED, <ResManager_GetResource callee; 0x108 bucket stride and +0x100/+0x104 fields>; A3 DELTA: Both compare keys at node+0x00, contradicting key+0x04 documentation. Actual pair delta is UTF-16 versus narrow comparison/hash domain; direction unknown. [XBB-017]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-018": {
+      "mips_addr": "0x80ae5034",
+      "arm_addr": "0x000e5640",
+      "proposed_name": "ResourceCache_Remove",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae5034",
+        "signature": "undefined4 __stdcall FUN_80ae5034(uint * param_1, char * param_2)",
+        "body_start": "80ae5034",
+        "body_end": "80ae50d3",
+        "annotations": {
+          "address": "80ae5034",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-018.json",
+        "bytes_hex": "d8ffbd272000bfaf1c00b3af1800b2af1400b1af1000b0af21988000dd942b0c2190a0004019020021186200c01803000400628e21806200218800020401108e1000001221100000212000020313280c212840020600401421206002a2862b0c21280002040122ae2e942b0801000224218800020401108ef4ff001621200002211000002000bf8f1c00b38f1800b28f1400b18f1000b08f0800e0032800bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-018.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-018.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-018.json",
+        "function": {
+          "name": "ResourceCache_Remove",
+          "size": 160,
+          "address": "80ae5034",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined4 __stdcall ResourceCache_Remove(uint * param_1, char * param_2)",
+          "entry_point": "80ae5034",
+          "body_start": "80ae5034",
+          "body_end": "80ae50d3",
+          "decompiled_code": "\n// from ARM 0x000e5640, CONFIRMED, <GetResource and ReleaseResource callers; bucket/previous/next\n// chain updates>; A3 DELTA: Same unlink/delete algorithm and node-base key location; actual delta\n// is UTF-16 versus narrow key processing. Direction unknown. [XBB-018]\n\nundefined4 ResourceCache_Remove(uint *param_1,char *param_2)\n\n{\n  uint uVar1;\n  int iVar2;\n  undefined4 uVar3;\n  char *pcVar4;\n  char *pcVar5;\n  char *pcVar6;\n  \n  uVar1 = ResourceCache_Hash(param_1,param_2);\n  pcVar4 = (char *)(uVar1 * 0x108 + param_1[1]);\n  pcVar5 = *(char **)(pcVar4 + 0x104);\n  if (pcVar5 != (char *)0x0) {\n    do {\n      pcVar6 = pcVar5;\n      iVar2 = FUN_80a04c0c(pcVar6,param_2);\n      if (iVar2 == 0) {\n        uVar3 = ResourceCache_DeleteNode(param_1,pcVar6);\n        *(undefined4 *)(pcVar4 + 0x104) = uVar3;\n        return 1;\n      }\n      pcVar5 = *(char **)(pcVar6 + 0x104);\n      pcVar4 = pcVar6;\n    } while (*(char **)(pcVar6 + 0x104) != (char *)0x0);\n  }\n  return 0;\n}\n\n",
+          "plate_comment": "from ARM 0x000e5640, CONFIRMED, <GetResource and ReleaseResource callers; bucket/previous/next chain updates>; A3 DELTA: Same unlink/delete algorithm and node-base key location; actual delta is UTF-16 versus narrow key processing. Direction unknown. [XBB-018]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae5034",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e5640, CONFIRMED, <GetResource and ReleaseResource callers; bucket/previous/next chain updates>; A3 DELTA: Same unlink/delete algorithm and node-base key location; actual delta is UTF-16 versus narrow key processing. Direction unknown. [XBB-018]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-018.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e5640, CONFIRMED, <GetResource and ReleaseResource callers; bucket/previous/next chain updates>; A3 DELTA: Same unlink/delete algorithm and node-base key location; actual delta is UTF-16 versus narrow key processing. Direction unknown. [XBB-018]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-019": {
+      "mips_addr": "0x80ae50d4",
+      "arm_addr": "0x000e570c",
+      "proposed_name": "ResourceCache_Insert",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae50d4",
+        "signature": "undefined4 __stdcall FUN_80ae50d4(uint * param_1, char * param_2, uint * param_3, undefined4 param_4)",
+        "body_start": "80ae50d4",
+        "body_end": "80ae51d7",
+        "annotations": {
+          "address": "80ae50d4",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-019.json",
+        "bytes_hex": "d0ffbd272800bfaf2400b5af2000b4af1c00b3af1800b2af1400b1af1000b0af21a080002198a00021a8c0005c622b0c080104242180400021204000212800001c842b0c0801062421880002240000122110000021208002dd942b0c21286002219040004011020021105200c01002000400838e218043000401028e0f004010212060020313280c212800020700401400000000030020120000000048622b0c212020026d942b08211000000401108e0401028ef3ff401421206002040111ae040120ae0000a28e000122ae000032ae21202002b512280c21286002010002242800bf8f2400b58f2000b48f1c00b38f1800b28f1400b18f1000b08f0800e0033000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-019.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-019.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-019.json",
+        "function": {
+          "name": "ResourceCache_Insert",
+          "size": 260,
+          "address": "80ae50d4",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined4 __stdcall ResourceCache_Insert(uint * param_1, char * param_2, uint * param_3, undefined4 param_4)",
+          "entry_point": "80ae50d4",
+          "body_start": "80ae50d4",
+          "body_end": "80ae51d7",
+          "decompiled_code": "\n// from ARM 0x000e570c, CONFIRMED, <ResManager_GetResource callee; instruction-level 0x108-node\n// stores>; A3 DELTA: Both architectures overwrite the bucket word with the key and share the\n// duplicate-check defect. Actual delta is UTF-16 versus narrow key copy; direction unknown.\n// [XBB-019]\n\nundefined4 ResourceCache_Insert(uint *param_1,char *param_2,uint *param_3,undefined4 param_4)\n\n{\n  uint *puVar1;\n  undefined4 uVar2;\n  uint uVar3;\n  int iVar4;\n  char *pcVar5;\n  \n  puVar1 = (uint *)FUN_80ad8970(0x108,param_2,param_3,param_4);\n  FUN_80ae1070(puVar1,0,0x108);\n  uVar2 = 0;\n  if (puVar1 != (uint *)0x0) {\n    uVar3 = ResourceCache_Hash(param_1,param_2);\n    pcVar5 = (char *)(uVar3 * 0x108 + param_1[1]);\n    iVar4 = *(int *)(pcVar5 + 0x104);\n    while (iVar4 != 0) {\n      iVar4 = FUN_80a04c0c(param_2,pcVar5);\n      if (iVar4 == 0) {\n        if (puVar1 != (uint *)0x0) {\n          FUN_80ad8920(puVar1);\n        }\n        return 0;\n      }\n      pcVar5 = *(char **)(pcVar5 + 0x104);\n      iVar4 = *(int *)(pcVar5 + 0x104);\n    }\n    *(uint **)(pcVar5 + 0x104) = puVar1;\n    puVar1[0x41] = 0;\n    puVar1[0x40] = *param_3;\n    *puVar1 = uVar3;\n    FUN_80a04ad4((char *)puVar1,param_2);\n    uVar2 = 1;\n  }\n  return uVar2;\n}\n\n",
+          "plate_comment": "from ARM 0x000e570c, CONFIRMED, <ResManager_GetResource callee; instruction-level 0x108-node stores>; A3 DELTA: Both architectures overwrite the bucket word with the key and share the duplicate-check defect. Actual delta is UTF-16 versus narrow key copy; direction unknown. [XBB-019]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae50d4",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e570c, CONFIRMED, <ResManager_GetResource callee; instruction-level 0x108-node stores>; A3 DELTA: Both architectures overwrite the bucket word with the key and share the duplicate-check defect. Actual delta is UTF-16 versus narrow key copy; direction unknown. [XBB-019]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-019.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e570c, CONFIRMED, <ResManager_GetResource callee; instruction-level 0x108-node stores>; A3 DELTA: Both architectures overwrite the bucket word with the key and share the duplicate-check defect. Actual delta is UTF-16 versus narrow key copy; direction unknown. [XBB-019]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-020": {
+      "mips_addr": "0x80ae19f8",
+      "arm_addr": "0x000e5b18",
+      "proposed_name": "ResourceCache_ClearNodes",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae19f8",
+        "signature": "undefined __stdcall FUN_80ae19f8(int * param_1)",
+        "body_start": "80ae19f8",
+        "body_end": "80ae1a87",
+        "annotations": {
+          "address": "80ae19f8",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-020.json",
+        "bytes_hex": "e0ffbd271800bfaf1400b1af1000b0af218880000000828c18004018218000000400238e4011100021105000c0100200211043000401428c0500401021202002a2862b0c21284000fdff4014212020020400228e4019100021187000c018030021186200040160ac010010260000228e2a100202eaff4014000000001800bf8f1400b18f1000b08f0800e0032000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-020.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-020.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-020.json",
+        "function": {
+          "name": "ResourceCache_ClearNodes",
+          "size": 144,
+          "address": "80ae19f8",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall ResourceCache_ClearNodes(int * param_1)",
+          "entry_point": "80ae19f8",
+          "body_start": "80ae19f8",
+          "body_end": "80ae1a87",
+          "decompiled_code": "\n// from ARM 0x000e5b18, CONFIRMED, <ResManager_ClearCache callee; bucket loop and iterative\n// DeleteNode>; A3 SAME: Correspondence upgraded to CONFIRMED by bucket-loop and iterative\n// DeleteNode anchors plus exact cleanup semantics; SAME. [XBB-020]\n\nvoid ResourceCache_ClearNodes(int *param_1)\n\n{\n  void *pvVar1;\n  int iVar2;\n  \n  iVar2 = 0;\n  if (0 < *param_1) {\n    do {\n      for (pvVar1 = *(void **)(iVar2 * 0x108 + param_1[1] + 0x104); pvVar1 != (void *)0x0;\n          pvVar1 = (void *)ResourceCache_DeleteNode(param_1,pvVar1)) {\n      }\n      *(undefined4 *)(iVar2 * 0x108 + param_1[1] + 0x104) = 0;\n      iVar2 = iVar2 + 1;\n    } while (iVar2 < *param_1);\n  }\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x000e5b18, CONFIRMED, <ResManager_ClearCache callee; bucket loop and iterative DeleteNode>; A3 SAME: Correspondence upgraded to CONFIRMED by bucket-loop and iterative DeleteNode anchors plus exact cleanup semantics; SAME. [XBB-020]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae19f8",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e5b18, CONFIRMED, <ResManager_ClearCache callee; bucket loop and iterative DeleteNode>; A3 SAME: Correspondence upgraded to CONFIRMED by bucket-loop and iterative DeleteNode anchors plus exact cleanup semantics; SAME. [XBB-020]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-020.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e5b18, CONFIRMED, <ResManager_ClearCache callee; bucket loop and iterative DeleteNode>; A3 SAME: Correspondence upgraded to CONFIRMED by bucket-loop and iterative DeleteNode anchors plus exact cleanup semantics; SAME. [XBB-020]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-021": {
+      "mips_addr": "0x80ae1a88",
+      "arm_addr": "0x000e5c5c",
+      "proposed_name": "ResourceCache_DeleteNode",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae1a88",
+        "signature": "undefined4 __stdcall FUN_80ae1a88(undefined4 param_1, void * param_2)",
+        "body_start": "80ae1a88",
+        "body_end": "80ae1abb",
+        "annotations": {
+          "address": "80ae1a88",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-021.json",
+        "bytes_hex": "e8ffbd271400bfaf1000b0af2120a0000300a0100401b08c48622b0c00000000211000021400bf8f1000b08f0800e0031800bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-021.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-021.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-021.json",
+        "function": {
+          "name": "ResourceCache_DeleteNode",
+          "size": 52,
+          "address": "80ae1a88",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined4 __stdcall ResourceCache_DeleteNode(undefined4 param_1, void * param_2)",
+          "entry_point": "80ae1a88",
+          "body_start": "80ae1a88",
+          "body_end": "80ae1abb",
+          "decompiled_code": "\n// from ARM 0x000e5c5c, CONFIRMED, <ClearNodes and Remove callers; next pointer read before operator\n// delete>; A3 SAME: Correspondence upgraded to CONFIRMED by next-load/delete behavior and both\n// callers; SAME. Null still dereferences before the guard on both. [XBB-021]\n\nundefined4 ResourceCache_DeleteNode(undefined4 param_1,void *param_2)\n\n{\n  undefined4 uVar1;\n  \n  uVar1 = *(undefined4 *)((int)param_2 + 0x104);\n  if (param_2 != (void *)0x0) {\n    FUN_80ad8920(param_2);\n  }\n  return uVar1;\n}\n\n",
+          "plate_comment": "from ARM 0x000e5c5c, CONFIRMED, <ClearNodes and Remove callers; next pointer read before operator delete>; A3 SAME: Correspondence upgraded to CONFIRMED by next-load/delete behavior and both callers; SAME. Null still dereferences before the guard on both. [XBB-021]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae1a88",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e5c5c, CONFIRMED, <ClearNodes and Remove callers; next pointer read before operator delete>; A3 SAME: Correspondence upgraded to CONFIRMED by next-load/delete behavior and both callers; SAME. Null still dereferences before the guard on both. [XBB-021]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-021.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e5c5c, CONFIRMED, <ClearNodes and Remove callers; next pointer read before operator delete>; A3 SAME: Correspondence upgraded to CONFIRMED by next-load/delete behavior and both callers; SAME. Null still dereferences before the guard on both. [XBB-021]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-022": {
+      "mips_addr": "0x80ae5374",
+      "arm_addr": "0x000e5bd0",
+      "proposed_name": "ResourceCache_Hash",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae5374",
+        "signature": "uint __stdcall FUN_80ae5374(uint * param_1, char * param_2)",
+        "body_start": "80ae5374",
+        "body_end": "80ae53cb",
+        "annotations": {
+          "address": "80ae5374",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-022.json",
+        "bytes_hex": "0000a29021184000001602000a004010213000004011060021104600001e0300031e0300213043000100a5240000a280f8ff40140000a3900000838c1b00c300101000000200601400000000cd0100000800e00300000000"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-022.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-022.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-022.json",
+        "function": {
+          "name": "ResourceCache_Hash",
+          "size": 88,
+          "address": "80ae5374",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "uint __stdcall ResourceCache_Hash(uint * param_1, char * param_2)",
+          "entry_point": "80ae5374",
+          "body_start": "80ae5374",
+          "body_end": "80ae53cb",
+          "decompiled_code": "\n// from ARM 0x000e5bd0, CONFIRMED, <Find/Remove/Insert shared callee; multiply-by-33 and unsigned\n// bucket remainder>; A3 DELTA: MIPS uses the same multiply/unsigned remainder but adds signed\n// narrow chars; ARM adds unsigned UTF-16 units. High-byte inputs differ; direction unknown.\n// [XBB-022]\n\nuint ResourceCache_Hash(uint *param_1,char *param_2)\n\n{\n  char cVar1;\n  char cVar2;\n  uint uVar3;\n  \n  uVar3 = 0;\n  cVar2 = *param_2;\n  cVar1 = cVar2;\n  while (cVar1 != '\\0') {\n    uVar3 = uVar3 * 0x21 + (int)cVar2;\n    param_2 = param_2 + 1;\n    cVar2 = *param_2;\n    cVar1 = *param_2;\n  }\n  if (*param_1 == 0) {\n    trap(7);\n  }\n  return uVar3 % *param_1;\n}\n\n",
+          "plate_comment": "from ARM 0x000e5bd0, CONFIRMED, <Find/Remove/Insert shared callee; multiply-by-33 and unsigned bucket remainder>; A3 DELTA: MIPS uses the same multiply/unsigned remainder but adds signed narrow chars; ARM adds unsigned UTF-16 units. High-byte inputs differ; direction unknown. [XBB-022]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae5374",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000e5bd0, CONFIRMED, <Find/Remove/Insert shared callee; multiply-by-33 and unsigned bucket remainder>; A3 DELTA: MIPS uses the same multiply/unsigned remainder but adds signed narrow chars; ARM adds unsigned UTF-16 units. High-byte inputs differ; direction unknown. [XBB-022]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-022.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000e5bd0, CONFIRMED, <Find/Remove/Insert shared callee; multiply-by-33 and unsigned bucket remainder>; A3 DELTA: MIPS uses the same multiply/unsigned remainder but adds signed narrow chars; ARM adds unsigned UTF-16 units. High-byte inputs differ; direction unknown. [XBB-022]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-023": {
+      "mips_addr": "0x80ae13a0",
+      "arm_addr": "0x000f3bf4",
+      "proposed_name": "ResManager_Dtor",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80ae13a0",
+        "signature": "undefined __stdcall FUN_80ae13a0(undefined4 * param_1, undefined4 param_2, undefined4 param_3, undefined4 param_4)",
+        "body_start": "80ae13a0",
+        "body_end": "80ae143f",
+        "annotations": {
+          "address": "80ae13a0",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-023.json",
+        "bytes_hex": "e0ffbd271c00bfaf1800b2af1400b1af1000b0af21908000ae80023cb0114224000082ac2180000021204002dfc2290c21280002010010260400022afbff401421204002280050261102280c212000028c01280c21200002f8ff0224070042120800512605003012f8ff10266f862b0c2120000201852b0800000000ae80023cb01b4224000042ae1c00bf8f1800b28f1400b18f1000b08f0800e0032000bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-023.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-023.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-023.json",
+        "function": {
+          "name": "ResManager_Dtor",
+          "size": 160,
+          "address": "80ae13a0",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall ResManager_Dtor(undefined4 * param_1, undefined4 param_2, undefined4 param_3, undefined4 param_4)",
+          "entry_point": "80ae13a0",
+          "body_start": "80ae13a0",
+          "body_end": "80ae143f",
+          "decompiled_code": "\n// from ARM 0x000f3bf4, CONFIRMED, <ResManager vtable slot 0; four ClearCache calls and embedded\n// FilePak destruction>; A3 SAME: Same normal destruction order; ARM exception-cleanup/landing-pad\n// scaffolding is compiler ABI machinery, not a core behavioral delta. [XBB-023]\n\nvoid ResManager_Dtor(undefined4 *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)\n\n{\n  bool bVar1;\n  int iVar2;\n  int iVar3;\n  int *piVar4;\n  \n  *param_1 = &PTR_ResManager_Dtor_80ae11b0;\n  iVar3 = 0;\n  do {\n    iVar2 = iVar3;\n    ResManager_ClearCache((int)param_1,iVar3,param_3,param_4);\n    iVar3 = iVar3 + 1;\n  } while (iVar3 < 4);\n  piVar4 = param_1 + 10;\n  S3dFilePak_Close((int)piVar4,iVar2);\n  FUN_80a00630(piVar4,iVar2);\n  if (param_1 != (undefined4 *)0xfffffff8) {\n    while (bVar1 = param_1 + 2 != piVar4, piVar4 = piVar4 + -2, bVar1) {\n      ResourceCache_Dtor(piVar4);\n    }\n  }\n  *param_1 = &PTR_LAB_80ae1bb0;\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x000f3bf4, CONFIRMED, <ResManager vtable slot 0; four ClearCache calls and embedded FilePak destruction>; A3 SAME: Same normal destruction order; ARM exception-cleanup/landing-pad scaffolding is compiler ABI machinery, not a core behavioral delta. [XBB-023]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80ae13a0",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x000f3bf4, CONFIRMED, <ResManager vtable slot 0; four ClearCache calls and embedded FilePak destruction>; A3 SAME: Same normal destruction order; ARM exception-cleanup/landing-pad scaffolding is compiler ABI machinery, not a core behavioral delta. [XBB-023]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-023.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x000f3bf4, CONFIRMED, <ResManager vtable slot 0; four ClearCache calls and embedded FilePak destruction>; A3 SAME: Same normal destruction order; ARM exception-cleanup/landing-pad scaffolding is compiler ABI machinery, not a core behavioral delta. [XBB-023]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-024": {
+      "mips_addr": "0x80a4ade4",
+      "arm_addr": "0x00114b30",
+      "proposed_name": "LoadSauResource",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a4ade4",
+        "signature": "int __stdcall FUN_80a4ade4(int param_1, char * param_2, int param_3, undefined4 param_4)",
+        "body_start": "80a4ade4",
+        "body_end": "80a4af1f",
+        "annotations": {
+          "address": "80a4ade4",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-024.json",
+        "bytes_hex": "d8ffbd272400bfaf2000b4af1c00b3af1800b2af1400b1af1000b0af2198800021a0a0002188c0002402280c2120c0000700401021804000b380043c90f9842475872b0c21288002c02b29082110000221202002212800008102280c02000624a402280c212020022190400040100200ac0062ae21202002212800008102280c213000008c622b0c212040020e004010218040002120200221284000ad02280c21304002ac00648e8c622b0c402004000b004014b00062ae030000120000000054622b0c21200002b380043ca8f9842475872b0c21288002c02b290804000224ac00668e40300600b000648e2528280c21280000212060022128000221304002c82b290cb000678e040000122110000054622b0c21200002211000002400bf8f2000b48f1c00b38f1800b28f1400b18f1000b08f0800e0032800bd27"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-024.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-024.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-024.json",
+        "function": {
+          "name": "LoadSauResource",
+          "size": 316,
+          "address": "80a4ade4",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "int __stdcall LoadSauResource(int param_1, char * param_2, int param_3, undefined4 param_4)",
+          "entry_point": "80a4ade4",
+          "body_start": "80a4ade4",
+          "body_end": "80a4af1f",
+          "decompiled_code": "\n// from ARM 0x00114b30, CONFIRMED, <AudioData vtable loader slot 3; whole-entry FilePak sequence;\n// PCM fields +0xac/+0xb0>; A3 DELTA: Whole-entry decode/allocation/status behavior matches; narrow\n// entry names and Resource-derived field offsets are the confirmed delta. Direction unknown.\n// [XBB-024]\n\nint LoadSauResource(int param_1,char *param_2,int param_3,undefined4 param_4)\n\n{\n  int iVar1;\n  size_t sVar2;\n  int *piVar3;\n  undefined4 uVar4;\n  int *piVar5;\n  undefined4 uVar6;\n  size_t sVar7;\n  \n  iVar1 = S3dFilePak_Select(param_3,param_2);\n  if (iVar1 == 0) {\n    S3dFilePak_Seek(param_3,0,2);\n    sVar2 = S3dFilePak_Tell(param_3);\n    *(size_t *)(param_1 + 0xac) = sVar2 << 1;\n    uVar4 = 0;\n    uVar6 = 0;\n    S3dFilePak_Seek(param_3,0,0);\n    piVar3 = (int *)FUN_80ad8a30(sVar2,uVar4,uVar6,param_4);\n    if (piVar3 != (int *)0x0) {\n      piVar5 = piVar3;\n      sVar7 = sVar2;\n      S3dFilePak_Read(param_3,piVar3,sVar2);\n      iVar1 = FUN_80ad8a30(*(int *)(param_1 + 0xac) << 1,piVar5,sVar7,param_4);\n      *(int *)(param_1 + 0xb0) = iVar1;\n      if (iVar1 != 0) {\n        FUN_80a0a094(*(uint **)(param_1 + 0xb0),0,*(int *)(param_1 + 0xac) << 1);\n        DecodeSauAdpcm(param_1,piVar3,sVar2,*(undefined2 **)(param_1 + 0xb0));\n        if (piVar3 == (int *)0x0) {\n          return 0;\n        }\n        FUN_80ad8950(piVar3);\n        return 0;\n      }\n      if (piVar3 != (int *)0x0) {\n        FUN_80ad8950(piVar3);\n      }\n    }\n    FUN_80ae1dd4();\n    iVar1 = 4;\n  }\n  else {\n    FUN_80ae1dd4();\n  }\n  return iVar1;\n}\n\n",
+          "plate_comment": "from ARM 0x00114b30, CONFIRMED, <AudioData vtable loader slot 3; whole-entry FilePak sequence; PCM fields +0xac/+0xb0>; A3 DELTA: Whole-entry decode/allocation/status behavior matches; narrow entry names and Resource-derived field offsets are the confirmed delta. Direction unknown. [XBB-024]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a4ade4",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x00114b30, CONFIRMED, <AudioData vtable loader slot 3; whole-entry FilePak sequence; PCM fields +0xac/+0xb0>; A3 DELTA: Whole-entry decode/allocation/status behavior matches; narrow entry names and Resource-derived field offsets are the confirmed delta. Direction unknown. [XBB-024]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-024.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x00114b30, CONFIRMED, <AudioData vtable loader slot 3; whole-entry FilePak sequence; PCM fields +0xac/+0xb0>; A3 DELTA: Whole-entry decode/allocation/status behavior matches; narrow entry names and Resource-derived field offsets are the confirmed delta. Direction unknown. [XBB-024]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    },
+    "XBB-025": {
+      "mips_addr": "0x80a4af20",
+      "arm_addr": "0x00114ce0",
+      "proposed_name": "DecodeSauAdpcm",
+      "preflight": {
+        "status": "ELIGIBLE",
+        "reason": null,
+        "name": "FUN_80a4af20",
+        "signature": "undefined __stdcall FUN_80a4af20(undefined4 param_1, int * param_2, int param_3, undefined2 * param_4)",
+        "body_start": "80a4af20",
+        "body_end": "80a4afff",
+        "annotations": {
+          "address": "80a4af20",
+          "plate": null,
+          "pre": null,
+          "eol": null,
+          "post": null,
+          "repeatable": null,
+          "comment": null,
+          "has_comment": false
+        },
+        "token": "1797196192458:30aee2ce:469",
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/pre_bytes_XBB-025.json",
+        "bytes_hex": "2160a60021400000213000002b10ac003100401020000924b3800f3cdcf9ef25b3800e3cbcf9ce25ff7f0d241c00222903004014040029250000ab8c214800000100a324040022310b28620007182b010f006a30070063308010060021104f000000448c0210647083100200c3200400212044008018030021186e000000628c2130c2000300c1045900c328ef2b290821300000580002240a30430023100400080043310b204300214004012a10a8010300401000800329fa2b2908ff7f0824008002240b4043000000e8a42b10ac00d6ff40140200e7240800e00300000000"
+      },
+      "edit": {
+        "status": "EDITED",
+        "rename_cache": ".agent_work/a320/writeback_B01_001_025/edit_rename_XBB-025.json",
+        "rename_completed": true,
+        "comment_cache": ".agent_work/a320/writeback_B01_001_025/edit_comment_XBB-025.json",
+        "comment_completed": true
+      },
+      "readback": {
+        "status": "PASSED",
+        "force_cache": ".agent_work/a320/writeback_B01_001_025/force_decompile_XBB-025.json",
+        "function": {
+          "name": "DecodeSauAdpcm",
+          "size": 224,
+          "address": "80a4af20",
+          "language_id": "MIPS:LE:32:default",
+          "variant": "default",
+          "variant_ambiguous": true,
+          "variant_candidates": [
+            "default",
+            "16e",
+            "64-32addr",
+            "64-32addr-micro",
+            "64-32addr-R6",
+            "micro",
+            "R6"
+          ],
+          "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+          "signature": "undefined __stdcall DecodeSauAdpcm(undefined4 param_1, int * param_2, int param_3, undefined2 * param_4)",
+          "entry_point": "80a4af20",
+          "body_start": "80a4af20",
+          "body_end": "80a4afff",
+          "decompiled_code": "\n// from ARM 0x00114ce0, CONFIRMED, <sole LoadSauResource callee; index/step tables\n// 0x80b2f9bc/0x80b2f9dc; shift sequence 0 then 4>; A3 SAME: Both mission binaries consume low\n// nibble then high nibble and implement the same ADPCM semantics. Identical SAU payload is\n// supporting input evidence only. [XBB-025]\n\nvoid DecodeSauAdpcm(undefined4 param_1,int *param_2,int param_3,undefined2 *param_4)\n\n{\n  bool bVar1;\n  uint uVar2;\n  uint uVar3;\n  int iVar4;\n  int iVar5;\n  int iVar6;\n  uint uVar7;\n  int in_t3;\n  int *piVar8;\n  \n  piVar8 = (int *)((int)param_2 + param_3);\n  iVar6 = 0;\n  iVar5 = 0;\n  uVar7 = 0x20;\n  while (param_2 < piVar8) {\n    bVar1 = 0x1b < (int)uVar7;\n    uVar7 = uVar7 + 4;\n    if (bVar1) {\n      in_t3 = *param_2;\n      uVar7 = 0;\n    }\n    if ((uVar7 & 4) != 0) {\n      param_2 = (int *)((int)param_2 + 1);\n    }\n    uVar2 = in_t3 >> (uVar7 & 0x1f);\n    uVar3 = uVar2 & 7;\n    iVar4 = ((int)(uVar3 * (&DAT_80b2f9dc)[iVar5]) >> 2) + ((int)(&DAT_80b2f9dc)[iVar5] >> 3);\n    iVar5 = iVar5 + *(int *)(&DAT_80b2f9bc + uVar3 * 4);\n    if (iVar5 < 0) {\n      iVar5 = 0;\n    }\n    else if (0x58 < iVar5) {\n      iVar5 = 0x58;\n    }\n    if ((uVar2 & 8) != 0) {\n      iVar4 = -iVar4;\n    }\n    iVar6 = iVar6 + iVar4;\n    if (iVar6 < 0x8000) {\n      if (iVar6 < -0x8000) {\n        iVar6 = -0x8000;\n      }\n    }\n    else {\n      iVar6 = 0x7fff;\n    }\n    *param_4 = (short)iVar6;\n    param_4 = param_4 + 1;\n  }\n  return;\n}\n\n",
+          "plate_comment": "from ARM 0x00114ce0, CONFIRMED, <sole LoadSauResource callee; index/step tables 0x80b2f9bc/0x80b2f9dc; shift sequence 0 then 4>; A3 SAME: Both mission binaries consume low nibble then high nibble and implement the same ADPCM semantics. Identical SAU payload is supporting input evidence only. [XBB-025]",
+          "plate_comment_issues": [
+            "Plate comment missing Algorithm section",
+            "Plate comment missing Parameters section",
+            "Plate comment missing Returns section"
+          ],
+          "comments": [
+            {
+              "address": "80a4af20",
+              "relative_offset": 0,
+              "kind": "plate",
+              "text": "from ARM 0x00114ce0, CONFIRMED, <sole LoadSauResource callee; index/step tables 0x80b2f9bc/0x80b2f9dc; shift sequence 0 then 4>; A3 SAME: Both mission binaries consume low nibble then high nibble and implement the same ADPCM semantics. Identical SAU payload is supporting input evidence only. [XBB-025]"
+            }
+          ],
+          "revision": {
+            "token": "1797196192458:30aee2ce:519",
+            "epoch": "30aee2ce",
+            "modification_number": 519,
+            "saved_time": 1797196192458,
+            "unsaved_changes": true,
+            "decompiled": true
+          }
+        },
+        "bytes_cache": ".agent_work/a320/writeback_B01_001_025/post_bytes_XBB-025.json",
+        "bytes_unchanged": true,
+        "fresh_decompilation": true,
+        "plate": "from ARM 0x00114ce0, CONFIRMED, <sole LoadSauResource callee; index/step tables 0x80b2f9bc/0x80b2f9dc; shift sequence 0 then 4>; A3 SAME: Both mission binaries consume low nibble then high nibble and implement the same ADPCM semantics. Identical SAU payload is supporting input evidence only. [XBB-025]"
+      },
+      "save": {
+        "status": "SAVED",
+        "revision": "1797236933471:30aee2ce:520"
+      }
+    }
+  }
+}

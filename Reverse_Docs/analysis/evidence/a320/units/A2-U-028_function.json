@@ -1,0 +1,103 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80a68794",
+  "function": {
+    "name": "FUN_80a68794",
+    "size": 784,
+    "address": "80a68794",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a68794(int * param_1)",
+    "entry_point": "80a68794",
+    "body_start": "80a68794",
+    "body_end": "80a68aa3",
+    "decompiled_code": "\nvoid FUN_80a68794(int *param_1)\n\n{\n  int *piVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  uint local_e0;\n  undefined4 local_dc;\n  undefined4 local_d8;\n  undefined4 local_d4;\n  undefined4 local_d0;\n  undefined4 local_cc;\n  undefined4 local_c8;\n  undefined4 local_c4;\n  undefined4 local_c0;\n  undefined4 local_bc;\n  undefined4 local_b8;\n  undefined4 local_b4;\n  undefined4 local_b0;\n  undefined4 local_ac;\n  undefined4 local_a8;\n  undefined4 local_a4;\n  int local_a0;\n  undefined4 local_9c;\n  undefined4 local_98;\n  int aiStack_94 [3];\n  int aiStack_88 [3];\n  int aiStack_7c [3];\n  int aiStack_70 [3];\n  int aiStack_64 [3];\n  int aiStack_58 [3];\n  int aiStack_4c [3];\n  int local_40;\n  undefined4 local_3c;\n  undefined4 local_38;\n  int local_34;\n  undefined4 local_30;\n  undefined4 local_2c;\n  \n  iVar4 = param_1[3];\n  FUN_80ae217c(&local_e0);\n  local_e0 = *(uint *)(iVar4 + 0x30);\n  local_d0 = *(undefined4 *)(iVar4 + 0x34);\n  local_c0 = *(undefined4 *)(iVar4 + 0x38);\n  local_dc = *(undefined4 *)(iVar4 + 0x3c);\n  local_cc = *(undefined4 *)(iVar4 + 0x40);\n  local_bc = *(undefined4 *)(iVar4 + 0x44);\n  local_d8 = *(undefined4 *)(iVar4 + 0x24);\n  local_c8 = *(undefined4 *)(iVar4 + 0x28);\n  local_b8 = *(undefined4 *)(iVar4 + 0x2c);\n  local_d4 = 0;\n  local_c4 = 0;\n  local_b4 = 0;\n  local_b0 = 0;\n  local_ac = 0;\n  local_a8 = 0;\n  local_a4 = 0x10000;\n  FUN_80a2a69c(&local_e0,&local_e0);\n  FUN_80a30998((int)&local_e0,*(int *)(iVar4 + 0x18),*(int *)(iVar4 + 0x1c),*(int *)(iVar4 + 0x20));\n  piVar1 = &local_a0;\n  iVar2 = 7;\n  do {\n    *piVar1 = 0;\n    piVar1[1] = 0;\n    piVar1[2] = 0;\n    iVar2 = iVar2 + -1;\n    piVar1 = piVar1 + 3;\n  } while (iVar2 != -1);\n  FUN_80a45ce8(&local_a0,(uint *)(iVar4 + 0xa0),&local_e0);\n  FUN_80a45ce8(aiStack_94,(uint *)(iVar4 + 0xac),&local_e0);\n  FUN_80a45ce8(aiStack_88,(uint *)(iVar4 + 0xb8),&local_e0);\n  FUN_80a45ce8(aiStack_7c,(uint *)(iVar4 + 0xc4),&local_e0);\n  FUN_80a45ce8(aiStack_70,(uint *)(iVar4 + 0xd0),&local_e0);\n  FUN_80a45ce8(aiStack_64,(uint *)(iVar4 + 0xdc),&local_e0);\n  FUN_80a45ce8(aiStack_58,(uint *)(iVar4 + 0xe8),&local_e0);\n  FUN_80a45ce8(aiStack_4c,(uint *)(iVar4 + 0xf4),&local_e0);\n  local_40 = local_a0;\n  local_3c = local_9c;\n  local_38 = local_98;\n  local_34 = local_a0;\n  local_30 = local_9c;\n  local_2c = local_98;\n  FUN_80a22d14(aiStack_94,&local_40);\n  FUN_80a22d14(aiStack_88,&local_40);\n  FUN_80a22d14(aiStack_7c,&local_40);\n  FUN_80a22d14(aiStack_70,&local_40);\n  FUN_80a22d14(aiStack_64,&local_40);\n  FUN_80a22d14(aiStack_58,&local_40);\n  FUN_80a22d14(aiStack_4c,&local_40);\n  iVar2 = 0;\n  if (0 < *param_1) {\n    iVar4 = 0;\n    do {\n      iVar3 = *(int *)((int)param_1 + iVar4 + 0xc);\n      *(int *)(iVar3 + 0x100) = local_40;\n      *(undefined4 *)(iVar3 + 0x104) = local_3c;\n      *(undefined4 *)(iVar3 + 0x108) = local_38;\n      *(int *)(iVar3 + 0x10c) = local_34;\n      *(undefined4 *)(iVar3 + 0x110) = local_30;\n      *(undefined4 *)(iVar3 + 0x114) = local_2c;\n      iVar4 = *(int *)((int)param_1 + iVar4 + 0xc);\n      *(uint *)(iVar4 + 0x144) = local_e0;\n      *(undefined4 *)(iVar4 + 0x148) = local_dc;\n      *(undefined4 *)(iVar4 + 0x14c) = local_d8;\n      *(undefined4 *)(iVar4 + 0x150) = local_d4;\n      *(undefined4 *)(iVar4 + 0x154) = local_d0;\n      *(undefined4 *)(iVar4 + 0x158) = local_cc;\n      *(undefined4 *)(iVar4 + 0x15c) = local_c8;\n      *(undefined4 *)(iVar4 + 0x160) = local_c4;\n      *(undefined4 *)(iVar4 + 0x164) = local_c0;\n      *(undefined4 *)(iVar4 + 0x168) = local_bc;\n      *(undefined4 *)(iVar4 + 0x16c) = local_b8;\n      *(undefined4 *)(iVar4 + 0x170) = local_b4;\n      *(undefined4 *)(iVar4 + 0x174) = local_b0;\n      *(undefined4 *)(iVar4 + 0x178) = local_ac;\n      *(undefined4 *)(iVar4 + 0x17c) = local_a8;\n      *(undefined4 *)(iVar4 + 0x180) = local_a4;\n      iVar2 = iVar2 + 1;\n      iVar4 = iVar2 * 4;\n    } while (iVar2 < *param_1);\n  }\n  return;\n}\n\n",
+    "refs": [
+      "0x80a22d14",
+      "0x80a2a69c",
+      "0x80a30998",
+      "0x80a45ce8",
+      "0x80a68868",
+      "0x80a689a4",
+      "0x80a68a74",
+      "0x80ae217c"
+    ],
+    "caller_count": 8,
+    "callers": [
+      {
+        "name": "FUN_80a78190",
+        "address": "80a78190"
+      },
+      {
+        "name": "FUN_80a8482c",
+        "address": "80a8482c"
+      },
+      {
+        "name": "FUN_80a87f14",
+        "address": "80a87f14"
+      },
+      {
+        "name": "FUN_80a98c10",
+        "address": "80a98c10"
+      },
+      {
+        "name": "FUN_80a9aa48",
+        "address": "80a9aa48"
+      },
+      {
+        "name": "FUN_80a9dbf8",
+        "address": "80a9dbf8"
+      },
+      {
+        "name": "FUN_80ab832c",
+        "address": "80ab832c"
+      },
+      {
+        "name": "FUN_80ad3358",
+        "address": "80ad3358"
+      }
+    ],
+    "callee_count": 5,
+    "callees": [
+      {
+        "name": "FUN_80a22d14",
+        "address": "80a22d14"
+      },
+      {
+        "name": "FUN_80a2a69c",
+        "address": "80a2a69c"
+      },
+      {
+        "name": "FUN_80a30998",
+        "address": "80a30998"
+      },
+      {
+        "name": "FUN_80a45ce8",
+        "address": "80a45ce8"
+      },
+      {
+        "name": "FUN_80ae217c",
+        "address": "80ae217c"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

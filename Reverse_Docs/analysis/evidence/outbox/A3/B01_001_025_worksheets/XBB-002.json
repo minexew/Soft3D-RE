@@ -1,0 +1,194 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-002",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0009fbd8",
+  "mips_addr": "0x80a006c8",
+  "class_method": "S3dFilePak_Open",
+  "proposed_name": "S3dFilePak_Open",
+  "subsystem": "FilePak",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "0x44-byte entry records",
+      "global archive base 0x150000",
+      "rb mode 0x80aea9f0"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/0009fbd8.asm",
+    "arm_decompilation": ".agent_work/arm/0009fbd8.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-002_80a006c8.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/rtti_resource_candidates.tsv",
+      ".agent_work/a320/native/filepak_methods.json",
+      ".agent_work/a320/native/80a006c8.asm.json",
+      ".agent_work/a320/native/archive_base.json",
+      ".agent_work/a320/resource_string_xrefs.tsv",
+      "Reverse_Docs/formats/filepak_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-002.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x44",
+        "0x150000 (MIPS only)",
+        "status 0/3/4/8"
+      ],
+      "callees": [
+        "CopyWideString",
+        "ResolveGamePath",
+        "Open/Seek/Tell/Read",
+        "allocate/close"
+      ],
+      "strings": [
+        "See existing string/xref evidence"
+      ],
+      "load_store_offsets": [
+        "+0x14 archiveSize",
+        "+0x18 allocationBase",
+        "+0x1c count",
+        "+0x20 entryTable",
+        "+0x30 memoryResident"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0009fc7c BL Tell; 0x0009fc80 STR r0,[r4,#0x14] stores direct archive size",
+          "mips": "0x80a00738 JAL Tell; 0x80a00740/44 loads 0x150000; 0x80a00748 SUBU v0,v0,v1; 0x80a0074c stores adjusted size"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x44",
+        "0x150000 (MIPS only)",
+        "status 0/3/4/8"
+      ],
+      "callees": [
+        "narrow path copy/open",
+        "Seek/Tell/Read",
+        "allocate/close"
+      ],
+      "strings": [
+        "See existing string/xref evidence"
+      ],
+      "load_store_offsets": [
+        "+0x14 archiveSize",
+        "+0x18 allocationBase",
+        "+0x1c count",
+        "+0x20 entryTable",
+        "+0x30 memoryResident"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0009fc7c BL Tell; 0x0009fc80 STR r0,[r4,#0x14] stores direct archive size",
+          "mips": "0x80a00738 JAL Tell; 0x80a00740/44 loads 0x150000; 0x80a00748 SUBU v0,v0,v1; 0x80a0074c stores adjusted size"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS r0-r3/lr and O32 a0-a3/ra, returns, frames and delay slots normalized.",
+    "details": "Treat appended-CCDL location and host path representation as platform packaging; do not infer version direction.",
+    "tail_calls_and_inlining": "Checked; call versus inlined-store differences are not new bodies.",
+    "constant_rule": "Constants shown are fully resolved; signed offsets retained."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM Open uses a wide resolved path, obtains archive size directly, supports streaming/resident 0x44 tables, and returns 0/3/4/8.",
+    "pinpointed_change": "MIPS subtracts the CCDL-appended archive base from Tell and seeks back to that base; ARM has no container-base adjustment.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x0009fc7c BL Tell; 0x0009fc80 STR r0,[r4,#0x14] stores direct archive size",
+        "mips": "0x80a00738 JAL Tell; 0x80a00740/44 loads 0x150000; 0x80a00748 SUBU v0,v0,v1; 0x80a0074c stores adjusted size"
+      }
+    ],
+    "direction_evidence": "Platform adaptation; no chronology claim."
+  },
+  "verdict": {
+    "class": "PLATFORM",
+    "direction": "n/a",
+    "abi_rule": "CCDL appended-SPK platform packaging",
+    "portable_impact": "platform",
+    "rationale": "A320 adapts Open to narrow paths and an appended SPK at 0x150000; archive table/status logic is otherwise corresponding.",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED"
+  },
+  "arm_doc_claims": [
+    {
+      "claim": "ARM Open uses a wide resolved path, obtains archive size directly, supports streaming/resident 0x44 tables, and returns 0/3/4/8.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/filepak_api.md",
+      "evidence_refs": [
+        ".agent_work/arm/0009fbd8.asm",
+        ".agent_work/a320/A3_XBB-002_80a006c8.asm.json"
+      ]
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "All branch/jump delay slots stay with their sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Ghidra lifting checked against raw instruction listing; decompiler artifacts excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Direct/indirect calls and thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constant sequences checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branches interpreted by condition signedness, not ARM-flag shape."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and move/nop/li/la pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE Ghidra decode; no FPU instruction or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY or missing-body claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI, not semantic differences."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs verified little-endian; Ghidra decoded instructions used."
+    }
+  ]
+}

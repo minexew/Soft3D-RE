@@ -1,0 +1,799 @@
+{
+  "batch": "B02_part1",
+  "program": "/7days_a320.bin",
+  "manifest": ".agent_work/outbox/A2/B02_part1_writeback_manifest.jsonl",
+  "permitted_operations": [
+    "rename_function",
+    "set_comment(type=plate)",
+    "set_comment(type=eol)"
+  ],
+  "status": "SAVED",
+  "tokens": {
+    "preflight": "1797245716898:30aee2ce:2138",
+    "preflight_unsaved_changes": false,
+    "pre_save": "1797245716898:30aee2ce:2193",
+    "pre_save_unsaved_changes": true,
+    "final": "1797257219503:30aee2ce:2206",
+    "final_unsaved_changes": false
+  },
+  "function_counts": {
+    "preflight": 2741,
+    "pre_save": 2741,
+    "final": 2741
+  },
+  "applied": 25,
+  "skipped": 0,
+  "failed": 0,
+  "readbacks_passed": 25,
+  "standalone_renames": 10,
+  "inline_or_raw_comments": 15,
+  "raw_fallbacks": 5,
+  "fresh_decompilations": 18,
+  "function_creations": 0,
+  "conflicts": 0,
+  "save": {
+    "called": true,
+    "called_once": true,
+    "success": true,
+    "status": "SAVED",
+    "response_cache": ".agent_work/a320/writeback_B02_part1/save_program.json",
+    "token": "1797257219503:30aee2ce:2206",
+    "unsaved_changes": false
+  },
+  "canonical_image_sha256": "040ef60443cf937f3bd73f403593251a25d91aeb0021df9be69faeaa86123234",
+  "pre_save_validation": ".agent_work/a320/writeback_B02_part1/pre_save_validation.json",
+  "final_validation": ".agent_work/a320/writeback_B02_part1/final_validation.json",
+  "final_revision": "1797257219503:30aee2ce:2206",
+  "targets": {
+    "XBB-201": {
+      "mips_addr": "0x80a9ef14",
+      "arm_addr": "0x000317c8",
+      "proposed_name": "GetFilePakFromManager_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a9eed4",
+      "readback_name": "FUN_80a9eed4",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a9eed4",
+      "body_end": "80a9f24f",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x000317c8, CONFIRMED, <lw manager at 0x80a9ef10 then addiu +0x28; embedded FilePak used by Open>; A3 SAME: Same inlined manager+0x28 calculation immediately before Open; no standalone MIPS body is claimed. [XBB-201]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-201.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a9eed4.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-201.json",
+        "length": 16,
+        "sha256": "4b8f9fbab1e366e53b2b497b70f09138b772c3fcbe8c6f4fa92e73a219706284",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-202": {
+      "mips_addr": "0x80a9ef20",
+      "arm_addr": "0x00071b5c",
+      "proposed_name": "OpenGameResourceArchive_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a9eed4",
+      "readback_name": "FUN_80a9eed4",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a9eed4",
+      "body_end": "80a9f24f",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x00071b5c, CONFIRMED, <jal S3dFilePak_Open at 0x80a9ef20; a2=0 in the delay slot; 64/68 SPK manifests>; A3 SAME: Same inlined Open call with a2=0 in the delay slot and discarded result; no containing-function rename is warranted. [XBB-202]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-202.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a9eed4.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-202.json",
+        "length": 16,
+        "sha256": "caa21a0b03782b2ecaf38b63e85166c2301f3da94080b805d1b5cfabdd1f00f4",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-203": {
+      "mips_addr": "0x80a00630",
+      "arm_addr": "0x0009fa38",
+      "proposed_name": "S3dFilePak_Dtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a00630",
+      "readback_name": "S3dFilePak_Dtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a00630",
+      "body_end": "80a00677",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x0009fa38, CONFIRMED, <s3dFilePak vtable slot 0; Close followed by member/base teardown>; A3 SAME: Same Close and member/base teardown order without object deletion. [XBB-203]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-203.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-203.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a00630.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-203.json",
+        "length": 72,
+        "sha256": "4ae6a586f50bfd7e6d534009d1cd6f22d63453696b1ef3919471bd45c429b604",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-204": {
+      "mips_addr": "0x80a00678",
+      "arm_addr": "0x0009fb08",
+      "proposed_name": "S3dFilePak_DeletingDtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a00678",
+      "readback_name": "S3dFilePak_DeletingDtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a00678",
+      "body_end": "80a006c7",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x0009fb08, CONFIRMED, <s3dFilePak vtable slot 1; ordinary destruction plus operator delete>; A3 SAME: Same ordinary destruction followed by object deletion. [XBB-204]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-204.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-204.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a00678.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-204.json",
+        "length": 80,
+        "sha256": "ada4961544bcfce96149654fda39bf3ca0258d7afffbb3e5f754c3ef69000c40",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-205": {
+      "mips_addr": "0x80a00b90",
+      "arm_addr": "0x000a0348",
+      "proposed_name": "S3dFilePak_GetEntryCount",
+      "operation": "instruction_eol",
+      "preflight_status": "NO_STANDALONE_FUNCTION",
+      "old_name": null,
+      "readback_name": null,
+      "old_function_error": "Function not found: '0x80a00b90' (no function at or containing that address, and no function has that name)",
+      "readback_function_error": "Function not found: '0x80a00b90' (no function at or containing that address, and no function has that name)",
+      "body_start": null,
+      "body_end": null,
+      "comment_kind": "eol",
+      "comment": "from ARM 0x000a0348, CONFIRMED, <jr ra with lh v0,+0x1c(a0) in the delay slot; 64/68 archive layouts>; A3 SAME: Same signed16 raw accessor, with no standalone function created during validation. [XBB-205]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-205.json",
+      "rename_cache": null,
+      "force_decompile_cache": null,
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-205.json",
+        "length": 16,
+        "sha256": "306582cd620dd85010886fa13e02cf312e6e68320e22e57d8cf863410d91e498",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-206": {
+      "mips_addr": "0x80a65350",
+      "arm_addr": "0x000f3450",
+      "proposed_name": "ResManager_Ctor_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a65350",
+      "readback_name": "FUN_80a65350",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a65350",
+      "body_end": "80a65727",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x000f3450, CONFIRMED, <0x70-byte allocation and ResManager vtable; four cache constructors with 0x100; FilePak at +0x28>; A3 SAME: Same complete manager construction inlined in an engine constructor. XBB-206 is not Stream_GetSize. [XBB-206]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-206.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a65350.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-206.json",
+        "length": 16,
+        "sha256": "7a043e0522c3f59e944b95f042bbf0b46a8695bfe9db8381ebab970d798f3c25",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-207": {
+      "mips_addr": "0x80ae1440",
+      "arm_addr": "0x000f3a74",
+      "proposed_name": "ResManager_DeletingDtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80ae1440",
+      "readback_name": "ResManager_DeletingDtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80ae1440",
+      "body_end": "80ae14e7",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x000f3a74, CONFIRMED, <ResManager vtable slot 1; four ClearCache calls and operator delete>; A3 SAME: Same full manager destruction followed by operator delete. [XBB-207]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-207.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-207.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80ae1440.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-207.json",
+        "length": 168,
+        "sha256": "6eccafda94c50a13350df075d3625369eb7dfeec23891e0f8bdedd390d8a2d8a",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-208": {
+      "mips_addr": "0x80ae5260",
+      "arm_addr": "0x000e5980",
+      "proposed_name": "CollectCacheResourcePointers",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80ae5260",
+      "readback_name": "CollectCacheResourcePointers",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80ae5260",
+      "body_end": "80ae52ef",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x000e5980, CONFIRMED, <sole ResManager_ClearCache caller; bucket/chain walk and node+0x100 passed to push-back>; A3 SAME: Same bucket/chain traversal and resource-pointer append behavior. [XBB-208]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-208.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-208.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80ae5260.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-208.json",
+        "length": 144,
+        "sha256": "9a23a9da901ec9f709becc8736f0b9baeff6eb58577c347ee62d2f2707b0ed6e",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-209": {
+      "mips_addr": "0x80a70c74",
+      "arm_addr": "0x000e555c",
+      "proposed_name": "Resource_GetPath_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "ResManager_ReleaseResource",
+      "readback_name": "ResManager_ReleaseResource",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a70c30",
+      "body_end": "80a70cbb",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x000e555c, CONFIRMED, <addiu a1,s0,0x28 in ReleaseResource; same full-path offset used by cache removal>; A3 SAME: Same inlined path+0x28 argument to ResourceCache_Remove; no standalone getter is claimed. [XBB-209]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-209.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a70c30.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-209.json",
+        "length": 16,
+        "sha256": "15ef1578f88727dcde8501bf4ba570beb8917d6468d74ff80a00e5824db90244",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-210": {
+      "mips_addr": "0x80a4ab90",
+      "arm_addr": "0x0000f0c0",
+      "proposed_name": "Resource_Ctor_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a4ab90",
+      "readback_name": "FUN_80a4ab90",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a4ab90",
+      "body_end": "80a4ac2b",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x0000f0c0, CONFIRMED, <Resource vtable followed by AudioData vtable; 0x40/0x20/0x20 narrow array clears>; A3 DELTA: Confirmed narrow Resource layout delta plus missing trailing-word store: both MIPS ctor bodies leave +0xa8 unwritten. Direction unknown. [XBB-210]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-210.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a4ab90.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-210.json",
+        "length": 156,
+        "sha256": "d2d0ef8762287b984626ff5349ef9903da1366032d1c5bea682bb42ca1783e2d",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-211": {
+      "mips_addr": "0x80a4acc8",
+      "arm_addr": "0x0000ef0c",
+      "proposed_name": "Resource_Dtor_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a4acc8",
+      "readback_name": "FUN_80a4acc8",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a4acc8",
+      "body_end": "80a4ad23",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x0000ef0c, CONFIRMED, <derived AudioData destructor body; log/IO/base vtable restoration>; A3 SAME: Same Resource member-destruction sequence inline in a derived AudioData destructor; no standalone destructor is claimed. [XBB-211]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-211.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a4acc8.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-211.json",
+        "length": 92,
+        "sha256": "680bdcc1a3de58607c0fc0eae1c225388862543444c9ce6eb53687f14c89ad63",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-212": {
+      "mips_addr": "0x80ae11f8",
+      "arm_addr": "0x0000f490",
+      "proposed_name": "Resource_VtableDtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80ae11f8",
+      "readback_name": "Resource_VtableDtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80ae11f8",
+      "body_end": "80ae121b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x0000f490, CONFIRMED, <Resource vtable slot 0; log/IO/base member teardown>; A3 SAME: Same Resource member teardown order and non-deleting behavior. [XBB-212]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-212.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-212.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80ae11f8.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-212.json",
+        "length": 36,
+        "sha256": "8eff4d90e4f8933877ebc2004f61b330814eeb3259ecd10326d42dbca7c904bb",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-213": {
+      "mips_addr": "0x80a4b6f0",
+      "arm_addr": "0x001145c8",
+      "proposed_name": "GetAudioDataPcmSampleCount_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a4b694",
+      "readback_name": "FUN_80a4b694",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a4b694",
+      "body_end": "80a4b75b",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x001145c8, CONFIRMED, <lw a2,+0xac(s2) at 0x80a4b6f0; same field written by LoadSauResource; identical a_getitem.sau payload>; A3 SAME: Same PCM count load mapped to MIPS +0xac and inlined into mixer argument setup; no standalone body is claimed. [XBB-213]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-213.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a4b694.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-213.json",
+        "length": 16,
+        "sha256": "c20f478601fd8712a85e6df18aa667c5eba19084acb1e80fb31ec513749774f6",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-214": {
+      "mips_addr": "0x80a4b6ec",
+      "arm_addr": "0x001145f0",
+      "proposed_name": "GetAudioDataPcmBuffer_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a4b694",
+      "readback_name": "FUN_80a4b694",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a4b694",
+      "body_end": "80a4b75b",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x001145f0, CONFIRMED, <lw a1,+0xb0(s2) at 0x80a4b6ec; same field written by LoadSauResource; identical a_getitem.sau payload>; A3 SAME: Same PCM buffer load mapped to MIPS +0xb0 immediately before the count load; no standalone body is claimed. [XBB-214]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-214.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a4b694.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-214.json",
+        "length": 16,
+        "sha256": "27c18f01a2eb6b86c45de71d4c0adfc09c0010b523ddbc8165dfe7e0ff68586b",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-215": {
+      "mips_addr": "0x80a5dc04",
+      "arm_addr": "0x0011773c",
+      "proposed_name": "Stream_GetSize",
+      "operation": "instruction_eol",
+      "preflight_status": "NO_STANDALONE_FUNCTION",
+      "old_name": null,
+      "readback_name": null,
+      "old_function_error": "Function not found: '0x80a5dc04' (no function at or containing that address, and no function has that name)",
+      "readback_function_error": "Function not found: '0x80a5dc04' (no function at or containing that address, and no function has that name)",
+      "body_start": null,
+      "body_end": null,
+      "comment_kind": "eol",
+      "comment": "from ARM 0x0011773c, CONFIRMED, <jr ra with lw v0,+0x8(a0) in the delay slot; no size-minus-one instruction>; A3 DELTA: Confirmed raw-size delta: MIPS accessor returns stored size without decrementing. Direction unknown. [XBB-215]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-215.json",
+      "rename_cache": null,
+      "force_decompile_cache": null,
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-215.json",
+        "length": 16,
+        "sha256": "2106879b065ca82c98b955ff35c04bc53bb74696b824aaca21621549153df5a9",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-216": {
+      "mips_addr": "0x80a5dc0c",
+      "arm_addr": "0x00117768",
+      "proposed_name": "Stream_IsValid",
+      "operation": "instruction_eol",
+      "preflight_status": "NO_STANDALONE_FUNCTION",
+      "old_name": null,
+      "readback_name": null,
+      "old_function_error": "Function not found: '0x80a5dc0c' (no function at or containing that address, and no function has that name)",
+      "readback_function_error": "Function not found: '0x80a5dc0c' (no function at or containing that address, and no function has that name)",
+      "body_start": null,
+      "body_end": null,
+      "comment_kind": "eol",
+      "comment": "from ARM 0x00117768, CONFIRMED, <buffer load and branch at 0x80a5dc0c; size==0 alternative at 0x80a5dc18>; A3 SAME: Same buffer-nonnull OR size-zero validity logic. [XBB-216]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-216.json",
+      "rename_cache": null,
+      "force_decompile_cache": null,
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-216.json",
+        "length": 16,
+        "sha256": "be29345cc519fb765616ee9f41dd341fd47aea2997e226dd0c01c5aceabfd6c0",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-217": {
+      "mips_addr": "0x80ae5bc8",
+      "arm_addr": "0x00026750",
+      "proposed_name": "Resource_GetDirectory_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80ae5b34",
+      "readback_name": "FUN_80ae5b34",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80ae5b34",
+      "body_end": "80ae5c2b",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x00026750, CONFIRMED, <addiu a1,+0x88 before WriteNarrowStringLE; Resource-derived directory serialization>; A3 SAME: Same directory field mapped to MIPS +0x88 and inlined as narrow-string serialization input. [XBB-217]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-217.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80ae5b34.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-217.json",
+        "length": 16,
+        "sha256": "3ad9fbb211d6bbc537ab174ece7c7c0d297f50926f402bd9bf976e4148b6af68",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-218": {
+      "mips_addr": "0x80a834f4",
+      "arm_addr": "0x00026778",
+      "proposed_name": "Resource_GetName_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a834c0",
+      "readback_name": "FUN_80a834c0",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a834c0",
+      "body_end": "80a83523",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x00026778, CONFIRMED, <addiu a1,+0x68 before WriteNarrowStringLE; Resource-derived filename serialization>; A3 SAME: Same filename field mapped to MIPS +0x68 and inlined as narrow-string input. [XBB-218]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-218.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a834c0.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-218.json",
+        "length": 16,
+        "sha256": "4c06ff862dab845c79fe30aaed82eba699f37f203a82e27a57e5166413b0f64e",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-219": {
+      "mips_addr": "0x80a221f4",
+      "arm_addr": "0x000d7ff8",
+      "proposed_name": "Texture_Resize",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a221f4",
+      "readback_name": "Texture_Resize",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a221f4",
+      "body_end": "80a222d3",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x000d7ff8, CONFIRMED, <Reset call and depth mask 0x30; size+4 allocation/alignment and GetPow2; identical av_zhiwu_a.stx payload>; A3 SAME: Same resize semantics including no STX type store, dimensions, pixel size, alignment, allocation failure and width log. [XBB-219]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-219.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-219.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a221f4.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-219.json",
+        "length": 224,
+        "sha256": "f1fa2bfa68b8ac04dc0c6cd88c455ac4c49a7120b76fb02a828d4de7f86fca8c",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-220": {
+      "mips_addr": "0x80a226d8",
+      "arm_addr": "0x000d8744",
+      "proposed_name": "Texture_Reset",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a226d8",
+      "readback_name": "Texture_Reset",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a226d8",
+      "body_end": "80a2273b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x000d8744, CONFIRMED, <four Resize/Load callers; free/null +0x48/+0x54 and exact clear stores>; A3 SAME: Same exact reset stores and retained fields. [XBB-220]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-220.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-220.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a226d8.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-220.json",
+        "length": 100,
+        "sha256": "3a706fafd746598934ab246ced23b4ef3099cfd5f4d6f89318a60b1c20d7ef7e",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-221": {
+      "mips_addr": "0x80a5dad0",
+      "arm_addr": "0x001171e8",
+      "proposed_name": "Stream_CtorDefault",
+      "operation": "instruction_eol",
+      "preflight_status": "NO_STANDALONE_FUNCTION",
+      "old_name": null,
+      "readback_name": null,
+      "old_function_error": "Function not found: '0x80a5dad0' (no function at or containing that address, and no function has that name)",
+      "readback_function_error": "Function not found: '0x80a5dad0' (no function at or containing that address, and no function has that name)",
+      "body_start": null,
+      "body_end": null,
+      "comment_kind": "eol",
+      "comment": "from ARM 0x001171e8, CONFIRMED, <Stream vtable 0x80ae3498; zero buffer/size/cursor stores>; A3 SAME: Same complete default initialization in the raw uncalled constructor body. [XBB-221]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-221.json",
+      "rename_cache": null,
+      "force_decompile_cache": null,
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-221.json",
+        "length": 16,
+        "sha256": "51dce11d8f7c0c7e1ce74f81d623ef17c339b628b3d4c85623562dcd84c93146",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-225": {
+      "mips_addr": "0x80a5db28",
+      "arm_addr": "0x001175b0",
+      "proposed_name": "Stream_DtorHelper",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5db28",
+      "readback_name": "Stream_DtorHelper",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5db28",
+      "body_end": "80a5db6b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x001175b0, CONFIRMED, <Stream vtable restoration; free/null buffer at +0x04 with size/cursor retained>; A3 SAME: Same helper teardown with no size/cursor stores and no object deletion. [XBB-225]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-225.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-225.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a5db28.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-225.json",
+        "length": 68,
+        "sha256": "2fca15858cc19dc2f5f1a52af4030d44acb45cca69b5e833aece766441f0a500",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-226": {
+      "mips_addr": "0x80a5dbfc",
+      "arm_addr": "0x00117714",
+      "proposed_name": "Stream_GetData",
+      "operation": "instruction_eol",
+      "preflight_status": "NO_STANDALONE_FUNCTION",
+      "old_name": null,
+      "readback_name": null,
+      "old_function_error": "Function not found: '0x80a5dbfc' (no function at or containing that address, and no function has that name)",
+      "readback_function_error": "Function not found: '0x80a5dbfc' (no function at or containing that address, and no function has that name)",
+      "body_start": null,
+      "body_end": null,
+      "comment_kind": "eol",
+      "comment": "from ARM 0x00117714, CONFIRMED, <jr ra with lw v0,+0x4(a0) in the delay slot; raw byte-pattern hit in the stream accessor gap>; A3 SAME: Same raw two-instruction buffer getter. [XBB-226]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-226.json",
+      "rename_cache": null,
+      "force_decompile_cache": null,
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-226.json",
+        "length": 16,
+        "sha256": "fabad621f7be065385fffb9e1f33ae9816afc65c25b027f023101e1664c283b0",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-227": {
+      "mips_addr": "0x80a5dcc0",
+      "arm_addr": "0x001178ec",
+      "proposed_name": "InputStream_CtorFromMemory",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5dcc0",
+      "readback_name": "InputStream_CtorFromMemory",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5dcc0",
+      "body_end": "80a5dd2f",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x001178ec, CONFIRMED, <InputStream vtable 0x80ae3508; positive-size allocation/copy; unconditional zero buffer/cursor initialization>; A3 DELTA: Confirmed deterministic initialization delta: MIPS zeroes buffer/cursor even at size zero, ARM leaves them indeterminate. Direction unknown. [XBB-227]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-227.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-227.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a5dcc0.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-227.json",
+        "length": 112,
+        "sha256": "f29338cbb0bccf72d393f152f8cd39cb236276f46f9d0093a0beaec69d2a2c33",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    },
+    "XBB-230": {
+      "mips_addr": "0x80a5de6c",
+      "arm_addr": "0x00117c44",
+      "proposed_name": "InputStream_ReadBool",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5de6c",
+      "readback_name": "InputStream_ReadBool",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5de6c",
+      "body_end": "80a5deb3",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x00117c44, CONFIRMED, <one-byte sentinel check; zero/nonzero normalization and cursor update>; A3 SAME: Same byte normalization, sentinel and cursor behavior. [XBB-230]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part1/edit_comment_XBB-230.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part1/edit_rename_XBB-230.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part1/force_decompile_0x80a5de6c.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part1/final_bytes_XBB-230.json",
+        "length": 72,
+        "sha256": "cf36e26f564b5b7ebe9b7a3f53c63c604e72840d8640e4356b99e48fb611ef2d",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257219503:30aee2ce:2206"
+      }
+    }
+  }
+}

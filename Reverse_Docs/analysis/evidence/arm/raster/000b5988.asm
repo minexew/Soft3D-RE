@@ -1,0 +1,28 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000b5988
+# Existing name: Renderer_ProjectVertex
+# Instruction count: 24
+0x000b5988: mov r12,sp
+0x000b598c: stmdb sp!,{r11,r12,lr,pc}
+0x000b5990: sub r11,r12,#0x4
+0x000b5994: sub sp,sp,#0x8
+0x000b5998: str r0,[r11,#-0x10]
+0x000b599c: str r1,[r11,#-0x14]
+0x000b59a0: ldr r3,[r11,#-0x14]
+0x000b59a4: ldrh r3,[r3,#0x0]
+0x000b59a8: and r3,r3,#0x1
+0x000b59ac: and r3,r3,#0xff
+0x000b59b0: cmp r3,#0x0
+0x000b59b4: beq 0x000b59bc
+0x000b59b8: b 0x000b59e0
+0x000b59bc: ldr r2,[r11,#-0x14]
+0x000b59c0: ldr r3,[r11,#-0x14]
+0x000b59c4: ldrh r3,[r3,#0x0]
+0x000b59c8: orr r3,r3,#0x1
+0x000b59cc: strh r3,[r2,#0x0]
+0x000b59d0: ldr r3,[r11,#-0x10]
+0x000b59d4: add r0,r3,#0x194
+0x000b59d8: ldr r1,[r11,#-0x14]
+0x000b59dc: bl 0x000d77a8
+0x000b59e0: sub sp,r11,#0xc
+0x000b59e4: ldmia sp,{r11,sp,pc}

@@ -1,0 +1,118 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a67a44",
+      "instruction": "addiu sp,sp,-0x20"
+    },
+    {
+      "address": "80a67a48",
+      "instruction": "sw ra,0x1c(sp)"
+    },
+    {
+      "address": "80a67a4c",
+      "instruction": "sw s2,0x18(sp)"
+    },
+    {
+      "address": "80a67a50",
+      "instruction": "sw s1,0x14(sp)"
+    },
+    {
+      "address": "80a67a54",
+      "instruction": "sw s0,0x10(sp)"
+    },
+    {
+      "address": "80a67a58",
+      "instruction": "move s2,a0"
+    },
+    {
+      "address": "80a67a5c",
+      "instruction": "clear s1"
+    },
+    {
+      "address": "80a67a60",
+      "instruction": "sll v0,s1,0x3"
+    },
+    {
+      "address": "80a67a64",
+      "instruction": "addu v0,s2,v0"
+    },
+    {
+      "address": "80a67a68",
+      "instruction": "lw a0,0x3c(v0)"
+    },
+    {
+      "address": "80a67a6c",
+      "instruction": "beq a0,zero,0x80a67a8c"
+    },
+    {
+      "address": "80a67a70",
+      "instruction": "_nop"
+    },
+    {
+      "address": "80a67a74",
+      "instruction": "lw v0,0x0(a0)"
+    },
+    {
+      "address": "80a67a78",
+      "instruction": "lw v0,0x20(v0)"
+    },
+    {
+      "address": "80a67a7c",
+      "instruction": "jalr v0"
+    },
+    {
+      "address": "80a67a80",
+      "instruction": "_lw s0,0x48(a0)"
+    },
+    {
+      "address": "80a67a84",
+      "instruction": "bne s0,zero,0x80a67a74"
+    },
+    {
+      "address": "80a67a88",
+      "instruction": "_move a0,s0"
+    },
+    {
+      "address": "80a67a8c",
+      "instruction": "addiu s1,s1,0x1"
+    },
+    {
+      "address": "80a67a90",
+      "instruction": "slti v0,s1,0x8"
+    },
+    {
+      "address": "80a67a94",
+      "instruction": "bne v0,zero,0x80a67a60"
+    },
+    {
+      "address": "80a67a98",
+      "instruction": "_lw ra,0x1c(sp)"
+    },
+    {
+      "address": "80a67a9c",
+      "instruction": "lw s2,0x18(sp)"
+    },
+    {
+      "address": "80a67aa0",
+      "instruction": "lw s1,0x14(sp)"
+    },
+    {
+      "address": "80a67aa4",
+      "instruction": "lw s0,0x10(sp)"
+    },
+    {
+      "address": "80a67aa8",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a67aac",
+      "instruction": "_addiu sp,sp,0x20"
+    }
+  ],
+  "count": 27,
+  "resolved_function": {
+    "name": "FUN_80a67a44",
+    "address": "80a67a44"
+  }
+}

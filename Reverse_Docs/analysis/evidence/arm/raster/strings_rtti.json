@@ -1,0 +1,43 @@
+{
+  "program": "out.bin",
+  "matches": [
+    {
+      "address": "0013c8a0",
+      "value": "10Renderable",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b488",
+      "value": "Renderer deleted.\n",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b614",
+      "value": "8Renderer",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b984",
+      "value": "6Raster",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015d294",
+      "value": "9Lensflare",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015d5e4",
+      "value": "10FakeShadow",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015f6dc",
+      "value": "14BillboardGroup",
+      "encoding": "ascii"
+    }
+  ],
+  "total": 7,
+  "offset": 0,
+  "limit": 500
+}

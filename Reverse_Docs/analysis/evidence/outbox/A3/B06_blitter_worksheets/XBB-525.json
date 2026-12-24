@@ -1,0 +1,268 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-525",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000d53c0",
+  "mips_addr": "0x80ae1efc",
+  "class_method": "ScreenBlitter::SelectMode",
+  "proposed_name": "ScreenBlitter_SelectMode",
+  "subsystem": "blitter-dispatch",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "transparent byte +0x18 is normalized and mode +6*transparent selects unscaled/scaled descriptor groups with a 12-slot scaled bias",
+      "secondary paths copy descriptors 24/25 from +0x11c/+0x120 or +0x124/+0x128",
+      "every path stores active target +0x12c and auxiliary +0x130, with the final auxiliary store in the return delay slot at 0x80ae1f38"
+    ],
+    "semantic_check": "SelectMode normalizes transparent-enabled byte +0x18 to 0/1. Without a secondary texture it uses mode+6*transparent, selecting descriptors from +0x5c+8*index unscaled or +0xbc+8*index scaled. With a secondary it bypasses mode/key selection and copies descriptor 24 from +0x11c/+0x120 or descriptor 25 from +0x124/+0x128. Every path stores active target +0x12c and auxiliary +0x130."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80ae1efc",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000d53c0.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000d53c0.c",
+    "mips_disassembly": ".agent_work/a320/blitter/A2-B-003_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000d53c0.c",
+      ".agent_work/arm/presentation/000d53c0.asm",
+      ".agent_work/arm/presentation/support_xrefs.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.bin",
+      ".agent_work/arm/presentation/blitter_dispatch.json",
+      ".agent_work/arm/presentation/000d4cb0.asm",
+      ".agent_work/a320/blitter/A2-B-003_disasm.json",
+      ".agent_work/a320/blitter/A2-B-003_function.json",
+      ".agent_work/a320/blitter/descriptor_table_decoded.json",
+      ".agent_work/a320/blitter/field_layout.json",
+      ".agent_work/outbox/A2/mips_blitter_matches.jsonl",
+      "Reverse_Docs/formats/sdt_format.md",
+      ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-525.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-525.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "transparent normalized 0/1",
+        "mode+6*transparent",
+        "12-slot scaled bias",
+        "secondary 24/25",
+        "active +0x12c/+0x130"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "secondary +0x14",
+        "mode +0x1c",
+        "descriptors +0x5c/+0xbc",
+        "active target +0x12c",
+        "auxiliary +0x130"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d53e4..0x000d5408 normalizes transparency; secondary LDMIA/STMIA pairs at 0x000d5424..0x000d5454 copy descriptors 24/25, while 0x000d5468..0x000d54f8 copies normal scaled/unscaled descriptors into +0x12c/+0x130.",
+          "mips": "0x80ae1efc..0x80ae1f00 normalizes transparency; secondary paths at 0x80ae1f18..0x80ae1f30 copy descriptors 24/25, normal paths at 0x80ae1f44..0x80ae1f94 compute index and copy target/auxiliary, with the final auxiliary store at 0x80ae1f38."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "transparent normalized 0/1",
+        "mode+6*transparent",
+        "12-slot scaled bias",
+        "secondary 24/25",
+        "active +0x12c/+0x130"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "secondary +0x14",
+        "mode +0x1c",
+        "descriptors +0x5c/+0xbc",
+        "active target +0x12c",
+        "auxiliary +0x130"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d53e4..0x000d5408 normalizes transparency; secondary LDMIA/STMIA pairs at 0x000d5424..0x000d5454 copy descriptors 24/25, while 0x000d5468..0x000d54f8 copies normal scaled/unscaled descriptors into +0x12c/+0x130.",
+          "mips": "0x80ae1efc..0x80ae1f00 normalizes transparency; secondary paths at 0x80ae1f18..0x80ae1f30 copy descriptors 24/25, normal paths at 0x80ae1f44..0x80ae1f94 compute index and copy target/auxiliary, with the final auxiliary store at 0x80ae1f38."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; descriptor tables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, scales, masks and clipping/source-order constants are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "SelectMode normalizes transparent-enabled byte +0x18 to 0/1. Without a secondary texture it uses mode+6*transparent, selecting descriptors from +0x5c+8*index unscaled or +0xbc+8*index scaled. With a secondary it bypasses mode/key selection and copies descriptor 24 from +0x11c/+0x120 or descriptor 25 from +0x124/+0x128. Every path stores active target +0x12c and auxiliary +0x130.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000d53e4..0x000d5408 normalizes transparency; secondary LDMIA/STMIA pairs at 0x000d5424..0x000d5454 copy descriptors 24/25, while 0x000d5468..0x000d54f8 copies normal scaled/unscaled descriptors into +0x12c/+0x130.",
+        "mips": "0x80ae1efc..0x80ae1f00 normalizes transparency; secondary paths at 0x80ae1f18..0x80ae1f30 copy descriptors 24/25, normal paths at 0x80ae1f44..0x80ae1f94 compute index and copy target/auxiliary, with the final auxiliary store at 0x80ae1f38."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Out-of-range modes, invalid descriptor targets and malformed secondary state remain UNVERIFIED."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "SelectMode normalizes transparent-enabled byte +0x18 to 0/1. Without a secondary texture it uses mode+6*transparent, selecting descriptors from +0x5c+8*index unscaled or +0xbc+8*index scaled. With a secondary it bypasses mode/key selection and copies descriptor 24 from +0x11c/+0x120 or descriptor 25 from +0x124/+0x128. Every path stores active target +0x12c and auxiliary +0x130.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-525",
+      "claim": "SelectMode preserves transparency/mode selection, secondary descriptors and both active dispatch fields on every path.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/formats/sdt_format.md",
+      "section": "ScreenBlitter",
+      "arm_addr": "0x000d53c0",
+      "mips_addr": "0x80ae1efc",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000d53c0.asm",
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A3/B06_blitter_worksheets/XBB-525.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including clipping/source updates and full/halfword result stores; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, descriptor dispatch, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; descriptor slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including source edges, scales, masks and float constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; byte/halfword/word loads and stores retain exact width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "mult/madd/mflo, inline fixed products, masked channel arithmetic and soft-float helper dataflow are normalized before comparison: SelectMode normalizes transparent-enabled byte +0x18 to 0/1. Without a secondary texture it uses mode+6*transparent, selecting descriptors from +0x5c+8*index unscaled or +0xbc+8*index scaled. With a secondary it bypasses mode/key selection and copies descriptor 24 from +0x11c/+0x120 or descriptor 25 from +0x124/+0x128. Every path stores active target +0x12c and auxiliary +0x130."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for clipping, alpha and loop tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float helpers remain runtime evidence and zero-divisor/malformed-memory outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Expected callers, descriptors, inline expansions and raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/blitter/A2-B-003_disasm.json",
+        ".agent_work/outbox/A1/arm_blitter_claims.jsonl",
+        ".agent_work/outbox/A2/mips_blitter_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, palette entries, RGB565 halfwords and 32-bit target words are decoded with target endianness and store width is compared separately."
+    }
+  ]
+}

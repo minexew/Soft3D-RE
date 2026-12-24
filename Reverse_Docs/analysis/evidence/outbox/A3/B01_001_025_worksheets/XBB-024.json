@@ -1,0 +1,191 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-024",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00114b30",
+  "mips_addr": "0x80a4ade4",
+  "class_method": "LoadSauResource",
+  "proposed_name": "LoadSauResource",
+  "subsystem": "ResourceParser",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "AudioData vtable loader slot 3",
+      "whole-entry FilePak sequence",
+      "PCM fields +0xac/+0xb0"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/00114b30.asm",
+    "arm_decompilation": ".agent_work/arm/00114b30.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-024_80a4ade4.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/rtti_resource_candidates.tsv",
+      ".agent_work/a320/native/resource_loaders.json",
+      "Reverse_Docs/engine/resource_parsing_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "controlled_asset_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-024.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "two samples/byte",
+        "two bytes/sample",
+        "status 0/4"
+      ],
+      "callees": [
+        "Select/Seek/Tell/Read",
+        "new[] x2",
+        "memset",
+        "DecodeSauAdpcm",
+        "delete[]"
+      ],
+      "strings": [
+        "UTF-16 key/resource name"
+      ],
+      "load_store_offsets": [
+        "ARM sampleCount/PCM +0x12c/+0x130",
+        "MIPS sampleCount/PCM +0xac/+0xb0"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00114ba4 shifts compressedBytes left one and 0x00114ba8 stores +0x12c; 0x00114c08 shifts sampleCount left one before PCM allocation",
+          "mips": "0x80a4ae50/54 shifts and stores +0xac; 0x80a4ae88..0x80a4ae90 loads sampleCount and shifts left one before allocation"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "two samples/byte",
+        "two bytes/sample",
+        "status 0/4"
+      ],
+      "callees": [
+        "same roles"
+      ],
+      "strings": [
+        "narrow key/resource name"
+      ],
+      "load_store_offsets": [
+        "ARM sampleCount/PCM +0x12c/+0x130",
+        "MIPS sampleCount/PCM +0xac/+0xb0"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00114ba4 shifts compressedBytes left one and 0x00114ba8 stores +0x12c; 0x00114c08 shifts sampleCount left one before PCM allocation",
+          "mips": "0x80a4ae50/54 shifts and stores +0xac; 0x80a4ae88..0x80a4ae90 loads sampleCount and shifts left one before allocation"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Map fields through the independently established Resource base layouts; preserve actual status paths rather than assuming the common SOJ/SAI Tell check.",
+    "constant_rule": "Constants fully resolved; signedness retained.",
+    "inlining": "Calls, inlined helpers and tail edges checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM LoadSauResource propagates selection status, sets sampleCount=compressedBytes*2, allocates compressed input and sampleCount*2 PCM, zeroes/decodes/frees and returns 0 or 4.",
+    "pinpointed_change": "MIPS accepts narrow entry names and stores sampleCount/PCM at +0xac/+0xb0 under the narrow Resource base; ARM uses +0x12c/+0x130. No Tell==-1 guard exists on either.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00114ba4 shifts compressedBytes left one and 0x00114ba8 stores +0x12c; 0x00114c08 shifts sampleCount left one before PCM allocation",
+        "mips": "0x80a4ae50/54 shifts and stores +0xac; 0x80a4ae88..0x80a4ae90 loads sampleCount and shifts left one before allocation"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Whole-entry decode/allocation/status behavior matches; narrow entry names and Resource-derived field offsets are the confirmed delta. Direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-024",
+      "claim": "ARM LoadSauResource propagates selection status, sets sampleCount=compressedBytes*2, allocates compressed input and sampleCount*2 PCM, zeroes/decodes/frees and returns 0 or 4.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resource_parsing_api.md",
+      "section": "Native class/method behavior",
+      "arm_addr": "0x00114b30",
+      "mips_addr": "0x80a4ade4",
+      "evidence_refs": [
+        ".agent_work/arm/00114b30.asm",
+        ".agent_work/a320/A3_XBB-024_80a4ade4.asm.json",
+        ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-024.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; correspondence confidence and pair delta are evaluated separately."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; conditional movn/movz and no likely branches normalized."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Raw instructions checked; packed registers/decompiler artifacts are not phantom input."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs; aligned word reload semantics retained."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branches normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; integer ADPCM/cache code, no FPU runtime logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x00061bf8
+# Existing name: FixedVec2_Length
+# Instruction count: 29
+0x00061bf8: mov r12,sp
+0x00061bfc: stmdb sp!,{r4,r11,r12,lr,pc}
+0x00061c00: sub r11,r12,#0x4
+0x00061c04: sub sp,sp,#0x1c
+0x00061c08: str r0,[r11,#-0x18]
+0x00061c0c: ldr r0,[r11,#-0x18]
+0x00061c10: ldr r1,[r11,#-0x18]
+0x00061c14: bl 0x00011158
+0x00061c18: str r0,[r11,#-0x24]
+0x00061c1c: sub r4,r11,#0x24
+0x00061c20: ldr r3,[r11,#-0x18]
+0x00061c24: add r0,r3,#0x4
+0x00061c28: ldr r3,[r11,#-0x18]
+0x00061c2c: add r3,r3,#0x4
+0x00061c30: mov r1,r3
+0x00061c34: bl 0x00011158
+0x00061c38: str r0,[r11,#-0x28]
+0x00061c3c: sub r3,r11,#0x28
+0x00061c40: mov r0,r4
+0x00061c44: mov r1,r3
+0x00061c48: bl 0x000111e4
+0x00061c4c: str r0,[r11,#-0x20]
+0x00061c50: sub r0,r11,#0x20
+0x00061c54: bl 0x00061c6c
+0x00061c58: str r0,[r11,#-0x1c]
+0x00061c5c: ldr r3,[r11,#-0x1c]
+0x00061c60: mov r0,r3
+0x00061c64: sub sp,r11,#0x10
+0x00061c68: ldmia sp,{r4,r11,sp,pc}

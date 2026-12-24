@@ -1,0 +1,106 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a71440",
+      "instruction": "addiu sp,sp,-0x18"
+    },
+    {
+      "address": "80a71444",
+      "instruction": "sw ra,0x14(sp)"
+    },
+    {
+      "address": "80a71448",
+      "instruction": "sw s0,0x10(sp)"
+    },
+    {
+      "address": "80a7144c",
+      "instruction": "move s0,a0"
+    },
+    {
+      "address": "80a71450",
+      "instruction": "beq a1,zero,0x80a71490"
+    },
+    {
+      "address": "80a71454",
+      "instruction": "_move a0,a1"
+    },
+    {
+      "address": "80a71458",
+      "instruction": "lw v0,0x1c(s0)"
+    },
+    {
+      "address": "80a7145c",
+      "instruction": "bne v0,zero,0x80a71494"
+    },
+    {
+      "address": "80a71460",
+      "instruction": "_lw ra,0x14(sp)"
+    },
+    {
+      "address": "80a71464",
+      "instruction": "sw zero,0x20(s0)"
+    },
+    {
+      "address": "80a71468",
+      "instruction": "sw a1,0x24(s0)"
+    },
+    {
+      "address": "80a7146c",
+      "instruction": "lw v0,0x28(sp)"
+    },
+    {
+      "address": "80a71470",
+      "instruction": "sw v0,0x28(s0)"
+    },
+    {
+      "address": "80a71474",
+      "instruction": "jal 0x80a662c0"
+    },
+    {
+      "address": "80a71478",
+      "instruction": "_clear a1"
+    },
+    {
+      "address": "80a7147c",
+      "instruction": "lw a0,0x24(s0)"
+    },
+    {
+      "address": "80a71480",
+      "instruction": "jal 0x80a662c8"
+    },
+    {
+      "address": "80a71484",
+      "instruction": "_clear a1"
+    },
+    {
+      "address": "80a71488",
+      "instruction": "li v0,0x1"
+    },
+    {
+      "address": "80a7148c",
+      "instruction": "sw v0,0x1c(s0)"
+    },
+    {
+      "address": "80a71490",
+      "instruction": "lw ra,0x14(sp)"
+    },
+    {
+      "address": "80a71494",
+      "instruction": "lw s0,0x10(sp)"
+    },
+    {
+      "address": "80a71498",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a7149c",
+      "instruction": "_addiu sp,sp,0x18"
+    }
+  ],
+  "count": 24,
+  "resolved_function": {
+    "name": "FUN_80a71440",
+    "address": "80a71440"
+  }
+}

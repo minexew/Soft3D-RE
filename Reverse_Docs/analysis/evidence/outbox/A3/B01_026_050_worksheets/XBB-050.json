@@ -1,0 +1,210 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-050",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00119cc4",
+  "mips_addr": "0x80a5f4ec",
+  "class_method": "OutputFileStream_Flush",
+  "proposed_name": "OutputFileStream_Flush",
+  "subsystem": "Stream",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "OutputFileStream +0x14 IO check",
+      "stored-size write including sentinel"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/00119cc4.asm",
+    "arm_decompilation": ".agent_work/arm/00119cc4.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-050_80a5f4ec.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/stream_methods_2.json",
+      "Reverse_Docs/engine/symbian3rd_streams.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl",
+      ".agent_work/arm/00119cc4.c",
+      ".agent_work/arm/00119cc4.asm",
+      ".agent_work/arm/001197c8.asm",
+      ".agent_work/arm/00119654.asm",
+      ".agent_work/arm/struct_layouts.txt",
+      ".agent_work/outbox/A1/arm_resource_claims.jsonl"
+    ],
+    "additional_evidence": [
+      ".agent_work/arm/00119654.asm"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-050.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "null status 3",
+        "success status 0",
+        "stored-size write"
+      ],
+      "callees": [
+        "WriteIoFile result ignored"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "pFile +0x14",
+        "buffer +0x04",
+        "stored size +0x08"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00119cdc..0x00119cec null pFile returns 3; 0x00119d04..0x00119d14 writes stored size and forces 0",
+          "mips": "0x80a5f4f8..0x80a5f500 null pFile returns 3; 0x80a5f504..0x80a5f514 writes stored size and clears result"
+        },
+        {
+          "arm": "0x001198f0 and duplicate 0x0011977c null pFile on open failure",
+          "mips": "0x80a5f1b8 nulls pFile on open failure"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "null status 3",
+        "success status 0",
+        "stored-size write"
+      ],
+      "callees": [
+        "WriteIoFile result ignored"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "pFile +0x14",
+        "buffer +0x04",
+        "stored size +0x08"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00119cdc..0x00119cec null pFile returns 3; 0x00119d04..0x00119d14 writes stored size and forces 0",
+          "mips": "0x80a5f4f8..0x80a5f500 null pFile returns 3; 0x80a5f504..0x80a5f514 writes stored size and clears result"
+        },
+        {
+          "arm": "0x001198f0 and duplicate 0x0011977c null pFile on open failure",
+          "mips": "0x80a5f1b8 nulls pFile on open failure"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Flush itself checks pFile, not open flag; constructor evidence determines the failed-open case. Underlying write result is ignored on both.",
+    "constant_rule": "Constants fully resolved; signedness and string width retained.",
+    "inlining": "Calls, inlined duplicate bodies and constructor chains checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "OutputFileStream_Flush checks only pFile +0x14: null returns 3; non-null writes stored size including sentinel, ignores WriteIoFile result and returns 0. Failed-open constructors have nulled pFile, so Flush returns 3.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00119cdc..0x00119cec null pFile returns 3; 0x00119d04..0x00119d14 writes stored size and forces 0",
+        "mips": "0x80a5f4f8..0x80a5f500 null pFile returns 3; 0x80a5f504..0x80a5f514 writes stored size and clears result"
+      },
+      {
+        "arm": "0x001198f0 and duplicate 0x0011977c null pFile on open failure",
+        "mips": "0x80a5f1b8 nulls pFile on open failure"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Correspondence upgraded to CONFIRMED by exact pFile check/write behavior and both constructor cleanup paths; SAME including failed-open result."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-050",
+      "claim": "OutputFileStream_Flush checks only pFile +0x14: null returns 3; non-null writes stored size including the sentinel, ignores WriteIoFile result and returns 0.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_streams.md",
+      "section": "Output methods and file-stream constructor/flush behavior",
+      "arm_addr": "0x00119cc4",
+      "mips_addr": "0x80a5f4ec",
+      "evidence_refs": [
+        ".agent_work/arm/00119cc4.asm",
+        ".agent_work/a320/A3_XBB-050_80a5f4ec.asm.json",
+        ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-050.json",
+        ".agent_work/arm/00119654.asm"
+      ],
+      "notes": "ARM instructions confirm the scoped native behavior; pair delta is evaluated independently."
+    },
+    {
+      "claim": "A failed-open native Flush still attempts WriteIoFile.",
+      "verdict": "CONTRADICTED",
+      "section": "Output methods / OutputFileStream_Flush and P05-B08",
+      "notes": "Both ARM constructors delete/null pFile on open failure, so Flush returns 3 before any write. The non-null Flush path still ignores write results and writes stored size."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/inlined duplicate bodies normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate constructors checked; no ONLY or absence claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

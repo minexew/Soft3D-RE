@@ -1,0 +1,224 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-289",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000115d0",
+  "mips_addr": "0x80a42434",
+  "class_method": "Fixed::AbsValue",
+  "proposed_name": "FixedAbsValue_Inlined",
+  "subsystem": "scalar",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ARM uses ASR #31, XOR, and subtract for signed absolute value",
+      "PlaneIntersectRay repeats that idiom at 0x80a42434..0x80a4243c before the 0x28f test"
+    ],
+    "semantic_check": "The sign-mask XOR/subtract idiom and its INT32_MIN wrapped result match on both sides."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a423f4",
+    "inline_site": "0x80a42434",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/000115d0.asm",
+    "arm_decompilation": ".agent_work/arm/geometry/000115d0.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-289_80a42434.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/000115d0.c",
+      ".agent_work/arm/geometry/000115d0.asm",
+      ".agent_work/a320/geometry/plane_intersect_80a423f4.asm.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl"
+    ],
+    "additional_evidence": [
+      "Reverse_Docs/engine/soft3d_geometry.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B03_part1_worksheets/XBB-289.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "sign mask ASR/SRA 31"
+      ],
+      "callees": [
+        "leaf arithmetic; inlined at the MIPS site"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "PlaneIntersectRay denominator temporary"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM FixedAbsValue 0x000115d0..0x00011607 uses ASR #31 followed by conditional XOR/subtract.",
+          "mips": "0x80a42434..0x80a4243c repeats SRA #31, XOR, and SUBU before the 0x28f parallel threshold."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "sign mask ASR/SRA 31"
+      ],
+      "callees": [
+        "leaf arithmetic; inlined at the MIPS site"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "PlaneIntersectRay denominator temporary"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM FixedAbsValue 0x000115d0..0x00011607 uses ASR #31 followed by conditional XOR/subtract.",
+          "mips": "0x80a42434..0x80a4243c repeats SRA #31, XOR, and SUBU before the 0x28f parallel threshold."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls, and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; hashes, CFG, and call-neighborhood fingerprints are corroborative only.",
+    "constant_rule": "Immediates and 32-bit constants are resolved under ARM/MIPS rules before comparison.",
+    "inlining": "Inline and duplicate instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The sign-mask XOR/subtract idiom and its INT32_MIN wrapped result match on both sides.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM FixedAbsValue 0x000115d0..0x00011607 uses ASR #31 followed by conditional XOR/subtract.",
+        "mips": "0x80a42434..0x80a4243c repeats SRA #31, XOR, and SUBU before the 0x28f parallel threshold."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": null
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper-call normalization only",
+    "portable_impact": "none",
+    "rationale": "Same sign-mask absolute-value semantics and signed-extreme behavior.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-289",
+      "claim": "Signed absolute value uses ASR #31, XOR, and subtract; INT32_MIN remains INT32_MIN.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-S06",
+      "arm_addr": "0x000115d0",
+      "mips_addr": "0x80a42434",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/000115d0.asm",
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json",
+        ".agent_work/outbox/A3/B03_part1_worksheets/XBB-289.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; pair classification and inline identity are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "MIPS delay slots are bound to their branch/jump sites; leading '_' instructions are not imported into target blocks, and no likely-branch nullification is ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "Cached instruction streams were reviewed directly; Ghidra delay-slot lifting was respected and decompiler ABI artifacts were excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "Calls, thunks, and inline sites are normalized; no bal/bgezal-zero PC anchor, t9 PIC/gp setup, or jalr convention creates a phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and all relevant lui+ori/lui+addiu or literal constants were resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used to infer fields at this identity; ordinary accesses retain width, signedness, and offset."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "Arithmetic dataflow was normalized; no mult/div HI/LO or magic-division equivalence is assumed without instruction evidence."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "The subsequent signed threshold is evaluated after the sign-mask idiom; MIPS slt/slti semantics are used directly."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "zero-register discard/move/nop/li/la pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "The target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU or soft-float helper is reclassified as shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "Expected call sites, inlining/outlining, duplicates, and candidate caches were checked; no standalone body or ONLY claim is made for an inline identity."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are normalized as ABI details."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-289_80a42434.asm.json"
+      ],
+      "notes": "Both programs are little-endian; Ghidra instruction decoding is used without wrong-endian manual decoding."
+    }
+  ]
+}

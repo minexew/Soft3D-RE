@@ -1,0 +1,125 @@
+{
+  "source_cache": ".agent_work/a320/presentation/functions_state_selectors.json",
+  "requested_address": "0x80a21840",
+  "function": {
+    "name": "FUN_80a21840",
+    "size": 8,
+    "address": "80a21840",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80a21840(int param_1)",
+    "entry_point": "80a21840",
+    "body_start": "80a21840",
+    "body_end": "80a21847",
+    "decompiled_code": "\nvoid FUN_80a21840(int param_1)\n\n{\n  *(undefined4 *)(param_1 + 0x10) = 0;\n  return;\n}\n\n",
+    "refs": [],
+    "caller_count": 18,
+    "callers": [
+      {
+        "name": "FUN_80a105a8",
+        "address": "80a105a8"
+      },
+      {
+        "name": "FUN_80a10718",
+        "address": "80a10718"
+      },
+      {
+        "name": "FUN_80a65350",
+        "address": "80a65350"
+      },
+      {
+        "name": "FUN_80a65728",
+        "address": "80a65728"
+      },
+      {
+        "name": "FUN_80a710ec",
+        "address": "80a710ec"
+      },
+      {
+        "name": "FUN_80a7118c",
+        "address": "80a7118c"
+      },
+      {
+        "name": "FUN_80a9fcdc",
+        "address": "80a9fcdc"
+      },
+      {
+        "name": "FUN_80aa01fc",
+        "address": "80aa01fc"
+      },
+      {
+        "name": "FUN_80aa3c58",
+        "address": "80aa3c58"
+      },
+      {
+        "name": "FUN_80aa3f04",
+        "address": "80aa3f04"
+      },
+      {
+        "name": "FUN_80aaa488",
+        "address": "80aaa488"
+      },
+      {
+        "name": "FUN_80aaa66c",
+        "address": "80aaa66c"
+      },
+      {
+        "name": "FUN_80ab14f0",
+        "address": "80ab14f0"
+      },
+      {
+        "name": "FUN_80abddc0",
+        "address": "80abddc0"
+      },
+      {
+        "name": "FUN_80aca318",
+        "address": "80aca318"
+      },
+      {
+        "name": "FUN_80acd6b0",
+        "address": "80acd6b0"
+      },
+      {
+        "name": "FUN_80acef7c",
+        "address": "80acef7c"
+      },
+      {
+        "name": "FUN_80acf3a0",
+        "address": "80acf3a0"
+      }
+    ],
+    "callee_count": 0,
+    "callees": [],
+    "disassembly": [
+      {
+        "address": "80a21840",
+        "mnemonic": "jr",
+        "operands": "ra"
+      },
+      {
+        "address": "80a21844",
+        "mnemonic": "_sw",
+        "operands": "zero, 0x10(a0)"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2565",
+      "epoch": "30aee2ce",
+      "modification_number": 2565,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

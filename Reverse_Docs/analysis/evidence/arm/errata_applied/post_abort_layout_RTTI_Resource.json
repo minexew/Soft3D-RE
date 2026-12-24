@@ -1,0 +1,14 @@
+{
+  "program": "out.bin",
+  "name": "RTTI_Resource",
+  "size": 8,
+  "alignment": 1,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 8,
+      "type": "RTTI_s3dBase",
+      "name": "base_s3dBase"
+    }
+  ]
+}

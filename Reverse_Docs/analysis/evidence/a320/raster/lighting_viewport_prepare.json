@@ -1,0 +1,200 @@
+{
+  "program": "7days_a320.bin",
+  "functions": {
+    "0x80a2161c": {
+      "name": "FUN_80a2161c",
+      "size": 416,
+      "address": "80a2161c",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a2161c(int param_1, ushort * param_2)",
+      "entry_point": "80a2161c",
+      "body_start": "80a2161c",
+      "body_end": "80a217bb",
+      "decompiled_code": "\nvoid FUN_80a2161c(int param_1,ushort *param_2)\n\n{\n  uint uVar1;\n  uint uVar2;\n  uint uVar3;\n  uint uVar4;\n  uint uVar5;\n  uint local_18 [2];\n  \n  if ((*param_2 & 2) == 0) {\n    *param_2 = *param_2 | 2;\n    *(undefined4 *)(param_2 + 0x18) = *(undefined4 *)(param_1 + 0x68368);\n    FUN_80a44204((int *)local_18,(uint *)(param_2 + 0xe),(uint *)(param_1 + 0x68338));\n    uVar2 = *(uint *)(param_1 + 0x68344);\n    uVar1 = ((int)local_18[0] >> 0x1f ^ local_18[0]) - ((int)local_18[0] >> 0x1f);\n    uVar3 = ((int)uVar2 >> 0x1f ^ uVar2) - ((int)uVar2 >> 0x1f);\n    uVar4 = uVar1 & 0xffff;\n    uVar1 = uVar1 >> 0x10;\n    uVar5 = uVar3 & 0xffff;\n    uVar3 = uVar3 >> 0x10;\n    uVar1 = uVar5 * uVar1 + uVar4 * uVar3 + (uVar4 * uVar5 >> 0x10) + uVar1 * uVar3 * 0x10000 &\n            0x7fffffff;\n    if ((int)(local_18[0] ^ uVar2) < 0) {\n      uVar1 = -uVar1;\n    }\n    if (0 < (int)uVar1) {\n      *(uint *)(param_2 + 0x18) = *(int *)(param_2 + 0x18) + uVar1;\n    }\n    if (*(int *)(param_2 + 0x18) < *(int *)(param_1 + 0x6836c)) {\n      *(int *)(param_2 + 0x18) = *(int *)(param_1 + 0x6836c);\n    }\n    if (*(int *)(param_2 + 0x18) < 0x10000) {\n      uVar2 = 0x10000 - *(int *)(param_2 + 0x18);\n      uVar1 = ((int)uVar2 >> 0x1f ^ uVar2) - ((int)uVar2 >> 0x1f);\n      uVar3 = (uVar1 & 0xffff) * 0x1f00 + (uVar1 >> 0x10) * 0x1f000000 & 0x7fffffff;\n      uVar1 = -uVar3;\n      if (-1 < (int)uVar2) {\n        uVar1 = uVar3;\n      }\n      *(uint *)(param_2 + 0x18) = uVar1;\n    }\n    else {\n      param_2[0x18] = 0;\n      param_2[0x19] = 0;\n    }\n  }\n  return;\n}\n\n",
+      "refs": [
+        "0x80a21704",
+        "0x80a21728",
+        "0x80a21748",
+        "0x80a217a8",
+        "0x80a44204"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "FUN_80a1e0e0",
+          "address": "80a1e0e0"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "FUN_80a44204",
+          "address": "80a44204"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1820",
+        "epoch": "30aee2ce",
+        "modification_number": 1820,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a22a50": {
+      "name": "FUN_80a22a50",
+      "size": 116,
+      "address": "80a22a50",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a22a50(int * param_1, int param_2, int param_3, uint param_4, uint param_5)",
+      "entry_point": "80a22a50",
+      "body_start": "80a22a50",
+      "body_end": "80a22ac3",
+      "decompiled_code": "\nvoid FUN_80a22a50(int *param_1,int param_2,int param_3,uint param_4,uint param_5)\n\n{\n  *param_1 = param_2;\n  param_1[1] = param_4 + param_2;\n  param_1[2] = param_3;\n  param_1[3] = param_5 + param_3;\n  param_1[6] = (param_4 >> 1) << 0x10;\n  param_1[7] = (param_5 >> 1) << 0x10;\n  param_1[4] = param_4 >> 1;\n  param_1[5] = param_5 >> 1;\n  param_1[8] = param_2 * 0x10000 + param_1[6] + -0x8000;\n  param_1[9] = param_3 * 0x10000 + param_1[7] + -0x8000;\n  return;\n}\n\n",
+      "refs": [],
+      "caller_count": 5,
+      "callers": [
+        {
+          "name": "FUN_80a1abb0",
+          "address": "80a1abb0"
+        },
+        {
+          "name": "FUN_80a1b074",
+          "address": "80a1b074"
+        },
+        {
+          "name": "FUN_80a5c2a0",
+          "address": "80a5c2a0"
+        },
+        {
+          "name": "FUN_80a5c8f4",
+          "address": "80a5c8f4"
+        },
+        {
+          "name": "FUN_80a5d708",
+          "address": "80a5d708"
+        }
+      ],
+      "callee_count": 0,
+      "callees": [],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1820",
+        "epoch": "30aee2ce",
+        "modification_number": 1820,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80ae22cc": {
+      "name": "FUN_80ae22cc",
+      "size": 988,
+      "address": "80ae22cc",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80ae22cc(int param_1)",
+      "entry_point": "80ae22cc",
+      "body_start": "80ae22cc",
+      "body_end": "80ae26a7",
+      "decompiled_code": "\nvoid FUN_80ae22cc(int param_1)\n\n{\n  uint uVar1;\n  uint uVar2;\n  undefined1 uVar3;\n  char cVar4;\n  uint uVar5;\n  uint uVar6;\n  uint uVar7;\n  uint uVar8;\n  uint *puVar9;\n  uint local_50;\n  int local_4c;\n  int local_48;\n  undefined4 local_44;\n  undefined4 local_40;\n  undefined4 local_3c;\n  undefined4 local_38;\n  undefined4 local_34;\n  undefined4 local_30;\n  undefined4 local_2c;\n  undefined4 local_28;\n  undefined4 local_24;\n  undefined4 local_20;\n  undefined4 local_1c;\n  undefined4 local_18;\n  undefined4 local_14;\n  \n  cVar4 = '\\0';\n  if ((((*(uint *)(param_1 + 0x2e4) & 8) == 0) && ((*(uint *)(param_1 + 0x2e4) & 2) != 0)) &&\n     (*(char *)(param_1 + 0x68334) != '\\0')) {\n    cVar4 = '\\x01';\n  }\n  *(char *)(param_1 + 0x68371) = cVar4;\n  uVar3 = 0;\n  if (((*(uint *)(param_1 + 0x2e4) & 8) != 0) || (cVar4 != '\\0')) {\n    uVar3 = 1;\n  }\n  *(undefined1 *)(param_1 + 0x68372) = uVar3;\n  uVar3 = 0;\n  if (((*(uint *)(param_1 + 0x2e4) & 4) != 0) && (*(int *)(param_1 + 0x68380) != 0)) {\n    uVar3 = 1;\n  }\n  *(undefined1 *)(param_1 + 0x68373) = uVar3;\n  if (((*(uint *)(param_1 + 0x2e4) & 0x10) == 0) || (*(int *)(param_1 + 0x2e8) == 0)) {\n    FUN_80a27348(&local_50,(uint *)(param_1 + 0x14),(uint *)(param_1 + 0x114));\n    *(uint *)(param_1 + 0x154) = local_50;\n    *(int *)(param_1 + 0x158) = local_4c;\n    *(int *)(param_1 + 0x15c) = local_48;\n    *(undefined4 *)(param_1 + 0x160) = local_44;\n    *(undefined4 *)(param_1 + 0x164) = local_40;\n    *(undefined4 *)(param_1 + 0x168) = local_3c;\n    *(undefined4 *)(param_1 + 0x16c) = local_38;\n    *(undefined4 *)(param_1 + 0x170) = local_34;\n    *(undefined4 *)(param_1 + 0x174) = local_30;\n    *(undefined4 *)(param_1 + 0x178) = local_2c;\n    *(undefined4 *)(param_1 + 0x17c) = local_28;\n    *(undefined4 *)(param_1 + 0x180) = local_24;\n    *(undefined4 *)(param_1 + 0x184) = local_20;\n    *(undefined4 *)(param_1 + 0x188) = local_1c;\n    *(undefined4 *)(param_1 + 0x18c) = local_18;\n    *(undefined4 *)(param_1 + 400) = local_14;\n  }\n  if (*(char *)(param_1 + 0x68371) != '\\0') {\n    if (*(char *)(param_1 + 0x68335) == '\\0') {\n      if (*(char *)(param_1 + 0x68320) != '\\0') {\n        FUN_80a2f45c((uint *)(param_1 + 0x54),(uint *)(param_1 + 0x14));\n        *(undefined1 *)(param_1 + 0x68320) = 0;\n      }\n      puVar9 = (uint *)(param_1 + 0x68338);\n      uVar7 = *(uint *)(param_1 + 0x68358);\n      FUN_80a46940((int *)puVar9,(uint *)(param_1 + 0x68348),(uint *)(param_1 + 0x54));\n      local_50 = -*puVar9;\n      local_4c = -*(int *)(param_1 + 0x6833c);\n      local_48 = -*(int *)(param_1 + 0x68340);\n      FUN_80a43d38(puVar9,&local_50);\n      uVar1 = *(uint *)(param_1 + 0x68354);\n      uVar2 = ((int)uVar1 >> 0x1f ^ uVar1) - ((int)uVar1 >> 0x1f);\n      uVar8 = ((int)uVar7 >> 0x1f ^ uVar7) - ((int)uVar7 >> 0x1f);\n      uVar5 = uVar2 & 0xffff;\n      uVar2 = uVar2 >> 0x10;\n      uVar6 = uVar8 & 0xffff;\n      uVar8 = uVar8 >> 0x10;\n      uVar5 = uVar6 * uVar2 + uVar5 * uVar8 + (uVar5 * uVar6 >> 0x10) + uVar2 * uVar8 * 0x10000 &\n              0x7fffffff;\n      uVar2 = -uVar5;\n      if (-1 < (int)(uVar1 ^ uVar7)) {\n        uVar2 = uVar5;\n      }\n    }\n    else {\n      uVar6 = *(uint *)(param_1 + 0x68358);\n      *(int *)(param_1 + 0x68338) = -*(int *)(param_1 + 0x68348);\n      *(int *)(param_1 + 0x6833c) = -*(int *)(param_1 + 0x6834c);\n      *(int *)(param_1 + 0x68340) = -*(int *)(param_1 + 0x68350);\n      uVar1 = *(uint *)(param_1 + 0x68354);\n      uVar2 = ((int)uVar1 >> 0x1f ^ uVar1) - ((int)uVar1 >> 0x1f);\n      uVar7 = ((int)uVar6 >> 0x1f ^ uVar6) - ((int)uVar6 >> 0x1f);\n      uVar5 = uVar2 & 0xffff;\n      uVar2 = uVar2 >> 0x10;\n      uVar8 = uVar7 & 0xffff;\n      uVar7 = uVar7 >> 0x10;\n      uVar5 = uVar8 * uVar2 + uVar5 * uVar7 + (uVar5 * uVar8 >> 0x10) + uVar2 * uVar7 * 0x10000 &\n              0x7fffffff;\n      uVar2 = -uVar5;\n      if (-1 < (int)(uVar1 ^ uVar6)) {\n        uVar2 = uVar5;\n      }\n    }\n    *(uint *)(param_1 + 0x68344) = uVar2;\n    *(int *)(param_1 + 0x68368) =\n         *(int *)(param_1 + 0x68360) + *(int *)(param_1 + 0x68364) + *(int *)(param_1 + 0x6835c);\n  }\n  return;\n}\n\n",
+      "refs": [
+        "0x80a27348",
+        "0x80a2f45c",
+        "0x80a43d38",
+        "0x80a46940",
+        "0x80ae2318",
+        "0x80ae2340",
+        "0x80ae2344",
+        "0x80ae2378",
+        "0x80ae23a0",
+        "0x80ae242c",
+        "0x80ae253c",
+        "0x80ae2564",
+        "0x80ae2694"
+      ],
+      "caller_count": 4,
+      "callers": [
+        {
+          "name": "FUN_80a1b7bc",
+          "address": "80a1b7bc"
+        },
+        {
+          "name": "FUN_80a1ba44",
+          "address": "80a1ba44"
+        },
+        {
+          "name": "FUN_80a1bd08",
+          "address": "80a1bd08"
+        },
+        {
+          "name": "FUN_80a1bfe8",
+          "address": "80a1bfe8"
+        }
+      ],
+      "callee_count": 4,
+      "callees": [
+        {
+          "name": "FUN_80a27348",
+          "address": "80a27348"
+        },
+        {
+          "name": "FUN_80a2f45c",
+          "address": "80a2f45c"
+        },
+        {
+          "name": "FUN_80a43d38",
+          "address": "80a43d38"
+        },
+        {
+          "name": "FUN_80a46940",
+          "address": "80a46940"
+        }
+      ],
+      "revision": {
+        "token": "1797245716898:30aee2ce:1820",
+        "epoch": "30aee2ce",
+        "modification_number": 1820,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 3,
+  "requested": 3
+}

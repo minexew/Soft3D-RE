@@ -1,0 +1,188 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-232",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x0011810c",
+  "mips_addr": "0x80a5e100",
+  "class_method": "InputStream::ReadVec2BE",
+  "proposed_name": "InputStream_ReadVec2LE",
+  "subsystem": "stream",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "complete dry-run body with two four-byte reads",
+      "little-endian lbu/or assembly and first-error propagation"
+    ]
+  },
+  "body_identity": {
+    "kind": "raw-body",
+    "containing_function_entry": "0x80a5e100",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/0011810c.asm",
+    "arm_decompilation": ".agent_work/arm/0011810c.c",
+    "mips_disassembly": ".agent_work/a320/round2/native/readvec2_80a5e100.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/0011810c.c",
+      ".agent_work/arm/0011810c.asm",
+      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/readvec2_80a5e100.asm.json",
+      ".agent_work/arm/0011810c.c",
+      ".agent_work/arm/0011810c.asm",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json"
+    ],
+    "additional_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B02_part2_worksheets/XBB-232.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "two fixed words",
+        "first-error propagation"
+      ],
+      "callees": [
+        "ReadFixedBE x2"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "destination +0/+4"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0011812c/0x0011815c calls ReadFixedBE with status gates",
+          "mips": "0x80a5e100..0x80a5e1d0 contains two LE bodies, with first-error gates at 0x80a5e164 and final return"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "two fixed words",
+        "first-error propagation"
+      ],
+      "callees": [
+        "two inlined ReadFixedLE bodies"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "destination +0/+4"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0011812c/0x0011815c calls ReadFixedBE with status gates",
+          "mips": "0x80a5e100..0x80a5e1d0 contains two LE bodies, with first-error gates at 0x80a5e164 and final return"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Raw uncalled body is reviewed; inlining does not create a new standalone function.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Inline/raw/duplicate sites are instruction identities, not reasons to create functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM InputStream_ReadVec2BE reads X then Y big-endian fixed-point words and stops at the first error.",
+    "pinpointed_change": "MIPS assembles each 32-bit fixed word little-endian; ARM big-endian. Component order and error paths match.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x0011812c/0x0011815c calls ReadFixedBE with status gates",
+        "mips": "0x80a5e100..0x80a5e1d0 contains two LE bodies, with first-error gates at 0x80a5e164 and final return"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Confirmed LE vector delta: MIPS reads X then Y little-endian with the same sentinel and first-error behavior. Direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-232",
+      "claim": "ARM InputStream_ReadVec2BE reads X then Y big-endian fixed-point words and stops at the first error.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_streams.md",
+      "section": "Native stream construction/read/write/destruction behavior",
+      "arm_addr": "0x0011810c",
+      "mips_addr": "0x80a5e100",
+      "evidence_refs": [
+        ".agent_work/arm/0011810c.asm",
+        ".agent_work/a320/round2/native/readvec2_80a5e100.asm.json",
+        ".agent_work/outbox/A3/B02_part2_worksheets/XBB-232.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; duplicate and inline identities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks/inline sites normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate bodies checked; no standalone/ONLY claim for inline/raw identities."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra/raw instruction decoding used."
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "program": "out.bin",
+  "functions": {
+    "0x00117298": {
+      "name": "Stream_CtorSize",
+      "size": 116,
+      "address": "00117298",
+      "signature": "Stream * __stdcall Stream_CtorSize(Stream * this, int size)",
+      "entry_point": "00117298",
+      "plate_comment": "Allocate size bytes and clear the first four bytes. The cursor remains zero.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "00117298",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Allocate size bytes and clear the first four bytes. The cursor remains zero."
+        }
+      ],
+      "revision": {
+        "token": "1797237795372:f9cca9e6:211",
+        "epoch": "f9cca9e6",
+        "modification_number": 211,
+        "saved_time": 1797237795372,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x0011851c": {
+      "name": "InputFileStream_Ctor",
+      "size": 308,
+      "address": "0011851c",
+      "signature": "InputFileStream * __stdcall InputFileStream_Ctor(InputFileStream * this, wchar16 * path, void * engine)",
+      "entry_point": "0011851c",
+      "plate_comment": "Open rb and buffer the entire file. Stored size equals file size, making the last file byte a sentinel. Missing files leave an empty stream that IsValid reports as valid.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "0011851c",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Open rb and buffer the entire file. Stored size equals file size, making the last file byte a sentinel. Missing files leave an empty stream that IsValid reports as valid."
+        }
+      ],
+      "revision": {
+        "token": "1797237795372:f9cca9e6:211",
+        "epoch": "f9cca9e6",
+        "modification_number": 211,
+        "saved_time": 1797237795372,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x001183ac": {
+      "name": "InputFileStream_CtorDuplicate",
+      "size": 308,
+      "address": "001183ac",
+      "signature": "InputFileStream * __stdcall InputFileStream_CtorDuplicate(InputFileStream * this, wchar16 * path, void * engine)",
+      "entry_point": "001183ac",
+      "plate_comment": "Duplicate whole-file constructor: open rb, take file length as sentinel-inclusive size, read all bytes, and close immediately.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "001183ac",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Duplicate whole-file constructor: open rb, take file length as sentinel-inclusive size, read all bytes, and close immediately."
+        }
+      ],
+      "revision": {
+        "token": "1797237795372:f9cca9e6:211",
+        "epoch": "f9cca9e6",
+        "modification_number": 211,
+        "saved_time": 1797237795372,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x001197c8": {
+      "name": "OutputFileStream_Ctor",
+      "size": 336,
+      "address": "001197c8",
+      "signature": "OutputFileStream * __stdcall OutputFileStream_Ctor(OutputFileStream * this, wchar16 * path, void * engine)",
+      "entry_point": "001197c8",
+      "plate_comment": "Verified OutputFileStream constructor body.\nFull ordinary body ends at 0x00119933. The former SoundInstance_StopFragment/FUN_001198e4 entries were false interior functions. IO is allocated even when wb open fails; open flag at +0x18 records the result.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "001197c8",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Verified OutputFileStream constructor body.\nFull ordinary body ends at 0x00119933. The former SoundInstance_StopFragment/FUN_001198e4 entries were false interior functions. IO is allocated even when wb open fails; open flag at +0x18 records the result."
+        }
+      ],
+      "revision": {
+        "token": "1797237795372:f9cca9e6:211",
+        "epoch": "f9cca9e6",
+        "modification_number": 211,
+        "saved_time": 1797237795372,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x00119654": {
+      "name": "OutputFileStream_CtorDuplicate",
+      "size": 336,
+      "address": "00119654",
+      "signature": "OutputFileStream * __stdcall OutputFileStream_CtorDuplicate(OutputFileStream * this, wchar16 * path, void * engine)",
+      "entry_point": "00119654",
+      "plate_comment": "Duplicate output-file constructor; open wb and retain an s3dIO owner for explicit Flush.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "00119654",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Duplicate output-file constructor; open wb and retain an s3dIO owner for explicit Flush."
+        }
+      ],
+      "revision": {
+        "token": "1797237795372:f9cca9e6:211",
+        "epoch": "f9cca9e6",
+        "modification_number": 211,
+        "saved_time": 1797237795372,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x00119cc4": {
+      "name": "OutputFileStream_Flush",
+      "size": 96,
+      "address": "00119cc4",
+      "signature": "int __stdcall OutputFileStream_Flush(OutputFileStream * this)",
+      "entry_point": "00119cc4",
+      "plate_comment": "Verified output file flush sentinel behavior.\nTests only IO pointer +0x14, not open flag +0x18. Writes stored size including sentinel, ignores the write result, and returns zero; null IO pointer returns 3. Portable uses the open flag to avoid failed-open native writes.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "00119cc4",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Verified output file flush sentinel behavior.\nTests only IO pointer +0x14, not open flag +0x18. Writes stored size including sentinel, ignores the write result, and returns zero; null IO pointer returns 3. Portable uses the open flag to avoid failed-open native writes."
+        }
+      ],
+      "revision": {
+        "token": "1797237795372:f9cca9e6:211",
+        "epoch": "f9cca9e6",
+        "modification_number": 211,
+        "saved_time": 1797237795372,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    }
+  },
+  "count": 6,
+  "requested": 6
+}

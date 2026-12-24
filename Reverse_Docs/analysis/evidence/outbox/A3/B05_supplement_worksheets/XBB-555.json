@@ -1,0 +1,261 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-555",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00106dd8",
+  "mips_addr": "0x80a51600",
+  "class_method": "Bsp::FindNearestPathNode",
+  "proposed_name": "Bsp_FindNearestPathNode",
+  "subsystem": "bsp",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "nearest nonnegative squared distance below the current best wins",
+      "startSolid==0 is required and 0xffff is the null node result"
+    ],
+    "semantic_check": "FindNearestPathNode preserves caller bounds, skips the excluded pointer, and accepts only nonnegative squared distance strictly below the current best, initially 0x7fff0000. It traces point or swept depending on endpoint equality, requires startSolid==0, and returns the nearest node or a null pointer when none qualifies; 0xffff is resolved to null by Bsp_GetPathNode at the index boundary."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a51600",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/a320/units/supplement/arm/0x00106dd8.asm.json",
+    "arm_decompilation": ".agent_work/a320/units/supplement/arm/functions_bsp.json",
+    "mips_disassembly": ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/units/supplement/arm/0x00106dd8.asm.json",
+      ".agent_work/a320/units/supplement/arm/functions_bsp.json",
+      ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+      ".agent_work/a320/units/supplement/A2-US-020_function.json",
+      ".agent_work/outbox/A2/mips_unit_supplement.jsonl",
+      ".agent_work/arm/units/support_collection_summary.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-555.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-555.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "best 0x7fff0000",
+        "nonnegative distance<best",
+        "startSolid==0",
+        "0xffff resolves to null"
+      ],
+      "callees": [
+        "FixedVec3_DistanceSquared",
+        "Bsp_Trace"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "path node count +0x34334",
+        "nodes +0x34338",
+        "root +0x3434c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00106df8..0x00106e10 initializes best/index; 0x00106e78..0x00106ed8 applies distance/best tests, 0x00106ee8..0x00106f0c traces with caller bounds and checks startSolid, and 0x00106f38..0x00106f7c returns selected pointer or null.",
+          "mips": "0x80a5163c..0x80a51640 initializes best/index; 0x80a51680..0x80a516ac applies distance/best tests, 0x80a51728/0x80a5174c selects point/swept with preserved bounds, 0x80a51758 checks startSolid and 0x80a51760..0x80a517a8 updates/returns the selected pointer or zero."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "best 0x7fff0000",
+        "nonnegative distance<best",
+        "startSolid==0",
+        "0xffff resolves to null"
+      ],
+      "callees": [
+        "FixedVec3_DistanceSquared",
+        "Bsp_Trace"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "path node count +0x34334",
+        "nodes +0x34338",
+        "root +0x3434c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x00106df8..0x00106e10 initializes best/index; 0x00106e78..0x00106ed8 applies distance/best tests, 0x00106ee8..0x00106f0c traces with caller bounds and checks startSolid, and 0x00106f38..0x00106f7c returns selected pointer or null.",
+          "mips": "0x80a5163c..0x80a51640 initializes best/index; 0x80a51680..0x80a516ac applies distance/best tests, 0x80a51728/0x80a5174c selects point/swept with preserved bounds, 0x80a51758 checks startSolid and 0x80a51760..0x80a517a8 updates/returns the selected pointer or zero."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, navigation bounds, state strides and trace fractions are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "FindNearestPathNode preserves caller bounds, skips the excluded pointer, and accepts only nonnegative squared distance strictly below the current best, initially 0x7fff0000. It traces point or swept depending on endpoint equality, requires startSolid==0, and returns the nearest node or a null pointer when none qualifies; 0xffff is resolved to null by Bsp_GetPathNode at the index boundary.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x00106df8..0x00106e10 initializes best/index; 0x00106e78..0x00106ed8 applies distance/best tests, 0x00106ee8..0x00106f0c traces with caller bounds and checks startSolid, and 0x00106f38..0x00106f7c returns selected pointer or null.",
+        "mips": "0x80a5163c..0x80a51640 initializes best/index; 0x80a51680..0x80a516ac applies distance/best tests, 0x80a51728/0x80a5174c selects point/swept with preserved bounds, 0x80a51758 checks startSolid and 0x80a51760..0x80a517a8 updates/returns the selected pointer or zero."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Invalid counts/indices, null objects, allocation failures and malformed native data remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "FindNearestPathNode preserves caller bounds, skips the excluded pointer, and accepts only nonnegative squared distance strictly below the current best, initially 0x7fff0000. It traces point or swept depending on endpoint equality, requires startSolid==0, and returns the nearest node or a null pointer when none qualifies; 0xffff is resolved to null by Bsp_GetPathNode at the index boundary.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-555",
+      "claim": "Nearest visible path-node selection uses distance<best and startSolid==0, preserving caller bounds and null/index conventions.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "BSP collision and path queries",
+      "arm_addr": "0x00106dd8",
+      "mips_addr": "0x80a51600",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/arm/0x00106dd8.asm.json",
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A3/B05_supplement_worksheets/XBB-555.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including state stores, saved-next operations, query arguments and PC+8 returns."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including navigation bounds, state strides and trace fractions."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; field/result accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "mult/div HI/LO, fixed-point distance/projection/fraction arithmetic and helper dataflow are normalized before comparison: FindNearestPathNode preserves caller bounds, skips the excluded pointer, and accepts only nonnegative squared distance strictly below the current best, initially 0x7fff0000. It traces point or swept depending on endpoint equality, requires startSolid==0, and returns the nearest node or a null pointer when none qualifies; 0xffff is resolved to null by Bsp_GetPathNode at the index boundary."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for hearing, navigation, state and plane tests, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; runtime helpers remain runtime evidence and malformed-data outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only, including Player's seventh StateSet argument."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/units/supplement/A2-US-020_disasm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_supplement.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes and native fields are decoded with target endianness while ARM BE/wide versus A320 LE/narrow persistence is compared separately."
+    }
+  ]
+}

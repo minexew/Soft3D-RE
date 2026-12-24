@@ -1,0 +1,205 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-247",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x001183ac",
+  "mips_addr": "0x80a5e624",
+  "class_method": "InputFileStream::InputFileStream (duplicate)",
+  "proposed_name": "InputFileStream_CtorDuplicate",
+  "subsystem": "stream",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "independent duplicate body and InputFileStream vtable",
+      "rb whole-file buffering",
+      "deterministic zero base initialization"
+    ]
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a5e624",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/001183ac.asm",
+    "arm_decompilation": ".agent_work/arm/001183ac.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-247_80a5e624.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/001183ac.c",
+      ".agent_work/arm/001183ac.asm",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/arm/00117b34.asm",
+      ".agent_work/arm/001174b8.asm",
+      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/stream_methods_a.json",
+      ".agent_work/arm/001183ac.c",
+      ".agent_work/arm/001183ac.asm",
+      ".agent_work/arm/vtables_all.txt",
+      ".agent_work/arm/00117b34.asm",
+      ".agent_work/arm/001174b8.asm",
+      ".agent_work/outbox/A2/mips_resource_matches_round2.jsonl",
+      ".agent_work/a320/round2/scope_coverage.json"
+    ],
+    "additional_evidence": [
+      ".agent_work/a320/A3_XBB-041_base_80a5dcc0.asm.json",
+      ".agent_work/a320/A3_XBB-041_80a5e51c.asm.json",
+      ".agent_work/arm/001174b8.asm"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B02_part2_worksheets/XBB-247.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "Tell=-1 => GetSize=-2",
+        "zero-initialized MIPS base"
+      ],
+      "callees": [
+        "raw base chain",
+        "wide path/open/Tell/Read/close"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "buffer +0x04",
+        "size +0x08",
+        "cursor +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001183d4 raw base call; 0x00118444..0x00118464 Tell store/test/close; raw base 0x001174b8 has no size-zero field initialization",
+          "mips": "0x80a5e64c base call; 0x80a5e6b4..0x80a5e6fc Tell store/test/close; base 0x80a5dcc0 zeroes buffer/cursor"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "Tell=-1 => GetSize=-2",
+        "zero-initialized MIPS base"
+      ],
+      "callees": [
+        "initializing base chain",
+        "narrow path/open/Tell/Read/close"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "buffer +0x04",
+        "size +0x08",
+        "cursor +0x0c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x001183d4 raw base call; 0x00118444..0x00118464 Tell store/test/close; raw base 0x001174b8 has no size-zero field initialization",
+          "mips": "0x80a5e64c base call; 0x80a5e6b4..0x80a5e6fc Tell store/test/close; base 0x80a5dcc0 zeroes buffer/cursor"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Duplicate is evaluated separately and compared to primary XBB-041; no additional failure-state delta is inferred.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Inline/raw/duplicate sites are instruction identities, not reasons to create functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The duplicate ARM InputFileStream constructor has the same whole-file behavior as the primary, including narrow-independent raw base failure states and Tell=-1 storage.",
+    "pinpointed_change": "MIPS duplicate uses a narrow path and explicitly zeroes buffer/cursor at size zero; ARM duplicate leaves them untouched. Both store Tell=-1.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x001183d4 raw base call; 0x00118444..0x00118464 Tell store/test/close; raw base 0x001174b8 has no size-zero field initialization",
+        "mips": "0x80a5e64c base call; 0x80a5e6b4..0x80a5e6fc Tell store/test/close; base 0x80a5dcc0 zeroes buffer/cursor"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Duplicate independently confirms narrow-path plus initialization delta: MIPS zeroes base fields, ARM leaves them indeterminate. Tell=-1 storage is shared. Direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-247",
+      "claim": "The duplicate ARM InputFileStream constructor has the same whole-file behavior as the primary, including narrow-independent raw base failure states and Tell=-1 storage.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_streams.md",
+      "section": "Native stream construction/read/write/destruction behavior",
+      "arm_addr": "0x001183ac",
+      "mips_addr": "0x80a5e624",
+      "evidence_refs": [
+        ".agent_work/arm/001183ac.asm",
+        ".agent_work/a320/A3_XBB-247_80a5e624.asm.json",
+        ".agent_work/outbox/A3/B02_part2_worksheets/XBB-247.json"
+      ],
+      "notes": "ARM instructions confirm the scoped claim; duplicate and inline identities are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks/inline sites normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate bodies checked; no standalone/ONLY claim for inline/raw identities."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra/raw instruction decoding used."
+    }
+  ]
+}

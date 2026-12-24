@@ -1,0 +1,233 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-295",
+  "owner": "A3",
+  "status": "unresolved-with-next-step",
+  "row_valid": true,
+  "arm_addr": "0x0001deac",
+  "mips_addr": "0x80a43634",
+  "class_method": "Fixed::Divide",
+  "proposed_name": "FixedDivide_Inlined",
+  "subsystem": "scalar",
+  "match": {
+    "confidence": "PROBABLE",
+    "anchors": [
+      "ARM Vec2 TransformPerspective calls FixedDivide for reciprocal w",
+      "MIPS starts the equivalent conversion/division/conversion sequence at 0x80a43634 and converts back at 0x80a43684"
+    ],
+    "semantic_check": "The containing conversion/division/conversion call chain is anchored. Full quotient-bit folding and denominator-zero behavior remain unproven because the division helpers have not been compared."
+  },
+  "body_identity": {
+    "kind": "inlined",
+    "containing_function_entry": "0x80a43510",
+    "inline_site": "0x80a43634",
+    "standalone_body_claimed": false,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/geometry/0001deac.asm",
+    "arm_decompilation": ".agent_work/arm/geometry/0001deac.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-295_80a43634.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/geometry/0001deac.c",
+      ".agent_work/arm/geometry/0001deac.asm",
+      ".agent_work/a320/geometry/perspective2_80a43510.asm.json",
+      ".agent_work/a320/geometry/vector_candidates_a.json",
+      ".agent_work/outbox/A2/mips_geometry_matches.jsonl"
+    ],
+    "additional_evidence": [
+      "Reverse_Docs/engine/soft3d_geometry.md"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B03_part1_worksheets/XBB-295.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "numerator left shift 16",
+        "MIPS conversion constant 0x00010000 at 0x80a43638"
+      ],
+      "callees": [
+        "ARM Fixed64_SetInt32 0x0001dfdc",
+        "ARM Fixed64_ShiftLeft 0x0009cb30",
+        "ARM Fixed64_DivideSignedWithRemainder 0x0009c608",
+        "MIPS helpers 0x80adbdc0/0x80adb9d0/0x80adbbc0/0x80adbe80"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "Vec2 TransformPerspective reciprocal-w temporary"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0001dedc bl 0x0001dfdc; 0x0001deec mov r2,#0x10; 0x0001def0 bl 0x0009cb30; 0x0001df04 bl 0x0001dfdc; 0x0001df18 bl 0x0009c608.",
+          "mips": "0x80a43634 jal 0x80adbdc0; 0x80a43644 jal 0x80adb9d0; 0x80a43650 jal 0x80adbdc0; 0x80a43660 jal 0x80adb9d0; 0x80a4366c jal 0x80adbbc0; 0x80a4367c jal 0x80adb9d0; 0x80a43684 jal 0x80adbe80."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "numerator left shift 16",
+        "MIPS conversion constant 0x00010000 at 0x80a43638"
+      ],
+      "callees": [
+        "ARM Fixed64_SetInt32 0x0001dfdc",
+        "ARM Fixed64_ShiftLeft 0x0009cb30",
+        "ARM Fixed64_DivideSignedWithRemainder 0x0009c608",
+        "MIPS helpers 0x80adbdc0/0x80adb9d0/0x80adbbc0/0x80adbe80"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "Vec2 TransformPerspective reciprocal-w temporary"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x0001dedc bl 0x0001dfdc; 0x0001deec mov r2,#0x10; 0x0001def0 bl 0x0009cb30; 0x0001df04 bl 0x0001dfdc; 0x0001df18 bl 0x0009c608.",
+          "mips": "0x80a43634 jal 0x80adbdc0; 0x80a43644 jal 0x80adb9d0; 0x80a43650 jal 0x80adbdc0; 0x80a43660 jal 0x80adb9d0; 0x80a4366c jal 0x80adbbc0; 0x80a4367c jal 0x80adb9d0; 0x80a43684 jal 0x80adbe80."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, helper calls, and delay slots normalized.",
+    "details": "Instruction evidence determines behavior; hashes, CFG, and call-neighborhood fingerprints are corroborative only.",
+    "constant_rule": "Immediates and 32-bit constants are resolved under ARM/MIPS rules before comparison.",
+    "inlining": "Inline and duplicate instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "The containing conversion/division/conversion call chain is anchored. Full quotient-bit folding and denominator-zero behavior remain unproven because the division helpers have not been compared.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x0001dedc bl 0x0001dfdc; 0x0001deec mov r2,#0x10; 0x0001def0 bl 0x0009cb30; 0x0001df04 bl 0x0001dfdc; 0x0001df18 bl 0x0009c608.",
+        "mips": "0x80a43634 jal 0x80adbdc0; 0x80a43644 jal 0x80adb9d0; 0x80a43650 jal 0x80adbdc0; 0x80a43660 jal 0x80adb9d0; 0x80a4366c jal 0x80adbbc0; 0x80a4367c jal 0x80adb9d0; 0x80a43684 jal 0x80adbe80."
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side chronology supplied.",
+    "remaining_ambiguities": "Full nonzero quotient folding and denominator-zero behavior are unverified; see next_step."
+  },
+  "verdict": {
+    "class": "UNRESOLVED",
+    "direction": "unknown",
+    "correspondence_confidence": "PROBABLE",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper-call normalization only",
+    "portable_impact": "none",
+    "rationale": "Call-chain correspondence is PROBABLE, but quotient equivalence and zero-divisor behavior are unresolved pending helper review.",
+    "next_step": "Disassemble and compare MIPS helpers 0x80adbdc0, 0x80adb9d0, 0x80adbbc0, and 0x80adbe80 (called at 0x80a43634..0x80a43684) with ARM Fixed64_DivideSignedWithRemainder 0x0009c608 and divider 0x0009b908; trace nonzero quotient-bit folding and denominator-zero behavior before classifying the pair."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-295",
+      "claim": "Full nonzero FixedDivide quotient behavior: equal highest-set-bit positions suppress quotient 1; quotient bits use index & 31 and fold into the low word with OR before sign wrapping.",
+      "verdict": "NOT-OBSERVABLE",
+      "doc_path": "Reverse_Docs/engine/soft3d_geometry.md",
+      "section": "Parity native behavior — P04-S02",
+      "arm_addr": "0x0001deac",
+      "mips_addr": "0x80a43634",
+      "evidence_refs": [
+        ".agent_work/arm/geometry/0001deac.asm",
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json",
+        ".agent_work/outbox/A3/B03_part1_worksheets/XBB-295.json"
+      ],
+      "notes": "The current call-site evidence does not expose the documented nonzero quotient-fold algorithm. No full quotient or denominator-zero outcome is promoted from this pair review."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "MIPS delay slots are bound to their branch/jump sites; leading '_' instructions are not imported into target blocks, and no likely-branch nullification is ignored."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "Cached instruction streams were reviewed directly; Ghidra delay-slot lifting was respected and decompiler ABI artifacts were excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "All seven jal targets and their delay slots are retained as helper edges; no phantom function or target-block delay-slot instruction is inferred."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and all relevant lui+ori/lui+addiu or literal constants were resolved before comparison."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used to infer fields at this identity; ordinary accesses retain width, signedness, and offset."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "The outer conversion/division/conversion sequence is identified, but MIPS helper quotient folding remains explicitly unverified; no div/HI/LO equivalence is assumed."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "MIPS slt/sltu and branches are interpreted with their own signedness and polarity, without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "zero-register discard/move/nop/li/la pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "The target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; no FPU or soft-float helper is reclassified as shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "Expected call sites, inlining/outlining, duplicates, and candidate caches were checked; no standalone body or ONLY claim is made for an inline identity."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves and frame-size differences are normalized as ABI details."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-295_80a43634.asm.json"
+      ],
+      "notes": "Both programs are little-endian; Ghidra instruction decoding is used without wrong-endian manual decoding."
+    }
+  ]
+}

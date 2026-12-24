@@ -1,0 +1,104 @@
+{
+  "program": "7days_a320.bin",
+  "functions": {
+    "0x80a21eb4": {
+      "name": "FUN_80a21eb4",
+      "size": 256,
+      "address": "80a21eb4",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a21eb4(int param_1)",
+      "entry_point": "80a21eb4",
+      "body_start": "80a21eb4",
+      "body_end": "80a21fb3",
+      "decompiled_code": "\nvoid FUN_80a21eb4(int param_1)\n\n{\n  ushort uVar1;\n  ushort uVar2;\n  ushort uVar3;\n  short sVar4;\n  int iVar5;\n  uint uVar6;\n  int iVar7;\n  int iVar8;\n  int iVar9;\n  \n  uVar1 = *(ushort *)(param_1 + 0x32);\n  uVar2 = *(ushort *)(param_1 + 0x34);\n  uVar3 = *(ushort *)(param_1 + 0x36);\n  iVar8 = 0;\n  do {\n    iVar9 = 0;\n    sVar4 = (short)(0x10 - iVar8);\n    do {\n      iVar7 = 0;\n      do {\n        uVar6 = 0;\n        iVar5 = 0;\n        do {\n          *(ushort *)\n           ((iVar8 << 0xc | iVar9 << 8 | iVar7 << 4 | uVar6) * 2 + *(int *)(param_1 + 0x20)) =\n               ((short)iVar8 * (short)iVar9 + sVar4 * (uVar1 >> 4)) * 0x100 & 0xf800 |\n               ((short)iVar8 * (short)iVar7 + sVar4 * (uVar2 >> 4)) * 8 & 0x7e0 |\n               (ushort)((iVar5 + (0x10 - iVar8) * (uint)(uVar3 >> 4) & 0xff) >> 3);\n          uVar6 = uVar6 + 1;\n          iVar5 = iVar8 * uVar6;\n        } while ((int)uVar6 < 0x10);\n        iVar7 = iVar7 + 1;\n      } while (iVar7 < 0x10);\n      iVar9 = iVar9 + 1;\n    } while (iVar9 < 0x10);\n    iVar8 = iVar8 + 1;\n  } while (iVar8 < 0x10);\n  return;\n}\n\n",
+      "refs": [
+        "0x80a21ee8",
+        "0x80a21f00",
+        "0x80a21f1c",
+        "0x80a21f38"
+      ],
+      "caller_count": 3,
+      "callers": [
+        {
+          "name": "FUN_80a2187c",
+          "address": "80a2187c"
+        },
+        {
+          "name": "FUN_80a218e8",
+          "address": "80a218e8"
+        },
+        {
+          "name": "FUN_80a21a94",
+          "address": "80a21a94"
+        }
+      ],
+      "callee_count": 0,
+      "callees": [],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2045",
+        "epoch": "30aee2ce",
+        "modification_number": 2045,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x80a69234": {
+      "name": "FUN_80a69234",
+      "size": 3560,
+      "address": "80a69234",
+      "language_id": "MIPS:LE:32:default",
+      "variant": "default",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "default",
+        "16e",
+        "64-32addr",
+        "64-32addr-micro",
+        "64-32addr-R6",
+        "micro",
+        "R6"
+      ],
+      "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "undefined __stdcall FUN_80a69234(int param_1, int param_2)",
+      "entry_point": "80a69234",
+      "body_start": "80a69234",
+      "body_end": "80a6a01b",
+      "decompiled_code": "\nvoid FUN_80a69234(int param_1,int param_2)\n\n{\n  uint uVar1;\n  uint uVar2;\n  uint uVar3;\n  int iVar4;\n  int iVar5;\n  uint uVar6;\n  uint uVar7;\n  int local_70 [4];\n  int local_60;\n  int local_5c;\n  int local_58;\n  int local_54;\n  int local_50;\n  int local_4c;\n  int local_48;\n  int local_44;\n  int local_40;\n  int local_3c;\n  int local_38;\n  int local_34;\n  uint local_30;\n  \n  iVar5 = *(int *)(param_1 + 0x48);\n  uVar6 = *(uint *)(param_1 + 0x4c);\n  uVar7 = *(uint *)(param_1 + 0x50);\n  local_30 = *(uint *)(param_1 + 0x54);\n  iVar4 = 0;\n  uVar3 = 0;\n  do {\n    local_70[iVar4] = *(int *)(param_2 + uVar3);\n    uVar3 = uVar3 + 4;\n    iVar4 = iVar4 + 1;\n  } while (uVar3 < 0x40);\n  uVar3 = (uVar6 & uVar7 | ~uVar6 & local_30) + local_70[0] + -0x28955b88 + iVar5;\n  uVar3 = uVar6 + (uVar3 * 0x80 | uVar3 >> 0x19);\n  local_30 = (uVar3 & uVar6 | ~uVar3 & uVar7) + local_70[1] + -0x173848aa + local_30;\n  uVar1 = uVar3 + (local_30 * 0x1000 | local_30 >> 0x14);\n  uVar7 = (uVar1 & uVar3 | ~uVar1 & uVar6) + local_70[2] + 0x242070db + uVar7;\n  uVar7 = uVar1 + (uVar7 * 0x20000 | uVar7 >> 0xf);\n  uVar6 = (uVar7 & uVar1 | ~uVar7 & uVar3) + local_70[3] + -0x3e423112 + uVar6;\n  uVar6 = uVar7 + (uVar6 * 0x400000 | uVar6 >> 10);\n  uVar3 = (uVar6 & uVar7 | ~uVar6 & uVar1) + local_60 + -0xa83f051 + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x80 | uVar3 >> 0x19);\n  uVar1 = (uVar3 & uVar6 | ~uVar3 & uVar7) + local_5c + 0x4787c62a + uVar1;\n  uVar1 = uVar3 + (uVar1 * 0x1000 | uVar1 >> 0x14);\n  uVar7 = (uVar1 & uVar3 | ~uVar1 & uVar6) + local_58 + -0x57cfb9ed + uVar7;\n  uVar7 = uVar1 + (uVar7 * 0x20000 | uVar7 >> 0xf);\n  uVar6 = (uVar7 & uVar1 | ~uVar7 & uVar3) + local_54 + -0x2b96aff + uVar6;\n  uVar6 = uVar7 + (uVar6 * 0x400000 | uVar6 >> 10);\n  uVar3 = (uVar6 & uVar7 | ~uVar6 & uVar1) + local_50 + 0x698098d8 + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x80 | uVar3 >> 0x19);\n  uVar1 = (uVar3 & uVar6 | ~uVar3 & uVar7) + local_4c + -0x74bb0851 + uVar1;\n  uVar1 = uVar3 + (uVar1 * 0x1000 | uVar1 >> 0x14);\n  uVar7 = (uVar1 & uVar3 | ~uVar1 & uVar6) + local_48 + -0xa44f + uVar7;\n  uVar7 = uVar1 + (uVar7 * 0x20000 | uVar7 >> 0xf);\n  uVar6 = (uVar7 & uVar1 | ~uVar7 & uVar3) + local_44 + -0x76a32842 + uVar6;\n  uVar6 = uVar7 + (uVar6 * 0x400000 | uVar6 >> 10);\n  uVar3 = (uVar6 & uVar7 | ~uVar6 & uVar1) + local_40 + 0x6b901122 + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x80 | uVar3 >> 0x19);\n  uVar1 = (uVar3 & uVar6 | ~uVar3 & uVar7) + local_3c + -0x2678e6d + uVar1;\n  uVar1 = uVar3 + (uVar1 * 0x1000 | uVar1 >> 0x14);\n  uVar7 = (uVar1 & uVar3 | ~uVar1 & uVar6) + local_38 + -0x5986bc72 + uVar7;\n  uVar7 = uVar1 + (uVar7 * 0x20000 | uVar7 >> 0xf);\n  uVar6 = (uVar7 & uVar1 | ~uVar7 & uVar3) + local_34 + 0x49b40821 + uVar6;\n  uVar6 = uVar7 + (uVar6 * 0x400000 | uVar6 >> 10);\n  uVar3 = (uVar6 & uVar1 | uVar7 & ~uVar1) + local_70[1] + -0x9e1da9e + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x20 | uVar3 >> 0x1b);\n  uVar1 = (uVar3 & uVar7 | uVar6 & ~uVar7) + local_58 + -0x3fbf4cc0 + uVar1;\n  uVar1 = uVar3 + (uVar1 * 0x200 | uVar1 >> 0x17);\n  uVar7 = (uVar1 & uVar6 | uVar3 & ~uVar6) + local_44 + 0x265e5a51 + uVar7;\n  uVar7 = uVar1 + (uVar7 * 0x4000 | uVar7 >> 0x12);\n  uVar6 = (uVar7 & uVar3 | uVar1 & ~uVar3) + local_70[0] + -0x16493856 + uVar6;\n  uVar6 = uVar7 + (uVar6 * 0x100000 | uVar6 >> 0xc);\n  uVar3 = (uVar6 & uVar1 | uVar7 & ~uVar1) + local_5c + -0x29d0efa3 + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x20 | uVar3 >> 0x1b);\n  uVar1 = (uVar3 & uVar7 | uVar6 & ~uVar7) + local_48 + 0x2441453 + uVar1;\n  uVar1 = uVar3 + (uVar1 * 0x200 | uVar1 >> 0x17);\n  uVar7 = (uVar1 & uVar6 | uVar3 & ~uVar6) + local_34 + -0x275e197f + uVar7;\n  uVar7 = uVar1 + (uVar7 * 0x4000 | uVar7 >> 0x12);\n  uVar6 = (uVar7 & uVar3 | uVar1 & ~uVar3) + local_60 + -0x182c0438 + uVar6;\n  uVar6 = uVar7 + (uVar6 * 0x100000 | uVar6 >> 0xc);\n  uVar3 = (uVar6 & uVar1 | uVar7 & ~uVar1) + local_4c + 0x21e1cde6 + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x20 | uVar3 >> 0x1b);\n  uVar1 = (uVar3 & uVar7 | uVar6 & ~uVar7) + local_38 + -0x3cc8f82a + uVar1;\n  uVar1 = uVar3 + (uVar1 * 0x200 | uVar1 >> 0x17);\n  uVar7 = (uVar1 & uVar6 | uVar3 & ~uVar6) + local_70[3] + -0xb2af279 + uVar7;\n  uVar7 = uVar1 + (uVar7 * 0x4000 | uVar7 >> 0x12);\n  uVar6 = (uVar7 & uVar3 | uVar1 & ~uVar3) + local_50 + 0x455a14ed + uVar6;\n  uVar6 = uVar7 + (uVar6 * 0x100000 | uVar6 >> 0xc);\n  uVar3 = (uVar6 & uVar1 | uVar7 & ~uVar1) + local_3c + -0x561c16fb + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x20 | uVar3 >> 0x1b);\n  uVar1 = (uVar3 & uVar7 | uVar6 & ~uVar7) + local_70[2] + -0x3105c08 + uVar1;\n  uVar1 = uVar3 + (uVar1 * 0x200 | uVar1 >> 0x17);\n  uVar7 = (uVar1 & uVar6 | uVar3 & ~uVar6) + local_54 + 0x676f02d9 + uVar7;\n  uVar2 = uVar1 + (uVar7 * 0x4000 | uVar7 >> 0x12);\n  uVar6 = (uVar2 & uVar3 | uVar1 & ~uVar3) + local_40 + -0x72d5b376 + uVar6;\n  uVar6 = uVar2 + (uVar6 * 0x100000 | uVar6 >> 0xc);\n  uVar3 = (uVar6 ^ uVar2 ^ uVar1) + local_5c + -0x5c6be + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x10 | uVar3 >> 0x1c);\n  uVar1 = (uVar3 ^ uVar6 ^ uVar2) + local_50 + -0x788e097f + uVar1;\n  uVar7 = uVar3 + (uVar1 * 0x800 | uVar1 >> 0x15);\n  uVar2 = (uVar7 ^ uVar3 ^ uVar6) + local_44 + 0x6d9d6122 + uVar2;\n  uVar1 = uVar7 + (uVar2 * 0x10000 | uVar2 >> 0x10);\n  uVar6 = (uVar1 ^ uVar7 ^ uVar3) + local_38 + -0x21ac7f4 + uVar6;\n  uVar6 = uVar1 + (uVar6 * 0x800000 | uVar6 >> 9);\n  uVar3 = (uVar6 ^ uVar1 ^ uVar7) + local_70[1] + -0x5b4115bc + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x10 | uVar3 >> 0x1c);\n  uVar7 = (uVar3 ^ uVar6 ^ uVar1) + local_60 + 0x4bdecfa9 + uVar7;\n  uVar7 = uVar3 + (uVar7 * 0x800 | uVar7 >> 0x15);\n  uVar1 = (uVar7 ^ uVar3 ^ uVar6) + local_54 + -0x944b4a0 + uVar1;\n  uVar1 = uVar7 + (uVar1 * 0x10000 | uVar1 >> 0x10);\n  uVar6 = (uVar1 ^ uVar7 ^ uVar3) + local_48 + -0x41404390 + uVar6;\n  uVar6 = uVar1 + (uVar6 * 0x800000 | uVar6 >> 9);\n  uVar3 = (uVar6 ^ uVar1 ^ uVar7) + local_3c + 0x289b7ec6 + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x10 | uVar3 >> 0x1c);\n  uVar7 = (uVar3 ^ uVar6 ^ uVar1) + local_70[0] + -0x155ed806 + uVar7;\n  uVar7 = uVar3 + (uVar7 * 0x800 | uVar7 >> 0x15);\n  uVar1 = (uVar7 ^ uVar3 ^ uVar6) + local_70[3] + -0x2b10cf7b + uVar1;\n  uVar1 = uVar7 + (uVar1 * 0x10000 | uVar1 >> 0x10);\n  uVar6 = (uVar1 ^ uVar7 ^ uVar3) + local_58 + 0x4881d05 + uVar6;\n  uVar6 = uVar1 + (uVar6 * 0x800000 | uVar6 >> 9);\n  uVar3 = (uVar6 ^ uVar1 ^ uVar7) + local_4c + -0x262b2fc7 + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x10 | uVar3 >> 0x1c);\n  uVar7 = (uVar3 ^ uVar6 ^ uVar1) + local_40 + -0x1924661b + uVar7;\n  uVar7 = uVar3 + (uVar7 * 0x800 | uVar7 >> 0x15);\n  uVar1 = (uVar7 ^ uVar3 ^ uVar6) + local_34 + 0x1fa27cf8 + uVar1;\n  uVar1 = uVar7 + (uVar1 * 0x10000 | uVar1 >> 0x10);\n  uVar6 = (uVar1 ^ uVar7 ^ uVar3) + local_70[2] + -0x3b53a99b + uVar6;\n  uVar6 = uVar1 + (uVar6 * 0x800000 | uVar6 >> 9);\n  uVar3 = (uVar1 ^ (uVar6 | ~uVar7)) + local_70[0] + -0xbd6ddbc + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x40 | uVar3 >> 0x1a);\n  uVar7 = (uVar6 ^ (uVar3 | ~uVar1)) + local_54 + 0x432aff97 + uVar7;\n  uVar7 = uVar3 + (uVar7 * 0x400 | uVar7 >> 0x16);\n  uVar1 = (uVar3 ^ (uVar7 | ~uVar6)) + local_38 + -0x546bdc59 + uVar1;\n  uVar1 = uVar7 + (uVar1 * 0x8000 | uVar1 >> 0x11);\n  uVar6 = (uVar7 ^ (uVar1 | ~uVar3)) + local_5c + -0x36c5fc7 + uVar6;\n  uVar6 = uVar1 + (uVar6 * 0x200000 | uVar6 >> 0xb);\n  uVar3 = (uVar1 ^ (uVar6 | ~uVar7)) + local_40 + 0x655b59c3 + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x40 | uVar3 >> 0x1a);\n  uVar7 = (uVar6 ^ (uVar3 | ~uVar1)) + local_70[3] + -0x70f3336e + uVar7;\n  uVar7 = uVar3 + (uVar7 * 0x400 | uVar7 >> 0x16);\n  uVar1 = (uVar3 ^ (uVar7 | ~uVar6)) + local_48 + -0x100b83 + uVar1;\n  uVar1 = uVar7 + (uVar1 * 0x8000 | uVar1 >> 0x11);\n  uVar6 = (uVar7 ^ (uVar1 | ~uVar3)) + local_70[1] + -0x7a7ba22f + uVar6;\n  uVar6 = uVar1 + (uVar6 * 0x200000 | uVar6 >> 0xb);\n  uVar3 = (uVar1 ^ (uVar6 | ~uVar7)) + local_50 + 0x6fa87e4f + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x40 | uVar3 >> 0x1a);\n  uVar7 = (uVar6 ^ (uVar3 | ~uVar1)) + local_34 + -0x1d31920 + uVar7;\n  uVar7 = uVar3 + (uVar7 * 0x400 | uVar7 >> 0x16);\n  uVar1 = (uVar3 ^ (uVar7 | ~uVar6)) + local_58 + -0x5cfebcec + uVar1;\n  uVar1 = uVar7 + (uVar1 * 0x8000 | uVar1 >> 0x11);\n  uVar6 = (uVar7 ^ (uVar1 | ~uVar3)) + local_3c + 0x4e0811a1 + uVar6;\n  uVar6 = uVar1 + (uVar6 * 0x200000 | uVar6 >> 0xb);\n  uVar3 = (uVar1 ^ (uVar6 | ~uVar7)) + local_60 + -0x8ac817e + uVar3;\n  uVar3 = uVar6 + (uVar3 * 0x40 | uVar3 >> 0x1a);\n  uVar7 = (uVar6 ^ (uVar3 | ~uVar1)) + local_44 + -0x42c50dcb + uVar7;\n  uVar7 = uVar3 + (uVar7 * 0x400 | uVar7 >> 0x16);\n  uVar1 = (uVar3 ^ (uVar7 | ~uVar6)) + local_70[2] + 0x2ad7d2bb + uVar1;\n  uVar1 = uVar7 + (uVar1 * 0x8000 | uVar1 >> 0x11);\n  uVar6 = (uVar7 ^ (uVar1 | ~uVar3)) + local_4c + -0x14792c6f + uVar6;\n  *(uint *)(param_1 + 0x48) = *(int *)(param_1 + 0x48) + uVar3;\n  *(uint *)(param_1 + 0x4c) = *(int *)(param_1 + 0x4c) + uVar1 + (uVar6 * 0x200000 | uVar6 >> 0xb);\n  *(uint *)(param_1 + 0x50) = *(int *)(param_1 + 0x50) + uVar1;\n  *(uint *)(param_1 + 0x54) = *(int *)(param_1 + 0x54) + uVar7;\n  return;\n}\n\n",
+      "refs": [
+        "0x80a69288"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "FUN_80a6a01c",
+          "address": "80a6a01c"
+        }
+      ],
+      "callee_count": 0,
+      "callees": [],
+      "revision": {
+        "token": "1797245716898:30aee2ce:2045",
+        "epoch": "30aee2ce",
+        "modification_number": 2045,
+        "saved_time": 1797245716898,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 2,
+  "requested": 2
+}

@@ -1,0 +1,262 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a0d914",
+      "instruction": "addiu sp, sp, -0x38"
+    },
+    {
+      "address": "80a0d918",
+      "instruction": "sw ra, 0x30(sp)"
+    },
+    {
+      "address": "80a0d91c",
+      "instruction": "sw s5, 0x2c(sp)"
+    },
+    {
+      "address": "80a0d920",
+      "instruction": "sw s4, 0x28(sp)"
+    },
+    {
+      "address": "80a0d924",
+      "instruction": "sw s3, 0x24(sp)"
+    },
+    {
+      "address": "80a0d928",
+      "instruction": "sw s2, 0x20(sp)"
+    },
+    {
+      "address": "80a0d92c",
+      "instruction": "sw s1, 0x1c(sp)"
+    },
+    {
+      "address": "80a0d930",
+      "instruction": "sw s0, 0x18(sp)"
+    },
+    {
+      "address": "80a0d934",
+      "instruction": "move s0, a0"
+    },
+    {
+      "address": "80a0d938",
+      "instruction": "lw v1, 0x34(a0)"
+    },
+    {
+      "address": "80a0d93c",
+      "instruction": "lw v0, 0x2c(a0)"
+    },
+    {
+      "address": "80a0d940",
+      "instruction": "subu s4, v1, v0"
+    },
+    {
+      "address": "80a0d944",
+      "instruction": "lw a0, 0x38(a0)"
+    },
+    {
+      "address": "80a0d948",
+      "instruction": "lw v1, 0x30(s0)"
+    },
+    {
+      "address": "80a0d94c",
+      "instruction": "lw v0, 0x10(s0)"
+    },
+    {
+      "address": "80a0d950",
+      "instruction": "lw s5, 0x28(v0)"
+    },
+    {
+      "address": "80a0d954",
+      "instruction": "subu s3, a0, v1"
+    },
+    {
+      "address": "80a0d958",
+      "instruction": "beq s3, zero, 0x80a0d9ec"
+    },
+    {
+      "address": "80a0d95c",
+      "instruction": "_lw s1, 0x28(s0)"
+    },
+    {
+      "address": "80a0d960",
+      "instruction": "beq s4, zero, 0x80a0d9c0"
+    },
+    {
+      "address": "80a0d964",
+      "instruction": "_clear s2"
+    },
+    {
+      "address": "80a0d968",
+      "instruction": "lw a1, 0x20(s0)"
+    },
+    {
+      "address": "80a0d96c",
+      "instruction": "sll a0, s2, 0x2"
+    },
+    {
+      "address": "80a0d970",
+      "instruction": "addu a1, a0, a1"
+    },
+    {
+      "address": "80a0d974",
+      "instruction": "lw v0, 0x0(a1)"
+    },
+    {
+      "address": "80a0d978",
+      "instruction": "lw v1, 0x58(s0)"
+    },
+    {
+      "address": "80a0d97c",
+      "instruction": "or v0, v0, v1"
+    },
+    {
+      "address": "80a0d980",
+      "instruction": "sw v0, 0x0(a1)"
+    },
+    {
+      "address": "80a0d984",
+      "instruction": "lw v1, 0x10(s0)"
+    },
+    {
+      "address": "80a0d988",
+      "instruction": "lbu v0, 0x0(s1)"
+    },
+    {
+      "address": "80a0d98c",
+      "instruction": "addiu s1, s1, 0x1"
+    },
+    {
+      "address": "80a0d990",
+      "instruction": "lw v1, 0x54(v1)"
+    },
+    {
+      "address": "80a0d994",
+      "instruction": "sll v0, v0, 0x1"
+    },
+    {
+      "address": "80a0d998",
+      "instruction": "addu v0, v0, v1"
+    },
+    {
+      "address": "80a0d99c",
+      "instruction": "lhu v0, 0x0(v0)"
+    },
+    {
+      "address": "80a0d9a0",
+      "instruction": "sh v0, 0x10(sp)"
+    },
+    {
+      "address": "80a0d9a4",
+      "instruction": "lw v0, 0x20(s0)"
+    },
+    {
+      "address": "80a0d9a8",
+      "instruction": "addu a0, a0, v0"
+    },
+    {
+      "address": "80a0d9ac",
+      "instruction": "jal 0x80ae1f98"
+    },
+    {
+      "address": "80a0d9b0",
+      "instruction": "_addiu a1, sp, 0x10"
+    },
+    {
+      "address": "80a0d9b4",
+      "instruction": "addiu s2, s2, 0x1"
+    },
+    {
+      "address": "80a0d9b8",
+      "instruction": "bne s2, s4, 0x80a0d968"
+    },
+    {
+      "address": "80a0d9bc",
+      "instruction": "_nop"
+    },
+    {
+      "address": "80a0d9c0",
+      "instruction": "lw v0, 0x0(s0)"
+    },
+    {
+      "address": "80a0d9c4",
+      "instruction": "sll v0, v0, 0x2"
+    },
+    {
+      "address": "80a0d9c8",
+      "instruction": "lw v1, 0x20(s0)"
+    },
+    {
+      "address": "80a0d9cc",
+      "instruction": "addu v0, v0, v1"
+    },
+    {
+      "address": "80a0d9d0",
+      "instruction": "sw v0, 0x20(s0)"
+    },
+    {
+      "address": "80a0d9d4",
+      "instruction": "lw v0, 0x28(s0)"
+    },
+    {
+      "address": "80a0d9d8",
+      "instruction": "addu v0, s5, v0"
+    },
+    {
+      "address": "80a0d9dc",
+      "instruction": "sw v0, 0x28(s0)"
+    },
+    {
+      "address": "80a0d9e0",
+      "instruction": "addiu s3, s3, -0x1"
+    },
+    {
+      "address": "80a0d9e4",
+      "instruction": "bne s3, zero, 0x80a0d960"
+    },
+    {
+      "address": "80a0d9e8",
+      "instruction": "_move s1, v0"
+    },
+    {
+      "address": "80a0d9ec",
+      "instruction": "lw ra, 0x30(sp)"
+    },
+    {
+      "address": "80a0d9f0",
+      "instruction": "lw s5, 0x2c(sp)"
+    },
+    {
+      "address": "80a0d9f4",
+      "instruction": "lw s4, 0x28(sp)"
+    },
+    {
+      "address": "80a0d9f8",
+      "instruction": "lw s3, 0x24(sp)"
+    },
+    {
+      "address": "80a0d9fc",
+      "instruction": "lw s2, 0x20(sp)"
+    },
+    {
+      "address": "80a0da00",
+      "instruction": "lw s1, 0x1c(sp)"
+    },
+    {
+      "address": "80a0da04",
+      "instruction": "lw s0, 0x18(sp)"
+    },
+    {
+      "address": "80a0da08",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a0da0c",
+      "instruction": "_addiu sp, sp, 0x38"
+    }
+  ],
+  "count": 63,
+  "resolved_function": {
+    "name": "FUN_80a0d914",
+    "address": "80a0d914"
+  }
+}

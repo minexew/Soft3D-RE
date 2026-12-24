@@ -1,0 +1,310 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-450",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000d9374",
+  "mips_addr": "0x80a772dc",
+  "class_method": "VisUnit::LoadObjects",
+  "proposed_name": "VisUnit_LoadObjects",
+  "subsystem": "visunit",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ObjectGroup allocation 0x1c occurs only when +0x54 is null",
+      "successful group load selects object zero at group+0xc and copies primary bounds to +0x18..+0x2c and primary pointer to +0x58"
+    ],
+    "semantic_check": "LoadObjects allocates only when group is null and refreshes object-zero primary bounds/pointer after successful load. ARM allocates 0x14 and uses group+0x10 for cache level; A320 allocates 0x1c and uses group+0x18 for the same role, a per-program layout distinction with matching API behavior."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a772dc",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/units/000d9374.asm",
+    "arm_decompilation": ".agent_work/arm/units/000d9374.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/units/000d9374.c",
+      ".agent_work/arm/units/000d9374.asm",
+      ".agent_work/arm/units/xrefs_to.json",
+      ".agent_work/arm/units/000d9c54.c",
+      ".agent_work/arm/units/000d9c54.asm",
+      ".agent_work/arm/units/visual_order_support.json",
+      ".agent_work/a320/units/A2-U-027_disasm.json",
+      ".agent_work/a320/units/A2-U-027_function.json",
+      ".agent_work/a320/units/rtti_vtables_decoded.json",
+      ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+      ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+      "Reverse_Docs/engine/symbian3rd_units.md",
+      ".agent_work/outbox/A3/B05_part2_worksheets/XBB-450.json",
+      ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+      ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+      ".agent_work/arm/units/A3_000edcb0.asm.json",
+      ".agent_work/arm/units/A3_000edd70.asm.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B05_part2_worksheets/XBB-450.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "ARM group 0x14",
+        "A320 group 0x1c",
+        "cache-level +0x10 versus +0x18"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "group +0x54",
+        "primary +0x58",
+        "primary bounds +0x18..+0x2c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d93ac allocates 0x14; ObjectGroup_Load at 0x000ede30 and 0x000edfdc reads group+0x10 for LOD/cache level before object-zero primary refresh.",
+          "mips": "0x80a77314 allocates 0x1c; ObjectGroup_Load at 0x80a685bc and 0x80a6858c reads group+0x18 into object LOD; 0x80a77358..0x80a77390 refreshes primary bounds/pointer."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "ARM group 0x14",
+        "A320 group 0x1c",
+        "cache-level +0x10 versus +0x18"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "group +0x54",
+        "primary +0x58",
+        "primary bounds +0x18..+0x2c"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d93ac allocates 0x14; ObjectGroup_Load at 0x000ede30 and 0x000edfdc reads group+0x10 for LOD/cache level before object-zero primary refresh.",
+          "mips": "0x80a77314 allocates 0x1c; ObjectGroup_Load at 0x80a685bc and 0x80a6858c reads group+0x18 into object LOD; 0x80a77358..0x80a77390 refreshes primary bounds/pointer."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, bucket scales, message strides and persistence helper identities are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "LoadObjects allocates only when group is null and refreshes object-zero primary bounds/pointer after successful load. ARM allocates 0x14 and uses group+0x10 for cache level; A320 allocates 0x1c and uses group+0x18 for the same role, a per-program layout distinction with matching API behavior.",
+    "pinpointed_change": "A320 allocates 0x1c instead of ARM 0x14 and moves cache level from ARM +0x10 to +0x18, while preserving conditional allocation, loading, primary bounds and primary pointer behavior.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000d93ac allocates 0x14; ObjectGroup_Load at 0x000ede30 and 0x000edfdc reads group+0x10 for LOD/cache level before object-zero primary refresh.",
+        "mips": "0x80a77314 allocates 0x1c; ObjectGroup_Load at 0x80a685bc and 0x80a6858c reads group+0x18 into object LOD; 0x80a77358..0x80a77390 refreshes primary bounds/pointer."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "The larger A320 ObjectGroup is a layout distinction only within this scoped API. Allocation failure behavior and other group-layout consumers remain outside this row."
+  },
+  "verdict": {
+    "class": "ABI-COSMETIC",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "N07 per-program layouts and cache-level field mapping; allocation size and trailing initialization are normalized without changing LoadObjects behavior.",
+    "portable_impact": "none",
+    "rationale": "LoadObjects allocates only when group is null and refreshes object-zero primary bounds/pointer after successful load. ARM allocates 0x14 and uses group+0x10 for cache level; A320 allocates 0x1c and uses group+0x18 for the same role, a per-program layout distinction with matching API behavior.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-450",
+      "claim": "ARM ObjectGroup uses 0x14 and +0x10 for cache level; A320 uses 0x1c and +0x18 for the same role, with matching LoadObjects semantics.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_units.md",
+      "section": "VisUnit",
+      "arm_addr": "0x000d9374",
+      "mips_addr": "0x80a772dc",
+      "evidence_refs": [
+        ".agent_work/arm/units/000d9374.asm",
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A3/B05_part2_worksheets/XBB-450.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including saved-next loads, stores and argument setup; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slot identities are preserved."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including bucket scaling and field offsets."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; native byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "mult/div HI/LO, shifts, count scaling and fixed helper dataflow are normalized where present; persistence encoding is compared by actual writer/reader identity: LoadObjects allocates only when group is null and refreshes object-zero primary bounds/pointer after successful load. ARM allocates 0x14 and uses group+0x10 for cache level; A320 allocates 0x1c and uses group+0x18 for the same role, a per-program layout distinction with matching API behavior."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for bounds, IDs, counters and bucket indices, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers are identified by role and not promoted to shared-core logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-450_80a772dc.asm.json",
+        ".agent_work/outbox/A1/arm_unit_claims.jsonl",
+        ".agent_work/outbox/A2/mips_unit_matches.jsonl",
+        ".agent_work/a320/A3_XBB-450_group_ctor_80a684e0.asm.json",
+        ".agent_work/a320/A3_XBB-450_group_load_80a68548.asm.json",
+        ".agent_work/arm/units/A3_000edcb0.asm.json",
+        ".agent_work/arm/units/A3_000edd70.asm.json"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, signed16 fields and persistence helpers are decoded with target endianness, while ARM/A320 stream byte order is compared explicitly."
+    }
+  ]
+}

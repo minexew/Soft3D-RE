@@ -1,0 +1,534 @@
+{
+  "program": "/7days.bin",
+  "layout": "vtable_address_point-4 points to typeinfo; typeinfo+4 points to RTTI name; effect typeinfo+8 points to Renderable typeinfo",
+  "classes": [
+    {
+      "class": "Renderable",
+      "rtti_name": "0x0013c8a0",
+      "typeinfo": "0x0013c898",
+      "vtable_address_point": "0x0013c888",
+      "slots": [
+        "0x00028f98",
+        "0x00028f48",
+        "0x000000bd"
+      ],
+      "slot_names": [
+        "Dtor",
+        "DeletingDtor",
+        "Render"
+      ],
+      "resolved_slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0013c888",
+          "target": "0x00028f98",
+          "name": "Renderable_DtorDuplicate",
+          "signature": "undefined4 * __stdcall Renderable_DtorDuplicate(undefined4 * param_1)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0013c88c",
+          "target": "0x00028f48",
+          "name": "Renderable_DeletingDtor",
+          "signature": "undefined4 * __stdcall Renderable_DeletingDtor(undefined4 * param_1)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0013c890",
+          "target": "0x000000bd",
+          "name": null,
+          "signature": null
+        }
+      ]
+    },
+    {
+      "class": "Renderer",
+      "rtti_name": "0x0015b614",
+      "typeinfo": "0x0015b620",
+      "vtable_address_point": "0x0015b608",
+      "slots": [
+        "0x000b0cac",
+        "0x000b0e8c",
+        "0x000b59e8"
+      ],
+      "slot_names": [
+        "Dtor",
+        "DeletingDtor",
+        "Render"
+      ],
+      "resolved_slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015b608",
+          "target": "0x000b0cac",
+          "name": "Renderer_Dtor",
+          "signature": "s3dBase * __stdcall Renderer_Dtor(s3dBase * param_1)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015b60c",
+          "target": "0x000b0e8c",
+          "name": "Renderer_DeletingDtor",
+          "signature": "s3dBase * __stdcall Renderer_DeletingDtor(s3dBase * param_1)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015b610",
+          "target": "0x000b59e8",
+          "name": "Renderer_SetEngine",
+          "signature": "undefined __stdcall Renderer_SetEngine(s3dBase * param_1, void * param_2)"
+        }
+      ]
+    },
+    {
+      "class": "Raster",
+      "rtti_name": "0x0015b984",
+      "typeinfo": "0x0015b98c",
+      "vtable_address_point": "0x0015b978",
+      "slots": [
+        "0x000c9dd0",
+        "0x000c9f74",
+        "0x000cf1bc"
+      ],
+      "slot_names": [
+        "Dtor",
+        "DeletingDtor",
+        "Render"
+      ],
+      "resolved_slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015b978",
+          "target": "0x000c9dd0",
+          "name": "Raster_Dtor",
+          "signature": "s3dBase * __stdcall Raster_Dtor(s3dBase * param_1)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015b97c",
+          "target": "0x000c9f74",
+          "name": "Raster_DeletingDtor",
+          "signature": "s3dBase * __stdcall Raster_DeletingDtor(s3dBase * param_1)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015b980",
+          "target": "0x000cf1bc",
+          "name": "Raster_SetEngine",
+          "signature": "undefined __stdcall Raster_SetEngine(s3dBase * param_1, void * param_2)"
+        }
+      ]
+    },
+    {
+      "class": "Lensflare",
+      "rtti_name": "0x0015d294",
+      "typeinfo": "0x0015d2a0",
+      "base_typeinfo": "0x0013c898",
+      "vtable_address_point": "0x0015d288",
+      "slots": [
+        "0x000eebd8",
+        "0x000eeb80",
+        "0x000ee7f8"
+      ],
+      "slot_names": [
+        "Dtor",
+        "DeletingDtor",
+        "Render"
+      ],
+      "resolved_slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015d288",
+          "target": "0x000eebd8",
+          "name": "Lensflare_Dtor",
+          "signature": "undefined4 * __stdcall Lensflare_Dtor(undefined4 * param_1)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015d28c",
+          "target": "0x000eeb80",
+          "name": "Lensflare_DeletingDtor",
+          "signature": "Lensflare * __stdcall Lensflare_DeletingDtor(Lensflare * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015d290",
+          "target": "0x000ee7f8",
+          "name": "Lensflare_Render",
+          "signature": "void __stdcall Lensflare_Render(Lensflare * this)"
+        }
+      ]
+    },
+    {
+      "class": "FakeShadow",
+      "rtti_name": "0x0015d5e4",
+      "typeinfo": "0x0015d5f4",
+      "base_typeinfo": "0x0013c898",
+      "vtable_address_point": "0x0015d5d8",
+      "slots": [
+        "0x000f14bc",
+        "0x000f1520",
+        "0x000f1328"
+      ],
+      "slot_names": [
+        "Dtor",
+        "DeletingDtor",
+        "Render"
+      ],
+      "resolved_slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015d5d8",
+          "target": "0x000f14bc",
+          "name": "FakeShadow_Dtor",
+          "signature": "FakeShadow * __stdcall FakeShadow_Dtor(FakeShadow * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015d5dc",
+          "target": "0x000f1520",
+          "name": "FakeShadow_DeletingDtor",
+          "signature": "FakeShadow * __stdcall FakeShadow_DeletingDtor(FakeShadow * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015d5e0",
+          "target": "0x000f1328",
+          "name": "FakeShadow_Render",
+          "signature": "void __stdcall FakeShadow_Render(FakeShadow * this)"
+        }
+      ]
+    },
+    {
+      "class": "BillboardGroup",
+      "rtti_name": "0x0015f6dc",
+      "typeinfo": "0x0015f6f0",
+      "base_typeinfo": "0x0013c898",
+      "vtable_address_point": "0x0015f6d0",
+      "slots": [
+        "0x00112dcc",
+        "0x00112d60",
+        "0x001127c8"
+      ],
+      "slot_names": [
+        "Dtor",
+        "DeletingDtor",
+        "Render"
+      ],
+      "resolved_slots": [
+        {
+          "slot": 0,
+          "slot_address": "0x0015f6d0",
+          "target": "0x00112dcc",
+          "name": "BillboardGroup_Dtor",
+          "signature": "BillboardGroup * __stdcall BillboardGroup_Dtor(BillboardGroup * this)"
+        },
+        {
+          "slot": 1,
+          "slot_address": "0x0015f6d4",
+          "target": "0x00112d60",
+          "name": "BillboardGroup_DeletingDtor",
+          "signature": "BillboardGroup * __stdcall BillboardGroup_DeletingDtor(BillboardGroup * this)"
+        },
+        {
+          "slot": 2,
+          "slot_address": "0x0015f6d8",
+          "target": "0x001127c8",
+          "name": "BillboardGroup_Render",
+          "signature": "void __stdcall BillboardGroup_Render(BillboardGroup * this)"
+        }
+      ]
+    }
+  ],
+  "raw_function_lookup": {
+    "0x00028f48": {
+      "name": "Renderable_DeletingDtor",
+      "size": 76,
+      "address": "00028f48",
+      "signature": "undefined4 * __stdcall Renderable_DeletingDtor(undefined4 * param_1)",
+      "entry_point": "00028f48",
+      "body_start": "00028f48",
+      "body_end": "00028f93",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x00028f98": {
+      "name": "Renderable_DtorDuplicate",
+      "size": 76,
+      "address": "00028f98",
+      "signature": "undefined4 * __stdcall Renderable_DtorDuplicate(undefined4 * param_1)",
+      "entry_point": "00028f98",
+      "body_start": "00028f98",
+      "body_end": "00028fe3",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000b0cac": {
+      "name": "Renderer_Dtor",
+      "size": 416,
+      "address": "000b0cac",
+      "signature": "s3dBase * __stdcall Renderer_Dtor(s3dBase * param_1)",
+      "entry_point": "000b0cac",
+      "body_start": "000b0cac",
+      "body_end": "000b0e83",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000b0e8c": {
+      "name": "Renderer_DeletingDtor",
+      "size": 416,
+      "address": "000b0e8c",
+      "signature": "s3dBase * __stdcall Renderer_DeletingDtor(s3dBase * param_1)",
+      "entry_point": "000b0e8c",
+      "body_start": "000b0e8c",
+      "body_end": "000b1063",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000b59e8": {
+      "name": "Renderer_SetEngine",
+      "size": 116,
+      "address": "000b59e8",
+      "signature": "undefined __stdcall Renderer_SetEngine(s3dBase * param_1, void * param_2)",
+      "entry_point": "000b59e8",
+      "body_start": "000b59e8",
+      "body_end": "000b5a5b",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000c9dd0": {
+      "name": "Raster_Dtor",
+      "size": 340,
+      "address": "000c9dd0",
+      "signature": "s3dBase * __stdcall Raster_Dtor(s3dBase * param_1)",
+      "entry_point": "000c9dd0",
+      "body_start": "000c9dd0",
+      "body_end": "000c9f6f",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000c9f74": {
+      "name": "Raster_DeletingDtor",
+      "size": 340,
+      "address": "000c9f74",
+      "signature": "s3dBase * __stdcall Raster_DeletingDtor(s3dBase * param_1)",
+      "entry_point": "000c9f74",
+      "body_start": "000c9f74",
+      "body_end": "000ca113",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000cf1bc": {
+      "name": "Raster_SetEngine",
+      "size": 76,
+      "address": "000cf1bc",
+      "signature": "undefined __stdcall Raster_SetEngine(s3dBase * param_1, void * param_2)",
+      "entry_point": "000cf1bc",
+      "body_start": "000cf1bc",
+      "body_end": "000cf207",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000ee7f8": {
+      "name": "Lensflare_Render",
+      "size": 664,
+      "address": "000ee7f8",
+      "signature": "void __stdcall Lensflare_Render(Lensflare * this)",
+      "entry_point": "000ee7f8",
+      "body_start": "000ee7f8",
+      "body_end": "000eea8f",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000eeb80": {
+      "name": "Lensflare_DeletingDtor",
+      "size": 84,
+      "address": "000eeb80",
+      "signature": "Lensflare * __stdcall Lensflare_DeletingDtor(Lensflare * this)",
+      "entry_point": "000eeb80",
+      "body_start": "000eeb80",
+      "body_end": "000eebd3",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000eebd8": {
+      "name": "Lensflare_Dtor",
+      "size": 84,
+      "address": "000eebd8",
+      "signature": "undefined4 * __stdcall Lensflare_Dtor(undefined4 * param_1)",
+      "entry_point": "000eebd8",
+      "body_start": "000eebd8",
+      "body_end": "000eec2b",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000f1328": {
+      "name": "FakeShadow_Render",
+      "size": 404,
+      "address": "000f1328",
+      "signature": "void __stdcall FakeShadow_Render(FakeShadow * this)",
+      "entry_point": "000f1328",
+      "body_start": "000f1328",
+      "body_end": "000f14bb",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000f14bc": {
+      "name": "FakeShadow_Dtor",
+      "size": 96,
+      "address": "000f14bc",
+      "signature": "FakeShadow * __stdcall FakeShadow_Dtor(FakeShadow * this)",
+      "entry_point": "000f14bc",
+      "body_start": "000f14bc",
+      "body_end": "000f151b",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x000f1520": {
+      "name": "FakeShadow_DeletingDtor",
+      "size": 96,
+      "address": "000f1520",
+      "signature": "FakeShadow * __stdcall FakeShadow_DeletingDtor(FakeShadow * this)",
+      "entry_point": "000f1520",
+      "body_start": "000f1520",
+      "body_end": "000f157f",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x001127c8": {
+      "name": "BillboardGroup_Render",
+      "size": 1204,
+      "address": "001127c8",
+      "signature": "void __stdcall BillboardGroup_Render(BillboardGroup * this)",
+      "entry_point": "001127c8",
+      "body_start": "001127c8",
+      "body_end": "00112c7b",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x00112d60": {
+      "name": "BillboardGroup_DeletingDtor",
+      "size": 104,
+      "address": "00112d60",
+      "signature": "BillboardGroup * __stdcall BillboardGroup_DeletingDtor(BillboardGroup * this)",
+      "entry_point": "00112d60",
+      "body_start": "00112d60",
+      "body_end": "00112dc7",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    },
+    "0x00112dcc": {
+      "name": "BillboardGroup_Dtor",
+      "size": 104,
+      "address": "00112dcc",
+      "signature": "BillboardGroup * __stdcall BillboardGroup_Dtor(BillboardGroup * this)",
+      "entry_point": "00112dcc",
+      "body_start": "00112dcc",
+      "body_end": "00112e33",
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": false
+      }
+    }
+  }
+}

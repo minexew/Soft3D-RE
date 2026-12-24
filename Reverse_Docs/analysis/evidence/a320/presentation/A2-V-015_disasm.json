@@ -1,0 +1,18 @@
+{
+  "program": "7days_a320.bin",
+  "instructions": [
+    {
+      "address": "80a21840",
+      "instruction": "jr ra"
+    },
+    {
+      "address": "80a21844",
+      "instruction": "_sw zero,0x10(a0)"
+    }
+  ],
+  "count": 2,
+  "resolved_function": {
+    "name": "FUN_80a21840",
+    "address": "80a21840"
+  }
+}

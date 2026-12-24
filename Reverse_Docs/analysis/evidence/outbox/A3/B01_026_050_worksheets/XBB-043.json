@@ -1,0 +1,184 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-043",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x00118b08",
+  "mips_addr": "0x80a5e94c",
+  "class_method": "OutputStream_Reserve",
+  "proposed_name": "OutputStream_Reserve",
+  "subsystem": "Stream",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "seven typed/raw write callers",
+      "old capacity plus twice requested or plus one"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/00118b08.asm",
+    "arm_decompilation": ".agent_work/arm/00118b08.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-043_80a5e94c.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/stream_methods_2.json",
+      "Reverse_Docs/engine/symbian3rd_streams.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl",
+      ".agent_work/arm/00118b08.c",
+      ".agent_work/arm/00118b08.asm",
+      ".agent_work/outbox/A1/arm_resource_claims.jsonl"
+    ],
+    "additional_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-043.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "old+2*bytes or +1",
+        "status 0/4"
+      ],
+      "callees": [
+        "AllocateMemory",
+        "CopyMemory before null test",
+        "free on success"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "buffer +0x04",
+        "capacity +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00118b34 LSL #1; 0x00118b5c optional +1; 0x00118b70 replaces pointer before 0x00118b88 copy and 0x00118b94 null test",
+          "mips": "0x80a5e968 SLL #1; 0x80a5e974..0x80a5e97c optional +1; 0x80a5e988 replaces pointer before 0x80a5e994 copy and 0x80a5e9a0 null test"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "old+2*bytes or +1",
+        "status 0/4"
+      ],
+      "callees": [
+        "same roles"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "buffer +0x04",
+        "capacity +0x10"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x00118b34 LSL #1; 0x00118b5c optional +1; 0x00118b70 replaces pointer before 0x00118b88 copy and 0x00118b94 null test",
+          "mips": "0x80a5e968 SLL #1; 0x80a5e974..0x80a5e97c optional +1; 0x80a5e988 replaces pointer before 0x80a5e994 copy and 0x80a5e9a0 null test"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "Do not sanitize native allocation failure based on portable behavior; both leak old buffer on failure and copy before testing null.",
+    "constant_rule": "Constants fully resolved; signedness and string width retained.",
+    "inlining": "Calls, inlined duplicate bodies and constructor chains checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "OutputStream_Reserve computes old capacity plus twice requested or plus one, copies old-capacity bytes before null testing, returns 4 on allocation failure with old allocation leaked, and frees old buffer on success.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x00118b34 LSL #1; 0x00118b5c optional +1; 0x00118b70 replaces pointer before 0x00118b88 copy and 0x00118b94 null test",
+        "mips": "0x80a5e968 SLL #1; 0x80a5e974..0x80a5e97c optional +1; 0x80a5e988 replaces pointer before 0x80a5e994 copy and 0x80a5e9a0 null test"
+      }
+    ],
+    "direction_evidence": "n/a"
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "Inlining and AAPCS/O32 normalization",
+    "portable_impact": "none",
+    "rationale": "Correspondence upgraded to CONFIRMED by growth arithmetic and identical pre-null-copy/failure behavior; SAME."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-043",
+      "claim": "OutputStream_Reserve computes old capacity plus twice requested or plus one, copies old-capacity bytes before null testing, returns 4 on allocation failure with old allocation leaked, and frees old buffer on success.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_streams.md",
+      "section": "Output methods and file-stream constructor/flush behavior",
+      "arm_addr": "0x00118b08",
+      "mips_addr": "0x80a5e94c",
+      "evidence_refs": [
+        ".agent_work/arm/00118b08.asm",
+        ".agent_work/a320/A3_XBB-043_80a5e94c.asm.json",
+        ".agent_work/outbox/A3/B01_026_050_worksheets/XBB-043.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native behavior; pair delta is evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instructions checked; decompiler artifacts and stale production types excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/inlined duplicate bodies normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining and duplicate constructors checked; no ONLY or absence claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "program": "7days_a320.bin",
+  "matches": [
+    {
+      "address": {
+        "address": "80a1066c"
+      },
+      "function": "FUN_80a105a8",
+      "mnemonic": "sb",
+      "operands": "zero, 0x364d(s1)",
+      "length": 4,
+      "bytes": "4d3620a2"
+    },
+    {
+      "address": {
+        "address": "80a107dc"
+      },
+      "function": "FUN_80a10718",
+      "mnemonic": "sb",
+      "operands": "zero, 0x364d(s1)",
+      "length": 4,
+      "bytes": "4d3620a2"
+    },
+    {
+      "address": {
+        "address": "80a1e2c4"
+      },
+      "function": "FUN_80a1e0e0",
+      "mnemonic": "sb",
+      "operands": "v0, 0x364d(v1)",
+      "length": 4,
+      "bytes": "4d3662a0"
+    },
+    {
+      "address": {
+        "address": "80a1e6f0"
+      },
+      "function": "FUN_80a1e0e0",
+      "mnemonic": "sb",
+      "operands": "v0, 0x364d(v1)",
+      "length": 4,
+      "bytes": "4d3662a0"
+    }
+  ],
+  "match_count": 4,
+  "instructions_scanned": 226742,
+  "truncated": false,
+  "scope": "program",
+  "mnemonic_filter": "sb",
+  "operand_filter": "0x364d"
+}

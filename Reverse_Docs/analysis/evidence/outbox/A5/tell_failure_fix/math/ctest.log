@@ -1,0 +1,98 @@
+Internal ctest changing into directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/math
+Test project /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/math
+      Start 35: game_integration
+      Start 45: seven_days_new_game_smoke
+      Start 31: game_triggers
+      Start 25: soft3d_menu
+ 1/46 Test #45: seven_days_new_game_smoke ........   Passed    5.37 sec
+      Start 22: soft3d_spl
+ 2/46 Test #25: soft3d_menu ......................   Passed   22.67 sec
+      Start 33: game_enemy
+ 3/46 Test #31: game_triggers ....................   Passed   46.28 sec
+      Start 29: game_scene
+ 4/46 Test #29: game_scene .......................   Passed   20.40 sec
+      Start 37: game_license
+ 5/46 Test #22: soft3d_spl .......................   Passed   62.55 sec
+      Start 44: seven_days_audio_smoke
+ 6/46 Test #44: seven_days_audio_smoke ...........   Passed    0.54 sec
+      Start 34: game_ui
+ 7/46 Test #37: game_license .....................   Passed    7.01 sec
+      Start 41: seven_days_smoke
+ 8/46 Test #41: seven_days_smoke .................   Passed    0.41 sec
+      Start 43: seven_days_portrait_smoke
+ 9/46 Test #43: seven_days_portrait_smoke ........   Passed    0.34 sec
+      Start 42: seven_days_landscape_smoke
+10/46 Test #42: seven_days_landscape_smoke .......   Passed    0.40 sec
+      Start 36: game_save
+11/46 Test #36: game_save ........................   Passed    4.10 sec
+      Start 32: game_player
+12/46 Test #32: game_player ......................   Passed    4.63 sec
+      Start 30: game_mapunits
+13/46 Test #34: game_ui ..........................   Passed   18.79 sec
+      Start 24: soft3d_ui
+14/46 Test #24: soft3d_ui ........................   Passed    0.55 sec
+      Start 28: game_data
+15/46 Test #28: game_data ........................   Passed    0.22 sec
+      Start 40: soft3d_sdl_video
+16/46 Test #40: soft3d_sdl_video .................   Passed    0.11 sec
+      Start 26: soft3d_audio
+17/46 Test #26: soft3d_audio .....................   Passed    0.44 sec
+      Start 16: soft3d_raster
+18/46 Test #16: soft3d_raster ....................   Passed    0.42 sec
+      Start 21: soft3d_bsp_render
+19/46 Test #21: soft3d_bsp_render ................   Passed    0.28 sec
+      Start  1: soft3d_filepak
+20/46 Test  #1: soft3d_filepak ...................   Passed    0.15 sec
+      Start  2: soft3d_resmanager
+21/46 Test  #2: soft3d_resmanager ................   Passed    0.06 sec
+      Start  9: soft3d_script
+22/46 Test  #9: soft3d_script ....................   Passed    0.44 sec
+      Start 27: game_camera
+23/46 Test #27: game_camera ......................   Passed    0.08 sec
+      Start 13: soft3d_sdk_resource
+24/46 Test #13: soft3d_sdk_resource ..............   Passed    0.03 sec
+      Start 19: soft3d_bsp
+25/46 Test #19: soft3d_bsp .......................   Passed    0.05 sec
+      Start 39: soft3d_sdl_input
+26/46 Test #39: soft3d_sdl_input .................   Passed    0.04 sec
+      Start 10: soft3d_effects
+27/46 Test #10: soft3d_effects ...................   Passed    0.06 sec
+      Start 15: soft3d_sdk_consumer
+28/46 Test #33: game_enemy .......................   Passed   67.92 sec
+      Start 20: soft3d_units
+29/46 Test #15: soft3d_sdk_consumer ..............   Passed    0.02 sec
+      Start  5: soft3d_stream
+30/46 Test #20: soft3d_units .....................   Passed    0.06 sec
+      Start 18: soft3d_input
+31/46 Test  #5: soft3d_stream ....................   Passed    0.05 sec
+      Start 14: soft3d_sdk_utility
+32/46 Test #14: soft3d_sdk_utility ...............   Passed    0.02 sec
+      Start 11: soft3d_math
+33/46 Test #18: soft3d_input .....................   Passed    0.07 sec
+34/46 Test #11: soft3d_math ......................   Passed    0.01 sec
+      Start 12: soft3d_geometry
+      Start  8: soft3d_engine
+35/46 Test #12: soft3d_geometry ..................   Passed    0.02 sec
+      Start 23: soft3d_font
+36/46 Test  #8: soft3d_engine ....................   Passed    0.03 sec
+      Start 17: soft3d_shaders
+37/46 Test #23: soft3d_font ......................   Passed    0.04 sec
+      Start  3: soft3d_io
+38/46 Test #17: soft3d_shaders ...................   Passed    0.03 sec
+39/46 Test  #3: soft3d_io ........................   Passed    0.01 sec
+      Start  6: soft3d_log
+      Start  4: soft3d_image
+40/46 Test  #6: soft3d_log .......................   Passed    0.04 sec
+41/46 Test  #4: soft3d_image .....................   Passed    0.02 sec
+      Start  7: soft3d_vidimpl
+      Start 38: seven_days_movie
+42/46 Test  #7: soft3d_vidimpl ...................   Passed    0.03 sec
+      Start 46: seven_days_movie_smoke
+43/46 Test #30: game_mapunits ....................   Passed    7.69 sec
+44/46 Test #38: seven_days_movie .................   Passed    5.62 sec
+45/46 Test #46: seven_days_movie_smoke ...........   Passed    6.70 sec
+46/46 Test #35: game_integration .................   Passed  233.83 sec
+
+100% tests passed, 0 tests failed out of 46
+
+Total Test time (real) = 233.84 sec

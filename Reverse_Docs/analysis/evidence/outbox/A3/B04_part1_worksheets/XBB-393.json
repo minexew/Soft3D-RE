@@ -1,0 +1,248 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-393",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000ca194",
+  "mips_addr": "0x80a10a50",
+  "class_method": "Raster::SetTexture",
+  "proposed_name": "Raster_SetTexture",
+  "subsystem": "texture",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Texture pointer and cached (width-1)<<16, (height-1)<<16, and width shift match",
+      "Null textures leave cached addressing fields untouched and do not set the independent enable byte"
+    ],
+    "semantic_check": "SetTexture always stores the texture pointer and only for nonnull textures caches (width-1)<<16, (height-1)<<16 and widthShift. Null leaves all three cached fields untouched. Neither path writes the independent texture-enable byte."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a10a50",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/raster/000ca194.asm",
+    "arm_decompilation": ".agent_work/arm/raster/000ca194.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/raster/000ca194.c",
+      ".agent_work/arm/raster/000ca194.asm",
+      ".agent_work/arm/raster/xrefs_to.json",
+      ".agent_work/a320/raster/early_candidates_b.json",
+      ".agent_work/outbox/A2/mips_raster_matches.jsonl",
+      ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+      "Reverse_Docs/engine/symbian3rd_raster.md",
+      ".agent_work/outbox/A3/B04_part1_worksheets/XBB-393.json"
+    ],
+    "additional_native_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B04_part1_worksheets/XBB-393.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "(width-1)<<16",
+        "(height-1)<<16"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "A320 texture +0x326c, maxU/maxV/shift +0x35b4/+0x35b8/+0x35bc"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000ca194 stores pointer +0x1a6c and cached fields +0x1db4/+0x1db8/+0x1dbc with no +0x1e4d store.",
+          "mips": "0x80a10a54 stores pointer in the branch delay slot; 0x80a10a70/0x80a10a78/0x80a10a80 stores cached maxU/maxV/shift; 0x80a10a84 returns directly for null."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "(width-1)<<16",
+        "(height-1)<<16"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "A320 texture +0x326c, maxU/maxV/shift +0x35b4/+0x35b8/+0x35bc"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000ca194 stores pointer +0x1a6c and cached fields +0x1db4/+0x1db8/+0x1dbc with no +0x1e4d store.",
+          "mips": "0x80a10a54 stores pointer in the branch delay slot; 0x80a10a70/0x80a10a78/0x80a10a80 stores cached maxU/maxV/shift; 0x80a10a84 returns directly for null."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, strings, CFG, call neighborhoods and descriptor hashes are corroborative anchors.",
+    "constant_rule": "Thresholds, record strides, shifts, masks, stack offsets and selector bases are fully resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "SetTexture always stores the texture pointer and only for nonnull textures caches (width-1)<<16, (height-1)<<16 and widthShift. Null leaves all three cached fields untouched. Neither path writes the independent texture-enable byte.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000ca194 stores pointer +0x1a6c and cached fields +0x1db4/+0x1db8/+0x1dbc with no +0x1e4d store.",
+        "mips": "0x80a10a54 stores pointer in the branch delay slot; 0x80a10a70/0x80a10a78/0x80a10a80 stores cached maxU/maxV/shift; 0x80a10a84 returns directly for null."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "Null texture preserves stale cached addressing fields by design; later dereference of those fields outside this setter is not evaluated."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "SetTexture always stores the texture pointer and only for nonnull textures caches (width-1)<<16, (height-1)<<16 and widthShift. Null leaves all three cached fields untouched. Neither path writes the independent texture-enable byte.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-393",
+      "claim": "Raster SetTexture caches texture dimensions for nonnull input and never changes independent texture enable.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_raster.md",
+      "section": "Renderer entry points and vertex records",
+      "arm_addr": "0x000ca194",
+      "mips_addr": "0x80a10a50",
+      "evidence_refs": [
+        ".agent_work/arm/raster/000ca194.asm",
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A3/B04_part1_worksheets/XBB-393.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "All branch/jump delay slots are bound to their sites, including delay-slot stores, multiplies and argument setup; jal/jalr return is PC+8 and no slot is moved into a target block."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded from semantic decisions."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Direct/indirect calls, thunks and inline bodies are normalized without bal/bgezal-zero, t9/PIC or phantom-function artifacts; callback jalr remains an edge."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved, including far thresholds, viewport centers, selector bases and stack arguments."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; halfword/byte/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "mult/madd/msub, mfhi/mflo, signedness, fixed-product extraction and division/helper dataflow are normalized before comparison: SetTexture always stores the texture pointer and only for nonnull textures caches (width-1)<<16, (height-1)<<16 and widthShift. Null leaves all three cached fields untouched. Neither path writes the independent texture-enable byte."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness and delay-slot dataflow rather than ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before semantic comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; soft-float and CRT helpers are identified as runtime support and their observable semantics are not dismissed as ABI-only."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges, callback tables and moved/raw bodies were checked; the four inline identities remain comment-only and no ONLY claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-393_80a10a50.asm.json",
+        ".agent_work/outbox/A1/arm_raster_claims.jsonl",
+        ".agent_work/outbox/A2/mips_raster_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; table words, instruction bytes, halfwords and byte stores are decoded with target endianness."
+    }
+  ]
+}

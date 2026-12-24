@@ -1,0 +1,246 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-505",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e3448",
+  "mips_addr": "0x80a71180",
+  "class_method": "FadeShader::IsActive",
+  "proposed_name": "FadeShader_IsActive",
+  "subsystem": "fade-shader",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "returns active at +0x20 as a Boolean",
+      "12-byte direct accessor"
+    ],
+    "semantic_check": "FadeShader_IsActive returns active +0x20 normalized to a Boolean without altering state. A mode-zero terminal render can therefore report active and completed together."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a71180",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000e3448.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000e3448.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000e3448.c",
+      ".agent_work/arm/presentation/000e3448.asm",
+      ".agent_work/arm/presentation/xrefs_to.json",
+      ".agent_work/a320/presentation/A2-V-032_disasm.json",
+      ".agent_work/a320/presentation/A2-V-032_function.json",
+      ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+      ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+      "Reverse_Docs/engine/symbian3rd_shaders.md",
+      ".agent_work/outbox/A3/B06_part2_worksheets/XBB-505.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_part2_worksheets/XBB-505.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "Boolean normalization"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "active +0x20"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e3464..0x000e346c loads +0x20 and uses MOVEQ/MOVNE for the Boolean result.",
+          "mips": "0x80a71180 loads +0x20 and returns its zero-versus-nonzero Boolean with no other field access."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "Boolean normalization"
+      ],
+      "callees": [],
+      "strings": [],
+      "load_store_offsets": [
+        "active +0x20"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000e3464..0x000e346c loads +0x20 and uses MOVEQ/MOVNE for the Boolean result.",
+          "mips": "0x80a71180 loads +0x20 and returns its zero-versus-nonzero Boolean with no other field access."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, range/orientation constants and loop bounds are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "FadeShader_IsActive returns active +0x20 normalized to a Boolean without altering state. A mode-zero terminal render can therefore report active and completed together.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000e3464..0x000e346c loads +0x20 and uses MOVEQ/MOVNE for the Boolean result.",
+        "mips": "0x80a71180 loads +0x20 and returns its zero-versus-nonzero Boolean with no other field access."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "External allocation, imported division, invalid memory and malformed-dimension outcomes remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "FadeShader_IsActive returns active +0x20 normalized to a Boolean without altering state. A mode-zero terminal render can therefore report active and completed together.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-505",
+      "claim": "FadeShader_IsActive returns normalized active +0x20 without side effects.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_shaders.md",
+      "section": "FadeShader",
+      "arm_addr": "0x000e3448",
+      "mips_addr": "0x80a71180",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000e3448.asm",
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A3/B06_part2_worksheets/XBB-505.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including enabled/reset/argument stores and saved-next operations; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including range, orientation and loop constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; source/destination byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "mult/div HI/LO, channel arithmetic, clamps and fixed helper dataflow are normalized before comparison: FadeShader_IsActive returns active +0x20 normalized to a Boolean without altering state. A mode-zero terminal render can therefore report active and completed together."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for depth, counters, elapsed time and mode checks, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers remain runtime evidence and external zero-divisor outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-505_80a71180.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, RGB565 halfwords and 0x00RRGGBB words are decoded with target endianness and output representation is compared separately."
+    }
+  ]
+}

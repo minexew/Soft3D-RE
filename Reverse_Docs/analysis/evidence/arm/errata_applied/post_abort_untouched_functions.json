@@ -1,0 +1,108 @@
+{
+  "program": "out.bin",
+  "functions": {
+    "0x000e4e78": {
+      "name": "ResManager_GetResource",
+      "size": 1112,
+      "address": "000e4e78",
+      "signature": "void * __stdcall ResManager_GetResource(void * this, uint resourceType, int cacheLevel, wchar16 * name, wchar16 * directory)",
+      "plate_comment": "Verified resource manager lookup and construction.\nTypes 0..3 map sau/soj/sai/stx. Normalizes directory, searches cache levels 0..3, promotes only to a lower requested level, otherwise constructs/loads/inserts. Cached type is not checked; load failure deletes and returns null.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "000e4e78",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Verified resource manager lookup and construction.\nTypes 0..3 map sau/soj/sai/stx. Normalizes directory, searches cache levels 0..3, promotes only to a lower requested level, otherwise constructs/loads/inserts. Cached type is not checked; load failure deletes and returns null."
+        }
+      ],
+      "revision": {
+        "token": "1797165507590:5169d957:38",
+        "epoch": "5169d957",
+        "modification_number": 38,
+        "saved_time": 1797165507590,
+        "unsaved_changes": true,
+        "decompiled": false
+      }
+    },
+    "0x0000f0c0": {
+      "name": "Resource_Ctor",
+      "size": 156,
+      "address": "0000f0c0",
+      "signature": "void * __stdcall Resource_Ctor(void * this)",
+      "comments": [],
+      "revision": {
+        "token": "1797165507590:5169d957:38",
+        "epoch": "5169d957",
+        "modification_number": 38,
+        "saved_time": 1797165507590,
+        "unsaved_changes": true,
+        "decompiled": false
+      }
+    },
+    "0x00114b30": {
+      "name": "LoadSauResource",
+      "size": 424,
+      "address": "00114b30",
+      "signature": "int __stdcall LoadSauResource(void * audioData, short * entryName, s3dFilePak * filePak)",
+      "plate_comment": "Verified SAU resource loading and ownership.\nSample count=compressedBytes*2. Reads complete compressed entry, allocates/zeroes count*2 PCM bytes, decodes, frees compressed input, and returns selection/memory status. No decoded tail or sample-rate/channel field exists.",
+      "plate_comment_issues": [
+        "Plate comment missing Algorithm section",
+        "Plate comment missing Parameters section",
+        "Plate comment missing Returns section"
+      ],
+      "comments": [
+        {
+          "address": "00114b30",
+          "relative_offset": 0,
+          "kind": "plate",
+          "text": "Verified SAU resource loading and ownership.\nSample count=compressedBytes*2. Reads complete compressed entry, allocates/zeroes count*2 PCM bytes, decodes, frees compressed input, and returns selection/memory status. No decoded tail or sample-rate/channel field exists."
+        }
+      ],
+      "revision": {
+        "token": "1797165507590:5169d957:38",
+        "epoch": "5169d957",
+        "modification_number": 38,
+        "saved_time": 1797165507590,
+        "unsaved_changes": true,
+        "decompiled": false
+      }
+    },
+    "0x001145c8": {
+      "name": "GetAudioDataPcmSampleCount",
+      "size": 40,
+      "address": "001145c8",
+      "signature": "uint __stdcall GetAudioDataPcmSampleCount(void * this)",
+      "comments": [],
+      "revision": {
+        "token": "1797165507590:5169d957:38",
+        "epoch": "5169d957",
+        "modification_number": 38,
+        "saved_time": 1797165507590,
+        "unsaved_changes": true,
+        "decompiled": false
+      }
+    },
+    "0x001145f0": {
+      "name": "GetAudioDataPcmBuffer",
+      "size": 40,
+      "address": "001145f0",
+      "signature": "undefined4 __stdcall GetAudioDataPcmBuffer(int param_1)",
+      "comments": [],
+      "revision": {
+        "token": "1797165507590:5169d957:38",
+        "epoch": "5169d957",
+        "modification_number": 38,
+        "saved_time": 1797165507590,
+        "unsaved_changes": true,
+        "decompiled": false
+      }
+    }
+  },
+  "count": 5,
+  "requested": 5
+}

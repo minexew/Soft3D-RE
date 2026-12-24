@@ -1,0 +1,184 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-022",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e5bd0",
+  "mips_addr": "0x80ae5374",
+  "class_method": "ResourceCache_Hash",
+  "proposed_name": "ResourceCache_Hash",
+  "subsystem": "ResourceCache",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "Find/Remove/Insert shared callee",
+      "multiply-by-33 and unsigned bucket remainder"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000e5bd0.asm",
+    "arm_decompilation": ".agent_work/arm/000e5bd0.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-022_80ae5374.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/cache_missing_methods.json",
+      ".agent_work/a320/native/resmanager_cache_methods.json",
+      "Reverse_Docs/engine/resmanager_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "controlled_asset_evidence": [],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-022.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "33",
+        "unsigned bucket remainder"
+      ],
+      "callees": [
+        "__aeabi_uidivmod"
+      ],
+      "strings": [
+        "UTF-16 key/resource name"
+      ],
+      "load_store_offsets": [
+        "+0x00 bucketCount",
+        "key pointer increments 2 ARM / 1 MIPS"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e5bf4 LDRH initial unit; 0x000e5c20 LDRH next; 0x000e5c04..0x000e5c0c computes *33; 0x000e5c48 calls uidivmod and returns r1",
+          "mips": "0x80ae5390/94 SLL/SRA sign-extends narrow char; 0x80ae53a0 LB next; 0x80ae5388/8c computes *33; 0x80ae53b0 DIVU and 0x80ae53b4 MFHI returns remainder"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "33",
+        "unsigned bucket remainder"
+      ],
+      "callees": [
+        "divu/mfhi inline remainder"
+      ],
+      "strings": [
+        "narrow key/resource name"
+      ],
+      "load_store_offsets": [
+        "+0x00 bucketCount",
+        "key pointer increments 2 ARM / 1 MIPS"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e5bf4 LDRH initial unit; 0x000e5c20 LDRH next; 0x000e5c04..0x000e5c0c computes *33; 0x000e5c48 calls uidivmod and returns r1",
+          "mips": "0x80ae5390/94 SLL/SRA sign-extends narrow char; 0x80ae53a0 LB next; 0x80ae5388/8c computes *33; 0x80ae53b0 DIVU and 0x80ae53b4 MFHI returns remainder"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames and delay slots normalized.",
+    "details": "MIPS DIVU uses implicit HI/LO and MFHI; signed char is not ARM unsigned UTF-16. Three-operand address arithmetic is fully resolved before comparison.",
+    "constant_rule": "Constants fully resolved; signedness retained.",
+    "inlining": "Calls, inlined helpers and tail edges checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM Hash computes wrapping hash=hash*33+UTF16_code_unit and unsigned hash%bucketCount through __aeabi_uidivmod remainder.",
+    "pinpointed_change": "MIPS sign-extends each narrow input byte before addition (LB plus SLL/SRA sequence); ARM LDRH adds an unsigned UTF-16 code unit. Bucket remainder remains unsigned on both.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000e5bf4 LDRH initial unit; 0x000e5c20 LDRH next; 0x000e5c04..0x000e5c0c computes *33; 0x000e5c48 calls uidivmod and returns r1",
+        "mips": "0x80ae5390/94 SLL/SRA sign-extends narrow char; 0x80ae53a0 LB next; 0x80ae5388/8c computes *33; 0x80ae53b0 DIVU and 0x80ae53b4 MFHI returns remainder"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "MIPS uses the same multiply/unsigned remainder but adds signed narrow chars; ARM adds unsigned UTF-16 units. High-byte inputs differ; direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-022",
+      "claim": "ARM Hash computes wrapping hash=hash*33+UTF16_code_unit and unsigned hash%bucketCount through __aeabi_uidivmod remainder.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resmanager_api.md",
+      "section": "Native class/method behavior",
+      "arm_addr": "0x000e5bd0",
+      "mips_addr": "0x80ae5374",
+      "evidence_refs": [
+        ".agent_work/arm/000e5bd0.asm",
+        ".agent_work/a320/A3_XBB-022_80ae5374.asm.json",
+        ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-022.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; correspondence confidence and pair delta are evaluated separately."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; conditional movn/movz and no likely branches normalized."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Raw instructions checked; packed registers/decompiler artifacts are not phantom input."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs; aligned word reload semantics retained."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "Unsigned DIVU/MFHI remainder normalized."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branches normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; integer ADPCM/cache code, no FPU runtime logic."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

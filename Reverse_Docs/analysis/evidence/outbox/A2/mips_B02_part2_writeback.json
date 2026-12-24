@@ -1,0 +1,799 @@
+{
+  "batch": "B02_part2",
+  "program": "/7days_a320.bin",
+  "manifest": ".agent_work/outbox/A2/B02_part2_writeback_manifest.jsonl",
+  "permitted_operations": [
+    "rename_function",
+    "set_comment(type=plate)",
+    "set_comment(type=eol)"
+  ],
+  "status": "SAVED",
+  "tokens": {
+    "preflight": "1797257219503:30aee2ce:2206",
+    "preflight_unsaved_changes": false,
+    "pre_save": "1797257219503:30aee2ce:2285",
+    "pre_save_unsaved_changes": true,
+    "final": "1797257397957:30aee2ce:2286",
+    "final_unsaved_changes": false
+  },
+  "function_counts": {
+    "preflight": 2741,
+    "pre_save": 2741,
+    "final": 2741
+  },
+  "applied": 25,
+  "skipped": 0,
+  "failed": 0,
+  "readbacks_passed": 25,
+  "standalone_renames": 18,
+  "inline_or_raw_comments": 7,
+  "raw_fallbacks": 4,
+  "fresh_decompilations": 21,
+  "function_creations": 0,
+  "conflicts": 0,
+  "save": {
+    "called": true,
+    "called_once": true,
+    "success": true,
+    "status": "SAVED",
+    "response_cache": ".agent_work/a320/writeback_B02_part2/save_program.json",
+    "token": "1797257397957:30aee2ce:2286",
+    "unsaved_changes": false
+  },
+  "canonical_image_sha256": "040ef60443cf937f3bd73f403593251a25d91aeb0021df9be69faeaa86123234",
+  "pre_save_validation": ".agent_work/a320/writeback_B02_part2/pre_save_validation.json",
+  "final_validation": ".agent_work/a320/writeback_B02_part2/final_validation.json",
+  "final_revision": "1797257397957:30aee2ce:2286",
+  "targets": {
+    "XBB-231": {
+      "mips_addr": "0x80a5deb4",
+      "arm_addr": "0x00117cd8",
+      "proposed_name": "InputStream_ReadByte",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5deb4",
+      "readback_name": "InputStream_ReadByte",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5deb4",
+      "body_end": "80a5def7",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x00117cd8, CONFIRMED, <one-byte sentinel check; raw byte store and cursor update>; A3 SAME: Same raw byte load/store, status and cursor semantics. [XBB-231]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-231.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-231.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5deb4.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-231.json",
+        "length": 68,
+        "sha256": "92523ab95db4a57eb2017928ef2e8deaf3008041cca7c30b5fee561b283a9ebf",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-232": {
+      "mips_addr": "0x80a5e100",
+      "arm_addr": "0x0011810c",
+      "proposed_name": "InputStream_ReadVec2LE",
+      "operation": "instruction_eol",
+      "preflight_status": "NO_STANDALONE_FUNCTION",
+      "old_name": null,
+      "readback_name": null,
+      "old_function_error": "Function not found: '0x80a5e100' (no function at or containing that address, and no function has that name)",
+      "readback_function_error": "Function not found: '0x80a5e100' (no function at or containing that address, and no function has that name)",
+      "body_start": null,
+      "body_end": null,
+      "comment_kind": "eol",
+      "comment": "from ARM 0x0011810c, CONFIRMED, <complete dry-run body with two four-byte reads; little-endian lbu/or assembly and first-error propagation>; A3 DELTA: Confirmed LE vector delta: MIPS reads X then Y little-endian with the same sentinel and first-error behavior. Direction unknown. [XBB-232]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-232.json",
+      "rename_cache": null,
+      "force_decompile_cache": null,
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-232.json",
+        "length": 16,
+        "sha256": "05973c1e8fb18d575e7a4204a8a25dada8a3b30ee35fbca6e1fe72295f231f98",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-233": {
+      "mips_addr": "0x80a5e31c",
+      "arm_addr": "0x00118244",
+      "proposed_name": "InputStream_ReadVec4LE",
+      "operation": "instruction_eol",
+      "preflight_status": "NO_STANDALONE_FUNCTION",
+      "old_name": null,
+      "readback_name": null,
+      "old_function_error": "Function not found: '0x80a5e31c' (no function at or containing that address, and no function has that name)",
+      "readback_function_error": "Function not found: '0x80a5e31c' (no function at or containing that address, and no function has that name)",
+      "body_start": null,
+      "body_end": null,
+      "comment_kind": "eol",
+      "comment": "from ARM 0x00118244, CONFIRMED, <complete dry-run body with four four-byte reads; little-endian lbu/or assembly and first-error propagation>; A3 DELTA: Confirmed LE vector delta across all four components; order and early failure match. Direction unknown. [XBB-233]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-233.json",
+      "rename_cache": null,
+      "force_decompile_cache": null,
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-233.json",
+        "length": 16,
+        "sha256": "05973c1e8fb18d575e7a4204a8a25dada8a3b30ee35fbca6e1fe72295f231f98",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-234": {
+      "mips_addr": "0x80a5e4d0",
+      "arm_addr": "0x00118328",
+      "proposed_name": "InputStream_ReadBoundsLE",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5e4d0",
+      "readback_name": "InputStream_ReadBoundsLE",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5e4d0",
+      "body_end": "80a5e51b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x00118328, CONFIRMED, <two ordered ReadVec3LE calls; first-error propagation>; A3 DELTA: Confirmed LE bounds delta: both Vec3 groups use little-endian on MIPS, preserving order and early failure. Direction unknown. [XBB-234]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-234.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-234.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5e4d0.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-234.json",
+        "length": 76,
+        "sha256": "01774e58d2dc551ba3a22e66b0a2aae337791b1a7974fda4a245b0bcb9dd33aa",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-238": {
+      "mips_addr": "0x80a5e9d8",
+      "arm_addr": "0x00118d18",
+      "proposed_name": "OutputStream_WriteBool",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5e9d8",
+      "readback_name": "OutputStream_WriteBool",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5e9d8",
+      "body_end": "80a5ea7b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x00118d18, CONFIRMED, <Reserve(1) loop and direct incoming-byte store; sentinel size maintenance>; A3 SAME: Same direct incoming-byte store, Reserve(1) loop and sentinel behavior. [XBB-238]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-238.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-238.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5e9d8.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-238.json",
+        "length": 164,
+        "sha256": "e63666ba25b1ba29ea1af2a415868e35955414a6268055fe54111a97d7352c3b",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-239": {
+      "mips_addr": "0x80a5ea7c",
+      "arm_addr": "0x00118de8",
+      "proposed_name": "OutputStream_WriteByte",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5ea7c",
+      "readback_name": "OutputStream_WriteByte",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5ea7c",
+      "body_end": "80a5eb23",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x00118de8, CONFIRMED, <Reserve(1) loop and raw byte store; sentinel size maintenance>; A3 SAME: Same raw byte write, Reserve and sentinel behavior. [XBB-239]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-239.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-239.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5ea7c.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-239.json",
+        "length": 168,
+        "sha256": "9a6dc497f890b2d5ab0a02ceb164ea69b056ce208b5891fc107092a8fcc9cfb0",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-240": {
+      "mips_addr": "0x80a5ef20",
+      "arm_addr": "0x0011936c",
+      "proposed_name": "OutputStream_WriteVec2LE",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5ef20",
+      "readback_name": "OutputStream_WriteVec2LE",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5ef20",
+      "body_end": "80a5ef6f",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x0011936c, CONFIRMED, <two ordered WriteFixedLE calls; first-error propagation>; A3 DELTA: Confirmed LE output vector delta; order, Reserve and first-error behavior match. Direction unknown. [XBB-240]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-240.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-240.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5ef20.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-240.json",
+        "length": 80,
+        "sha256": "17311cc8e72c6d75a34875d3264d4703a8dbd981c0ef626b4bf5283589ce5d36",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-241": {
+      "mips_addr": "0x80a5efd4",
+      "arm_addr": "0x001194cc",
+      "proposed_name": "OutputStream_WriteVec4LE",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5efd4",
+      "readback_name": "OutputStream_WriteVec4LE",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5efd4",
+      "body_end": "80a5f04b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x001194cc, CONFIRMED, <four ordered WriteFixedLE calls; first-error propagation>; A3 DELTA: Confirmed LE output vector delta across all four components; order and first-error behavior match. Direction unknown. [XBB-241]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-241.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-241.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5efd4.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-241.json",
+        "length": 120,
+        "sha256": "9b1219bacb1ef9a146fb773590c31d269c3bd92f1773676bc315d49111c1d9cc",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-242": {
+      "mips_addr": "0x80a5f04c",
+      "arm_addr": "0x001195d0",
+      "proposed_name": "OutputStream_WriteBoundsLE",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5f04c",
+      "readback_name": "OutputStream_WriteBoundsLE",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5f04c",
+      "body_end": "80a5f103",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x001195d0, CONFIRMED, <six little-endian fixed-point writes in two Vec3 groups; first-error propagation>; A3 DELTA: Confirmed LE bounds output delta: both Vec3 groups use little-endian on MIPS, with matching order and errors. Direction unknown. [XBB-242]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-242.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-242.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5f04c.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-242.json",
+        "length": 184,
+        "sha256": "64afc2c8c3a3d18dc1a0e61376d1f427d8b7247004d04e9006d47a8f11cfbb81",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-243": {
+      "mips_addr": "0x80a5de0c",
+      "arm_addr": "0x00117b34",
+      "proposed_name": "InputDataStream_CtorFromMemory",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5de0c",
+      "readback_name": "InputDataStream_CtorFromMemory",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5de0c",
+      "body_end": "80a5de3b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x00117b34, CONFIRMED, <InputStream_CtorFromMemory call then InputDataStream vtable; zero-initialized base fields at size zero>; A3 DELTA: Confirmed deterministic initialization delta: MIPS base zeroes buffer/cursor before installing InputDataStream vtable. Direction unknown. [XBB-243]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-243.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-243.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5de0c.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-243.json",
+        "length": 48,
+        "sha256": "f18aa948fb8efe1bd4d9b9018852cda53613e8528760c4b93f9814a13a47e53d",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-245": {
+      "mips_addr": "0x80a5e854",
+      "arm_addr": "0x0011885c",
+      "proposed_name": "OutputStream_CtorDefault",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a5e854",
+      "readback_name": "FUN_80a5e854",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5e854",
+      "body_end": "80a5e873",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x0011885c, CONFIRMED, <OutputStream vtable 0x80ae34d8; zero buffer/size/cursor/capacity stores>; A3 SAME: Same complete default initialization including capacity. [XBB-245]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-245.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5e854.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-245.json",
+        "length": 16,
+        "sha256": "4dcbe2ce21a12c012cc464f57d932906e9f893b3a3cf58351dcab248428abecc",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-246": {
+      "mips_addr": "0x80a5f2ac",
+      "arm_addr": "0x00119e68",
+      "proposed_name": "OutputDataStream_CtorDefault_Inlined",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a5f2ac",
+      "readback_name": "FUN_80a5f2ac",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5f2ac",
+      "body_end": "80a5f2ef",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x00119e68, CONFIRMED, <OutputStream_CtorDefault call; derived OutputFileStream constructor overwrites final vtable>; A3 SAME: Correspondence upgraded to CONFIRMED by base call and final-vtable anchors; same fieldless default sequence inlined in OutputFileStream construction. [XBB-246]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-246.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5f2ac.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-246.json",
+        "length": 16,
+        "sha256": "ee2a02ca4beae773dd35f2196fc8d024078d45e16700094ffe67dcebe884407b",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-247": {
+      "mips_addr": "0x80a5e624",
+      "arm_addr": "0x001183ac",
+      "proposed_name": "InputFileStream_CtorDuplicate",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5e624",
+      "readback_name": "InputFileStream_CtorDuplicate",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5e624",
+      "body_end": "80a5e72b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x001183ac, CONFIRMED, <independent duplicate body and InputFileStream vtable; rb whole-file buffering; deterministic zero base initialization>; A3 DELTA: Duplicate independently confirms narrow-path plus initialization delta: MIPS zeroes base fields, ARM leaves them indeterminate. Tell=-1 storage is shared. Direction unknown. [XBB-247]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-247.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-247.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5e624.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-247.json",
+        "length": 264,
+        "sha256": "429886796b2c4d41e7a5d9bbbe5576e302de9bd62bfd2ee40f63b92100ff0e9b",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-248": {
+      "mips_addr": "0x80a5f1d8",
+      "arm_addr": "0x00119654",
+      "proposed_name": "OutputFileStream_CtorDuplicate",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5f1d8",
+      "readback_name": "OutputFileStream_CtorDuplicate",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5f1d8",
+      "body_end": "80a5f2ab",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x00119654, CONFIRMED, <independent wb constructor and OutputFileStream vtable; open-failure deleting destructor and +0x14 null store>; A3 DELTA: Duplicate independently confirms narrow path as the only pair delta; failed-open cleanup and Flush outcome remain shared. Direction unknown. [XBB-248]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-248.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-248.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5f1d8.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-248.json",
+        "length": 212,
+        "sha256": "a46adc4983ab4716a6688e1c2102097f80ce646857189585d001a1bada9bc20a",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-249": {
+      "mips_addr": "0x80a5f3c4",
+      "arm_addr": "0x00119adc",
+      "proposed_name": "OutputFileStream_Dtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5f3c4",
+      "readback_name": "OutputFileStream_Dtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5f3c4",
+      "body_end": "80a5f453",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x00119adc, CONFIRMED, <OutputFileStream vtable slot 0; open-flag guarded close/delete and no Flush call>; A3 SAME: Same open-flag guarded close/delete and no-Flush teardown. [XBB-249]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-249.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-249.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5f3c4.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-249.json",
+        "length": 144,
+        "sha256": "d60450418ab923bc1110239f2c955a26a4159175facc184b893ed38ca3b1221e",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-250": {
+      "mips_addr": "0x80a65728",
+      "arm_addr": "0x000f3450",
+      "proposed_name": "ResManager_Ctor_Inlined_Duplicate",
+      "operation": "instruction_eol",
+      "preflight_status": "INLINE_OR_RAW",
+      "old_name": "FUN_80a65728",
+      "readback_name": "FUN_80a65728",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a65728",
+      "body_end": "80a65aff",
+      "comment_kind": "eol",
+      "comment": "from ARM 0x000f3450, CONFIRMED, <second independent engine constructor; 0x70 allocation, four 0x100 caches, FilePak +0x28>; A3 SAME: Second independent engine constructor repeats the same complete inlined manager construction; SAME. [XBB-250]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-250.json",
+      "rename_cache": null,
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a65728.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-250.json",
+        "length": 16,
+        "sha256": "7a043e0522c3f59e944b95f042bbf0b46a8695bfe9db8381ebab970d798f3c25",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-251": {
+      "mips_addr": "0x80a5daec",
+      "arm_addr": "0x001171e8",
+      "proposed_name": "Stream_CtorDefaultDuplicate",
+      "operation": "instruction_eol",
+      "preflight_status": "NO_STANDALONE_FUNCTION",
+      "old_name": null,
+      "readback_name": null,
+      "old_function_error": "Function not found: '0x80a5daec' (no function at or containing that address, and no function has that name)",
+      "readback_function_error": "Function not found: '0x80a5daec' (no function at or containing that address, and no function has that name)",
+      "body_start": null,
+      "body_end": null,
+      "comment_kind": "eol",
+      "comment": "from ARM 0x001171e8, CONFIRMED, <second Stream-vtable body in the default-constructor gap; zero buffer/size/cursor stores>; A3 SAME: Independent duplicate raw default constructor performs the same complete zero initialization. [XBB-251]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-251.json",
+      "rename_cache": null,
+      "force_decompile_cache": null,
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-251.json",
+        "length": 16,
+        "sha256": "51dce11d8f7c0c7e1ce74f81d623ef17c339b628b3d4c85623562dcd84c93146",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-252": {
+      "mips_addr": "0x80a5dd30",
+      "arm_addr": "0x001178ec",
+      "proposed_name": "InputStream_CtorFromMemoryDuplicate",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5dd30",
+      "readback_name": "InputStream_CtorFromMemoryDuplicate",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5dd30",
+      "body_end": "80a5dd9f",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x001178ec, CONFIRMED, <independent duplicate from-memory body; InputStream vtable and deterministic zero initialization>; A3 DELTA: Duplicate independently repeats deterministic initialization delta: MIPS zeroes buffer/cursor, ARM leaves them indeterminate. Direction unknown. [XBB-252]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-252.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-252.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5dd30.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-252.json",
+        "length": 112,
+        "sha256": "f29338cbb0bccf72d393f152f8cd39cb236276f46f9d0093a0beaec69d2a2c33",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-253": {
+      "mips_addr": "0x80a5de3c",
+      "arm_addr": "0x00117b34",
+      "proposed_name": "InputDataStream_CtorFromMemoryDuplicate",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a5de3c",
+      "readback_name": "InputDataStream_CtorFromMemoryDuplicate",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a5de3c",
+      "body_end": "80a5de6b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x00117b34, CONFIRMED, <independent InputDataStream constructor body; InputStream call and final vtable>; A3 DELTA: Duplicate independently repeats deterministic initialization delta; final InputDataStream vtable installation otherwise matches. Direction unknown. [XBB-253]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-253.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-253.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a5de3c.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-253.json",
+        "length": 48,
+        "sha256": "f18aa948fb8efe1bd4d9b9018852cda53613e8528760c4b93f9814a13a47e53d",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-254": {
+      "mips_addr": "0x80a5e874",
+      "arm_addr": "0x0011885c",
+      "proposed_name": "OutputStream_CtorDefaultDuplicate",
+      "operation": "instruction_eol",
+      "preflight_status": "NO_STANDALONE_FUNCTION",
+      "old_name": null,
+      "readback_name": null,
+      "old_function_error": "Function not found: '0x80a5e874' (no function at or containing that address, and no function has that name)",
+      "readback_function_error": "Function not found: '0x80a5e874' (no function at or containing that address, and no function has that name)",
+      "body_start": null,
+      "body_end": null,
+      "comment_kind": "eol",
+      "comment": "from ARM 0x0011885c, CONFIRMED, <independent uncalled body in output constructor gap; zero buffer/size/cursor/capacity and OutputStream vtable>; A3 SAME: Independent uncalled duplicate performs the same complete default construction. [XBB-254]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-254.json",
+      "rename_cache": null,
+      "force_decompile_cache": null,
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-254.json",
+        "length": 16,
+        "sha256": "4dcbe2ce21a12c012cc464f57d932906e9f893b3a3cf58351dcab248428abecc",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-255": {
+      "mips_addr": "0x80ae121c",
+      "arm_addr": "0x0000f420",
+      "proposed_name": "Resource_DeletingDtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80ae121c",
+      "readback_name": "Resource_DeletingDtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80ae121c",
+      "body_end": "80ae124b",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x0000f420, CONFIRMED, <Resource vtable slot 1; ordinary member teardown plus operator delete>; A3 SAME: Same ordinary Resource destruction followed by object deletion. [XBB-255]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-255.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-255.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80ae121c.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-255.json",
+        "length": 48,
+        "sha256": "3767f3feb73a81f8e837ec693f53d697cfca7026df8a199ac069ac272735ec09",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-256": {
+      "mips_addr": "0x80ae1288",
+      "arm_addr": "0x0000f8a8",
+      "proposed_name": "TextureRes_Dtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80ae1288",
+      "readback_name": "TextureRes_Dtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80ae1288",
+      "body_end": "80ae12d3",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x0000f8a8, CONFIRMED, <TextureRes vtable slot 0; embedded Texture destructor then Resource base teardown>; A3 SAME: Same embedded Texture then Resource teardown, with ARM +0x12c mapped to MIPS +0xac. [XBB-256]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-256.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-256.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80ae1288.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-256.json",
+        "length": 76,
+        "sha256": "e86ddbe2c005584b7eb5f6e1a8de95bf5c4f0caf9a8fa4bcac07b9c0431413b7",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-257": {
+      "mips_addr": "0x80ae12d4",
+      "arm_addr": "0x0000f92c",
+      "proposed_name": "TextureRes_DeletingDtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80ae12d4",
+      "readback_name": "TextureRes_DeletingDtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80ae12d4",
+      "body_end": "80ae1327",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x0000f92c, CONFIRMED, <TextureRes vtable slot 1; ordinary destruction plus operator delete>; A3 SAME: Same embedded Texture/Resource teardown followed by operator delete. [XBB-257]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-257.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-257.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80ae12d4.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-257.json",
+        "length": 84,
+        "sha256": "d8a68c9d5728760972aaa78941d44f4bebf01629ef4183f23004b5e1d9a2a755",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-258": {
+      "mips_addr": "0x80a6e3a0",
+      "arm_addr": "0x000e7e28",
+      "proposed_name": "ObjectRes_Dtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a6e3a0",
+      "readback_name": "ObjectRes_Dtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a6e3a0",
+      "body_end": "80a6e4c7",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x000e7e28, CONFIRMED, <ObjectRes vtable slot 0; material/surface array teardown and Resource base>; A3 SAME: Same material/surface cleanup and Resource base teardown order. [XBB-258]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-258.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-258.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a6e3a0.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-258.json",
+        "length": 296,
+        "sha256": "8f9ee3657a0d00e6254c215a3b7dee04714406c0683dabb114859a4a333a0abe",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    },
+    "XBB-259": {
+      "mips_addr": "0x80a6e4c8",
+      "arm_addr": "0x000e7fe0",
+      "proposed_name": "ObjectRes_DeletingDtor",
+      "operation": "rename_and_plate",
+      "preflight_status": "ELIGIBLE",
+      "old_name": "FUN_80a6e4c8",
+      "readback_name": "ObjectRes_DeletingDtor",
+      "old_function_error": null,
+      "readback_function_error": null,
+      "body_start": "80a6e4c8",
+      "body_end": "80a6e5f7",
+      "comment_kind": "plate",
+      "comment": "from ARM 0x000e7fe0, CONFIRMED, <ObjectRes vtable slot 1; ordinary destruction plus operator delete>; A3 SAME: Same material/surface cleanup, Resource teardown and final operator delete. [XBB-259]",
+      "comment_cache": ".agent_work/a320/writeback_B02_part2/edit_comment_XBB-259.json",
+      "rename_cache": ".agent_work/a320/writeback_B02_part2/edit_rename_XBB-259.json",
+      "force_decompile_cache": ".agent_work/a320/writeback_B02_part2/force_decompile_0x80a6e4c8.json",
+      "bytes": {
+        "cache": ".agent_work/a320/writeback_B02_part2/final_bytes_XBB-259.json",
+        "length": 304,
+        "sha256": "d424b8a6619db64ccdc7a9251488a62655c9f3e35b063326a393d8631500d383",
+        "matches_canonical": true
+      },
+      "status": "PASSED",
+      "errors": [],
+      "save": {
+        "status": "SAVED",
+        "revision": "1797257397957:30aee2ce:2286"
+      }
+    }
+  }
+}

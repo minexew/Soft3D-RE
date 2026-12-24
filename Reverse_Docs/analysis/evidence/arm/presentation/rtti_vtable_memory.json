@@ -1,0 +1,275 @@
+{
+  "Engine": {
+    "address": "0x0015d7b0",
+    "byte_length": 72,
+    "sha256": "6b0308dd1dfa2733b84cc947eb411011ba736249c3aba9b58e513dceb1152ad3",
+    "raw_hex": "80250f00d8280f00bc320f00bd000000bd000000bd000000bd000000ac2d0f00202e0f00bd000000bd000000bd000000bd000000bd000000bd000000302c0f0036456e67696e6500",
+    "words": [
+      "0x000f2580",
+      "0x000f28d8",
+      "0x000f32bc",
+      "0x000000bd",
+      "0x000000bd",
+      "0x000000bd",
+      "0x000000bd",
+      "0x000f2dac",
+      "0x000f2e20",
+      "0x000000bd",
+      "0x000000bd",
+      "0x000000bd",
+      "0x000000bd",
+      "0x000000bd",
+      "0x000000bd",
+      "0x000f2c30",
+      "0x676e4536",
+      "0x00656e69"
+    ],
+    "resolved_words": {
+      "0x000f2580": {
+        "name": "Engine_Dtor",
+        "signature": "s3dBase * __stdcall Engine_Dtor(s3dBase * param_1)",
+        "body_end": "0x000f28cf"
+      },
+      "0x000f28d8": {
+        "name": "Engine_DeletingDtor",
+        "signature": "s3dBase * __stdcall Engine_DeletingDtor(s3dBase * param_1)",
+        "body_end": "0x000f2c27"
+      },
+      "0x000f2c30": {
+        "name": "Engine_DrawFPS",
+        "signature": "void __stdcall Engine_DrawFPS(Engine * this)",
+        "body_end": "0x000f2c87"
+      },
+      "0x000f2dac": {
+        "name": "Engine_Suspend",
+        "signature": "void __stdcall Engine_Suspend(Engine * this)",
+        "body_end": "0x000f2e1f"
+      },
+      "0x000f2e20": {
+        "name": "Engine_Resume",
+        "signature": "void __stdcall Engine_Resume(Engine * this)",
+        "body_end": "0x000f2ec3"
+      },
+      "0x000f32bc": {
+        "name": "Engine_SetEngine",
+        "signature": "undefined __stdcall Engine_SetEngine(s3dBase * param_1, void * param_2)",
+        "body_end": "0x000f3347"
+      }
+    }
+  },
+  "GameEngine": {
+    "address": "0x00141888",
+    "byte_length": 72,
+    "sha256": "9c0a7f74cfbe6a72e0b3528c600717cff7c3577cfc014f07af54feea71157669",
+    "raw_hex": "88e90600a4ea0600bc320f00c0eb0600b40507009cf30600a4f60600ac2d0f00202e0f000c080700d80807001809070058090700e4090700700a0700b00a0700313047616d65456e",
+    "words": [
+      "0x0006e988",
+      "0x0006eaa4",
+      "0x000f32bc",
+      "0x0006ebc0",
+      "0x000705b4",
+      "0x0006f39c",
+      "0x0006f6a4",
+      "0x000f2dac",
+      "0x000f2e20",
+      "0x0007080c",
+      "0x000708d8",
+      "0x00070918",
+      "0x00070958",
+      "0x000709e4",
+      "0x00070a70",
+      "0x00070ab0",
+      "0x61473031",
+      "0x6e45656d"
+    ],
+    "resolved_words": {
+      "0x0006e988": {
+        "name": "GameEngine_Dtor",
+        "signature": "s3dBase * __stdcall GameEngine_Dtor(s3dBase * param_1)",
+        "body_end": "0x0006ea9f"
+      },
+      "0x0006eaa4": {
+        "name": "GameEngine_DeletingDtor",
+        "signature": "s3dBase * __stdcall GameEngine_DeletingDtor(s3dBase * param_1)",
+        "body_end": "0x0006ebbb"
+      },
+      "0x0006ebc0": {
+        "name": "GameEngine_Init",
+        "signature": "undefined4 __stdcall GameEngine_Init(Engine * param_1)",
+        "body_end": "0x0006f36f"
+      },
+      "0x0006f39c": {
+        "name": "GameEngine_LoadConfigSdt",
+        "signature": "void __stdcall GameEngine_LoadConfigSdt(void * this)",
+        "body_end": "0x0006f69b"
+      },
+      "0x0006f6a4": {
+        "name": "GameEngine_SaveConfigSdt",
+        "signature": "void __stdcall GameEngine_SaveConfigSdt(void * this)",
+        "body_end": "0x0006f8ff"
+      },
+      "0x000705b4": {
+        "name": "GameEngine_Shutdown",
+        "signature": "undefined __stdcall GameEngine_Shutdown(int param_1)",
+        "body_end": "0x0007080b"
+      },
+      "0x0007080c": {
+        "name": "GameEngine_PreUpdate",
+        "signature": "void __stdcall GameEngine_PreUpdate(GameEngine * this_)",
+        "body_end": "0x000708d7"
+      },
+      "0x000708d8": {
+        "name": "GameEngine_PostUpdate",
+        "signature": "void __stdcall GameEngine_PostUpdate(GameEngine * this_)",
+        "body_end": "0x00070917"
+      },
+      "0x00070918": {
+        "name": "GameEngine_Update",
+        "signature": "void __stdcall GameEngine_Update(GameEngine * this_)",
+        "body_end": "0x00070957"
+      },
+      "0x00070958": {
+        "name": "GameEngine_PrepareRender",
+        "signature": "void __stdcall GameEngine_PrepareRender(GameEngine * this_)",
+        "body_end": "0x000709e3"
+      },
+      "0x000709e4": {
+        "name": "GameEngine_SubmitRenderables",
+        "signature": "void __stdcall GameEngine_SubmitRenderables(GameEngine * this_)",
+        "body_end": "0x00070a6f"
+      },
+      "0x00070a70": {
+        "name": "GameEngine_PostRender",
+        "signature": "void __stdcall GameEngine_PostRender(GameEngine * this_)",
+        "body_end": "0x00070aaf"
+      },
+      "0x00070ab0": {
+        "name": "GameEngine_DrawFPS",
+        "signature": "void __stdcall GameEngine_DrawFPS(GameEngine * this_)",
+        "body_end": "0x00070acb"
+      },
+      "0x000f2dac": {
+        "name": "Engine_Suspend",
+        "signature": "void __stdcall Engine_Suspend(Engine * this)",
+        "body_end": "0x000f2e1f"
+      },
+      "0x000f2e20": {
+        "name": "Engine_Resume",
+        "signature": "void __stdcall Engine_Resume(Engine * this)",
+        "body_end": "0x000f2ec3"
+      },
+      "0x000f32bc": {
+        "name": "Engine_SetEngine",
+        "signature": "undefined __stdcall Engine_SetEngine(s3dBase * param_1, void * param_2)",
+        "body_end": "0x000f3347"
+      }
+    }
+  },
+  "Renderer": {
+    "address": "0x0015b600",
+    "byte_length": 32,
+    "sha256": "42d759e15d45866fca799f11b176c65341fa0af3c412e7f0141533f1f1d4cafe",
+    "raw_hex": "0000000020b61500ac0c0b008c0e0b00e8590b003852656e6465726572000000",
+    "words": [
+      "0x00000000",
+      "0x0015b620",
+      "0x000b0cac",
+      "0x000b0e8c",
+      "0x000b59e8",
+      "0x6e655238",
+      "0x65726564",
+      "0x00000072"
+    ],
+    "resolved_words": {
+      "0x000b0cac": {
+        "name": "Renderer_Dtor",
+        "signature": "s3dBase * __stdcall Renderer_Dtor(s3dBase * param_1)",
+        "body_end": "0x000b0e83"
+      },
+      "0x000b0e8c": {
+        "name": "Renderer_DeletingDtor",
+        "signature": "s3dBase * __stdcall Renderer_DeletingDtor(s3dBase * param_1)",
+        "body_end": "0x000b1063"
+      },
+      "0x000b59e8": {
+        "name": "Renderer_SetEngine",
+        "signature": "undefined __stdcall Renderer_SetEngine(s3dBase * param_1, void * param_2)",
+        "body_end": "0x000b5a5b"
+      }
+    }
+  },
+  "Raster": {
+    "address": "0x0015b970",
+    "byte_length": 32,
+    "sha256": "a929a68b85e3a3e19316569e97ae60ef1c96488dbe77c714e3bfb1f826daf0e4",
+    "raw_hex": "000000008cb91500d09d0c00749f0c00bcf10c0036526173746572007f000800",
+    "words": [
+      "0x00000000",
+      "0x0015b98c",
+      "0x000c9dd0",
+      "0x000c9f74",
+      "0x000cf1bc",
+      "0x73615236",
+      "0x00726574",
+      "0x0008007f"
+    ],
+    "resolved_words": {
+      "0x000c9dd0": {
+        "name": "Raster_Dtor",
+        "signature": "s3dBase * __stdcall Raster_Dtor(s3dBase * param_1)",
+        "body_end": "0x000c9f6f"
+      },
+      "0x000c9f74": {
+        "name": "Raster_DeletingDtor",
+        "signature": "s3dBase * __stdcall Raster_DeletingDtor(s3dBase * param_1)",
+        "body_end": "0x000ca113"
+      },
+      "0x000cf1bc": {
+        "name": "Raster_SetEngine",
+        "signature": "undefined __stdcall Raster_SetEngine(s3dBase * param_1, void * param_2)",
+        "body_end": "0x000cf207"
+      }
+    }
+  },
+  "Texture": {
+    "address": "0x0015bcd0",
+    "byte_length": 64,
+    "sha256": "fe4b2d5e67a2e655282cd1b179e2481220c52b4fdef5a400d5b219686f5a1315",
+    "raw_hex": "00000000f0bc1500c87d0d00e07e0d0074f500003754657874757265000000007f000800e4bc150080af13000100000002000000030000000400000000000000",
+    "words": [
+      "0x00000000",
+      "0x0015bcf0",
+      "0x000d7dc8",
+      "0x000d7ee0",
+      "0x0000f574",
+      "0x78655437",
+      "0x65727574",
+      "0x00000000",
+      "0x0008007f",
+      "0x0015bce4",
+      "0x0013af80",
+      "0x00000001",
+      "0x00000002",
+      "0x00000003",
+      "0x00000004",
+      "0x00000000"
+    ],
+    "resolved_words": {
+      "0x0000f574": {
+        "name": "Resource_SetEngineHelper",
+        "signature": "undefined __stdcall Resource_SetEngineHelper(s3dBase * param_1, void * param_2)",
+        "body_end": "0x0000f5bf"
+      },
+      "0x000d7dc8": {
+        "name": "Texture_DtorDuplicate",
+        "signature": "s3dBase * __stdcall Texture_DtorDuplicate(s3dBase * param_1)",
+        "body_end": "0x000d7edb"
+      },
+      "0x000d7ee0": {
+        "name": "Texture_DeletingDtor",
+        "signature": "s3dBase * __stdcall Texture_DeletingDtor(s3dBase * param_1)",
+        "body_end": "0x000d7ff3"
+      }
+    }
+  }
+}

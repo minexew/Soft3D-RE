@@ -1,0 +1,231 @@
+{
+  "program": "7days_a320.bin",
+  "table_address": "0x80aeb230",
+  "descriptor_count": 26,
+  "words_per_descriptor": 2,
+  "byte_length": 208,
+  "sha256": "b0bec97ffffe0ac48f1b56527186e5b86b0e94fbbb7b0f1ad60647e29d741285",
+  "source_cache": ".agent_work/a320/blitter/descriptor_table_80aeb230.json",
+  "arm_source_cache": ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.json",
+  "all_auxiliary_words_zero": true,
+  "scoped_descriptor_slots": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    24,
+    25
+  ],
+  "descriptors": [
+    {
+      "descriptor": 0,
+      "table_offset": "0x00",
+      "target": "0x80a0d870",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000cff90",
+      "target_name": "ScreenBlitter_UnscaledCopy"
+    },
+    {
+      "descriptor": 1,
+      "table_offset": "0x08",
+      "target": "0x80a0d914",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d0138",
+      "target_name": "ScreenBlitter_UnscaledAdd"
+    },
+    {
+      "descriptor": 2,
+      "table_offset": "0x10",
+      "target": "0x80a0da10",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d0314",
+      "target_name": "ScreenBlitter_UnscaledSubtract"
+    },
+    {
+      "descriptor": 3,
+      "table_offset": "0x18",
+      "target": "0x80a0db0c",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d04f0",
+      "target_name": "ScreenBlitter_UnscaledBlend75Dst25Src"
+    },
+    {
+      "descriptor": 4,
+      "table_offset": "0x20",
+      "target": "0x80a0dbe4",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d06cc",
+      "target_name": "ScreenBlitter_UnscaledBlend50"
+    },
+    {
+      "descriptor": 5,
+      "table_offset": "0x28",
+      "target": "0x80a0dcb0",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d08a8",
+      "target_name": "ScreenBlitter_UnscaledBlend25Dst75Src"
+    },
+    {
+      "descriptor": 6,
+      "table_offset": "0x30",
+      "target": "0x80a0dd88",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d0a84",
+      "target_name": "ScreenBlitter_UnscaledCopyKey"
+    },
+    {
+      "descriptor": 7,
+      "table_offset": "0x38",
+      "target": "0x80a0de40",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d0c54",
+      "target_name": "ScreenBlitter_UnscaledAddKey"
+    },
+    {
+      "descriptor": 8,
+      "table_offset": "0x40",
+      "target": "0x80a0df54",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d0e58",
+      "target_name": "ScreenBlitter_UnscaledSubtractKey"
+    },
+    {
+      "descriptor": 9,
+      "table_offset": "0x48",
+      "target": "0x80a0e068",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d105c",
+      "target_name": "ScreenBlitter_UnscaledBlend75Dst25SrcKey"
+    },
+    {
+      "descriptor": 10,
+      "table_offset": "0x50",
+      "target": "0x80a0e158",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d1260",
+      "target_name": "ScreenBlitter_UnscaledBlend50Key"
+    },
+    {
+      "descriptor": 11,
+      "table_offset": "0x58",
+      "target": "0x80a0e23c",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d1464",
+      "target_name": "ScreenBlitter_UnscaledBlend25Dst75SrcKey"
+    },
+    {
+      "descriptor": 12,
+      "table_offset": "0x60",
+      "target": "0x80a0e32c",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d1668",
+      "target_name": "ScreenBlitter_ScaledCopy"
+    },
+    {
+      "descriptor": 13,
+      "table_offset": "0x68",
+      "target": "0x80a0e414",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d1890",
+      "target_name": "ScreenBlitter_ScaledAdd"
+    },
+    {
+      "descriptor": 14,
+      "table_offset": "0x70",
+      "target": "0x80a0e554",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d1aec",
+      "target_name": "ScreenBlitter_ScaledSubtract"
+    },
+    {
+      "descriptor": 15,
+      "table_offset": "0x78",
+      "target": "0x80a0e694",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d1d48",
+      "target_name": "ScreenBlitter_ScaledBlend75Dst25Src"
+    },
+    {
+      "descriptor": 16,
+      "table_offset": "0x80",
+      "target": "0x80a0e7b0",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d1fa4",
+      "target_name": "ScreenBlitter_ScaledBlend50"
+    },
+    {
+      "descriptor": 17,
+      "table_offset": "0x88",
+      "target": "0x80a0e8c0",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d2200",
+      "target_name": "ScreenBlitter_ScaledBlend25Dst75Src"
+    },
+    {
+      "descriptor": 18,
+      "table_offset": "0x90",
+      "target": "0x80a0e9dc",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d245c",
+      "target_name": "ScreenBlitter_ScaledCopyKey"
+    },
+    {
+      "descriptor": 19,
+      "table_offset": "0x98",
+      "target": "0x80a0eacc",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d2698",
+      "target_name": "ScreenBlitter_ScaledAddKey"
+    },
+    {
+      "descriptor": 20,
+      "table_offset": "0xa0",
+      "target": "0x80a0ec14",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d2908",
+      "target_name": "ScreenBlitter_ScaledSubtractKey"
+    },
+    {
+      "descriptor": 21,
+      "table_offset": "0xa8",
+      "target": "0x80a0ed5c",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d2b78",
+      "target_name": "ScreenBlitter_ScaledBlend75Dst25SrcKey"
+    },
+    {
+      "descriptor": 22,
+      "table_offset": "0xb0",
+      "target": "0x80a0ee80",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d2de8",
+      "target_name": "ScreenBlitter_ScaledBlend50Key"
+    },
+    {
+      "descriptor": 23,
+      "table_offset": "0xb8",
+      "target": "0x80a0ef98",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d3058",
+      "target_name": "ScreenBlitter_ScaledBlend25Dst75SrcKey"
+    },
+    {
+      "descriptor": 24,
+      "table_offset": "0xc0",
+      "target": "0x80a0f0bc",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d32c8",
+      "target_name": "ScreenBlitter_UnscaledSecondary"
+    },
+    {
+      "descriptor": 25,
+      "table_offset": "0xc8",
+      "target": "0x80a0f230",
+      "auxiliary": "0x00000000",
+      "arm_target": "0x000d3500",
+      "target_name": "ScreenBlitter_ScaledSecondary"
+    }
+  ]
+}

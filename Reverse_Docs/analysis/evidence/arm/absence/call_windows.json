@@ -1,0 +1,1042 @@
+{
+  "000e5390": {
+    "name": "ResManager_ClearCache",
+    "signature": "void __stdcall ResManager_ClearCache(void * this, int cacheLevel)",
+    "call_windows": [
+      {
+        "call_site": "0x000e53b4",
+        "target": "0x000e5868",
+        "before": [
+          "0x000e5394: stmdb sp!,{r4,r11,r12,lr,pc}",
+          "0x000e5398: sub r11,r12,#0x4",
+          "0x000e539c: sub sp,sp,#0x2c",
+          "0x000e53a0: str r0,[r11,#-0x18]",
+          "0x000e53a4: str r1,[r11,#-0x1c]",
+          "0x000e53a8: sub r0,r11,#0x2c",
+          "0x000e53ac: mov r1,#0x0",
+          "0x000e53b0: mov r2,#0x40"
+        ],
+        "instruction": "bl 0x000e5868",
+        "after": [
+          "0x000e53b8: ldr r3,[r11,#-0x1c]",
+          "0x000e53bc: mov r2,r3, lsl #0x3",
+          "0x000e53c0: ldr r3,[r11,#-0x18]",
+          "0x000e53c4: add r3,r2,r3",
+          "0x000e53c8: add r0,r3,#0x8",
+          "0x000e53cc: sub r3,r11,#0x2c",
+          "0x000e53d0: mov r1,r3",
+          "0x000e53d4: bl 0x000e5980"
+        ]
+      },
+      {
+        "call_site": "0x000e53e4",
+        "target": "0x000e5a24",
+        "before": [
+          "0x000e53c4: add r3,r2,r3",
+          "0x000e53c8: add r0,r3,#0x8",
+          "0x000e53cc: sub r3,r11,#0x2c",
+          "0x000e53d0: mov r1,r3",
+          "0x000e53d4: bl 0x000e5980",
+          "0x000e53d8: mov r3,#0x0",
+          "0x000e53dc: str r3,[r11,#-0x30]",
+          "0x000e53e0: sub r0,r11,#0x2c"
+        ],
+        "instruction": "bl 0x000e5a24",
+        "after": [
+          "0x000e53e8: ldr r3,[r11,#-0x30]",
+          "0x000e53ec: cmp r0,r3",
+          "0x000e53f0: ble 0x000e5454",
+          "0x000e53f4: sub r0,r11,#0x2c",
+          "0x000e53f8: ldr r1,[r11,#-0x30]",
+          "0x000e53fc: bl 0x000e5a4c",
+          "0x000e5400: ldr r3,[r0,#0x0]",
+          "0x000e5404: str r3,[r11,#-0x34]"
+        ]
+      },
+      {
+        "call_site": "0x000e53fc",
+        "target": "0x000e5a4c",
+        "before": [
+          "0x000e53dc: str r3,[r11,#-0x30]",
+          "0x000e53e0: sub r0,r11,#0x2c",
+          "0x000e53e4: bl 0x000e5a24",
+          "0x000e53e8: ldr r3,[r11,#-0x30]",
+          "0x000e53ec: cmp r0,r3",
+          "0x000e53f0: ble 0x000e5454",
+          "0x000e53f4: sub r0,r11,#0x2c",
+          "0x000e53f8: ldr r1,[r11,#-0x30]"
+        ],
+        "instruction": "bl 0x000e5a4c",
+        "after": [
+          "0x000e5400: ldr r3,[r0,#0x0]",
+          "0x000e5404: str r3,[r11,#-0x34]",
+          "0x000e5408: ldr r3,[r11,#-0x34]",
+          "0x000e540c: cmp r3,#0x0",
+          "0x000e5410: beq 0x000e5444",
+          "0x000e5414: ldr r3,[r11,#-0x34]",
+          "0x000e5418: cmp r3,#0x0",
+          "0x000e541c: beq 0x000e543c"
+        ]
+      },
+      {
+        "call_site": "0x000e547c",
+        "target": "0x000e5924",
+        "before": [
+          "0x000e545c: ldr r3,[r11,#-0x18]",
+          "0x000e5460: add r3,r2,r3",
+          "0x000e5464: add r0,r3,#0x8",
+          "0x000e5468: bl 0x000e5b18",
+          "0x000e546c: b 0x000e548c",
+          "0x000e5470: str r0,[r11,#-0x38]",
+          "0x000e5474: ldr r4,[r11,#-0x38]",
+          "0x000e5478: sub r0,r11,#0x2c"
+        ],
+        "instruction": "bl 0x000e5924",
+        "after": [
+          "0x000e5480: str r4,[r11,#-0x38]",
+          "0x000e5484: ldr r0,[r11,#-0x38]",
+          "0x000e5488: bl 0x00139d7c",
+          "0x000e548c: sub r0,r11,#0x2c",
+          "0x000e5490: bl 0x000e5924",
+          "0x000e5494: sub sp,r11,#0x10",
+          "0x000e5498: ldmia sp,{r4,r11,sp,pc}"
+        ]
+      },
+      {
+        "call_site": "0x000e5490",
+        "target": "0x000e5924",
+        "before": [
+          "0x000e5470: str r0,[r11,#-0x38]",
+          "0x000e5474: ldr r4,[r11,#-0x38]",
+          "0x000e5478: sub r0,r11,#0x2c",
+          "0x000e547c: bl 0x000e5924",
+          "0x000e5480: str r4,[r11,#-0x38]",
+          "0x000e5484: ldr r0,[r11,#-0x38]",
+          "0x000e5488: bl 0x00139d7c",
+          "0x000e548c: sub r0,r11,#0x2c"
+        ],
+        "instruction": "bl 0x000e5924",
+        "after": [
+          "0x000e5494: sub sp,r11,#0x10",
+          "0x000e5498: ldmia sp,{r4,r11,sp,pc}"
+        ]
+      }
+    ]
+  },
+  "000e5980": {
+    "name": "CollectCacheResourcePointers",
+    "signature": "void __stdcall CollectCacheResourcePointers(ResourceCache * this, PointerVector * output)",
+    "call_windows": [
+      {
+        "call_site": "0x000e59f8",
+        "target": "0x000e5cac",
+        "before": [
+          "0x000e59d8: str r3,[r11,#-0x18]",
+          "0x000e59dc: ldr r3,[r11,#-0x18]",
+          "0x000e59e0: cmp r3,#0x0",
+          "0x000e59e4: beq 0x000e5a0c",
+          "0x000e59e8: ldr r3,[r11,#-0x18]",
+          "0x000e59ec: add r3,r3,#0x100",
+          "0x000e59f0: ldr r0,[r11,#-0x14]",
+          "0x000e59f4: mov r1,r3"
+        ],
+        "instruction": "bl 0x000e5cac",
+        "after": [
+          "0x000e59fc: ldr r3,[r11,#-0x18]",
+          "0x000e5a00: ldr r3,[r3,#0x104]",
+          "0x000e5a04: str r3,[r11,#-0x18]",
+          "0x000e5a08: b 0x000e59dc",
+          "0x000e5a0c: ldr r3,[r11,#-0x1c]",
+          "0x000e5a10: add r3,r3,#0x1",
+          "0x000e5a14: str r3,[r11,#-0x1c]",
+          "0x000e5a18: b 0x000e59a0"
+        ]
+      }
+    ]
+  },
+  "000e5a4c": {
+    "name": "PointerVector_AtDuplicate3",
+    "signature": "int __stdcall PointerVector_AtDuplicate3(int * param_1, int param_2)",
+    "call_windows": [
+      {
+        "call_site": "0x000e5af4",
+        "target": "0x000e5d54",
+        "before": [
+          "0x000e5ad4: str r3,[r11,#-0x18]",
+          "0x000e5ad8: ldr r3,[r11,#-0x10]",
+          "0x000e5adc: ldr r2,[r3,#0x4]",
+          "0x000e5ae0: ldr r3,[r11,#-0x18]",
+          "0x000e5ae4: add r3,r2,r3",
+          "0x000e5ae8: ldr r0,[r11,#-0x10]",
+          "0x000e5aec: mov r1,r3",
+          "0x000e5af0: mov r2,#0x1"
+        ],
+        "instruction": "bl 0x000e5d54",
+        "after": [
+          "0x000e5af8: ldr r1,[r11,#-0x10]",
+          "0x000e5afc: ldr r3,[r11,#-0x14]",
+          "0x000e5b00: mov r2,r3, lsl #0x2",
+          "0x000e5b04: ldr r3,[r1,#0xc]",
+          "0x000e5b08: add r3,r2,r3",
+          "0x000e5b0c: mov r0,r3",
+          "0x000e5b10: sub sp,r11,#0xc",
+          "0x000e5b14: ldmia sp,{r11,sp,pc}"
+        ]
+      }
+    ]
+  },
+  "000e5cac": {
+    "name": "PointerVector_PushBackDuplicate2",
+    "signature": "int __stdcall PointerVector_PushBackDuplicate2(int * param_1, undefined4 * param_2)",
+    "call_windows": [
+      {
+        "call_site": "0x000e5d0c",
+        "target": "0x000e5d54",
+        "before": [
+          "0x000e5cec: ldr r3,[r11,#-0x10]",
+          "0x000e5cf0: ldr r2,[r11,#-0x10]",
+          "0x000e5cf4: ldr r1,[r3,#0x4]",
+          "0x000e5cf8: ldr r3,[r2,#0x8]",
+          "0x000e5cfc: add r3,r1,r3",
+          "0x000e5d00: ldr r0,[r11,#-0x10]",
+          "0x000e5d04: mov r1,r3",
+          "0x000e5d08: mov r2,#0x1"
+        ],
+        "instruction": "bl 0x000e5d54",
+        "after": [
+          "0x000e5d10: ldr r0,[r11,#-0x10]",
+          "0x000e5d14: ldr r3,[r11,#-0x10]",
+          "0x000e5d18: ldr r3,[r3,#0x0]",
+          "0x000e5d1c: mvn r1,#0x3",
+          "0x000e5d20: mov r2,r3, lsl #0x2",
+          "0x000e5d24: ldr r3,[r0,#0xc]",
+          "0x000e5d28: add r3,r2,r3",
+          "0x000e5d2c: add r2,r3,r1"
+        ]
+      }
+    ]
+  },
+  "0011851c": {
+    "name": "InputFileStream_Ctor",
+    "signature": "InputFileStream * __stdcall InputFileStream_Ctor(InputFileStream * this, wchar16 * path, void * engine)",
+    "call_windows": [
+      {
+        "call_site": "0x001185b4",
+        "target": "0x000ab69c",
+        "before": [
+          "0x00118594: beq 0x0011864c",
+          "0x00118598: sub r0,r11,#0x34",
+          "0x0011859c: mov r1,#0x0",
+          "0x001185a0: mov r2,#0x2",
+          "0x001185a4: bl 0x000ab600",
+          "0x001185a8: ldr r3,[r11,#-0x18]",
+          "0x001185ac: str r3,[r11,#-0xb8]",
+          "0x001185b0: sub r0,r11,#0x34"
+        ],
+        "instruction": "bl 0x000ab69c",
+        "after": [
+          "0x001185b8: ldr r3,[r11,#-0xb8]",
+          "0x001185bc: str r0,[r3,#0x8]",
+          "0x001185c0: ldr r3,[r11,#-0x18]",
+          "0x001185c4: ldr r3,[r3,#0x8]",
+          "0x001185c8: cmn r3,#0x1",
+          "0x001185cc: bne 0x001185e4",
+          "0x001185d0: sub r0,r11,#0x34",
+          "0x001185d4: bl 0x000ab4a8"
+        ]
+      }
+    ]
+  },
+  "001183ac": {
+    "name": "InputFileStream_CtorDuplicate",
+    "signature": "InputFileStream * __stdcall InputFileStream_CtorDuplicate(InputFileStream * this, wchar16 * path, void * engine)",
+    "call_windows": [
+      {
+        "call_site": "0x00118444",
+        "target": "0x000ab69c",
+        "before": [
+          "0x00118424: beq 0x001184dc",
+          "0x00118428: sub r0,r11,#0x34",
+          "0x0011842c: mov r1,#0x0",
+          "0x00118430: mov r2,#0x2",
+          "0x00118434: bl 0x000ab600",
+          "0x00118438: ldr r3,[r11,#-0x18]",
+          "0x0011843c: str r3,[r11,#-0xb8]",
+          "0x00118440: sub r0,r11,#0x34"
+        ],
+        "instruction": "bl 0x000ab69c",
+        "after": [
+          "0x00118448: ldr r3,[r11,#-0xb8]",
+          "0x0011844c: str r0,[r3,#0x8]",
+          "0x00118450: ldr r3,[r11,#-0x18]",
+          "0x00118454: ldr r3,[r3,#0x8]",
+          "0x00118458: cmn r3,#0x1",
+          "0x0011845c: bne 0x00118474",
+          "0x00118460: sub r0,r11,#0x34",
+          "0x00118464: bl 0x000ab4a8"
+        ]
+      }
+    ]
+  },
+  "000e8198": {
+    "name": "LoadSojResource",
+    "signature": "int __stdcall LoadSojResource(void * this, wchar16 * entryName, s3dFilePak * filePak)",
+    "call_windows": [
+      {
+        "call_site": "0x000e81f4",
+        "target": "0x000a01f0",
+        "before": [
+          "0x000e81d4: mov r3,#0x3",
+          "0x000e81d8: str r3,[r11,#-0x28]",
+          "0x000e81dc: b 0x000e828c",
+          "0x000e81e0: ldr r0,[r11,#-0x18]",
+          "0x000e81e4: mov r1,#0x0",
+          "0x000e81e8: mov r2,#0x2",
+          "0x000e81ec: bl 0x000a00e8",
+          "0x000e81f0: ldr r0,[r11,#-0x18]"
+        ],
+        "instruction": "bl 0x000a01f0",
+        "after": [
+          "0x000e81f8: str r0,[r11,#-0x1c]",
+          "0x000e81fc: ldr r3,[r11,#-0x1c]",
+          "0x000e8200: cmn r3,#0x1",
+          "0x000e8204: bne 0x000e8214",
+          "0x000e8208: mov r3,#0x8",
+          "0x000e820c: str r3,[r11,#-0x28]",
+          "0x000e8210: b 0x000e828c",
+          "0x000e8214: ldr r0,[r11,#-0x1c]"
+        ]
+      }
+    ]
+  },
+  "0012dbd4": {
+    "name": "PointCloud_ClipPositiveInPlace",
+    "signature": "void __stdcall PointCloud_ClipPositiveInPlace(PointCloud * cloud, Plane * plane, int epsilon)",
+    "call_windows": [
+      {
+        "call_site": "0x0012e150",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012e130: mov r2,#0x0",
+          "0x0012e134: bl 0x00010d98",
+          "0x0012e138: sub r0,r11,#0x80",
+          "0x0012e13c: bl 0x0003e098",
+          "0x0012e140: str r0,[r11,#-0x7c]",
+          "0x0012e144: sub r3,r11,#0x7c",
+          "0x0012e148: ldr r0,[r11,#-0x1c]",
+          "0x0012e14c: mov r1,r3"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012e154: cmp r0,#0x0",
+          "0x0012e158: beq 0x0012e180",
+          "0x0012e15c: ldr r3,[r11,#-0x1c]",
+          "0x0012e160: add r0,r3,#0xc",
+          "0x0012e164: bl 0x000116c8",
+          "0x0012e168: str r0,[r11,#-0x84]",
+          "0x0012e16c: sub r3,r11,#0x84",
+          "0x0012e170: sub r0,r11,#0x6c"
+        ]
+      },
+      {
+        "call_site": "0x0012e1a8",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012e188: mov r2,#0x0",
+          "0x0012e18c: bl 0x00010d98",
+          "0x0012e190: sub r0,r11,#0x8c",
+          "0x0012e194: bl 0x000116c8",
+          "0x0012e198: str r0,[r11,#-0x88]",
+          "0x0012e19c: sub r3,r11,#0x88",
+          "0x0012e1a0: ldr r0,[r11,#-0x1c]",
+          "0x0012e1a4: mov r1,r3"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012e1ac: cmp r0,#0x0",
+          "0x0012e1b0: beq 0x0012e1cc",
+          "0x0012e1b4: sub r0,r11,#0x6c",
+          "0x0012e1b8: ldr r3,[r11,#-0x1c]",
+          "0x0012e1bc: add r3,r3,#0xc",
+          "0x0012e1c0: mov r1,r3",
+          "0x0012e1c4: bl 0x00010d60",
+          "0x0012e1c8: b 0x0012e214"
+        ]
+      },
+      {
+        "call_site": "0x0012e240",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012e220: bl 0x00010d98",
+          "0x0012e224: sub r0,r11,#0xa0",
+          "0x0012e228: bl 0x0003e098",
+          "0x0012e22c: str r0,[r11,#-0x9c]",
+          "0x0012e230: sub r2,r11,#0x9c",
+          "0x0012e234: ldr r3,[r11,#-0x1c]",
+          "0x0012e238: add r0,r3,#0x4",
+          "0x0012e23c: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012e244: cmp r0,#0x0",
+          "0x0012e248: beq 0x0012e274",
+          "0x0012e24c: ldr r3,[r11,#-0x1c]",
+          "0x0012e250: add r0,r3,#0xc",
+          "0x0012e254: bl 0x000116c8",
+          "0x0012e258: str r0,[r11,#-0xa4]",
+          "0x0012e25c: sub r2,r11,#0xa4",
+          "0x0012e260: sub r3,r11,#0x6c"
+        ]
+      },
+      {
+        "call_site": "0x0012e2a0",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012e280: bl 0x00010d98",
+          "0x0012e284: sub r0,r11,#0xac",
+          "0x0012e288: bl 0x000116c8",
+          "0x0012e28c: str r0,[r11,#-0xa8]",
+          "0x0012e290: sub r2,r11,#0xa8",
+          "0x0012e294: ldr r3,[r11,#-0x1c]",
+          "0x0012e298: add r0,r3,#0x4",
+          "0x0012e29c: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012e2a4: cmp r0,#0x0",
+          "0x0012e2a8: beq 0x0012e2c8",
+          "0x0012e2ac: sub r3,r11,#0x6c",
+          "0x0012e2b0: add r0,r3,#0x4",
+          "0x0012e2b4: ldr r3,[r11,#-0x1c]",
+          "0x0012e2b8: add r3,r3,#0xc",
+          "0x0012e2bc: mov r1,r3",
+          "0x0012e2c0: bl 0x00010d60"
+        ]
+      },
+      {
+        "call_site": "0x0012e350",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012e330: bl 0x00010d98",
+          "0x0012e334: sub r0,r11,#0xc0",
+          "0x0012e338: bl 0x0003e098",
+          "0x0012e33c: str r0,[r11,#-0xbc]",
+          "0x0012e340: sub r2,r11,#0xbc",
+          "0x0012e344: ldr r3,[r11,#-0x1c]",
+          "0x0012e348: add r0,r3,#0x8",
+          "0x0012e34c: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012e354: cmp r0,#0x0",
+          "0x0012e358: beq 0x0012e384",
+          "0x0012e35c: ldr r3,[r11,#-0x1c]",
+          "0x0012e360: add r0,r3,#0xc",
+          "0x0012e364: bl 0x000116c8",
+          "0x0012e368: str r0,[r11,#-0xc4]",
+          "0x0012e36c: sub r2,r11,#0xc4",
+          "0x0012e370: sub r3,r11,#0x6c"
+        ]
+      },
+      {
+        "call_site": "0x0012e3b0",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012e390: bl 0x00010d98",
+          "0x0012e394: sub r0,r11,#0xcc",
+          "0x0012e398: bl 0x000116c8",
+          "0x0012e39c: str r0,[r11,#-0xc8]",
+          "0x0012e3a0: sub r2,r11,#0xc8",
+          "0x0012e3a4: ldr r3,[r11,#-0x1c]",
+          "0x0012e3a8: add r0,r3,#0x8",
+          "0x0012e3ac: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012e3b4: cmp r0,#0x0",
+          "0x0012e3b8: beq 0x0012e3d8",
+          "0x0012e3bc: sub r3,r11,#0x6c",
+          "0x0012e3c0: add r0,r3,#0x8",
+          "0x0012e3c4: ldr r3,[r11,#-0x1c]",
+          "0x0012e3c8: add r3,r3,#0xc",
+          "0x0012e3cc: mov r1,r3",
+          "0x0012e3d0: bl 0x00010d60"
+        ]
+      }
+    ]
+  },
+  "0012e56c": {
+    "name": "PointCloud_ClipPositiveAllocBroken",
+    "signature": "void __stdcall PointCloud_ClipPositiveAllocBroken(PointCloud * input, Plane * plane, PointCloud * result, int epsilon)",
+    "call_windows": [
+      {
+        "call_site": "0x0012eb0c",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012eaec: mov r2,#0x0",
+          "0x0012eaf0: bl 0x00010d98",
+          "0x0012eaf4: sub r0,r11,#0x88",
+          "0x0012eaf8: bl 0x0003e098",
+          "0x0012eafc: str r0,[r11,#-0x84]",
+          "0x0012eb00: sub r3,r11,#0x84",
+          "0x0012eb04: ldr r0,[r11,#-0x1c]",
+          "0x0012eb08: mov r1,r3"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012eb10: cmp r0,#0x0",
+          "0x0012eb14: beq 0x0012eb3c",
+          "0x0012eb18: ldr r3,[r11,#-0x1c]",
+          "0x0012eb1c: add r0,r3,#0xc",
+          "0x0012eb20: bl 0x000116c8",
+          "0x0012eb24: str r0,[r11,#-0x8c]",
+          "0x0012eb28: sub r3,r11,#0x8c",
+          "0x0012eb2c: sub r0,r11,#0x74"
+        ]
+      },
+      {
+        "call_site": "0x0012eb64",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012eb44: mov r2,#0x0",
+          "0x0012eb48: bl 0x00010d98",
+          "0x0012eb4c: sub r0,r11,#0x94",
+          "0x0012eb50: bl 0x000116c8",
+          "0x0012eb54: str r0,[r11,#-0x90]",
+          "0x0012eb58: sub r3,r11,#0x90",
+          "0x0012eb5c: ldr r0,[r11,#-0x1c]",
+          "0x0012eb60: mov r1,r3"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012eb68: cmp r0,#0x0",
+          "0x0012eb6c: beq 0x0012eb88",
+          "0x0012eb70: sub r0,r11,#0x74",
+          "0x0012eb74: ldr r3,[r11,#-0x1c]",
+          "0x0012eb78: add r3,r3,#0xc",
+          "0x0012eb7c: mov r1,r3",
+          "0x0012eb80: bl 0x00010d60",
+          "0x0012eb84: b 0x0012ebd0"
+        ]
+      },
+      {
+        "call_site": "0x0012ebfc",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012ebdc: bl 0x00010d98",
+          "0x0012ebe0: sub r0,r11,#0xa8",
+          "0x0012ebe4: bl 0x0003e098",
+          "0x0012ebe8: str r0,[r11,#-0xa4]",
+          "0x0012ebec: sub r2,r11,#0xa4",
+          "0x0012ebf0: ldr r3,[r11,#-0x1c]",
+          "0x0012ebf4: add r0,r3,#0x4",
+          "0x0012ebf8: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012ec00: cmp r0,#0x0",
+          "0x0012ec04: beq 0x0012ec30",
+          "0x0012ec08: ldr r3,[r11,#-0x1c]",
+          "0x0012ec0c: add r0,r3,#0xc",
+          "0x0012ec10: bl 0x000116c8",
+          "0x0012ec14: str r0,[r11,#-0xac]",
+          "0x0012ec18: sub r2,r11,#0xac",
+          "0x0012ec1c: sub r3,r11,#0x74"
+        ]
+      },
+      {
+        "call_site": "0x0012ec5c",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012ec3c: bl 0x00010d98",
+          "0x0012ec40: sub r0,r11,#0xb4",
+          "0x0012ec44: bl 0x000116c8",
+          "0x0012ec48: str r0,[r11,#-0xb0]",
+          "0x0012ec4c: sub r2,r11,#0xb0",
+          "0x0012ec50: ldr r3,[r11,#-0x1c]",
+          "0x0012ec54: add r0,r3,#0x4",
+          "0x0012ec58: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012ec60: cmp r0,#0x0",
+          "0x0012ec64: beq 0x0012ec84",
+          "0x0012ec68: sub r3,r11,#0x74",
+          "0x0012ec6c: add r0,r3,#0x4",
+          "0x0012ec70: ldr r3,[r11,#-0x1c]",
+          "0x0012ec74: add r3,r3,#0xc",
+          "0x0012ec78: mov r1,r3",
+          "0x0012ec7c: bl 0x00010d60"
+        ]
+      },
+      {
+        "call_site": "0x0012ed0c",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012ecec: bl 0x00010d98",
+          "0x0012ecf0: sub r0,r11,#0xc8",
+          "0x0012ecf4: bl 0x0003e098",
+          "0x0012ecf8: str r0,[r11,#-0xc4]",
+          "0x0012ecfc: sub r2,r11,#0xc4",
+          "0x0012ed00: ldr r3,[r11,#-0x1c]",
+          "0x0012ed04: add r0,r3,#0x8",
+          "0x0012ed08: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012ed10: cmp r0,#0x0",
+          "0x0012ed14: beq 0x0012ed40",
+          "0x0012ed18: ldr r3,[r11,#-0x1c]",
+          "0x0012ed1c: add r0,r3,#0xc",
+          "0x0012ed20: bl 0x000116c8",
+          "0x0012ed24: str r0,[r11,#-0xcc]",
+          "0x0012ed28: sub r2,r11,#0xcc",
+          "0x0012ed2c: sub r3,r11,#0x74"
+        ]
+      },
+      {
+        "call_site": "0x0012ed6c",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012ed4c: bl 0x00010d98",
+          "0x0012ed50: sub r0,r11,#0xd4",
+          "0x0012ed54: bl 0x000116c8",
+          "0x0012ed58: str r0,[r11,#-0xd0]",
+          "0x0012ed5c: sub r2,r11,#0xd0",
+          "0x0012ed60: ldr r3,[r11,#-0x1c]",
+          "0x0012ed64: add r0,r3,#0x8",
+          "0x0012ed68: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012ed70: cmp r0,#0x0",
+          "0x0012ed74: beq 0x0012ed94",
+          "0x0012ed78: sub r3,r11,#0x74",
+          "0x0012ed7c: add r0,r3,#0x8",
+          "0x0012ed80: ldr r3,[r11,#-0x1c]",
+          "0x0012ed84: add r3,r3,#0xc",
+          "0x0012ed88: mov r1,r3",
+          "0x0012ed8c: bl 0x00010d60"
+        ]
+      }
+    ]
+  },
+  "0012ef20": {
+    "name": "PointCloud_ClipBothAllocBroken",
+    "signature": "void __stdcall PointCloud_ClipBothAllocBroken(PointCloud * input, Plane * plane, PointCloud * positive, PointCloud * negative, int epsilon)",
+    "call_windows": [
+      {
+        "call_site": "0x0012f63c",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012f61c: mov r2,#0x0",
+          "0x0012f620: bl 0x00010d98",
+          "0x0012f624: sub r0,r11,#0x90",
+          "0x0012f628: bl 0x0003e098",
+          "0x0012f62c: str r0,[r11,#-0x8c]",
+          "0x0012f630: sub r3,r11,#0x8c",
+          "0x0012f634: ldr r0,[r11,#-0x1c]",
+          "0x0012f638: mov r1,r3"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012f640: cmp r0,#0x0",
+          "0x0012f644: beq 0x0012f66c",
+          "0x0012f648: ldr r3,[r11,#-0x1c]",
+          "0x0012f64c: add r0,r3,#0xc",
+          "0x0012f650: bl 0x000116c8",
+          "0x0012f654: str r0,[r11,#-0x94]",
+          "0x0012f658: sub r3,r11,#0x94",
+          "0x0012f65c: sub r0,r11,#0x7c"
+        ]
+      },
+      {
+        "call_site": "0x0012f694",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012f674: mov r2,#0x0",
+          "0x0012f678: bl 0x00010d98",
+          "0x0012f67c: sub r0,r11,#0x9c",
+          "0x0012f680: bl 0x000116c8",
+          "0x0012f684: str r0,[r11,#-0x98]",
+          "0x0012f688: sub r3,r11,#0x98",
+          "0x0012f68c: ldr r0,[r11,#-0x1c]",
+          "0x0012f690: mov r1,r3"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012f698: cmp r0,#0x0",
+          "0x0012f69c: beq 0x0012f6b8",
+          "0x0012f6a0: sub r0,r11,#0x7c",
+          "0x0012f6a4: ldr r3,[r11,#-0x1c]",
+          "0x0012f6a8: add r3,r3,#0xc",
+          "0x0012f6ac: mov r1,r3",
+          "0x0012f6b0: bl 0x00010d60",
+          "0x0012f6b4: b 0x0012f700"
+        ]
+      },
+      {
+        "call_site": "0x0012f72c",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012f70c: bl 0x00010d98",
+          "0x0012f710: sub r0,r11,#0xb0",
+          "0x0012f714: bl 0x0003e098",
+          "0x0012f718: str r0,[r11,#-0xac]",
+          "0x0012f71c: sub r2,r11,#0xac",
+          "0x0012f720: ldr r3,[r11,#-0x1c]",
+          "0x0012f724: add r0,r3,#0x4",
+          "0x0012f728: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012f730: cmp r0,#0x0",
+          "0x0012f734: beq 0x0012f760",
+          "0x0012f738: ldr r3,[r11,#-0x1c]",
+          "0x0012f73c: add r0,r3,#0xc",
+          "0x0012f740: bl 0x000116c8",
+          "0x0012f744: str r0,[r11,#-0xb4]",
+          "0x0012f748: sub r2,r11,#0xb4",
+          "0x0012f74c: sub r3,r11,#0x7c"
+        ]
+      },
+      {
+        "call_site": "0x0012f78c",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012f76c: bl 0x00010d98",
+          "0x0012f770: sub r0,r11,#0xbc",
+          "0x0012f774: bl 0x000116c8",
+          "0x0012f778: str r0,[r11,#-0xb8]",
+          "0x0012f77c: sub r2,r11,#0xb8",
+          "0x0012f780: ldr r3,[r11,#-0x1c]",
+          "0x0012f784: add r0,r3,#0x4",
+          "0x0012f788: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012f790: cmp r0,#0x0",
+          "0x0012f794: beq 0x0012f7b4",
+          "0x0012f798: sub r3,r11,#0x7c",
+          "0x0012f79c: add r0,r3,#0x4",
+          "0x0012f7a0: ldr r3,[r11,#-0x1c]",
+          "0x0012f7a4: add r3,r3,#0xc",
+          "0x0012f7a8: mov r1,r3",
+          "0x0012f7ac: bl 0x00010d60"
+        ]
+      },
+      {
+        "call_site": "0x0012f83c",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012f81c: bl 0x00010d98",
+          "0x0012f820: sub r0,r11,#0xd0",
+          "0x0012f824: bl 0x0003e098",
+          "0x0012f828: str r0,[r11,#-0xcc]",
+          "0x0012f82c: sub r2,r11,#0xcc",
+          "0x0012f830: ldr r3,[r11,#-0x1c]",
+          "0x0012f834: add r0,r3,#0x8",
+          "0x0012f838: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012f840: cmp r0,#0x0",
+          "0x0012f844: beq 0x0012f870",
+          "0x0012f848: ldr r3,[r11,#-0x1c]",
+          "0x0012f84c: add r0,r3,#0xc",
+          "0x0012f850: bl 0x000116c8",
+          "0x0012f854: str r0,[r11,#-0xd4]",
+          "0x0012f858: sub r2,r11,#0xd4",
+          "0x0012f85c: sub r3,r11,#0x7c"
+        ]
+      },
+      {
+        "call_site": "0x0012f89c",
+        "target": "0x000114dc",
+        "before": [
+          "0x0012f87c: bl 0x00010d98",
+          "0x0012f880: sub r0,r11,#0xdc",
+          "0x0012f884: bl 0x000116c8",
+          "0x0012f888: str r0,[r11,#-0xd8]",
+          "0x0012f88c: sub r2,r11,#0xd8",
+          "0x0012f890: ldr r3,[r11,#-0x1c]",
+          "0x0012f894: add r0,r3,#0x8",
+          "0x0012f898: mov r1,r2"
+        ],
+        "instruction": "bl 0x000114dc",
+        "after": [
+          "0x0012f8a0: cmp r0,#0x0",
+          "0x0012f8a4: beq 0x0012f8c4",
+          "0x0012f8a8: sub r3,r11,#0x7c",
+          "0x0012f8ac: add r0,r3,#0x8",
+          "0x0012f8b0: ldr r3,[r11,#-0x1c]",
+          "0x0012f8b4: add r3,r3,#0xc",
+          "0x0012f8b8: mov r1,r3",
+          "0x0012f8bc: bl 0x00010d60"
+        ]
+      }
+    ]
+  },
+  "000e43f0": {
+    "name": "TwistShader_Render",
+    "signature": "void __stdcall TwistShader_Render(TwistShader * shader, void * source, uint * destination)",
+    "call_windows": [
+      {
+        "call_site": "0x000e4554",
+        "target": "0x000e4990",
+        "before": [
+          "0x000e4534: add r3,r2,r3",
+          "0x000e4538: ldr r3,[r3,#0x0]",
+          "0x000e453c: str r3,[r11,#-0x34]",
+          "0x000e4540: ldr r3,[r11,#-0x34]",
+          "0x000e4544: mov r3,r3, lsl #0x10",
+          "0x000e4548: mov r3,r3, lsr #0x10",
+          "0x000e454c: ldr r0,[r11,#-0x1c]",
+          "0x000e4550: mov r1,r3"
+        ],
+        "instruction": "bl 0x000e4990",
+        "after": [
+          "0x000e4558: ldr r3,[r11,#-0x10]",
+          "0x000e455c: ldr r3,[r3,#0x8]",
+          "0x000e4560: mov r2,r3, lsl #0x2",
+          "0x000e4564: ldr r3,[r11,#-0x1c]",
+          "0x000e4568: rsb r3,r2,r3",
+          "0x000e456c: str r3,[r11,#-0x1c]",
+          "0x000e4570: ldr r3,[r11,#-0x2c]",
+          "0x000e4574: add r3,r3,#0x1"
+        ]
+      },
+      {
+        "call_site": "0x000e46fc",
+        "target": "0x000e4990",
+        "before": [
+          "0x000e46dc: add r3,r2,r3",
+          "0x000e46e0: ldr r3,[r3,#0x0]",
+          "0x000e46e4: str r3,[r11,#-0x1c]",
+          "0x000e46e8: ldr r3,[r11,#-0x1c]",
+          "0x000e46ec: mov r3,r3, lsl #0x10",
+          "0x000e46f0: mov r3,r3, lsr #0x10",
+          "0x000e46f4: ldr r0,[r11,#-0x34]",
+          "0x000e46f8: mov r1,r3"
+        ],
+        "instruction": "bl 0x000e4990",
+        "after": [
+          "0x000e4700: ldr r3,[r11,#-0x10]",
+          "0x000e4704: ldr r3,[r3,#0x8]",
+          "0x000e4708: mov r2,r3, lsl #0x2",
+          "0x000e470c: ldr r3,[r11,#-0x34]",
+          "0x000e4710: add r3,r3,r2",
+          "0x000e4714: str r3,[r11,#-0x34]",
+          "0x000e4718: ldr r3,[r11,#-0x24]",
+          "0x000e471c: add r3,r3,#0x1"
+        ]
+      }
+    ]
+  },
+  "0005af24": {
+    "name": "GameUIDlg_RenderMap",
+    "signature": "void __stdcall GameUIDlg_RenderMap(GameUIDlgLayout * this)",
+    "call_windows": [
+      {
+        "call_site": "0x0005c7c4",
+        "target": "0x00061ca0",
+        "before": [
+          "0x0005c7a4: ldr r3,[r11,#-0x94]",
+          "0x0005c7a8: mov r2,r3, lsl #0x3",
+          "0x0005c7ac: ldr r3,[r11,#-0x18]",
+          "0x0005c7b0: add r3,r2,r3",
+          "0x0005c7b4: add r0,r3,#0x4e0",
+          "0x0005c7b8: add r0,r0,#0x4",
+          "0x0005c7bc: sub r3,r11,#0x3c",
+          "0x0005c7c0: mov r1,r3"
+        ],
+        "instruction": "bl 0x00061ca0",
+        "after": [
+          "0x0005c7c8: str r0,[r11,#-0xa0]",
+          "0x0005c7cc: sub r4,r11,#0xa0",
+          "0x0005c7d0: sub r0,r11,#0x3c",
+          "0x0005c7d4: bl 0x00061bf8",
+          "0x0005c7d8: str r0,[r11,#-0xa8]",
+          "0x0005c7dc: sub r5,r11,#0xa8",
+          "0x0005c7e0: ldr r3,[r11,#-0x94]",
+          "0x0005c7e4: mov r2,r3, lsl #0x3"
+        ]
+      },
+      {
+        "call_site": "0x0005c7d4",
+        "target": "0x00061bf8",
+        "before": [
+          "0x0005c7b4: add r0,r3,#0x4e0",
+          "0x0005c7b8: add r0,r0,#0x4",
+          "0x0005c7bc: sub r3,r11,#0x3c",
+          "0x0005c7c0: mov r1,r3",
+          "0x0005c7c4: bl 0x00061ca0",
+          "0x0005c7c8: str r0,[r11,#-0xa0]",
+          "0x0005c7cc: sub r4,r11,#0xa0",
+          "0x0005c7d0: sub r0,r11,#0x3c"
+        ],
+        "instruction": "bl 0x00061bf8",
+        "after": [
+          "0x0005c7d8: str r0,[r11,#-0xa8]",
+          "0x0005c7dc: sub r5,r11,#0xa8",
+          "0x0005c7e0: ldr r3,[r11,#-0x94]",
+          "0x0005c7e4: mov r2,r3, lsl #0x3",
+          "0x0005c7e8: ldr r3,[r11,#-0x18]",
+          "0x0005c7ec: add r3,r2,r3",
+          "0x0005c7f0: add r0,r3,#0x4e0",
+          "0x0005c7f4: add r0,r0,#0x4"
+        ]
+      },
+      {
+        "call_site": "0x0005c7f8",
+        "target": "0x00061bf8",
+        "before": [
+          "0x0005c7d8: str r0,[r11,#-0xa8]",
+          "0x0005c7dc: sub r5,r11,#0xa8",
+          "0x0005c7e0: ldr r3,[r11,#-0x94]",
+          "0x0005c7e4: mov r2,r3, lsl #0x3",
+          "0x0005c7e8: ldr r3,[r11,#-0x18]",
+          "0x0005c7ec: add r3,r2,r3",
+          "0x0005c7f0: add r0,r3,#0x4e0",
+          "0x0005c7f4: add r0,r0,#0x4"
+        ],
+        "instruction": "bl 0x00061bf8",
+        "after": [
+          "0x0005c7fc: str r0,[r11,#-0xac]",
+          "0x0005c800: sub r3,r11,#0xac",
+          "0x0005c804: mov r0,r5",
+          "0x0005c808: mov r1,r3",
+          "0x0005c80c: bl 0x00011158",
+          "0x0005c810: str r0,[r11,#-0xa4]",
+          "0x0005c814: sub r3,r11,#0xa4",
+          "0x0005c818: mov r0,r4"
+        ]
+      },
+      {
+        "call_site": "0x0005c8dc",
+        "target": "0x00061ca0",
+        "before": [
+          "0x0005c8bc: ldr r3,[r11,#-0x98]",
+          "0x0005c8c0: mov r2,r3, lsl #0x3",
+          "0x0005c8c4: ldr r3,[r11,#-0x18]",
+          "0x0005c8c8: add r3,r2,r3",
+          "0x0005c8cc: add r0,r3,#0x4e0",
+          "0x0005c8d0: add r0,r0,#0x4",
+          "0x0005c8d4: sub r3,r11,#0x3c",
+          "0x0005c8d8: mov r1,r3"
+        ],
+        "instruction": "bl 0x00061ca0",
+        "after": [
+          "0x0005c8e0: str r0,[r11,#-0xb4]",
+          "0x0005c8e4: sub r4,r11,#0xb4",
+          "0x0005c8e8: sub r0,r11,#0x3c",
+          "0x0005c8ec: bl 0x00061bf8",
+          "0x0005c8f0: str r0,[r11,#-0xbc]",
+          "0x0005c8f4: sub r5,r11,#0xbc",
+          "0x0005c8f8: ldr r3,[r11,#-0x98]",
+          "0x0005c8fc: mov r2,r3, lsl #0x3"
+        ]
+      },
+      {
+        "call_site": "0x0005c8ec",
+        "target": "0x00061bf8",
+        "before": [
+          "0x0005c8cc: add r0,r3,#0x4e0",
+          "0x0005c8d0: add r0,r0,#0x4",
+          "0x0005c8d4: sub r3,r11,#0x3c",
+          "0x0005c8d8: mov r1,r3",
+          "0x0005c8dc: bl 0x00061ca0",
+          "0x0005c8e0: str r0,[r11,#-0xb4]",
+          "0x0005c8e4: sub r4,r11,#0xb4",
+          "0x0005c8e8: sub r0,r11,#0x3c"
+        ],
+        "instruction": "bl 0x00061bf8",
+        "after": [
+          "0x0005c8f0: str r0,[r11,#-0xbc]",
+          "0x0005c8f4: sub r5,r11,#0xbc",
+          "0x0005c8f8: ldr r3,[r11,#-0x98]",
+          "0x0005c8fc: mov r2,r3, lsl #0x3",
+          "0x0005c900: ldr r3,[r11,#-0x18]",
+          "0x0005c904: add r3,r2,r3",
+          "0x0005c908: add r0,r3,#0x4e0",
+          "0x0005c90c: add r0,r0,#0x4"
+        ]
+      },
+      {
+        "call_site": "0x0005c910",
+        "target": "0x00061bf8",
+        "before": [
+          "0x0005c8f0: str r0,[r11,#-0xbc]",
+          "0x0005c8f4: sub r5,r11,#0xbc",
+          "0x0005c8f8: ldr r3,[r11,#-0x98]",
+          "0x0005c8fc: mov r2,r3, lsl #0x3",
+          "0x0005c900: ldr r3,[r11,#-0x18]",
+          "0x0005c904: add r3,r2,r3",
+          "0x0005c908: add r0,r3,#0x4e0",
+          "0x0005c90c: add r0,r0,#0x4"
+        ],
+        "instruction": "bl 0x00061bf8",
+        "after": [
+          "0x0005c914: str r0,[r11,#-0xc0]",
+          "0x0005c918: sub r3,r11,#0xc0",
+          "0x0005c91c: mov r0,r5",
+          "0x0005c920: mov r1,r3",
+          "0x0005c924: bl 0x00011158",
+          "0x0005c928: str r0,[r11,#-0xb8]",
+          "0x0005c92c: sub r3,r11,#0xb8",
+          "0x0005c930: mov r0,r4"
+        ]
+      }
+    ]
+  },
+  "000d49c8": {
+    "name": "ScreenBlitter_BlitUnscaled",
+    "signature": "void __stdcall ScreenBlitter_BlitUnscaled(void * this, int32_t x, int32_t y, int32_t * sourceRect)",
+    "call_windows": [
+      {
+        "call_site": "0x000d4c30",
+        "target": "0x000d53c0",
+        "before": [
+          "0x000d4c10: ldr r3,[r11,#-0x18]",
+          "0x000d4c14: ldr r0,[r3,#0x14]",
+          "0x000d4c18: bl 0x00071a5c",
+          "0x000d4c1c: ldr r3,[r11,#-0x50]",
+          "0x000d4c20: add r3,r0,r3",
+          "0x000d4c24: str r3,[r4,#0x24]",
+          "0x000d4c28: ldr r0,[r11,#-0x18]",
+          "0x000d4c2c: mov r1,#0x0"
+        ],
+        "instruction": "bl 0x000d53c0",
+        "after": [
+          "0x000d4c34: ldr r3,[r11,#-0x18]",
+          "0x000d4c38: ldr r3,[r3,#0x130]",
+          "0x000d4c3c: eor r3,r3,#0x1",
+          "0x000d4c40: and r3,r3,#0x1",
+          "0x000d4c44: and r3,r3,#0xff",
+          "0x000d4c48: cmp r3,#0x0",
+          "0x000d4c4c: beq 0x000d4c60",
+          "0x000d4c50: ldr r3,[r11,#-0x18]"
+        ]
+      },
+      {
+        "call_site": "0x000d4ca4",
+        "target": "indirect blx",
+        "before": [
+          "0x000d4c84: ldr r3,[r3,#0x0]",
+          "0x000d4c88: str r3,[r11,#-0x54]",
+          "0x000d4c8c: ldr r3,[r11,#-0x18]",
+          "0x000d4c90: ldr r3,[r3,#0x130]",
+          "0x000d4c94: mov r2,r3, asr #0x1",
+          "0x000d4c98: ldr r3,[r11,#-0x18]",
+          "0x000d4c9c: add r0,r2,r3",
+          "0x000d4ca0: ldr r3,[r11,#-0x54]"
+        ],
+        "instruction": "blx r3",
+        "after": [
+          "0x000d4ca8: sub sp,r11,#0x10",
+          "0x000d4cac: ldmia sp,{r4,r11,sp,pc}"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000e5924
+# Existing name: PointerVector_DtorDuplicate3
+# Instruction count: 23
+0x000e5924: mov r12,sp
+0x000e5928: stmdb sp!,{r11,r12,lr,pc}
+0x000e592c: sub r11,r12,#0x4
+0x000e5930: sub sp,sp,#0x8
+0x000e5934: str r0,[r11,#-0x10]
+0x000e5938: ldr r3,[r11,#-0x10]
+0x000e593c: ldr r3,[r3,#0xc]
+0x000e5940: cmp r3,#0x0
+0x000e5944: beq 0x000e5970
+0x000e5948: ldr r3,[r11,#-0x10]
+0x000e594c: ldr r3,[r3,#0xc]
+0x000e5950: cmp r3,#0x0
+0x000e5954: beq 0x000e5964
+0x000e5958: ldr r3,[r11,#-0x10]
+0x000e595c: ldr r0,[r3,#0xc]
+0x000e5960: bl 0x0013a08c
+0x000e5964: ldr r2,[r11,#-0x10]
+0x000e5968: mov r3,#0x0
+0x000e596c: str r3,[r2,#0xc]
+0x000e5970: ldr r3,[r11,#-0x10]
+0x000e5974: mov r0,r3
+0x000e5978: sub sp,r11,#0xc
+0x000e597c: ldmia sp,{r11,sp,pc}

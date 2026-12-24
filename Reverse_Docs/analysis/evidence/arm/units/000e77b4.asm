@@ -1,0 +1,41 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x000e77b4
+# Existing name: PhysicUnit_QueryUnitCollision
+# Instruction count: 37
+0x000e77b4: mov r12,sp
+0x000e77b8: stmdb sp!,{r4,r11,r12,lr,pc}
+0x000e77bc: sub r11,r12,#0x4
+0x000e77c0: sub sp,sp,#0x24
+0x000e77c4: str r0,[r11,#-0x18]
+0x000e77c8: mov r3,#0x550
+0x000e77cc: add r3,r3,#0x8
+0x000e77d0: ldr r2,[r11,#-0x18]
+0x000e77d4: add r4,r3,r2
+0x000e77d8: sub r0,r11,#0x34
+0x000e77dc: ldr r3,[r11,#-0x18]
+0x000e77e0: add r3,r3,#0x30
+0x000e77e4: mov r1,r3
+0x000e77e8: bl 0x00011278
+0x000e77ec: sub r2,r11,#0x34
+0x000e77f0: ldr r3,[r11,#-0x18]
+0x000e77f4: ldr r0,[r3,#0x118]
+0x000e77f8: mov r1,r2
+0x000e77fc: mvn r2,#0x0
+0x000e7800: ldr r3,[r11,#-0x18]
+0x000e7804: bl 0x000f0070
+0x000e7808: mov r3,r4
+0x000e780c: mov r2,r0
+0x000e7810: mov r12,#0x104
+0x000e7814: mov r0,r3
+0x000e7818: mov r1,r2
+0x000e781c: mov r2,r12
+0x000e7820: bl 0x0013a21c
+0x000e7824: ldr r2,[r11,#-0x18]
+0x000e7828: ldr r3,[r11,#-0x18]
+0x000e782c: ldr r3,[r3,#0x558]
+0x000e7830: cmp r3,#0x0
+0x000e7834: movle r3,#0x0
+0x000e7838: movgt r3,#0x1
+0x000e783c: str r3,[r2,#0x554]
+0x000e7840: sub sp,r11,#0x10
+0x000e7844: ldmia sp,{r4,r11,sp,pc}

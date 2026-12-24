@@ -1,0 +1,283 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-522",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000d4568",
+  "mips_addr": "0x80a0ccec",
+  "class_method": "ScreenBlitter::Constructor",
+  "proposed_name": "ScreenBlitter_Ctor",
+  "subsystem": "blitter",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "0x134-byte object initializes target/secondary state and transparent marker 0x7fff0000",
+      "26 function-descriptor pointer pairs are installed at object+0x5c with dimensions from the descriptor"
+    ],
+    "semantic_check": "ScreenBlitter construction of the 0x134-byte object initializes dimensions, target/source/secondary state, transparent flag/mode, scales/color and pixelHigh=0x7fff0000, then installs all 26 two-word descriptors at +0x5c..+0x12b. Active target +0x12c and auxiliary +0x130 remain for SelectMode. Both tables have 26 zero auxiliary words; platform-specific target addresses explain their different raw hashes."
+  },
+  "body_identity": {
+    "kind": "standalone-or-duplicate-body",
+    "containing_function_entry": "0x80a0ccec",
+    "inline_site": null,
+    "standalone_body_claimed": true,
+    "ghidra_function_created_by_A3": false
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/presentation/000d4568.asm",
+    "arm_decompilation": ".agent_work/arm/presentation/000d4568.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/arm/presentation/000d4568.c",
+      ".agent_work/arm/presentation/000d4568.asm",
+      ".agent_work/arm/presentation/xrefs_to.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.json",
+      ".agent_work/arm/presentation/descriptor_table_0x0015b9d8.bin",
+      ".agent_work/arm/presentation/descriptor_table_xrefs.json",
+      ".agent_work/arm/presentation/blitter_dispatch.json",
+      ".agent_work/arm/presentation/support_collection_summary.json",
+      ".agent_work/a320/presentation/A2-V-050_disasm.json",
+      ".agent_work/a320/presentation/A2-V-050_function.json",
+      ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+      ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+      "Reverse_Docs/engine/symbian3rd_video.md",
+      ".agent_work/outbox/A3/B06_part2_worksheets/XBB-522.json",
+      ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B06_part2_worksheets/XBB-522.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "object 0x134",
+        "pixelHigh 0x7fff0000",
+        "26 two-word descriptors",
+        "all auxiliary words zero"
+      ],
+      "callees": [
+        "ScreenDescriptor_GetWidth/GetHeight normalized to direct descriptor loads"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "width +0x00",
+        "height +0x04",
+        "descriptors +0x5c..+0x12b",
+        "active target +0x12c",
+        "auxiliary +0x130"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d4568 uses descriptor dimension getters and constant/state stores, then copies 26 pairs from 0x0015b9d8 with first LDMIA/STMIA at 0x000d4620/0x000d4624 and last at 0x000d4878/0x000d487c.",
+          "mips": "The complete standalone body 0x80a0ccec..0x80a0cf94 contains 171 instructions: state/dimension stores precede 26 pairs copied from 0x80aeb230 into +0x5c..+0x12b and the return delay-slot store at 0x80a0cf94."
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "object 0x134",
+        "pixelHigh 0x7fff0000",
+        "26 two-word descriptors",
+        "all auxiliary words zero"
+      ],
+      "callees": [
+        "ScreenDescriptor_GetWidth/GetHeight normalized to direct descriptor loads"
+      ],
+      "strings": [],
+      "load_store_offsets": [
+        "width +0x00",
+        "height +0x04",
+        "descriptors +0x5c..+0x12b",
+        "active target +0x12c",
+        "auxiliary +0x130"
+      ],
+      "branches_cases": [
+        {
+          "arm": "ARM 0x000d4568 uses descriptor dimension getters and constant/state stores, then copies 26 pairs from 0x0015b9d8 with first LDMIA/STMIA at 0x000d4620/0x000d4624 and last at 0x000d4878/0x000d487c.",
+          "mips": "The complete standalone body 0x80a0ccec..0x80a0cf94 contains 171 instructions: state/dimension stores precede 26 pairs copied from 0x80aeb230 into +0x5c..+0x12b and the return delay-slot store at 0x80a0cf94."
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, stack arguments, returns, frames, helper calls and delay slots normalized.",
+    "details": "Native instructions determine behavior; RTTI, vtables, CFG and call neighborhoods are corroborative anchors.",
+    "constant_rule": "Field offsets, range/orientation constants and loop bounds are resolved before comparison.",
+    "inlining": "Inline and raw instruction sites are identities; A3 created no native functions."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ScreenBlitter construction of the 0x134-byte object initializes dimensions, target/source/secondary state, transparent flag/mode, scales/color and pixelHigh=0x7fff0000, then installs all 26 two-word descriptors at +0x5c..+0x12b. Active target +0x12c and auxiliary +0x130 remain for SelectMode. Both tables have 26 zero auxiliary words; platform-specific target addresses explain their different raw hashes.",
+    "pinpointed_change": null,
+    "dual_instruction_evidence": [
+      {
+        "arm": "ARM 0x000d4568 uses descriptor dimension getters and constant/state stores, then copies 26 pairs from 0x0015b9d8 with first LDMIA/STMIA at 0x000d4620/0x000d4624 and last at 0x000d4878/0x000d487c.",
+        "mips": "The complete standalone body 0x80a0ccec..0x80a0cf94 contains 171 instructions: state/dimension stores precede 26 pairs copied from 0x80aeb230 into +0x5c..+0x12b and the return delay-slot store at 0x80a0cf94."
+      }
+    ],
+    "direction_evidence": "n/a",
+    "remaining_ambiguities": "External allocation, imported division, invalid memory and malformed-dimension outcomes remain UNVERIFIED and are not additional pair deltas."
+  },
+  "verdict": {
+    "class": "SAME",
+    "direction": "n/a",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "n/a",
+    "abi_rule": "AAPCS/O32 and inline/helper normalization",
+    "portable_impact": "none",
+    "rationale": "ScreenBlitter construction of the 0x134-byte object initializes dimensions, target/source/secondary state, transparent flag/mode, scales/color and pixelHigh=0x7fff0000, then installs all 26 two-word descriptors at +0x5c..+0x12b. Active target +0x12c and auxiliary +0x130 remain for SelectMode. Both tables have 26 zero auxiliary words; platform-specific target addresses explain their different raw hashes.",
+    "next_step": null
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-522",
+      "claim": "ScreenBlitter_Ctor initializes the same object state and ordered 26 descriptors; raw table hash differences are platform addresses, not a semantic delta.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/symbian3rd_video.md",
+      "section": "ScreenBlitter modes and clipping",
+      "arm_addr": "0x000d4568",
+      "mips_addr": "0x80a0ccec",
+      "evidence_refs": [
+        ".agent_work/arm/presentation/000d4568.asm",
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A3/B06_part2_worksheets/XBB-522.json",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "ARM instructions confirm the scoped native claim; A320 correspondence, version differences and remaining boundaries are evaluated independently."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "All ordinary/likely branch and jal/jalr delay slots are bound to their sites, including enabled/reset/argument stores and saved-next operations; PC+8 returns are preserved."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "Native instructions are authoritative; Ghidra delay-slot lifting is respected and decompiler ABI/type artifacts are excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "Direct/virtual calls, thunks, inline and raw bodies are normalized without bal/bgezal-zero, t9/PIC or phantom functions; vtable slots remain exact."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "Signed immediates/offsets and LUI+ADDIU versus LUI+ORI constants are resolved before comparison, including range, orientation and loop constants."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "No lwl/lwr or swl/swr pair is used for layout inference; source/destination byte/halfword/word accesses retain width, signedness, base role and order."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "mult/div HI/LO, channel arithmetic, clamps and fixed helper dataflow are normalized before comparison: ScreenBlitter construction of the 0x134-byte object initializes dimensions, target/source/secondary state, transparent flag/mode, scales/color and pixelHigh=0x7fff0000, then installs all 26 two-word descriptors at +0x5c..+0x12b. Active target +0x12c and auxiliary +0x130 remain for SelectMode. Both tables have 26 zero auxiliary words; platform-specific target addresses explain their different raw hashes."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "slt/sltu/slti/sltiu and branch polarity are interpreted with actual signedness for depth, counters, elapsed time and mode checks, not ARM-flag intuition."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "zero-register values/discards and move/nop/li/la/clear/movn/movz pseudo-ops are normalized before comparison."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "Target is /7days_a320.bin, MIPS:LE:32:default, ordinary MIPS32; compiler/runtime helpers remain runtime evidence and external zero-divisor outcomes are unresolved."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "Expected callers, inline/outlining, tail merges and moved/raw bodies were checked; inline/raw identities remain comment-only and no absence claim is made."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "O32 ra/gp/s0-s7 saves, stack-frame sizes and AAPCS/O32 register/stack argument mapping are ABI normalization only."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "evidence_refs": [
+        ".agent_work/a320/A3_XBB-522_80a0ccec.asm.json",
+        ".agent_work/outbox/A1/arm_presentation_claims.jsonl",
+        ".agent_work/outbox/A2/mips_presentation_matches.jsonl",
+        ".agent_work/a320/presentation/A3_blitter_descriptors_80aeb230.json"
+      ],
+      "notes": "Both programs are little-endian; instruction bytes, RGB565 halfwords and 0x00RRGGBB words are decoded with target endianness and output representation is compared separately."
+    }
+  ]
+}

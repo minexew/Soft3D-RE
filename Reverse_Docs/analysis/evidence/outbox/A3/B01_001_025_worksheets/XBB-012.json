@@ -1,0 +1,190 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-012",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e4db8",
+  "mips_addr": "0x80a70cc0",
+  "class_method": "Resource_Initialize",
+  "proposed_name": "Resource_Initialize",
+  "subsystem": "Resource",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "sole ResManager_GetResource caller",
+      "four-character extension removal",
+      "virtual loader slot +0x0c"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000e4db8.asm",
+    "arm_decompilation": ".agent_work/arm/000e4db8.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-012_80a70cc0.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/80a70770.json",
+      ".agent_work/a320/native/resmanager_cache_methods.json",
+      "Reverse_Docs/engine/resource_parsing_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-012.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "extension length 4",
+        "virtual slot +0x0c"
+      ],
+      "callees": [
+        "CopyWideString x3",
+        "WideStrcat",
+        "WideStringLength",
+        "virtual Load"
+      ],
+      "strings": [
+        "UTF-16 resource/key strings"
+      ],
+      "load_store_offsets": [
+        "ARM path/name/dir +0x28/+0xa8/+0xe8",
+        "MIPS path/name/dir +0x28/+0x68/+0x88"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e4e28..0x000e4e40 computes this+0xa0+2*strlen and STRH zero = filename[length-4]",
+          "mips": "0x80a70d28..0x80a70d34 computes this+strlen and SB zero at +0x64 = filename[length-4]"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "extension length 4",
+        "virtual slot +0x0c"
+      ],
+      "callees": [
+        "narrow strcpy x3",
+        "narrow strcat",
+        "narrow strlen",
+        "virtual Load"
+      ],
+      "strings": [
+        "narrow resource/key strings"
+      ],
+      "load_store_offsets": [
+        "ARM path/name/dir +0x28/+0xa8/+0xe8",
+        "MIPS path/name/dir +0x28/+0x68/+0x88"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e4e28..0x000e4e40 computes this+0xa0+2*strlen and STRH zero = filename[length-4]",
+          "mips": "0x80a70d28..0x80a70d34 computes this+strlen and SB zero at +0x64 = filename[length-4]"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, stack arguments and delay slots normalized.",
+    "details": "ARM scales string length by two; MIPS uses byte length. Map fields by role rather than assuming ARM padding.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Calls versus inlined operations and deleting-dtor thunks checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM Resource_Initialize copies directory/name/full path, terminates filename[length-4], and tail-dispatches Load(fullPath,filePak) through slot +0x0c.",
+    "pinpointed_change": "MIPS stores narrow path/name/directory at +0x28/+0x68/+0x88; ARM uses UTF-16 fields at +0x28/+0xa8/+0xe8. Both remove four characters before the same virtual loader role.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000e4e28..0x000e4e40 computes this+0xa0+2*strlen and STRH zero = filename[length-4]",
+        "mips": "0x80a70d28..0x80a70d34 computes this+strlen and SB zero at +0x64 = filename[length-4]"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Same initialization order and four-character extension removal, with confirmed narrow buffers/offsets and string domain. Direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-012",
+      "claim": "ARM Resource_Initialize copies directory/name/full path, terminates filename[length-4], and tail-dispatches Load(fullPath,filePak) through slot +0x0c.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resource_parsing_api.md",
+      "section": "Native class/method behavior",
+      "arm_addr": "0x000e4db8",
+      "mips_addr": "0x80a70cc0",
+      "evidence_refs": [
+        ".agent_work/arm/000e4db8.asm",
+        ".agent_work/a320/A3_XBB-012_80a70cc0.asm.json",
+        ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-012.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; correspondence confidence and pair delta are evaluated separately."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instruction listing checked; decompiler ABI/stack artifacts excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves and incoming stack argument mapping treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

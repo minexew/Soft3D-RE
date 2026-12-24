@@ -1,0 +1,48 @@
+{
+  "program": "out.bin",
+  "matches": [
+    {
+      "address": "0015b444",
+      "value": "11BasicShader",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015b45c",
+      "value": "9FogShader",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015c54c",
+      "value": "16MotionBlurShader",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015c56c",
+      "value": "10GrayShader",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015c588",
+      "value": "10FadeShader",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015c5a4",
+      "value": "9InkShader",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015c5d0",
+      "value": "11BlindShader",
+      "encoding": "ascii"
+    },
+    {
+      "address": "0015c5ec",
+      "value": "11TwistShader",
+      "encoding": "ascii"
+    }
+  ],
+  "total": 8,
+  "offset": 0,
+  "limit": 100
+}

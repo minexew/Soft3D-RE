@@ -1,0 +1,106 @@
+{
+  "source_cache": ".agent_work/a320/units/functions_targets_final_001_020.json",
+  "requested_address": "0x80ae4be4",
+  "function": {
+    "name": "FUN_80ae4be4",
+    "size": 836,
+    "address": "80ae4be4",
+    "language_id": "MIPS:LE:32:default",
+    "variant": "default",
+    "variant_ambiguous": true,
+    "variant_candidates": [
+      "default",
+      "16e",
+      "64-32addr",
+      "64-32addr-micro",
+      "64-32addr-R6",
+      "micro",
+      "R6"
+    ],
+    "variant_notice": "This processor offers 7 SLEIGH variants at this endian/size (default, 16e, 64-32addr, 64-32addr-micro, 64-32addr-R6, micro, R6) that do not all decode the same bytes into the same instructions, and this output was produced under 'default' — the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+    "signature": "undefined __stdcall FUN_80ae4be4(int * param_1, int param_2, undefined4 param_3, int param_4)",
+    "entry_point": "80ae4be4",
+    "body_start": "80ae4be4",
+    "body_end": "80ae4f27",
+    "decompiled_code": "\nvoid FUN_80ae4be4(int *param_1,int param_2,undefined4 param_3,int param_4)\n\n{\n  undefined4 uVar1;\n  int iVar2;\n  int iVar3;\n  undefined4 unaff_s4;\n  undefined4 unaff_s5;\n  undefined4 unaff_s6;\n  undefined4 unaff_s7;\n  undefined4 unaff_s8;\n  uint auStack_230 [64];\n  uint auStack_130 [64];\n  char local_30 [4];\n  int local_2c;\n  \n  InputStream_ReadInt32LE(param_2,param_1 + 2);\n  InputStream_ReadInt32LE(param_2,param_1 + 0x13);\n  InputStream_ReadVec3LE(param_2,param_1 + 3);\n  InputStream_ReadBoundsLE(param_2,param_1 + 6);\n  InputStream_ReadBoundsLE(param_2,param_1 + 0xc);\n  local_2c = 0;\n  InputStream_ReadInt32LE(param_2,param_1 + 0x1e);\n  InputStream_ReadInt32LE(param_2,&local_2c);\n  if (local_2c != 0) {\n    InputStream_ReadNarrowStringLE(param_2,auStack_230,0x100);\n    InputStream_ReadNarrowStringLE(param_2,auStack_130,0x100);\n    param_4 = local_2c;\n    FUN_80a772dc((int)param_1,(char *)auStack_230,(char *)auStack_130,local_2c);\n    (**(code **)(*param_1 + 0x34))(param_1,auStack_130);\n    iVar3 = 0;\n    if (0 < local_2c) {\n      do {\n        iVar2 = *(int *)(iVar3 * 4 + param_1[0x15] + 0xc);\n        InputStream_ReadVec3LE(param_2,(undefined4 *)(iVar2 + 0x24));\n        InputStream_ReadVec3LE(param_2,(undefined4 *)(iVar2 + 0x30));\n        InputStream_ReadVec3LE(param_2,(undefined4 *)(iVar2 + 0x3c));\n        InputStream_ReadFixedLE(param_2,(undefined4 *)(iVar2 + 0x60));\n        InputStream_ReadFixedLE(param_2,(undefined4 *)(iVar2 + 0x5c));\n        InputStream_ReadInt32LE(param_2,(undefined4 *)(iVar2 + 100));\n        InputStream_ReadByte(param_2,(undefined1 *)(iVar2 + 0x68));\n        InputStream_ReadByte(param_2,(undefined1 *)(iVar2 + 0x69));\n        InputStream_ReadByte(param_2,(undefined1 *)(iVar2 + 0x6a));\n        InputStream_ReadByte(param_2,(undefined1 *)(iVar2 + 0x6b));\n        InputStream_ReadInt32LE(param_2,(undefined4 *)(iVar2 + 300));\n        InputStream_ReadInt32LE(param_2,(undefined4 *)(iVar2 + 0x130));\n        InputStream_ReadInt32LE(param_2,(undefined4 *)(iVar2 + 0x134));\n        InputStream_ReadInt32LE(param_2,(undefined4 *)(iVar2 + 0x138));\n        InputStream_ReadInt32LE(param_2,(undefined4 *)(iVar2 + 0x13c));\n        unaff_s8 = *(undefined4 *)(iVar2 + 300);\n        unaff_s7 = *(undefined4 *)(iVar2 + 0x130);\n        unaff_s6 = *(undefined4 *)(iVar2 + 0x134);\n        unaff_s5 = *(undefined4 *)(iVar2 + 0x138);\n        unaff_s4 = *(undefined4 *)(iVar2 + 0x13c);\n        InputStream_ReadFixedLE(param_2,(undefined4 *)(*(int *)(iVar2 + 0x58) + 0x34));\n        InputStream_ReadFixedLE(param_2,(undefined4 *)(*(int *)(iVar2 + 0x58) + 0x38));\n        InputStream_ReadFixedLE(param_2,(undefined4 *)(*(int *)(iVar2 + 0x58) + 0x3c));\n        InputStream_ReadFixedLE(param_2,(undefined4 *)(*(int *)(iVar2 + 0x58) + 0x40));\n        iVar3 = iVar3 + 1;\n      } while (iVar3 < local_2c);\n    }\n  }\n  InputStream_ReadBool(param_2,param_1 + 0x17);\n  InputStream_ReadBool(param_2,(int)param_1 + 0x5d);\n  local_30[0] = '\\0';\n  InputStream_ReadByte(param_2,local_30);\n  if (local_30[0] != '\\0') {\n    uVar1 = 0x100;\n    InputStream_ReadNarrowStringLE(param_2,auStack_230,0x100);\n    FUN_80a773bc((int)param_1,(char *)auStack_230,uVar1,param_4);\n  }\n  InputStream_ReadByte(param_2,local_30);\n  if (local_30[0] != '\\0') {\n    InputStream_ReadNarrowStringLE(param_2,auStack_230,0x100);\n    InputStream_ReadNarrowStringLE(param_2,auStack_130,0x100);\n    (**(code **)(*param_1 + 0x30))(param_1,auStack_230,auStack_130);\n    iVar3 = 0;\n    if (0 < local_2c) {\n      do {\n        iVar2 = *(int *)(iVar3 * 4 + param_1[0x15] + 0xc);\n        *(undefined4 *)(iVar2 + 300) = unaff_s8;\n        *(undefined4 *)(iVar2 + 0x130) = unaff_s7;\n        *(undefined4 *)(iVar2 + 0x134) = unaff_s6;\n        *(undefined4 *)(iVar2 + 0x138) = unaff_s5;\n        *(undefined4 *)(iVar2 + 0x13c) = unaff_s4;\n        iVar3 = iVar3 + 1;\n      } while (iVar3 < local_2c);\n    }\n  }\n  InputStream_ReadInt32LE(param_2,param_1 + 0x1b);\n  InputStream_ReadInt32LE(param_2,param_1 + 0x21);\n  return;\n}\n\n",
+    "refs": [
+      "0x80a5de6c",
+      "0x80a5deb4",
+      "0x80a5df48",
+      "0x80a5dfb4",
+      "0x80a5e094",
+      "0x80a5e1d4",
+      "0x80a5e4d0",
+      "0x80a772dc",
+      "0x80a773bc",
+      "0x80ae4cd0",
+      "0x80ae4dfc",
+      "0x80ae4e4c",
+      "0x80ae4ea8",
+      "0x80ae4ee0",
+      "0x80ae4ee4"
+    ],
+    "caller_count": 3,
+    "callers": [
+      {
+        "name": "FUN_80a9c7dc",
+        "address": "80a9c7dc"
+      },
+      {
+        "name": "FUN_80ac781c",
+        "address": "80ac781c"
+      },
+      {
+        "name": "FUN_80ae5c2c",
+        "address": "80ae5c2c"
+      }
+    ],
+    "callee_count": 9,
+    "callees": [
+      {
+        "name": "FUN_80a772dc",
+        "address": "80a772dc"
+      },
+      {
+        "name": "FUN_80a773bc",
+        "address": "80a773bc"
+      },
+      {
+        "name": "InputStream_ReadBool",
+        "address": "80a5de6c"
+      },
+      {
+        "name": "InputStream_ReadBoundsLE",
+        "address": "80a5e4d0"
+      },
+      {
+        "name": "InputStream_ReadByte",
+        "address": "80a5deb4"
+      },
+      {
+        "name": "InputStream_ReadFixedLE",
+        "address": "80a5e094"
+      },
+      {
+        "name": "InputStream_ReadInt32LE",
+        "address": "80a5df48"
+      },
+      {
+        "name": "InputStream_ReadNarrowStringLE",
+        "address": "80a5dfb4"
+      },
+      {
+        "name": "InputStream_ReadVec3LE",
+        "address": "80a5e1d4"
+      }
+    ],
+    "revision": {
+      "token": "1797257493085:30aee2ce:2534",
+      "epoch": "30aee2ce",
+      "modification_number": 2534,
+      "saved_time": 1797257493085,
+      "unsaved_changes": false,
+      "decompiled": true
+    }
+  }
+}

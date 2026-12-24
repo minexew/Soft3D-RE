@@ -1,0 +1,4 @@
+[ 97%] Built target soft3d
+[100%] Building CXX object CMakeFiles/soft3d_raster_tests.dir/tests/test_raster.cpp.o
+[100%] Linking CXX executable soft3d_raster_tests
+[100%] Built target soft3d_raster_tests

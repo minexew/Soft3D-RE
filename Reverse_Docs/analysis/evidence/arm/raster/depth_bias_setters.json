@@ -1,0 +1,119 @@
+{
+  "0x000ec8b4": {
+    "program": "out.bin",
+    "functions": {
+      "0x000ec8b4": {
+        "name": "Renderer_SetDepthBias",
+        "size": 56,
+        "address": "000ec8b4",
+        "language_id": "ARM:LE:32:v5t",
+        "variant": "v5t",
+        "variant_ambiguous": true,
+        "variant_candidates": [
+          "Cortex",
+          "v4",
+          "v4t",
+          "v5",
+          "v5t",
+          "v6",
+          "v7",
+          "v8",
+          "v8-m",
+          "v8T"
+        ],
+        "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+        "signature": "void __stdcall Renderer_SetDepthBias(Renderer * this, int bias)",
+        "entry_point": "000ec8b4",
+        "body_start": "000ec8b4",
+        "body_end": "000ec8eb",
+        "decompiled_code": "\n// Set the fixed-point depth bias applied by the rasterizer.\n\nvoid Renderer_SetDepthBias(Renderer *this,int bias)\n\n{\n  Raster_SetDepthBias(this->pRaster,bias);\n  return;\n}\n\n",
+        "refs": [
+          "0x000ec8ec"
+        ],
+        "caller_count": 3,
+        "callers": [
+          {
+            "name": "FakeShadow_Render",
+            "address": "000f1328"
+          },
+          {
+            "name": "Object_RenderNormal",
+            "address": "000eaf94"
+          },
+          {
+            "name": "Object_RenderSecondaryStreams",
+            "address": "000eb4cc"
+          }
+        ],
+        "callee_count": 1,
+        "callees": [
+          {
+            "name": "Raster_SetDepthBias",
+            "address": "000ec8ec"
+          }
+        ],
+        "revision": {
+          "token": "1797243878478:f9cca9e6:231",
+          "epoch": "f9cca9e6",
+          "modification_number": 231,
+          "saved_time": 1797243878478,
+          "unsaved_changes": false,
+          "decompiled": true
+        }
+      }
+    },
+    "count": 1,
+    "requested": 1
+  },
+  "0x000ec8ec": {
+    "program": "out.bin",
+    "functions": {
+      "0x000ec8ec": {
+        "name": "Raster_SetDepthBias",
+        "size": 56,
+        "address": "000ec8ec",
+        "language_id": "ARM:LE:32:v5t",
+        "variant": "v5t",
+        "variant_ambiguous": true,
+        "variant_candidates": [
+          "Cortex",
+          "v4",
+          "v4t",
+          "v5",
+          "v5t",
+          "v6",
+          "v7",
+          "v8",
+          "v8-m",
+          "v8T"
+        ],
+        "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+        "signature": "undefined __stdcall Raster_SetDepthBias(int param_1, int param_2)",
+        "entry_point": "000ec8ec",
+        "body_start": "000ec8ec",
+        "body_end": "000ec923",
+        "decompiled_code": "\nvoid Raster_SetDepthBias(int param_1,int param_2)\n\n{\n  *(int *)(param_1 + 0x1e58) = param_2 >> 8;\n  return;\n}\n\n",
+        "refs": [],
+        "caller_count": 1,
+        "callers": [
+          {
+            "name": "Renderer_SetDepthBias",
+            "address": "000ec8b4"
+          }
+        ],
+        "callee_count": 0,
+        "callees": [],
+        "revision": {
+          "token": "1797243878478:f9cca9e6:231",
+          "epoch": "f9cca9e6",
+          "modification_number": 231,
+          "saved_time": 1797243878478,
+          "unsaved_changes": false,
+          "decompiled": true
+        }
+      }
+    },
+    "count": 1,
+    "requested": 1
+  }
+}

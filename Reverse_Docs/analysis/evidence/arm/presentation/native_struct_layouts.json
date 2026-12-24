@@ -1,0 +1,703 @@
+{
+  "Engine": {
+    "program": "out.bin",
+    "name": "Engine",
+    "size": 164,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 8,
+        "type": "s3dBase",
+        "name": "base"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nRunning"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "uint",
+        "name": "dwPreviousFrameStart"
+      },
+      {
+        "offset": 16,
+        "size": 4,
+        "type": "uint",
+        "name": "dwFrameStart"
+      },
+      {
+        "offset": 20,
+        "size": 4,
+        "type": "uint",
+        "name": "dwTargetFps"
+      },
+      {
+        "offset": 24,
+        "size": 4,
+        "type": "int",
+        "name": "nRealFps"
+      },
+      {
+        "offset": 28,
+        "size": 4,
+        "type": "uint",
+        "name": "dwFrameIntervalMicroseconds"
+      },
+      {
+        "offset": 32,
+        "size": 2,
+        "type": "short",
+        "name": "nPreUpdateEnabled"
+      },
+      {
+        "offset": 34,
+        "size": 2,
+        "type": "short",
+        "name": "nPostUpdateEnabled"
+      },
+      {
+        "offset": 36,
+        "size": 2,
+        "type": "short",
+        "name": "nSubmitEnabled"
+      },
+      {
+        "offset": 38,
+        "size": 2,
+        "type": "short",
+        "name": "nPrepareEnabled"
+      },
+      {
+        "offset": 40,
+        "size": 4,
+        "type": "int",
+        "name": "nRenderEnabled"
+      },
+      {
+        "offset": 44,
+        "size": 8,
+        "type": "s3dTimer",
+        "name": "timeSource"
+      },
+      {
+        "offset": 52,
+        "size": 4,
+        "type": "uint",
+        "name": "dwUnknown34"
+      },
+      {
+        "offset": 56,
+        "size": 12,
+        "type": "s3dIO",
+        "name": "io"
+      },
+      {
+        "offset": 68,
+        "size": 20,
+        "type": "s3dLog",
+        "name": "log"
+      },
+      {
+        "offset": 88,
+        "size": 8,
+        "type": "s3dMemInfo",
+        "name": "memInfo"
+      },
+      {
+        "offset": 96,
+        "size": 8,
+        "type": "s3dExit",
+        "name": "exitState"
+      },
+      {
+        "offset": 104,
+        "size": 4,
+        "type": "int",
+        "name": "nWidth"
+      },
+      {
+        "offset": 108,
+        "size": 4,
+        "type": "int",
+        "name": "nHeight"
+      },
+      {
+        "offset": 112,
+        "size": 4,
+        "type": "void *",
+        "name": "pScreenDescriptor"
+      },
+      {
+        "offset": 116,
+        "size": 12,
+        "type": "s3dVideo",
+        "name": "video"
+      },
+      {
+        "offset": 128,
+        "size": 4,
+        "type": "RenderQueues *",
+        "name": "pRenderQueues"
+      },
+      {
+        "offset": 132,
+        "size": 4,
+        "type": "void *",
+        "name": "pResourceManager"
+      },
+      {
+        "offset": 136,
+        "size": 4,
+        "type": "void *",
+        "name": "pAudioManager"
+      },
+      {
+        "offset": 140,
+        "size": 4,
+        "type": "Input *",
+        "name": "pInput"
+      },
+      {
+        "offset": 144,
+        "size": 4,
+        "type": "void *",
+        "name": "pCamera"
+      },
+      {
+        "offset": 148,
+        "size": 4,
+        "type": "-BAD-",
+        "name": "pRenderer"
+      },
+      {
+        "offset": 152,
+        "size": 4,
+        "type": "void *",
+        "name": "pScreenBlitter"
+      },
+      {
+        "offset": 156,
+        "size": 4,
+        "type": "void *",
+        "name": "pTimerHelper1"
+      },
+      {
+        "offset": 160,
+        "size": 4,
+        "type": "void *",
+        "name": "pTimerHelper2"
+      }
+    ]
+  },
+  "GameEngine": {
+    "program": "out.bin",
+    "name": "GameEngine",
+    "size": 70236,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 164,
+        "type": "Engine",
+        "name": "engine"
+      },
+      {
+        "offset": 164,
+        "size": 4,
+        "type": "void *",
+        "name": "pScene"
+      },
+      {
+        "offset": 168,
+        "size": 51584,
+        "type": "undefined1[51584]",
+        "name": "aGameState"
+      },
+      {
+        "offset": 51752,
+        "size": 4,
+        "type": "void *",
+        "name": "pUiManager"
+      },
+      {
+        "offset": 51756,
+        "size": 4,
+        "type": "void *",
+        "name": "pGameMenu"
+      },
+      {
+        "offset": 51760,
+        "size": 4,
+        "type": "int",
+        "name": "nInGame"
+      },
+      {
+        "offset": 51764,
+        "size": 4,
+        "type": "int",
+        "name": "nMenuActive"
+      },
+      {
+        "offset": 51768,
+        "size": 4,
+        "type": "void *",
+        "name": "pBaseFont"
+      },
+      {
+        "offset": 51772,
+        "size": 4,
+        "type": "void *",
+        "name": "pSecondaryFont"
+      },
+      {
+        "offset": 51776,
+        "size": 15536,
+        "type": "undefined1[15536]",
+        "name": "aScriptEngine"
+      },
+      {
+        "offset": 67312,
+        "size": 4,
+        "type": "int",
+        "name": "nLanguage"
+      },
+      {
+        "offset": 67316,
+        "size": 4,
+        "type": "int",
+        "name": "nSavedState0"
+      },
+      {
+        "offset": 67320,
+        "size": 4,
+        "type": "int",
+        "name": "nSavedState1"
+      },
+      {
+        "offset": 67324,
+        "size": 4,
+        "type": "int",
+        "name": "nSavedState2"
+      },
+      {
+        "offset": 67328,
+        "size": 2904,
+        "type": "undefined1[2904]",
+        "name": "aRemainingState"
+      },
+      {
+        "offset": 70232,
+        "size": 4,
+        "type": "void *",
+        "name": "pUnknown11258"
+      }
+    ]
+  },
+  "Renderer": {
+    "program": "out.bin",
+    "name": "Renderer",
+    "size": 107400,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 8,
+        "type": "s3dBase",
+        "name": "base"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nWidth"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "int",
+        "name": "nHeight"
+      },
+      {
+        "offset": 16,
+        "size": 107364,
+        "type": "undefined1[107364]",
+        "name": "aState"
+      },
+      {
+        "offset": 107380,
+        "size": 4,
+        "type": "-BAD-",
+        "name": "pRaster"
+      },
+      {
+        "offset": 107384,
+        "size": 4,
+        "type": "void *",
+        "name": "pFunctionSelector"
+      },
+      {
+        "offset": 107388,
+        "size": 4,
+        "type": "void *",
+        "name": "pFrameTexture"
+      },
+      {
+        "offset": 107392,
+        "size": 4,
+        "type": "void *",
+        "name": "pTexture"
+      },
+      {
+        "offset": 107396,
+        "size": 4,
+        "type": "uint",
+        "name": "dwMatrixPaletteCount"
+      }
+    ]
+  },
+  "Raster": {
+    "program": "out.bin",
+    "name": "Raster",
+    "size": 7788,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 544,
+        "type": "undefined1[544]",
+        "name": "aBase"
+      },
+      {
+        "offset": 544,
+        "size": 4,
+        "type": "int",
+        "name": "nWidth"
+      },
+      {
+        "offset": 548,
+        "size": 4,
+        "type": "int",
+        "name": "nHeight"
+      },
+      {
+        "offset": 552,
+        "size": 6200,
+        "type": "undefined1[6200]",
+        "name": "aUnknownState"
+      },
+      {
+        "offset": 6752,
+        "size": 4,
+        "type": "uint *",
+        "name": "pBackBuffer"
+      },
+      {
+        "offset": 6756,
+        "size": 4,
+        "type": "void *",
+        "name": "pPreviousTexture"
+      },
+      {
+        "offset": 6760,
+        "size": 4,
+        "type": "void *",
+        "name": "pCurrentTexture"
+      },
+      {
+        "offset": 6764,
+        "size": 4,
+        "type": "void *",
+        "name": "pTexture"
+      },
+      {
+        "offset": 6768,
+        "size": 4,
+        "type": "void *",
+        "name": "pUnknown1a70"
+      },
+      {
+        "offset": 6772,
+        "size": 4,
+        "type": "void *",
+        "name": "pUnknown1a74"
+      },
+      {
+        "offset": 6776,
+        "size": 4,
+        "type": "void *",
+        "name": "pDetailTexture"
+      },
+      {
+        "offset": 6780,
+        "size": 4,
+        "type": "BasicShader *",
+        "name": "pActiveShader"
+      },
+      {
+        "offset": 6784,
+        "size": 4,
+        "type": "BasicShader *",
+        "name": "pBasicShader"
+      },
+      {
+        "offset": 6788,
+        "size": 4,
+        "type": "FogShader *",
+        "name": "pFogShader"
+      },
+      {
+        "offset": 6792,
+        "size": 4,
+        "type": "int",
+        "name": "nShaderEnabled"
+      },
+      {
+        "offset": 6796,
+        "size": 992,
+        "type": "undefined1[992]",
+        "name": "aRemainingState"
+      }
+    ]
+  },
+  "Texture": {
+    "program": "out.bin",
+    "name": "Texture",
+    "size": 88,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 8,
+        "type": "s3dBase",
+        "name": "base"
+      },
+      {
+        "offset": 8,
+        "size": 12,
+        "type": "s3dIO",
+        "name": "io"
+      },
+      {
+        "offset": 20,
+        "size": 20,
+        "type": "s3dLog",
+        "name": "log"
+      },
+      {
+        "offset": 40,
+        "size": 4,
+        "type": "uint",
+        "name": "dwWidth"
+      },
+      {
+        "offset": 44,
+        "size": 4,
+        "type": "uint",
+        "name": "dwHeight"
+      },
+      {
+        "offset": 48,
+        "size": 4,
+        "type": "int",
+        "name": "nFixedWidth"
+      },
+      {
+        "offset": 52,
+        "size": 4,
+        "type": "int",
+        "name": "nFixedHeight"
+      },
+      {
+        "offset": 56,
+        "size": 4,
+        "type": "int",
+        "name": "nWidthLog2"
+      },
+      {
+        "offset": 60,
+        "size": 2,
+        "type": "ushort",
+        "name": "wType"
+      },
+      {
+        "offset": 62,
+        "size": 2,
+        "type": "ushort",
+        "name": "wPadding3e"
+      },
+      {
+        "offset": 64,
+        "size": 4,
+        "type": "uint",
+        "name": "dwPixelSize"
+      },
+      {
+        "offset": 68,
+        "size": 1,
+        "type": "byte",
+        "name": "bBytesPerPixel"
+      },
+      {
+        "offset": 69,
+        "size": 1,
+        "type": "byte",
+        "name": "bHasTransparentColor"
+      },
+      {
+        "offset": 70,
+        "size": 1,
+        "type": "byte",
+        "name": "bTransparentColor"
+      },
+      {
+        "offset": 71,
+        "size": 1,
+        "type": "byte",
+        "name": "bPadding47"
+      },
+      {
+        "offset": 72,
+        "size": 4,
+        "type": "void *",
+        "name": "pPixelsAllocation"
+      },
+      {
+        "offset": 76,
+        "size": 4,
+        "type": "void *",
+        "name": "pPixels"
+      },
+      {
+        "offset": 80,
+        "size": 4,
+        "type": "uint",
+        "name": "dwPaletteSize"
+      },
+      {
+        "offset": 84,
+        "size": 4,
+        "type": "void *",
+        "name": "pPalette"
+      }
+    ]
+  },
+  "BasicShader": {
+    "program": "out.bin",
+    "name": "BasicShader",
+    "size": 20,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 4,
+        "type": "void *",
+        "name": "pVtable"
+      },
+      {
+        "offset": 4,
+        "size": 4,
+        "type": "int",
+        "name": "nWidth"
+      },
+      {
+        "offset": 8,
+        "size": 4,
+        "type": "int",
+        "name": "nHeight"
+      },
+      {
+        "offset": 12,
+        "size": 4,
+        "type": "uint",
+        "name": "dwUnknown0c"
+      },
+      {
+        "offset": 16,
+        "size": 4,
+        "type": "int",
+        "name": "nEnabled"
+      }
+    ]
+  },
+  "FogShader": {
+    "program": "out.bin",
+    "name": "FogShader",
+    "size": 52,
+    "alignment": 1,
+    "fields": [
+      {
+        "offset": 0,
+        "size": 20,
+        "type": "BasicShader",
+        "name": "base"
+      },
+      {
+        "offset": 20,
+        "size": 4,
+        "type": "int",
+        "name": "nFullFogDepth"
+      },
+      {
+        "offset": 24,
+        "size": 4,
+        "type": "int",
+        "name": "nFogStartDepth"
+      },
+      {
+        "offset": 28,
+        "size": 4,
+        "type": "uchar *",
+        "name": "pAttenuation"
+      },
+      {
+        "offset": 32,
+        "size": 4,
+        "type": "ushort *",
+        "name": "pColors"
+      },
+      {
+        "offset": 36,
+        "size": 4,
+        "type": "int",
+        "name": "nRangeStart"
+      },
+      {
+        "offset": 40,
+        "size": 4,
+        "type": "int",
+        "name": "nRangeEnd"
+      },
+      {
+        "offset": 44,
+        "size": 2,
+        "type": "ushort",
+        "name": "wFogColor"
+      },
+      {
+        "offset": 46,
+        "size": 2,
+        "type": "ushort",
+        "name": "wRed"
+      },
+      {
+        "offset": 48,
+        "size": 2,
+        "type": "ushort",
+        "name": "wGreen"
+      },
+      {
+        "offset": 50,
+        "size": 2,
+        "type": "ushort",
+        "name": "wBlue"
+      }
+    ]
+  },
+  "ScreenBlitter": {
+    "unavailable": "get_struct_layout failed: {'error': 'Structure not found: ScreenBlitter'}"
+  }
+}

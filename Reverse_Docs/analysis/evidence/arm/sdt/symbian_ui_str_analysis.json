@@ -1,0 +1,21 @@
+{
+  "entry_index": 3281,
+  "data_offset": 51546806,
+  "data_end": 51550154,
+  "byte_length": 3348,
+  "sha256": "50ddfb116de4e59f702ad911a2ce3e6580ff716f5f06040fe1eba46b80ea1a29",
+  "texture_count": 136,
+  "reserved0": 5,
+  "sound_count": 3,
+  "sound_names": [
+    "aaa",
+    "sound",
+    "5stday"
+  ],
+  "bytes_consumed": 3348,
+  "trailing_bytes": 0,
+  "first_texture": "ui_logo_part1",
+  "last_texture": "bai",
+  "record_stride": 24,
+  "length_encoding": "u16be"
+}

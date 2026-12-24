@@ -1,0 +1,23 @@
+[  2%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Bsp.cpp.o
+[  2%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/BspEffects.cpp.o
+[  5%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/BspCollision.cpp.o
+[  8%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/BspRender.cpp.o
+[  8%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Camera.cpp.o
+[  8%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Engine.cpp.o
+[ 14%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Effects.cpp.o
+[ 14%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/GameEngine.cpp.o
+[ 17%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/GameUIDlg.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Raster.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/MenuDialogs.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Object.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/MenuBackdrop.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/PresentationShaders.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Renderer.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Stream.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/SimpleScript.cpp.o
+[ 26%] Building CXX object CMakeFiles/soft3d.dir/src/soft3d/Units.cpp.o
+[ 29%] Linking CXX static library libsoft3d.a
+[ 97%] Built target soft3d
+[100%] Building CXX object CMakeFiles/soft3d_raster_tests.dir/tests/test_raster.cpp.o
+[100%] Linking CXX executable soft3d_raster_tests
+[100%] Built target soft3d_raster_tests

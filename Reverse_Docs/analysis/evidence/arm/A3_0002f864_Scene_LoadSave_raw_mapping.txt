@@ -1,0 +1,18 @@
+program=/7days.bin (out.bin)
+source=7DaysGhidra/out.bin
+size=0x1b8b10
+sha256=9d2f4701d43e3d107edae733d8a9a5a8ba091f42b98edd109a097aee38265d38
+reported_image_base=0x00008000
+symbol=Scene_LoadSave
+symbol_va=0x0002f864
+body=0x0002f864..0x0002ff23
+raw_file_offset=symbol_va-0x8000=0x00027864
+language=ARM:LE:32:v5t
+endian=little
+
+raw_hex=0dc0a0e110d82de904b04ce205dc4de204d04de218000be51c100be518101be5
+ghidra_read_memory_hex=0dc0a0e110d82de904b04ce205dc4de204d04de218000be51c100be518101be5
+
+find_functions(program=/7days.bin,name=Scene_LoadSave) resolved exactly one non-thunk function at 0x0002f864.
+disassemble_function(program=/7days.bin,address=0x0002f864) begins with mov r12,sp and matches the cached listing.
+Adding the reported image base to the corrected symbol address would incorrectly select raw offset 0x0002f864; the demonstrated raw index is 0x00027864.

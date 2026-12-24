@@ -1,0 +1,328 @@
+{
+  "program": "out.bin",
+  "functions": {
+    "0x00119dc0": {
+      "name": "OutputStream_CtorCopy",
+      "size": 80,
+      "address": "00119dc0",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "OutputStream * __stdcall OutputStream_CtorCopy(OutputStream * this, OutputStream * other)",
+      "entry_point": "00119dc0",
+      "body_start": "00119dc0",
+      "body_end": "00119e0f",
+      "decompiled_code": "\n// Deep-copy another output stream and retain its capacity.\n\nOutputStream * OutputStream_CtorCopy(OutputStream *this,OutputStream *other)\n\n{\n  Stream_CtorCopy((Stream *)this,(Stream *)other);\n  this->pVtable = PTR_vtable_OutputStream_functions_00119e10;\n  this->nCapacity = other->nCapacity;\n  return this;\n}\n\n",
+      "refs": [
+        "0x0000f7f8<0x0013aef8",
+        "0x00117388",
+        "0x00119e10",
+        "0x0013aef8<0x00119e10"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "OutputStream_CopyFrom",
+          "address": "00118c60"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "Stream_CtorCopy",
+          "address": "00117388"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x0000edbc": {
+      "name": "OutputDataStream_Dtor",
+      "size": 84,
+      "address": "0000edbc",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "OutputDataStream * __stdcall OutputDataStream_Dtor(OutputDataStream * this)",
+      "entry_point": "0000edbc",
+      "body_start": "0000edbc",
+      "body_end": "0000ee0f",
+      "decompiled_code": "\n// WARNING: Removing unreachable block (ram,0x0000edf8)\n// OutputDataStream vtable destructor slot 0; destroy the base output stream.\n\nOutputDataStream * OutputDataStream_Dtor(OutputDataStream *this)\n\n{\n  this->pVtable = PTR_vtable_OutputDataStream_functions_0000ee10;\n  OutputStream_DtorDuplicate((Stream *)this);\n  return this;\n}\n\n",
+      "refs": [
+        "0x0000edbc<0x0013aee8",
+        "0x0000ee10",
+        "0x0000ee14",
+        "0x0013aee8<0x0000ee10"
+      ],
+      "caller_count": 1,
+      "callers": [
+        {
+          "name": "MyClientSession_DtorDuplicate",
+          "address": "0000dbb0"
+        }
+      ],
+      "callee_count": 2,
+      "callees": [
+        {
+          "name": "OutputStream_DtorDuplicate",
+          "address": "0000ee14"
+        },
+        {
+          "name": "operator_delete",
+          "address": "0013a18c"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x0000f850": {
+      "name": "OutputDataStream_DeletingDtor",
+      "size": 84,
+      "address": "0000f850",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "OutputDataStream * __stdcall OutputDataStream_DeletingDtor(OutputDataStream * this)",
+      "entry_point": "0000f850",
+      "body_start": "0000f850",
+      "body_end": "0000f8a3",
+      "decompiled_code": "\n// OutputDataStream deleting destructor; destroy the base and delete this.\n\nOutputDataStream * OutputDataStream_DeletingDtor(OutputDataStream *this)\n\n{\n  this->pVtable = PTR_vtable_OutputDataStream_functions_0000f8a4;\n  OutputStream_DtorDuplicate((Stream *)this);\n  operator_delete(this);\n  return this;\n}\n\n",
+      "refs": [
+        "0x0000edbc<0x0013aee8",
+        "0x0000ee14",
+        "0x0000f8a4",
+        "0x0013a18c",
+        "0x0013aee8<0x0000f8a4"
+      ],
+      "caller_count": 0,
+      "callers": [],
+      "callee_count": 2,
+      "callees": [
+        {
+          "name": "OutputStream_DtorDuplicate",
+          "address": "0000ee14"
+        },
+        {
+          "name": "operator_delete",
+          "address": "0013a18c"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x000e710": {
+      "name": "MyClientSession_BeginRequest",
+      "size": 52,
+      "address": "0000e710",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "int __stdcall MyClientSession_BeginRequest(int param_1)",
+      "entry_point": "0000e710",
+      "body_start": "0000e710",
+      "body_end": "0000e743",
+      "decompiled_code": "\nint MyClientSession_BeginRequest(int param_1)\n\n{\n  OutputStream_Clear((OutputStream *)(param_1 + 0x20));\n  return param_1 + 0x20;\n}\n\n",
+      "refs": [
+        "0x00118be4"
+      ],
+      "caller_count": 3,
+      "callers": [
+        {
+          "name": "MyClientSession_SendKeyRequest",
+          "address": "0000eb48"
+        },
+        {
+          "name": "MyClientSession_SendServiceRequest",
+          "address": "0000ebd0"
+        },
+        {
+          "name": "MyClientSession_SendVerificationRequest",
+          "address": "0000ea8c"
+        }
+      ],
+      "callee_count": 1,
+      "callees": [
+        {
+          "name": "OutputStream_Clear",
+          "address": "00118be4"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    },
+    "0x0000e58c": {
+      "name": "MyClientSession_SendEncryptedRequest",
+      "size": 388,
+      "address": "0000e58c",
+      "language_id": "ARM:LE:32:v5t",
+      "variant": "v5t",
+      "variant_ambiguous": true,
+      "variant_candidates": [
+        "Cortex",
+        "v4",
+        "v4t",
+        "v5",
+        "v5t",
+        "v6",
+        "v7",
+        "v8",
+        "v8-m",
+        "v8T"
+      ],
+      "variant_notice": "This processor offers 10 SLEIGH variants at this endian/size (Cortex, v4, v4t, v5, v5t, v6, v7, v8, v8-m, v8T) that do not all decode the same bytes into the same instructions, and this output was produced under 'v5t' \u2014 the variant Ghidra's loader chose at import, which is a guess. If that is not the dialect this binary targets the C above is plausible and wrong; re-import with import_file(language=...) or change it under Language > Set Language. Pass variant= on this call to have that assumption checked instead of assumed.",
+      "signature": "void __stdcall MyClientSession_SendEncryptedRequest(void * this, bool useInitialSchedule)",
+      "entry_point": "0000e58c",
+      "body_start": "0000e58c",
+      "body_end": "0000e70f",
+      "decompiled_code": "\nvoid MyClientSession_SendEncryptedRequest(void *this,bool useInitialSchedule)\n\n{\n  void *pvVar1;\n  int iVar2;\n  int32_t local_24;\n  char local_1d;\n  void *local_1c;\n  \n  local_1d = useInitialSchedule;\n  local_1c = this;\n  FillMemory((void *)((int)this + 0x348),0,0x400);\n  local_24 = 0;\n  if (local_1d == '\\0') {\n    pvVar1 = Stream_GetData((Stream *)((int)local_1c + 0x20));\n    iVar2 = Stream_GetSize((Stream *)((int)local_1c + 0x20));\n    DesEncryptBlocks((void *)((int)pvVar1 + 2),iVar2 + -2,(void *)((int)local_1c + 0x348),&local_24,\n                     (uint32_t *)((int)local_1c + 0x2c8));\n  }\n  else {\n    pvVar1 = Stream_GetData((Stream *)((int)local_1c + 0x20));\n    iVar2 = Stream_GetSize((Stream *)((int)local_1c + 0x20));\n    DesEncryptBlocks((void *)((int)pvVar1 + 2),iVar2 + -2,(void *)((int)local_1c + 0x348),&local_24,\n                     (uint32_t *)((int)local_1c + 0x248));\n  }\n  OutputStream_Clear((OutputStream *)((int)local_1c + 0x34));\n  OutputStream_WriteInt16BE\n            ((OutputStream *)((int)local_1c + 0x34),\n             (short)((uint)((local_24 + 2) * 0x10000) >> 0x10));\n  pvVar1 = Stream_GetData((Stream *)((int)local_1c + 0x20));\n  OutputStream_Write((OutputStream *)((int)local_1c + 0x34),pvVar1,2);\n  OutputStream_Write((OutputStream *)((int)local_1c + 0x34),(void *)((int)local_1c + 0x348),local_24\n                    );\n  pvVar1 = Stream_GetData((Stream *)((int)local_1c + 0x34));\n  iVar2 = Stream_GetSize((Stream *)((int)local_1c + 0x34));\n  ClientSession_Send((int)local_1c,pvVar1,iVar2);\n  return;\n}\n\n",
+      "refs": [
+        "0x0000d49c",
+        "0x0000e620",
+        "0x0000e66c",
+        "0x000a2500",
+        "0x000a76dc",
+        "0x00117714",
+        "0x0011773c",
+        "0x00118a2c",
+        "0x00118be4",
+        "0x00118eb8"
+      ],
+      "caller_count": 3,
+      "callers": [
+        {
+          "name": "MyClientSession_SendKeyRequest",
+          "address": "0000eb48"
+        },
+        {
+          "name": "MyClientSession_SendServiceRequest",
+          "address": "0000ebd0"
+        },
+        {
+          "name": "MyClientSession_SendVerificationRequest",
+          "address": "0000ea8c"
+        }
+      ],
+      "callee_count": 8,
+      "callees": [
+        {
+          "name": "ClientSession_Send",
+          "address": "000a2500"
+        },
+        {
+          "name": "DesEncryptBlocks",
+          "address": "0000d49c"
+        },
+        {
+          "name": "FillMemory",
+          "address": "000a76dc"
+        },
+        {
+          "name": "OutputStream_Clear",
+          "address": "00118be4"
+        },
+        {
+          "name": "OutputStream_Write",
+          "address": "00118a2c"
+        },
+        {
+          "name": "OutputStream_WriteInt16BE",
+          "address": "00118eb8"
+        },
+        {
+          "name": "Stream_GetData",
+          "address": "00117714"
+        },
+        {
+          "name": "Stream_GetSize",
+          "address": "0011773c"
+        }
+      ],
+      "revision": {
+        "token": "1797243878478:f9cca9e6:231",
+        "epoch": "f9cca9e6",
+        "modification_number": 231,
+        "saved_time": 1797243878478,
+        "unsaved_changes": false,
+        "decompiled": true
+      }
+    }
+  },
+  "count": 5,
+  "requested": 5
+}

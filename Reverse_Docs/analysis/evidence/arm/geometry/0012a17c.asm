@@ -1,0 +1,35 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x0012a17c
+# Existing name: ConvPow2
+# Instruction count: 31
+0x0012a17c: mov r12,sp
+0x0012a180: stmdb sp!,{r11,r12,lr,pc}
+0x0012a184: sub r11,r12,#0x4
+0x0012a188: sub sp,sp,#0x10
+0x0012a18c: str r0,[r11,#-0x10]
+0x0012a190: ldr r3,[r11,#-0x10]
+0x0012a194: mvn r3,r3
+0x0012a198: add r2,r3,#0x1
+0x0012a19c: ldr r3,[r11,#-0x10]
+0x0012a1a0: and r2,r2,r3
+0x0012a1a4: ldr r3,[r11,#-0x10]
+0x0012a1a8: cmp r2,r3
+0x0012a1ac: bne 0x0012a1bc
+0x0012a1b0: ldr r3,[r11,#-0x10]
+0x0012a1b4: str r3,[r11,#-0x18]
+0x0012a1b8: b 0x0012a1ec
+0x0012a1bc: mov r3,#0x2
+0x0012a1c0: str r3,[r11,#-0x14]
+0x0012a1c4: ldr r2,[r11,#-0x14]
+0x0012a1c8: ldr r3,[r11,#-0x10]
+0x0012a1cc: cmp r2,r3
+0x0012a1d0: bcs 0x0012a1e4
+0x0012a1d4: ldr r3,[r11,#-0x14]
+0x0012a1d8: mov r3,r3, lsl #0x1
+0x0012a1dc: str r3,[r11,#-0x14]
+0x0012a1e0: b 0x0012a1c4
+0x0012a1e4: ldr r3,[r11,#-0x14]
+0x0012a1e8: str r3,[r11,#-0x18]
+0x0012a1ec: ldr r0,[r11,#-0x18]
+0x0012a1f0: sub sp,r11,#0xc
+0x0012a1f4: ldmia sp,{r11,sp,pc}

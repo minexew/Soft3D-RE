@@ -1,0 +1,193 @@
+{
+  "schema": "A3.comparison_worksheet/v1",
+  "id": "XBB-017",
+  "owner": "A3",
+  "status": "validated",
+  "row_valid": true,
+  "arm_addr": "0x000e5584",
+  "mips_addr": "0x80ae4fa0",
+  "class_method": "ResourceCache_Find",
+  "proposed_name": "ResourceCache_Find",
+  "subsystem": "ResourceCache",
+  "match": {
+    "confidence": "CONFIRMED",
+    "anchors": [
+      "ResManager_GetResource callee",
+      "0x108 bucket stride and +0x100/+0x104 fields"
+    ]
+  },
+  "evidence": {
+    "arm_disassembly": ".agent_work/arm/000e5584.asm",
+    "arm_decompilation": ".agent_work/arm/000e5584.c",
+    "mips_disassembly": ".agent_work/a320/A3_XBB-017_80ae4fa0.asm.json",
+    "mips_existing_evidence": [
+      ".agent_work/a320/native/80a70770.json",
+      ".agent_work/a320/native/resmanager_cache_methods.json",
+      "Reverse_Docs/engine/resmanager_api.md",
+      ".agent_work/outbox/A2/mips_resource_matches.jsonl"
+    ],
+    "new_decompile_round_trips": 0,
+    "worksheet": ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-017.json"
+  },
+  "fingerprints": {
+    "arm": {
+      "resolved_constants": [
+        "0x108 stride",
+        "status 0/1"
+      ],
+      "callees": [
+        "ResourceCache_Hash",
+        "wcscmp"
+      ],
+      "strings": [
+        "UTF-16 resource/key strings"
+      ],
+      "load_store_offsets": [
+        "key +0x00 on both",
+        "resource +0x100",
+        "next +0x104"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e55ec LDR r0,[node]; 0x000e55f4 BL wcscmp; 0x000e5608 loads resource +0x100",
+          "mips": "0x80ae4fe8 MOVE a0,s0(node); 0x80ae4fec JAL strcmp; 0x80ae4ffc loads resource +0x100"
+        }
+      ]
+    },
+    "mips": {
+      "resolved_constants": [
+        "0x108 stride",
+        "status 0/1"
+      ],
+      "callees": [
+        "ResourceCache_Hash",
+        "strcmp"
+      ],
+      "strings": [
+        "narrow resource/key strings"
+      ],
+      "load_store_offsets": [
+        "key +0x00 on both",
+        "resource +0x100",
+        "next +0x104"
+      ],
+      "branches_cases": [
+        {
+          "arm": "0x000e55ec LDR r0,[node]; 0x000e55f4 BL wcscmp; 0x000e5608 loads resource +0x100",
+          "mips": "0x80ae4fe8 MOVE a0,s0(node); 0x80ae4fec JAL strcmp; 0x80ae4ffc loads resource +0x100"
+        }
+      ]
+    }
+  },
+  "normalization": {
+    "abi": "AAPCS/O32 registers, returns, frames, stack arguments and delay slots normalized.",
+    "details": "Compare same node-base key storage, then normalize wide versus narrow character domain. Do not propagate the documented +0x04 key offset.",
+    "constant_rule": "Constants fully resolved; object offsets mapped by semantic owner.",
+    "inlining": "Calls versus inlined operations and deleting-dtor thunks checked."
+  },
+  "semantic_details": {
+    "inputs_returns_side_effects": "ARM Find hashes a UTF-16 key, walks 0x108 records/chains, compares at node base, returns node+0x100 resource and status 1/0.",
+    "pinpointed_change": "ARM compares UTF-16 code units while MIPS compares narrow bytes; the key starts at node base on both, so key offset is not a delta.",
+    "dual_instruction_evidence": [
+      {
+        "arm": "0x000e55ec LDR r0,[node]; 0x000e55f4 BL wcscmp; 0x000e5608 loads resource +0x100",
+        "mips": "0x80ae4fe8 MOVE a0,s0(node); 0x80ae4fec JAL strcmp; 0x80ae4ffc loads resource +0x100"
+      }
+    ],
+    "direction_evidence": "No build-order/newer-side evidence supplied."
+  },
+  "verdict": {
+    "class": "DELTA",
+    "direction": "unknown",
+    "correspondence_confidence": "CONFIRMED",
+    "semantic_delta_confidence": "CONFIRMED",
+    "abi_rule": null,
+    "portable_impact": "version-delta",
+    "rationale": "Both compare keys at node+0x00, contradicting key+0x04 documentation. Actual pair delta is UTF-16 versus narrow comparison/hash domain; direction unknown."
+  },
+  "arm_doc_claims": [
+    {
+      "id": "XBB-017",
+      "claim": "Documented Find behavior: hash and bucket-chain walk, case-sensitive key comparison, resource output from node+0x100 and status 1/0.",
+      "verdict": "CONFIRMED",
+      "doc_path": "Reverse_Docs/engine/resmanager_api.md",
+      "section": "Native class/method behavior",
+      "arm_addr": "0x000e5584",
+      "mips_addr": "0x80ae4fa0",
+      "evidence_refs": [
+        ".agent_work/arm/000e5584.asm",
+        ".agent_work/a320/A3_XBB-017_80ae4fa0.asm.json",
+        ".agent_work/outbox/A3/B01_001_025_worksheets/XBB-017.json"
+      ],
+      "notes": "ARM instructions confirm the scoped behavior; correspondence confidence and pair delta are evaluated separately."
+    },
+    {
+      "claim": "ResourceCacheNode stores hash at +0x00 and its key begins at +0x04.",
+      "verdict": "CONTRADICTED",
+      "section": "Class layout",
+      "notes": "Find passes node base to wcscmp; Insert independently proves key copy to node base and overwrite of the earlier bucket store. Tail capacity remains unverified."
+    }
+  ],
+  "mips_pitfalls": [
+    {
+      "id": "M01",
+      "status": "pass",
+      "notes": "Delay slots bound to branch sites; no likely branches in this body."
+    },
+    {
+      "id": "M02",
+      "status": "pass",
+      "notes": "Instruction listing checked; decompiler ABI/stack artifacts excluded."
+    },
+    {
+      "id": "M03",
+      "status": "pass",
+      "notes": "Calls/thunks normalized; no bal/bgezal-zero phantom function."
+    },
+    {
+      "id": "M04",
+      "status": "pass",
+      "notes": "Signed offsets/immediates and resolved constants checked."
+    },
+    {
+      "id": "M05",
+      "status": "pass",
+      "notes": "No lwl/lwr/swl/swr pair occurs in this body."
+    },
+    {
+      "id": "M06",
+      "status": "pass",
+      "notes": "No mult/div HI/LO idiom occurs in this body."
+    },
+    {
+      "id": "M07",
+      "status": "pass",
+      "notes": "slt/sltu and signed branch conditions normalized without ARM-flag projection."
+    },
+    {
+      "id": "M08",
+      "status": "pass",
+      "notes": "zero-register and pseudo-ops normalized."
+    },
+    {
+      "id": "M09",
+      "status": "pass",
+      "notes": "ordinary MIPS32 LE decode; no FPU or soft-float logic in this body."
+    },
+    {
+      "id": "M10",
+      "status": "pass",
+      "notes": "Inlining/outlining/tail edges checked; no ONLY claim."
+    },
+    {
+      "id": "M11",
+      "status": "pass",
+      "notes": "O32 frame/register saves and incoming stack argument mapping treated as ABI."
+    },
+    {
+      "id": "M12",
+      "status": "pass",
+      "notes": "Both programs little-endian; Ghidra instruction decoding used."
+    }
+  ]
+}

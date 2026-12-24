@@ -1,0 +1,31 @@
+# Program: /7days.bin (display out.bin), ARM:LE:32:v5t LE
+# Tool: disassemble_function; corrected native offset: 0x0003ea30
+# Existing name: StateMachine_Player_ExitChain
+# Instruction count: 27
+0x0003ea30: mov r12,sp
+0x0003ea34: stmdb sp!,{r11,r12,lr,pc}
+0x0003ea38: sub r11,r12,#0x4
+0x0003ea3c: sub sp,sp,#0x10
+0x0003ea40: str r0,[r11,#-0x10]
+0x0003ea44: str r1,[r11,#-0x14]
+0x0003ea48: ldr r3,[r11,#-0x14]
+0x0003ea4c: mov r2,#0x4
+0x0003ea50: ldr r3,[r3,#0x0]
+0x0003ea54: add r2,r2,r3
+0x0003ea58: ldr r3,[r11,#-0x10]
+0x0003ea5c: sub r3,r3,#0x6f0
+0x0003ea60: ldr r2,[r2,#0x0]
+0x0003ea64: ldr r0,[r11,#-0x14]
+0x0003ea68: mov r1,r3
+0x0003ea6c: blx r2
+0x0003ea70: ldr r0,[r11,#-0x14]
+0x0003ea74: bl 0x0003ea9c
+0x0003ea78: str r0,[r11,#-0x18]
+0x0003ea7c: ldr r3,[r11,#-0x18]
+0x0003ea80: cmp r3,#0x0
+0x0003ea84: beq 0x0003ea94
+0x0003ea88: ldr r0,[r11,#-0x10]
+0x0003ea8c: ldr r1,[r11,#-0x18]
+0x0003ea90: bl 0x0003ea30
+0x0003ea94: sub sp,r11,#0xc
+0x0003ea98: ldmia sp,{r11,sp,pc}
