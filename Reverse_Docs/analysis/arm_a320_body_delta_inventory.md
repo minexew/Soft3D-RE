@@ -8,14 +8,7 @@ Remaining MIPS naming denominator: **2381 `FUN_*` auto-named functions** (plus *
 
 ## Scope and method
 
-ARM addresses are corrected `out.bin` offsets (image base `0x8000` already applied; never re-bias).
-A320 addresses are Ghidra virtual addresses as loaded: `VA = 0x80a00000 + raw_file_offset`.
-Correspondences use RTTI/vtables, strings/xrefs, resolved constants, call graphs, and switch shapes.
-Semantic verdicts require normalized dual-instruction review with MIPS delay-slot and ABI handling.
-`CONFIRMED` requires at least two independent anchors plus a semantic check. Certain DELTA/REWRITE
-rows also require a pinpointed semantic delta and dual-side evidence. ONLY claims need absence proof.
-PLATFORM and RUNTIME rows are excluded from core delta claims. Directions stay `unknown` without
-independent chronology. Portable fixes use existing parity dispositions; version deltas are documented.
+Scope, addressing, correspondence/semantic-review, and `CONFIRMED`/DELTA/REWRITE/ONLY rules and direction/portable-impact principles: [Cross-binary ARM and A320 audit rules](../conventions.md#cross-binary-arm-and-a320-audit-rules).
 
 [arm_a320_ledger.jsonl](arm_a320_ledger.jsonl) is the row source of truth; these Markdown files are curated views (the 248 pre-split row IDs each once, plus 21 ledger `RUNTIME` rows). Stats below are computed from that snapshot.
 

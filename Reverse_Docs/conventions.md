@@ -28,6 +28,22 @@ Addresses in the Symbian 3rd analysis are corrected `out.bin` offsets. The progr
 `0x8000` bias or rebase those offsets. When indexing the raw file corresponding to a rebased symbol,
 subtract the memory base `0x8000`. Recheck symbol resolution when using a different import.
 
+## Cross-binary ARM and A320 audit rules
+
+ARM addresses are corrected `out.bin` offsets (image base `0x8000` already applied; never re-bias).
+A320 addresses are Ghidra virtual addresses as loaded: `VA = 0x80a00000 + raw_file_offset`.
+Correspondences use RTTI/vtables, strings/xrefs, resolved constants, call graphs, and switch shapes.
+Semantic verdicts require normalized dual-instruction review with MIPS delay-slot and ABI handling.
+`CONFIRMED` requires at least two independent anchors plus a semantic check. Certain DELTA/REWRITE
+rows also require a pinpointed semantic delta and dual-side evidence. ONLY claims need absence proof.
+PLATFORM and RUNTIME rows are excluded from core delta claims. Directions stay `unknown` without
+independent chronology. Portable fixes use existing parity dispositions; version deltas are documented.
+
+A `CONFIRMED` cross-binary row records correspondence confidence; `DELTA`, `REWRITE`, `SAME`,
+`ABI-COSMETIC`, `PLATFORM`, `RUNTIME`, and `UNRESOLVED` are ledger body classes. Never conflate
+`CONFIRMED` partial identity with a closed full-domain verdict, and keep `SPECULATIVE`, `PROBABLE`,
+and `UNVERIFIED` markers verbatim on the rows they qualify.
+
 ## Dispositions
 
 Every audited function or coherent inlined body gets one row with exactly one final disposition:
@@ -89,6 +105,25 @@ Parity files use this compact schema; native behavior lives in the linked owning
 |---|---|---|---|---|---|---|
 | `PNN-...` | corrected native offset(s) and variant | exact portable owner and file | exact row disposition | native-derived test or real-frame scenario | safety boundary, unresolved hypothesis, or UNVERIFIED next step | fix/evidence and behavior link |
 
+Cross-binary delta inventory tables use this compact schema:
+
+| ID | ARM offset | A320 addr | Body | Delta summary | Evidence | Impact exception |
+|---|---:|---:|---|---|---|---|
+| stable `XBB-...` ID | corrected ARM offset or `—` per section rule | A320 VA or `—` per section rule | native body/method name verbatim | verbatim semantic difference summary | evidence anchors + short package ID | non-default portable impact verbatim, or `—` for default |
+
+- **Table validity:** escape every literal `|` inside a cell as `\|`; keep stable row IDs and one line
+  per row. Every row's cell count must equal its header's declared column count.
+- **Constant columns and defaults:** a column with the same value in ≥ ~90% of rows becomes a stated
+  section default, with non-default values kept verbatim in their rows. Fold only when the default
+  statement provably covers exactly the rows that had that value (every other row states its exception);
+  when coverage is ambiguous, keep the value verbatim and flag it for maintainer review. Direction and
+  portable impact defaults name the value in backticks and keep the column or exception column explicit.
+- **No intra-row or per-row scope repetition:** no cell may restate another cell of the same row.
+  Scope rules, exclusion disclaimers, and absence-claim caveats are stated once per section, never
+  repeated per row. Each affected row carries an explicit marker (such as `—` or a group/source tag)
+  whose mapping to the section rule provably matches the original row set, and folding never removes
+  `UNVERIFIED`, `SPECULATIVE`, `PROBABLE`, or absence caveats from the rows they qualify.
+
 A coverage row can be complete only when every reachable function in its scope has a final entry,
 uncalled and error branches are dispositioned, native-derived focused tests and real engine frames pass,
 and no unresolved P0/P1 item remains. Static host-call counts and fixed episode frame budgets are not
@@ -113,3 +148,24 @@ Each active file has a short scope header. Other documents link to a canonical f
 line of context instead of restating it. Remove superseded interpretations rather than retaining old
 and new guidance together. Keep prose readable, tables valid, and active documents independent of
 `Archive/` for current facts. Do not organize active technical facts primarily by session or stage.
+
+## Size budgets and scope splits
+
+Active reference and inventory files stay ≤ ~40 KiB. Exceeding ~40 KiB triggers a scope split by
+subsystem or interface family with a thin index and a `Reverse_Docs/README.md` update; family files
+state their own scope defaults so one file can be loaded alone. Thin index files stay ≤ ~10 KiB and
+link to each family scope rather than repeating row claims or family descriptions.
+
+## Evidence citations and ledger-backed views
+
+- Cite evidence with short package IDs (such as `A3/B01_001_025`) resolved in one canonical evidence
+  index table per directory, or with filename-labeled links for single documents. Link labels must
+  match their targets (target basename for files, stated ID for package anchors).
+- Only committed paths may serve as evidence in active documents or committed ledgers. Never cite
+  local-only or uncommitted paths (such as `.agent_work/`) as evidence; commit the evidence packages
+  and any ledger snapshot into the repository first and document any provenance-prefix mapping.
+  Superseded handoff reports or frozen snapshots may be stored as evidence or archive snapshots, but
+  active behavior facts must remain canonical in subsystem docs.
+- A ledger-backed view declares its committed ledger snapshot as row source of truth, states that
+  the Markdown is a curated view, and derives its stats line from that committed snapshot. Commit a
+  snapshot or regenerate programmatically — never hand-maintain both the ledger and view counts.
