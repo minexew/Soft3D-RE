@@ -1,5 +1,5 @@
-Internal ctest changing into directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build
-Test project /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build
+Internal ctest changing into directory: Reversed_Game/build
+Test project Reversed_Game/build
     Start 5: soft3d_stream
 1/1 Test #5: soft3d_stream ....................   Passed    0.01 sec
 

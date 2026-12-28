@@ -85,7 +85,7 @@ Full verbatim claim/correction cells and verified owner links live once in [the 
 
 ## Evidence index
 
-- Shared ledger: [arm_a320_ledger.jsonl](arm_a320_ledger.jsonl), SHA-256 `2b5f3e7b8140c0e090877147270b38f4cdfd4bb2fd3835d66eda921b61957107`.
+- Shared ledger: [arm_a320_ledger.jsonl](arm_a320_ledger.jsonl), SHA-256 `c0592109fa69b4648bbc93ebf7eb08c244e3da45d5f83f15756861e5cb902fd6`.
 - Final naming census and live list: [a320_fun_census.jsonl](evidence/a320_fun_census.jsonl), [final_find_functions_1985.json](evidence/a320/final_find_functions_1985.json).
 - Naming saturation and rejected-mapping arbitration: [P1d_report.md](evidence/outbox/A1/P1d_report.md), [P1D_UNITS_report.md](evidence/outbox/A3/P1D_UNITS_report.md), [P1_census_conflicts.jsonl](evidence/outbox/A0/P1_census_conflicts.jsonl).
 - N2 correspondence and semantic closure: [N2_RESOURCE_SUPPLEMENT_report.md](evidence/outbox/A3/N2_RESOURCE_SUPPLEMENT_report.md), [N2_P3_01_report.md](evidence/outbox/A3/N2_P3_01_report.md), [N2_P3_02_report.md](evidence/outbox/A3/N2_P3_02_report.md).

@@ -2,7 +2,7 @@
 -- SDL3 target: SDL3::SDL3-shared
 -- Configuring done (0.5s)
 -- Generating done (1.2s)
--- Build files have been written to: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/war
+-- Build files have been written to: Reversed_Game/build/war
 [  0%] Building CXX object CMakeFiles/soft3d.dir/src/platform/SystemClock.cpp.o
 [  3%] Building CXX object CMakeFiles/soft3d.dir/src/platform/linux/Memory.cpp.o
 [  3%] Building CXX object CMakeFiles/soft3d.dir/src/platform/File.cpp.o

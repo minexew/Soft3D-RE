@@ -1,5 +1,5 @@
-Internal ctest changing into directory: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/core
-Test project /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/core
+Internal ctest changing into directory: Reversed_Game/build/core
+Test project Reversed_Game/build/core
       Start 35: game_integration
       Start 31: game_triggers
       Start 25: soft3d_menu

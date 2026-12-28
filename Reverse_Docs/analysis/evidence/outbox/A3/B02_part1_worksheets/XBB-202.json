@@ -31,8 +31,8 @@
     "mips_existing_evidence": [
       ".agent_work/arm/00071b5c.c",
       ".agent_work/arm/00071b5c.asm",
-      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/open_archive_inline.asm.json",
-      "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/a320/round2/native/open_archive_callsite.json",
+      "Reverse_Docs/analysis/evidence/a320/round2/native/open_archive_inline.asm.json",
+      "Reverse_Docs/analysis/evidence/a320/round2/native/open_archive_callsite.json",
       ".agent_work/reports/resource_asset_anchors.json",
       ".agent_work/reports/a320_spk_manifest.tsv",
       ".agent_work/reports/symbian_spk_manifest.tsv",

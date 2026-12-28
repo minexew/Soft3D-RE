@@ -1,7 +1,7 @@
 # A5 P0 default-suite baseline
 
 Date: 2026-12-14 (UTC)  
-Working directory: `/home/administrator/Repos/7Days/Soft3D-RE`  
+Working directory: `.`  
 Scope: unchanged default `Reversed_Game/build` configure, build, and full CTest suite. No source or test files were changed.
 
 ## Commands and results
@@ -20,9 +20,9 @@ Log integrity:
 
 | Log | Lines | SHA-256 |
 |---|---:|---|
-| `configure.log` | 5 | `8475b78c8bbad8d5c9600d453f2aa198c98b1539ac5b28d61b3d4dd63fcc3cf1` |
+| `configure.log` | 5 | `2bb911b4e99ffb66fae145dfd2ec881504454bbfc5eb6c60ce31934d9ffc2aa6` |
 | `build.log` | 214 | `c9c4681d178702b59a1e09b5465e3e4ffeea402b207f94fcecab5bda3ade732c` |
-| `ctest.log` | 98 | `8f6d291ff0af3d2ae853b6fb518bc4c8dcacdafefe0db6a524ff40d1e2100ec9` |
+| `ctest.log` | 98 | `e636dedad11d9dd98f7f5fa99dd21aef9f8e9d561520921ca5a6d009050f7322` |
 
 ## CTest summary
 

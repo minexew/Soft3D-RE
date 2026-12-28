@@ -1,6 +1,6 @@
 {
   "generated_utc": "2026-12-14T20:21:17.836542+00:00",
-  "repository_root": "/home/administrator/Repos/7Days/Soft3D-RE",
+  "repository_root": ".",
   "programs": {
     "arm": {
       "project_path": "/7days.bin",

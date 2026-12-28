@@ -60,7 +60,7 @@ Modified production files:
 
 ## Focused commands and results
 
-All commands ran from `/home/administrator/Repos/7Days/Soft3D-RE`.
+All commands ran from `.`.
 
 Initial build:
 

@@ -1,7 +1,7 @@
 -- Soft3D build identifier: b5c485a1e-dirty
 -- Configuring done (0.4s)
 -- Generating done (1.2s)
--- Build files have been written to: /home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/build/eng-spk
+-- Build files have been written to: Reversed_Game/build/eng-spk
 [  1%] Building CXX object CMakeFiles/soft3d.dir/src/platform/SystemClock.cpp.o
 [  1%] Building CXX object CMakeFiles/soft3d.dir/src/platform/File.cpp.o
 [  2%] Building CXX object CMakeFiles/soft3d.dir/src/platform/StdioLog.cpp.o
@@ -107,7 +107,7 @@
 [ 67%] Building CXX object CMakeFiles/soft3d_resmanager_tests.dir/tests/test_s3dresmanager.cpp.o
 [ 68%] Linking CXX executable soft3d_math_tests
 [ 68%] Linking CXX executable soft3d_sdk_consumer_tests
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_spl.cpp:66:10: warning: ‘uint32_t {anonymous}::HashPixels(const uint32_t*, std::size_t)’ defined but not used [-Wunused-function]
+Reversed_Game/tests/test_spl.cpp:66:10: warning: ‘uint32_t {anonymous}::HashPixels(const uint32_t*, std::size_t)’ defined but not used [-Wunused-function]
    66 | uint32_t HashPixels(const uint32_t* pixels, std::size_t count)
       |          ^~~~~~~~~~
 [ 69%] Linking CXX executable soft3d_vidimpl_tests
@@ -120,11 +120,11 @@
 [ 69%] Linking CXX executable soft3d_log_tests
 [ 70%] Linking CXX executable soft3d_image_tests
 [ 70%] Built target soft3d_math_tests
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_sdk_resource.cpp:74:22: warning: ‘std::vector<unsigned char> {anonymous}::ReadRealStx()’ defined but not used [-Wunused-function]
+Reversed_Game/tests/test_sdk_resource.cpp:74:22: warning: ‘std::vector<unsigned char> {anonymous}::ReadRealStx()’ defined but not used [-Wunused-function]
    74 | std::vector<uint8_t> ReadRealStx()
       |                      ^~~~~~~~~~~
 [ 70%] Built target soft3d_raster_tests
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_audio.cpp:33:10: warning: ‘uint32_t {anonymous}::HashPcm(const soft3d::AudioData&)’ defined but not used [-Wunused-function]
+Reversed_Game/tests/test_audio.cpp:33:10: warning: ‘uint32_t {anonymous}::HashPcm(const soft3d::AudioData&)’ defined but not used [-Wunused-function]
    33 | uint32_t HashPcm(const soft3d::AudioData& data)
       |          ^~~~~~~
 [ 70%] Built target soft3d_spl_tests
@@ -132,17 +132,17 @@
 [ 72%] Linking CXX executable soft3d_sdk_utility_tests
 [ 72%] Built target soft3d_io_tests
 [ 73%] Linking CXX executable soft3d_effect_tests
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_units.cpp:558:20: warning: ‘soft3d::BspEntity* {anonymous}::CreateEntity(soft3d::BspEntityRecord*, void*, soft3d::BspEntityRecord*)’ defined but not used [-Wunused-function]
+Reversed_Game/tests/test_units.cpp:558:20: warning: ‘soft3d::BspEntity* {anonymous}::CreateEntity(soft3d::BspEntityRecord*, void*, soft3d::BspEntityRecord*)’ defined but not used [-Wunused-function]
   558 | soft3d::BspEntity* CreateEntity(soft3d::BspEntityRecord*, void*, soft3d::BspEntityRecord*)
       |                    ^~~~~~~~~~~~
 [ 74%] Linking CXX executable soft3d_filepak_tests
 [ 74%] Linking CXX executable soft3d_audio_tests
 [ 74%] Built target soft3d_log_tests
 [ 75%] Linking CXX executable soft3d_input_tests
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_bsprender.cpp:729:10: warning: ‘uint32_t {anonymous}::HashPixels(const uint32_t*, std::size_t)’ defined but not used [-Wunused-function]
+Reversed_Game/tests/test_bsprender.cpp:729:10: warning: ‘uint32_t {anonymous}::HashPixels(const uint32_t*, std::size_t)’ defined but not used [-Wunused-function]
   729 | uint32_t HashPixels(const uint32_t* pixels, std::size_t count)
       |          ^~~~~~~~~~
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_bsprender.cpp:717:20: warning: ‘soft3d::BspEntity* {anonymous}::CreateEntity(soft3d::BspEntityRecord*, void*, soft3d::BspEntityRecord*)’ defined but not used [-Wunused-function]
+Reversed_Game/tests/test_bsprender.cpp:717:20: warning: ‘soft3d::BspEntity* {anonymous}::CreateEntity(soft3d::BspEntityRecord*, void*, soft3d::BspEntityRecord*)’ defined but not used [-Wunused-function]
   717 | soft3d::BspEntity* CreateEntity(soft3d::BspEntityRecord* record, void* opaque,
       |                    ^~~~~~~~~~~~
 [ 77%] Linking CXX executable soft3d_resmanager_tests
@@ -192,18 +192,18 @@
 [ 92%] Building CXX object CMakeFiles/game_license_tests.dir/tests/test_game_license.cpp.o
 [ 92%] Building CXX object CMakeFiles/game_scene_tests.dir/tests/test_game_scene.cpp.o
 [ 93%] Linking CXX executable game_camera_tests
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_game_enemy.cpp: In function ‘void {anonymous}::RunMap1004Encounter(bool, bool)’:
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_game_enemy.cpp:957:31: warning: unused parameter ‘completeHiddenRoute’ [-Wunused-parameter]
+Reversed_Game/tests/test_game_enemy.cpp: In function ‘void {anonymous}::RunMap1004Encounter(bool, bool)’:
+Reversed_Game/tests/test_game_enemy.cpp:957:31: warning: unused parameter ‘completeHiddenRoute’ [-Wunused-parameter]
   957 | void RunMap1004Encounter(bool completeHiddenRoute, bool idleHide = false)
       |                          ~~~~~^~~~~~~~~~~~~~~~~~~
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_game_enemy.cpp:957:57: warning: unused parameter ‘idleHide’ [-Wunused-parameter]
+Reversed_Game/tests/test_game_enemy.cpp:957:57: warning: unused parameter ‘idleHide’ [-Wunused-parameter]
   957 | void RunMap1004Encounter(bool completeHiddenRoute, bool idleHide = false)
       |                                                    ~~~~~^~~~~~~~~~~~~~~~
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_game_enemy.cpp: At global scope:
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_game_enemy.cpp:2007:6: warning: ‘void {anonymous}::ExecuteEnemySpawnCommands(GameFixture&, int32_t)’ defined but not used [-Wunused-function]
+Reversed_Game/tests/test_game_enemy.cpp: At global scope:
+Reversed_Game/tests/test_game_enemy.cpp:2007:6: warning: ‘void {anonymous}::ExecuteEnemySpawnCommands(GameFixture&, int32_t)’ defined but not used [-Wunused-function]
  2007 | void ExecuteEnemySpawnCommands(GameFixture& fixture, int32_t enemyType)
       |      ^~~~~~~~~~~~~~~~~~~~~~~~~
-/home/administrator/Repos/7Days/Soft3D-RE/Reversed_Game/tests/test_game_enemy.cpp:38:10: warning: ‘uint32_t {anonymous}::FrameHash(soft3d::GameEngine&)’ defined but not used [-Wunused-function]
+Reversed_Game/tests/test_game_enemy.cpp:38:10: warning: ‘uint32_t {anonymous}::FrameHash(soft3d::GameEngine&)’ defined but not used [-Wunused-function]
    38 | uint32_t FrameHash(soft3d::GameEngine& engine)
       |          ^~~~~~~~~
 [ 94%] Linking CXX executable game_player_tests

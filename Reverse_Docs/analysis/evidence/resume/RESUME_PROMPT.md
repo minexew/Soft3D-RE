@@ -6,7 +6,7 @@ until this resume job is explicitly resumed.
 
 ## Mandatory startup
 
-1. Work in `/home/administrator/Repos/7Days/Soft3D-RE`.
+1. Work in `.`.
 2. Read root `AGENTS.md`, `Reverse_Docs/README.md`, and binding `Reverse_Docs/conventions.md`.
 3. Read `.agent_work/resume/README.md`, `.agent_work/context.md`, `.agent_work/mission_rules.md`,
    `.agent_work/ledger.jsonl`, and `.agent_work/resume/manifest.json`.

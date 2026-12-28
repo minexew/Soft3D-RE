@@ -57,8 +57,8 @@
       "sub": 1
     },
     "load_store_offsets": {},
-    "c_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/raster/001241fc.c",
-    "asm_cache": "/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/arm/raster/001241fc.asm",
+    "c_cache": "Reverse_Docs/analysis/evidence/arm/raster/001241fc.c",
+    "asm_cache": "Reverse_Docs/analysis/evidence/arm/raster/001241fc.asm",
     "refreshed": true
   },
   "table_prefix": {

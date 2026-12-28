@@ -30,7 +30,7 @@ ARM `ScreenBlitter_Blend50Rgb565` confirms the accepted 27/29 value: old RGB `0x
 
 ## Focused and default results
 
-Commands ran from `/home/administrator/Repos/7Days/Soft3D-RE`.
+Commands ran from `.`.
 
 | Command | Exit | Result | Log |
 |---|---:|---|---|

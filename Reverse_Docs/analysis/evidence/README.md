@@ -4,32 +4,37 @@
 **Read when:** following a package ID or `evidence_refs` entry from the curated inventory or ledger snapshot.
 **Read instead:** `../arm_a320_body_delta_inventory.md` for the curated scope index and package-ID table.
 
-These files are byte-verbatim copies of the local `.agent_work/` artifacts so active documentation
-does not depend on uncommitted paths. The canonical 1006-row ledger snapshot is
-[`../arm_a320_ledger.jsonl`](../arm_a320_ledger.jsonl), copied byte-for-byte
-(SHA-256 `2b5f3e7b8140c0e090877147270b38f4cdfd4bb2fd3835d66eda921b61957107`) and declared the row source of truth for
-inventory statistics. The Markdown inventory files are curated views and never override the ledger
-snapshot for row membership or class counts.
+These files are snapshots of the local `.agent_work/` artifacts so active documentation does not
+depend on uncommitted paths. Embedded absolute paths from the original machine were rewritten to
+repo-relative paths. The canonical 1006-row ledger snapshot is
+[`../arm_a320_ledger.jsonl`](../arm_a320_ledger.jsonl) (SHA-256
+`c0592109fa69b4648bbc93ebf7eb08c244e3da45d5f83f15756861e5cb902fd6`) and is declared the row source of
+truth for inventory statistics. The Markdown inventory files are curated views and never override
+the ledger snapshot for row membership or class counts.
 
 ## Provenance path mapping inside frozen records
 
-Frozen JSON, JSONL, Markdown, log, and source files keep their original embedded strings verbatim,
-including their original SHA-256 hashes and caller/provenance notes. Resolve those embedded strings
-against committed files with this exact mapping:
+Embedded strings in these records otherwise keep their original caller/provenance notes. Absolute
+paths from the original checkout have been rewritten to repo-relative form: paths under the repo
+`.agent_work/` directory were rewritten directly to their committed
+`Reverse_Docs/analysis/evidence/` counterparts (except `ledger.jsonl`, which points to
+`analysis/arm_a320_ledger.jsonl`). Remaining relative `.agent_work/` strings resolve with this
+mapping:
 
-- `.agent_work/ledger.jsonl` (or an absolute path ending in `/.agent_work/ledger.jsonl`) maps to
+- `.agent_work/ledger.jsonl` maps to
   [`../arm_a320_ledger.jsonl`](../arm_a320_ledger.jsonl) (`analysis/arm_a320_ledger.jsonl`).
   It is intentionally not duplicated at `evidence/ledger.jsonl`.
-- Any other `.agent_work/<path>` string (including `/home/administrator/Repos/7Days/Soft3D-RE/.agent_work/<path>`)
-  maps to `Reverse_Docs/analysis/evidence/<path>`, after normalizing `.` and `..` segments within
-  `evidence/`. For links from files directly in `analysis/`, that relative target is `evidence/<path>`.
+- Any other `.agent_work/<path>` string maps to `Reverse_Docs/analysis/evidence/<path>`, after
+  normalizing `.` and `..` segments within `evidence/`. For links from files directly in `analysis/`,
+  that relative target is `evidence/<path>`.
 
-Every `.agent_work/...` file path embedded in the committed ledger snapshot or in a copied evidence
-text file resolves to a file committed in this directory by this rule. Strings naming directories
-or illustrative placeholders (such as `A3_XBB-NNN_...`) refer to paths inside this same tree. The
-frozen `resume/manifest.json` script SHA-256 entries were verified against the byte-verbatim files
-under `resume/scripts/`. Historical continuation prompts and logs under `resume/` and `reports/`
-record past audit workflow; they are provenance records, not current behavior specifications.
+Relative `.agent_work/...` file paths embedded in these records resolve to files committed in this
+directory by this rule, and direct `Reverse_Docs/analysis/evidence/...` references are already
+repo-relative. Strings naming directories or illustrative placeholders (such as `A3_XBB-NNN_...`)
+refer to paths inside this same tree. The `resume/manifest.json` script SHA-256 entries apply to the
+unmodified script copies under `resume/scripts/`. Historical continuation prompts and logs under
+`resume/` and `reports/` record past audit workflow; they are provenance records, not current
+behavior specifications.
 
 ## Package index
 

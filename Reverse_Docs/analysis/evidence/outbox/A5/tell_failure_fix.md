@@ -1,7 +1,7 @@
 # XBB-041 Tell-failure fix and verification
 
 Date: 2026-12-14 (UTC)  
-Scope: minimal ARM-faithful `InputFileStream` Tell-failure correction and native-derived regression. Commands below ran from `/home/administrator/Repos/7Days/Soft3D-RE`. Logs are under `.agent_work/outbox/A5/tell_failure_fix/`.
+Scope: minimal ARM-faithful `InputFileStream` Tell-failure correction and native-derived regression. Commands below ran from `.`. Logs are under `.agent_work/outbox/A5/tell_failure_fix/`.
 
 ## Patch and regression
 
