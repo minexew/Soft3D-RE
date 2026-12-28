@@ -146,24 +146,89 @@ void TestManagerRoundTrip()
         enemy->SetHealth(50 + type);
         manager.AddUnit(enemy, 0);
     }
-    manager.SetDoorState(10003, 2);
+    manager.SetDoorState(10003, 0x01020304);
     manager.SetHealthPackCount(7);
     fixture.engine.GetContent().items[4].runtimeState = 0x12345678;
+
+    auto& enemyGroups = manager.GetData().GetEnemyInfoGroups();
+    game::EnemyInfoGroup enemyGroup;
+    enemyGroup.mapId = 0x0102;
+    game::EnemySpawnRecord enemyRecord;
+    enemyRecord.position = {0x01020304, 0, 0};
+    enemyRecord.direction = {0x01020305, 0, 0};
+    enemyRecord.active = 0x0102;
+    enemyRecord.enemyType = 0x0103;
+    enemyRecord.unitId = 0x0104;
+    enemyRecord.waypoints.push_back({{0x01020306, 0, 0}, 0x01020307, {0x01020308, 0, 0}});
+    enemyGroup.records.push_back(enemyRecord);
+    enemyGroups.push_back(enemyGroup);
+
+    std::vector<game::GameItemGroup> itemGroups;
+    game::GameItemGroup itemGroup;
+    itemGroup.mapId = 0x0102;
+    game::GameItemSpawnRecord itemRecord;
+    itemRecord.itemId = 0x01020304;
+    itemRecord.pickupTextId = 0x01020305;
+    itemRecord.position = {0x01020306, 0, 0};
+    itemRecord.axisX = {0x01020307, 0, 0};
+    itemRecord.axisY = {0x01020308, 0, 0};
+    itemRecord.axisZ = {0x01020309, 0, 0};
+    itemRecord.pickupBounds = {{0x0102030a, 0, 0}, {0x0102030b, 0, 0}};
+    itemGroup.records.push_back(itemRecord);
+    itemGroups.push_back(itemGroup);
+    manager.GetData().RestoreGameItemGroups(std::move(itemGroups));
 
     soft3d::OutputDataStream first;
     CHECK(manager.SaveState(first) == soft3d::S3D_OK);
     CHECK(first.GetSize() > 0x100 + 0x1000 + 400);
-    const std::vector<uint8_t> original(first.GetData(), first.GetData() + first.GetSize());
+    std::vector<uint8_t> original(first.GetData(), first.GetData() + first.GetSize());
     CHECK(original[0] == 0xff && original[1] == 0xff && original[2] == 0xff && original[3] == 0xff);
     CHECK(original[0x100] == 0 && original[0x103] == 0);
-    CHECK(original[0x100 + 3 * 4] == 2);
+    CHECK(original[0x100 + 3 * 4] == 1 && original[0x100 + 3 * 4 + 1] == 2 &&
+          original[0x100 + 3 * 4 + 2] == 3 && original[0x100 + 3 * 4 + 3] == 4);
+    const std::vector<uint8_t> enemyBytes{0x01, 0x02, 0x00, 0x01, 0x01, 0x02, 0x03, 0x04};
+    CHECK(std::search(original.begin(), original.end(), enemyBytes.begin(), enemyBytes.end()) != original.end());
+    const std::vector<uint8_t> waypointBytes{0x01, 0x02, 0x03, 0x06, 0, 0, 0, 0,
+                                             0, 0, 0, 0, 0x01, 0x02, 0x03, 0x07};
+    CHECK(std::search(original.begin(), original.end(), waypointBytes.begin(), waypointBytes.end()) != original.end());
+    const std::vector<uint8_t> itemBytes{0x01, 0x02, 0x03, 0x04, 0x01, 0x02, 0x03, 0x05};
+    CHECK(std::search(original.begin(), original.end(), itemBytes.begin(), itemBytes.end()) != original.end());
+    const std::vector<uint8_t> runtimeBytes{0x12, 0x34, 0x56, 0x78};
+    CHECK(std::search(original.begin(), original.end(), runtimeBytes.begin(), runtimeBytes.end()) != original.end());
+
+    // XBB-993: ARM manager payloads use big-endian scalar fields; establish one timer through input.
+    original[0] = 1;
+    original[1] = 2;
+    original[2] = 3;
+    original[3] = 4;
+    original[4] = 0;
+    original[5] = 0;
+    original[6] = 1;
+    original[7] = 2;
 
     soft3d::InputDataStream input;
-    input.SetData(first.GetData(), first.GetSize());
+    input.SetData(original.data(), static_cast<int32_t>(original.size()));
     CHECK(manager.LoadUnitState(input) == soft3d::S3D_OK);
     CHECK(input.IsEnd() && !input.HasError());
-    CHECK(manager.GetDoorState(10003) == 2);
+    CHECK(manager.GetDoorState(10003) == 0x01020304);
     CHECK(manager.GetHealthPackCount() == 7);
+    CHECK(manager.GetScriptTimerElapsed(0) == 0x0102 - 0x01020304);
+    const auto& restoredEnemyGroups = manager.GetData().GetEnemyInfoGroups();
+    CHECK(restoredEnemyGroups.size() == 1 && restoredEnemyGroups[0].mapId == 0x0102 &&
+          restoredEnemyGroups[0].records.size() == 1);
+    const game::EnemySpawnRecord& restoredEnemy = restoredEnemyGroups[0].records[0];
+    CHECK(restoredEnemy.position.x == 0x01020304 && restoredEnemy.direction.x == 0x01020305);
+    CHECK(restoredEnemy.active == 0x0102 && restoredEnemy.enemyType == 0x0103 && restoredEnemy.unitId == 0x0104);
+    CHECK(restoredEnemy.waypoints.size() == 1 && restoredEnemy.waypoints[0].position.x == 0x01020306 &&
+          restoredEnemy.waypoints[0].waitTime == 0x01020307 && restoredEnemy.waypoints[0].direction.x == 0x01020308);
+    const auto& restoredItemGroups = manager.GetData().GetGameItemGroups();
+    CHECK(restoredItemGroups.size() == 1 && restoredItemGroups[0].mapId == 0x0102 &&
+          restoredItemGroups[0].records.size() == 1);
+    const game::GameItemSpawnRecord& restoredItem = restoredItemGroups[0].records[0];
+    CHECK(restoredItem.itemId == 0x01020304 && restoredItem.pickupTextId == 0x01020305);
+    CHECK(restoredItem.position.x == 0x01020306 && restoredItem.axisX.x == 0x01020307 &&
+          restoredItem.axisY.x == 0x01020308 && restoredItem.axisZ.x == 0x01020309);
+    CHECK(restoredItem.pickupBounds.minimum.x == 0x0102030a && restoredItem.pickupBounds.maximum.x == 0x0102030b);
     CHECK(manager.FindStayBox(1100) != nullptr);
     CHECK(manager.FindEnemy(1200) != nullptr && manager.FindEnemy(1200)->GetEnemyType() == 0 &&
           manager.FindEnemy(1200)->GetHealth() == 50);
@@ -182,7 +247,9 @@ void TestManagerRoundTrip()
     soft3d::OutputDataStream second;
     CHECK(manager.SaveState(second) == soft3d::S3D_OK);
     CHECK(second.GetSize() == first.GetSize());
-    CHECK(std::equal(first.GetData(), first.GetData() + first.GetSize(), second.GetData()));
+    CHECK(second.GetData()[0] == 1 && second.GetData()[1] == 2 &&
+          second.GetData()[2] == 3 && second.GetData()[3] == 4);
+    CHECK(std::equal(original.begin(), original.end(), second.GetData()));
 
     std::vector<uint8_t> badLink = original;
     const std::array<uint8_t, 8> pickHeader{0, 0, 0, 0x25, 0, 0, 0x03, 0xe8};

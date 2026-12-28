@@ -18,6 +18,17 @@
 #include <string>
 #include <vector>
 
+namespace game {
+
+struct SceneTestAccess {
+    static uint8_t GetDayStartEventFlag(const Scene& scene, std::size_t index)
+    {
+        return scene.dayStartSnapshot.at(index);
+    }
+};
+
+} // namespace game
+
 namespace {
 
 #define CHECK(condition) Check((condition), __LINE__)
@@ -532,11 +543,13 @@ void TestDailySaveContinuations()
     CHECK(fixture.scene->SaveSaveSlot(1));
     CHECK(fixture.engine.LoadSaveSlot(1));
     fixture.RunFrames(40);
+    CHECK(fixture.scene->GetEventFlag(900));
     fixture.engine.StartNewGame();
+    // XBB-775: ARM preserves the flag into LoadDay; its existing snapshot precedes script frames.
+    CHECK(game::SceneTestAccess::GetDayStartEventFlag(*fixture.scene, 900) == 1);
     fixture.RunFrames(62);
     CHECK(fixture.engine.IsInGame());
     CHECK(fixture.scene->GetDay() == 1);
-    CHECK(!fixture.scene->GetEventFlag(900));
     CHECK(fixture.scene->GetPlayer()->GetHealthPackCount() == 0);
     CHECK(!fixture.scene->GetPlayer()->HasItem(1));
     CHECK(fixture.engine.GetConfiguration().unlocks.models[1] == 1);

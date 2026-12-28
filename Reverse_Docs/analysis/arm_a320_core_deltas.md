@@ -1,18 +1,18 @@
 # ARM/A320 core delta families and ARM errata
 
-**Covers:** navigation to the 104 confirmed shared-core delta rows by subsystem family, and the canonical `DOC-WRONG` correction table.
+**Covers:** navigation to the 179 confirmed shared-core delta rows by subsystem family, and the canonical `DOC-WRONG` correction table.
 **Read when:** choosing a core subsystem family or looking up the full verbatim ARM documentation claim/correction pairs.
 **Read instead:** `arm_a320_body_delta_inventory.md` for the inventory index, open questions, and package index; subsystem docs for canonical current behavior.
 
 ## Core delta families
 
-All 104 rows come from ledger classes `DELTA` (75) and `REWRITE` (29) with `match.confidence = CONFIRMED` and `status = validated` in the [arm_a320_ledger.jsonl](arm_a320_ledger.jsonl). Each family table states its own defaults for Direction (`unknown`) and portable impact (`version-delta` default, with `errata` kept verbatim on XBB-041).
+All 179 rows come from ledger classes `DELTA` (134) and `REWRITE` (45) with `match.confidence = CONFIRMED` and `status = validated` in the [arm_a320_ledger.jsonl](arm_a320_ledger.jsonl). Each family table states its own defaults for Direction (`unknown`) and portable impact (`version-delta` default, with `errata` kept verbatim on XBB-041).
 
 | Family file | Rows | Scope |
 |---|---:|---|
-| [`arm_a320_core_resources_streams.md`](arm_a320_core_resources_streams.md) | 46 | FilePak/Resource/FilePak-cache and parser bodies, binary/byte-order streams, `str.sdt` string-table handling, sound resource-name tables, and engine init/resume |
-| [`arm_a320_core_math_geometry.md`](arm_a320_core_math_geometry.md) | 16 | fixed-point scalar operations, `FixedVec3`, `Matrix4`, plane/projection geometry, and related transform arithmetic |
-| [`arm_a320_core_render_game.md`](arm_a320_core_render_game.md) | 42 | renderer setup/transform/clipping/lighting, raster selectors and attribute deltas, material/blind/fog/gray/ink/twist/fade/motion-blur shaders, presentation state, unit serialization/visibility, and physics shadow update |
+| [`arm_a320_core_resources_streams.md`](arm_a320_core_resources_streams.md) | 66 | FilePak/resources and parsers, animation sampling, streams, configuration records, string/sound tables, and engine lifecycle/teardown |
+| [`arm_a320_core_math_geometry.md`](arm_a320_core_math_geometry.md) | 26 | fixed-point scalar/vector/matrix arithmetic, interpolation, trigonometry, ray/segment geometry, and projection |
+| [`arm_a320_core_render_game.md`](arm_a320_core_render_game.md) | 87 | renderer/raster/shaders, presentation, dialog/UI dispatch, units/managers/Scene, serialization, and owned-object teardown |
 
 ## ARM errata via MIPS (`DOC-WRONG`)
 

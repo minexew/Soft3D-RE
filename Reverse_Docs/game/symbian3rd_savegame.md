@@ -94,6 +94,12 @@ The native manager writer (`0x00047cdc`) emits:
 7. Unit records in bucket order 0 through 7, excluding map-owned buckets 6 and 7 and entries whose
    unit ID is `-1`.
 
+Portable correction XBB-993 converts the manager scalar payload helpers to big-endian, matching this
+native schema: timer/door words, group counts and `int16` fields, enemy vectors, waypoint scalars,
+item records, and the 100 runtime words. `TestManagerRoundTrip` checks `0x01020304` emits `01 02 03
+04`, `0x0102` emits `01 02`, and a BE-to-BE second save reproduces the loaded payload. The raw blocks
+and 44-byte header retain their little-endian encodings. [Correction evidence](../analysis/evidence/outbox/A5/XBB993_fix.md).
+
 The manager loader resets ordinary buckets and the serialized 32-record block, replaces both data
 tables transactionally after validation, resets the embedded StayBox cursor, and restores all
 content before unit reconstruction. Item runtime word `i` is native manager `0x159d8 + i*0x264`.

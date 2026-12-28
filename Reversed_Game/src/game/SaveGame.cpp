@@ -18,14 +18,23 @@ namespace {
 
 constexpr std::size_t saveHeaderSize = 44;
 
-bool ReadLe32(soft3d::InputStream& stream, int32_t& value)
+bool ReadBe32(soft3d::InputStream& stream, int32_t& value)
 {
     uint8_t bytes[4]{};
     if (stream.Read(bytes, 4) != soft3d::S3D_OK) return false;
-    value = static_cast<int32_t>(static_cast<uint32_t>(bytes[0]) |
-                                 static_cast<uint32_t>(bytes[1]) << 8 |
-                                 static_cast<uint32_t>(bytes[2]) << 16 |
-                                 static_cast<uint32_t>(bytes[3]) << 24);
+    value = static_cast<int32_t>(static_cast<uint32_t>(bytes[0]) << 24 |
+                                 static_cast<uint32_t>(bytes[1]) << 16 |
+                                 static_cast<uint32_t>(bytes[2]) << 8 |
+                                 static_cast<uint32_t>(bytes[3]));
+    return true;
+}
+
+bool ReadBe16(soft3d::InputStream& stream, int16_t& value)
+{
+    uint8_t bytes[2]{};
+    if (stream.Read(bytes, 2) != soft3d::S3D_OK) return false;
+    value = static_cast<int16_t>(static_cast<uint16_t>(bytes[0]) << 8 |
+                                 static_cast<uint16_t>(bytes[1]));
     return true;
 }
 
@@ -39,54 +48,73 @@ bool WriteLe32(soft3d::OutputStream& stream, int32_t value)
     return stream.Write(bytes, 4) == soft3d::S3D_OK;
 }
 
-bool ReadLeVec3(soft3d::InputStream& stream, soft3d::Vec3& value)
+bool WriteBe32(soft3d::OutputStream& stream, int32_t value)
 {
-    return ReadLe32(stream, value.x) && ReadLe32(stream, value.y) && ReadLe32(stream, value.z);
+    const uint32_t bits = static_cast<uint32_t>(value);
+    const uint8_t bytes[] = {
+        static_cast<uint8_t>(bits >> 24), static_cast<uint8_t>(bits >> 16),
+        static_cast<uint8_t>(bits >> 8), static_cast<uint8_t>(bits),
+    };
+    return stream.Write(bytes, 4) == soft3d::S3D_OK;
 }
 
-bool WriteLeVec3(soft3d::OutputStream& stream, const soft3d::Vec3& value)
+bool WriteBe16(soft3d::OutputStream& stream, int16_t value)
 {
-    return WriteLe32(stream, value.x) && WriteLe32(stream, value.y) && WriteLe32(stream, value.z);
+    const uint16_t bits = static_cast<uint16_t>(value);
+    const uint8_t bytes[] = {
+        static_cast<uint8_t>(bits >> 8), static_cast<uint8_t>(bits),
+    };
+    return stream.Write(bytes, 2) == soft3d::S3D_OK;
 }
 
-bool ReadLeBounds(soft3d::InputStream& stream, soft3d::ObjectBounds& value)
+bool ReadBeVec3(soft3d::InputStream& stream, soft3d::Vec3& value)
 {
-    return ReadLeVec3(stream, value.minimum) && ReadLeVec3(stream, value.maximum);
+    return ReadBe32(stream, value.x) && ReadBe32(stream, value.y) && ReadBe32(stream, value.z);
 }
 
-bool WriteLeBounds(soft3d::OutputStream& stream, const soft3d::ObjectBounds& value)
+bool WriteBeVec3(soft3d::OutputStream& stream, const soft3d::Vec3& value)
 {
-    return WriteLeVec3(stream, value.minimum) && WriteLeVec3(stream, value.maximum);
+    return WriteBe32(stream, value.x) && WriteBe32(stream, value.y) && WriteBe32(stream, value.z);
+}
+
+bool ReadBeBounds(soft3d::InputStream& stream, soft3d::ObjectBounds& value)
+{
+    return ReadBeVec3(stream, value.minimum) && ReadBeVec3(stream, value.maximum);
+}
+
+bool WriteBeBounds(soft3d::OutputStream& stream, const soft3d::ObjectBounds& value)
+{
+    return WriteBeVec3(stream, value.minimum) && WriteBeVec3(stream, value.maximum);
 }
 
 bool ReadWaypoint(soft3d::InputStream& stream, EnemyWaypoint& waypoint)
 {
-    return ReadLeVec3(stream, waypoint.position) && ReadLe32(stream, waypoint.waitTime) &&
-           ReadLeVec3(stream, waypoint.direction);
+    return ReadBeVec3(stream, waypoint.position) && ReadBe32(stream, waypoint.waitTime) &&
+           ReadBeVec3(stream, waypoint.direction);
 }
 
 bool WriteWaypoint(soft3d::OutputStream& stream, const EnemyWaypoint& waypoint)
 {
-    return WriteLeVec3(stream, waypoint.position) && WriteLe32(stream, waypoint.waitTime) &&
-           WriteLeVec3(stream, waypoint.direction);
+    return WriteBeVec3(stream, waypoint.position) && WriteBe32(stream, waypoint.waitTime) &&
+           WriteBeVec3(stream, waypoint.direction);
 }
 
 bool ReadGameItem(soft3d::InputStream& stream, GameItemSpawnRecord& record)
 {
-    return ReadLe32(stream, record.itemId) && ReadLe32(stream, record.pickupTextId) &&
+    return ReadBe32(stream, record.itemId) && ReadBe32(stream, record.pickupTextId) &&
            stream.Read(record.packedModelName.data(), record.packedModelName.size()) == soft3d::S3D_OK &&
-           ReadLeVec3(stream, record.position) && ReadLeVec3(stream, record.axisX) &&
-           ReadLeVec3(stream, record.axisY) && ReadLeVec3(stream, record.axisZ) &&
-           ReadLeBounds(stream, record.pickupBounds);
+           ReadBeVec3(stream, record.position) && ReadBeVec3(stream, record.axisX) &&
+           ReadBeVec3(stream, record.axisY) && ReadBeVec3(stream, record.axisZ) &&
+           ReadBeBounds(stream, record.pickupBounds);
 }
 
 bool WriteGameItem(soft3d::OutputStream& stream, const GameItemSpawnRecord& record)
 {
-    return WriteLe32(stream, record.itemId) && WriteLe32(stream, record.pickupTextId) &&
+    return WriteBe32(stream, record.itemId) && WriteBe32(stream, record.pickupTextId) &&
            stream.Write(record.packedModelName.data(), record.packedModelName.size()) == soft3d::S3D_OK &&
-           WriteLeVec3(stream, record.position) && WriteLeVec3(stream, record.axisX) &&
-           WriteLeVec3(stream, record.axisY) && WriteLeVec3(stream, record.axisZ) &&
-           WriteLeBounds(stream, record.pickupBounds);
+           WriteBeVec3(stream, record.position) && WriteBeVec3(stream, record.axisX) &&
+           WriteBeVec3(stream, record.axisY) && WriteBeVec3(stream, record.axisZ) &&
+           WriteBeBounds(stream, record.pickupBounds);
 }
 
 std::size_t Remaining(const soft3d::InputStream& stream)
@@ -161,31 +189,31 @@ soft3d::result MyGameUnitMgr::SaveState(soft3d::OutputStream& stream) const
 {
     for (const auto& record : scriptTimers) {
         for (int32_t value : record) {
-            if (!WriteLe32(stream, value)) return soft3d::S3D_MEMORY;
+            if (!WriteBe32(stream, value)) return soft3d::S3D_MEMORY;
         }
     }
     for (int32_t value : doorStates) {
-        if (!WriteLe32(stream, value)) return soft3d::S3D_MEMORY;
+        if (!WriteBe32(stream, value)) return soft3d::S3D_MEMORY;
     }
 
     const auto& enemyGroups = data.GetEnemyInfoGroups();
-    if (stream.WriteInt32(static_cast<int32_t>(enemyGroups.size())) != soft3d::S3D_OK) {
-        return soft3d::S3D_MEMORY;
-    }
+    if (!WriteBe32(stream, static_cast<int32_t>(enemyGroups.size()))) return soft3d::S3D_MEMORY;
     for (const EnemyInfoGroup& group : enemyGroups) {
         if (group.records.size() > enemySpawnCapacity) return soft3d::S3D_FORMAT;
-        stream.WriteInt16(group.mapId);
-        stream.WriteInt16(static_cast<int16_t>(group.records.size()));
+        if (!WriteBe16(stream, group.mapId) ||
+            !WriteBe16(stream, static_cast<int16_t>(group.records.size()))) {
+            return soft3d::S3D_MEMORY;
+        }
         for (const EnemySpawnRecord& record : group.records) {
             if (record.waypoints.size() > std::numeric_limits<int16_t>::max()) {
                 return soft3d::S3D_FORMAT;
             }
-            soft3d::WriteVec3(stream, record.position);
-            soft3d::WriteVec3(stream, record.direction);
-            stream.WriteInt16(record.active);
-            stream.WriteInt16(record.enemyType);
-            stream.WriteInt16(record.unitId);
-            stream.WriteInt16(static_cast<int16_t>(record.waypoints.size()));
+            if (!WriteBeVec3(stream, record.position) || !WriteBeVec3(stream, record.direction) ||
+                !WriteBe16(stream, record.active) || !WriteBe16(stream, record.enemyType) ||
+                !WriteBe16(stream, record.unitId) ||
+                !WriteBe16(stream, static_cast<int16_t>(record.waypoints.size()))) {
+                return soft3d::S3D_MEMORY;
+            }
             for (const EnemyWaypoint& waypoint : record.waypoints) {
                 if (!WriteWaypoint(stream, waypoint)) return soft3d::S3D_MEMORY;
             }
@@ -193,13 +221,13 @@ soft3d::result MyGameUnitMgr::SaveState(soft3d::OutputStream& stream) const
     }
 
     const auto& itemGroups = data.GetGameItemGroups();
-    if (stream.WriteInt32(static_cast<int32_t>(itemGroups.size())) != soft3d::S3D_OK) {
-        return soft3d::S3D_MEMORY;
-    }
+    if (!WriteBe32(stream, static_cast<int32_t>(itemGroups.size()))) return soft3d::S3D_MEMORY;
     for (const GameItemGroup& group : itemGroups) {
         if (group.records.size() > std::numeric_limits<int16_t>::max()) return soft3d::S3D_FORMAT;
-        stream.WriteInt16(group.mapId);
-        stream.WriteInt16(static_cast<int16_t>(group.records.size()));
+        if (!WriteBe16(stream, group.mapId) ||
+            !WriteBe16(stream, static_cast<int16_t>(group.records.size()))) {
+            return soft3d::S3D_MEMORY;
+        }
         for (const GameItemSpawnRecord& record : group.records) {
             if (!WriteGameItem(stream, record)) return soft3d::S3D_MEMORY;
         }
@@ -208,7 +236,7 @@ soft3d::result MyGameUnitMgr::SaveState(soft3d::OutputStream& stream) const
     soft3d::GameEngine* engine = ManagerEngine(GetContext());
     if (engine == nullptr) return soft3d::S3D_STATE;
     for (const soft3d::GameItemRecord& item : engine->GetContent().items) {
-        stream.WriteInt32(item.runtimeState);
+        if (!WriteBe32(stream, item.runtimeState)) return soft3d::S3D_MEMORY;
     }
 
     for (int bucket = 0; bucket < 8; ++bucket) {
@@ -235,15 +263,15 @@ soft3d::result MyGameUnitMgr::LoadUnitState(soft3d::InputStream& stream)
     }
     for (auto& record : scriptTimers) {
         for (int32_t& value : record) {
-            if (!ReadLe32(stream, value)) return soft3d::S3D_FORMAT;
+            if (!ReadBe32(stream, value)) return soft3d::S3D_FORMAT;
         }
     }
     for (int32_t& value : doorStates) {
-        if (!ReadLe32(stream, value)) return soft3d::S3D_FORMAT;
+        if (!ReadBe32(stream, value)) return soft3d::S3D_FORMAT;
     }
 
     int32_t enemyGroupCount = 0;
-    if (stream.ReadInt32(enemyGroupCount) != soft3d::S3D_OK || enemyGroupCount < 0 ||
+    if (!ReadBe32(stream, enemyGroupCount) || enemyGroupCount < 0 ||
         enemyGroupCount > static_cast<int32_t>(enemyInfoGroupCapacity)) {
         return soft3d::S3D_FORMAT;
     }
@@ -252,8 +280,7 @@ soft3d::result MyGameUnitMgr::LoadUnitState(soft3d::InputStream& stream)
     for (int32_t groupIndex = 0; groupIndex < enemyGroupCount; ++groupIndex) {
         EnemyInfoGroup group;
         int16_t recordCount = 0;
-        if (stream.ReadInt16(group.mapId) != soft3d::S3D_OK ||
-            stream.ReadInt16(recordCount) != soft3d::S3D_OK || recordCount < 0 ||
+        if (!ReadBe16(stream, group.mapId) || !ReadBe16(stream, recordCount) || recordCount < 0 ||
             recordCount > static_cast<int16_t>(enemySpawnCapacity)) {
             return soft3d::S3D_FORMAT;
         }
@@ -261,12 +288,10 @@ soft3d::result MyGameUnitMgr::LoadUnitState(soft3d::InputStream& stream)
         for (int16_t recordIndex = 0; recordIndex < recordCount; ++recordIndex) {
             EnemySpawnRecord record;
             int16_t waypointCount = 0;
-            if (soft3d::ReadVec3(stream, record.position) != soft3d::S3D_OK ||
-                soft3d::ReadVec3(stream, record.direction) != soft3d::S3D_OK ||
-                stream.ReadInt16(record.active) != soft3d::S3D_OK ||
-                stream.ReadInt16(record.enemyType) != soft3d::S3D_OK ||
-                stream.ReadInt16(record.unitId) != soft3d::S3D_OK ||
-                stream.ReadInt16(waypointCount) != soft3d::S3D_OK || waypointCount < 0 ||
+            if (!ReadBeVec3(stream, record.position) || !ReadBeVec3(stream, record.direction) ||
+                !ReadBe16(stream, record.active) || !ReadBe16(stream, record.enemyType) ||
+                !ReadBe16(stream, record.unitId) || !ReadBe16(stream, waypointCount) ||
+                waypointCount < 0 ||
                 static_cast<std::size_t>(waypointCount) * 0x1c > Remaining(stream)) {
                 return soft3d::S3D_FORMAT;
             }
@@ -282,7 +307,7 @@ soft3d::result MyGameUnitMgr::LoadUnitState(soft3d::InputStream& stream)
     }
 
     int32_t itemGroupCount = 0;
-    if (stream.ReadInt32(itemGroupCount) != soft3d::S3D_OK || itemGroupCount < 0 ||
+    if (!ReadBe32(stream, itemGroupCount) || itemGroupCount < 0 ||
         static_cast<std::size_t>(itemGroupCount) > Remaining(stream) / 8) {
         return soft3d::S3D_FORMAT;
     }
@@ -291,8 +316,7 @@ soft3d::result MyGameUnitMgr::LoadUnitState(soft3d::InputStream& stream)
     for (int32_t groupIndex = 0; groupIndex < itemGroupCount; ++groupIndex) {
         GameItemGroup group;
         int16_t recordCount = 0;
-        if (stream.ReadInt16(group.mapId) != soft3d::S3D_OK ||
-            stream.ReadInt16(recordCount) != soft3d::S3D_OK || recordCount < 0 ||
+        if (!ReadBe16(stream, group.mapId) || !ReadBe16(stream, recordCount) || recordCount < 0 ||
             static_cast<std::size_t>(recordCount) * 0x60 > Remaining(stream)) {
             return soft3d::S3D_FORMAT;
         }
@@ -308,7 +332,7 @@ soft3d::result MyGameUnitMgr::LoadUnitState(soft3d::InputStream& stream)
     soft3d::GameEngine* engine = ManagerEngine(GetContext());
     if (engine == nullptr) return soft3d::S3D_STATE;
     for (soft3d::GameItemRecord& item : engine->GetContent().items) {
-        if (stream.ReadInt32(item.runtimeState) != soft3d::S3D_OK) return soft3d::S3D_FORMAT;
+        if (!ReadBe32(stream, item.runtimeState)) return soft3d::S3D_FORMAT;
     }
     data.RestoreEnemyInfoGroups(std::move(enemyGroups));
     data.RestoreGameItemGroups(std::move(itemGroups));

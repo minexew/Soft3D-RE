@@ -1,6 +1,6 @@
 # ARM/A320 platform bodies: os, input, usb, serial, timing, cache, and launcher interfaces
 
-**Covers:** 40 ledger `PLATFORM` rows for OS scheduling/critical sections/timers/ticks/language, keyboard/event adapters, USB/serial/character-format services, CPU cache maintenance and IRQ primitives, and application/prelaunch entry bodies (plus runtime rows below). Interface-level mappings, excluded from core delta claims.
+**Covers:** 43 ledger `PLATFORM` rows for OS scheduling/critical sections/timers/ticks/language, keyboard/event adapters, USB/serial/character-format services, CPU cache maintenance and IRQ primitives, and application/prelaunch entry bodies (plus runtime rows below). Interface-level mappings, excluded from core delta claims.
 **Read when:** looking up A320 platform interface mappings, contracts, caller lists, or native anchors in this interface family.
 **Read instead:** `arm_a320_platform_bodies.md` for shared scope rules, family counts, and links to the other interface families and runtime rows.
 
@@ -54,6 +54,10 @@
 | XBB-180 | `0x000a73a8` | `0x80a0a198` | A320_SleepMicroseconds | CONFIRMED | Convert microseconds to OSTimeDly ticks (soft3d::EngineClock::SleepMicroseconds — Reversed_Game/src/soft3d/EngineClock.hpp; soft3d::platform::SystemClock::SleepMicroseconds — Reversed_Game/src/platform/SystemClock.cpp). | 56-byte body; signed magic division by 10000; quotient is passed in the jal delay slot. Native anchor: 56-byte local implementation at 0x80a0a198; callees: OSTimeDly. source=A4-P-130 [symbian3rd_video.md](../engine/symbian3rd_video.md) |
 | XBB-195 | — | `0x80ad6b1c` | A320_AppMain | CONFIRMED | CCDL application export dispatcher (app::Application::Run — Reversed_Game/src/app/Application.cpp). | 120-byte export retries preliminary loader up to ten times, then calls A320_GameMain. Native anchor: 120-byte local implementation at 0x80ad6b1c; callees: A320_GameMain, FUN_80ad6efc. source=A4-P-145 [a320_entry_point_analysis.md](../analysis/a320_entry_point_analysis.md) |
 | XBB-196 | — | `0x80ad6efc` | A320_PrelaunchModuleLoader | PROBABLE | Prelaunch dynamic-module setup and callback dispatch (N/A). | 864-byte loader allocates module state, resolves named callbacks, dispatches, and releases state; HK patch replaces this body. Native anchor: 864-byte local implementation at 0x80ad6efc; callees: FUN_80ad725c, FUN_80ad80ac, FUN_80adb9a0, free, malloc. source=A4-P-146 [a320_entry_point_analysis.md](../analysis/a320_entry_point_analysis.md) |
+
+| XBB-823 | — | `0x80ad80ac` | FUN_80ad80ac | CONFIRMED | N/A; prelaunch dynamic-module lifecycle glue with no VID_impl, AudioDevice, or PlatformServices consumer contract. | Native prelaunch caller/ownership graph; no portable consumer contract. `A4/P1B` |
+| XBB-824 | — | `0x80ad8618` | FUN_80ad8618 | CONFIRMED | N/A; prelaunch dynamic-module lifecycle glue with no VID_impl, AudioDevice, or PlatformServices consumer contract. | Native prelaunch caller/ownership graph; no portable consumer contract. `A4/P1B` |
+| XBB-825 | — | `0x80ad86f8` | FUN_80ad86f8 | CONFIRMED | N/A; prelaunch dynamic-module lifecycle glue with no VID_impl, AudioDevice, or PlatformServices consumer contract. | Native prelaunch caller/ownership graph; no portable consumer contract. `A4/P1B` |
 
 ## Runtime bodies
 

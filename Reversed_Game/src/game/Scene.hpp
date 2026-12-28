@@ -169,6 +169,8 @@ public:
                                                 soft3d::BspEntityRecord* recordBase);
 
 private:
+    friend struct SceneTestAccess;
+
     void ResetEnvironmentAudio();
     void UpdateEnvironmentAudio();
     void UpdateMapLoad();

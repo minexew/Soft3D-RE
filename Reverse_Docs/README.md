@@ -19,7 +19,7 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`formats/s3dtex_format.md`](formats/s3dtex_format.md) | ~5.5 KiB | Legacy S3DTEX images and pixel conversion. |
 | [`formats/sbn_format.md`](formats/sbn_format.md) | ~7.4 KiB | SBN fonts, strings, glyphs, and drawing. |
 | [`formats/sbp_format.md`](formats/sbp_format.md) | ~32 KiB | SBP maps, BSP loading/rendering, collision data, and lightmaps. |
-| [`formats/sdt_format.md`](formats/sdt_format.md) | ~39 KiB | SDT UI tables, dialogs, blitting, and configuration. |
+| [`formats/sdt_format.md`](formats/sdt_format.md) | ~41.9 KiB| SDT UI tables, dialogs, blitting, and configuration. |
 | [`formats/soft3d_models_animations.md`](formats/soft3d_models_animations.md) | ~20 KiB | SOJ models, SAI animation, and Object runtime behavior. |
 | [`formats/spl_format.md`](formats/spl_format.md) | ~18 KiB | SPL Bezier camera paths and playback. |
 | [`formats/sst_format.md`](formats/sst_format.md) | ~22 KiB | SST scripts, records, VM, tasks, and host interface. |
@@ -62,8 +62,8 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`game/symbian3rd_maidbully.md`](game/symbian3rd_maidbully.md) | ~23 KiB | Maid and Bully families. |
 | [`game/symbian3rd_mapunits.md`](game/symbian3rd_mapunits.md) | ~19 KiB | Things, map units, traps, and StayBox. |
 | [`game/symbian3rd_namedenemies.md`](game/symbian3rd_namedenemies.md) | ~23 KiB | Victor, Sam, Prisoner, Kate, DarkKen, Lord, and Boss. |
-| [`game/symbian3rd_player.md`](game/symbian3rd_player.md) | ~40 KiB | Player, Sword, states, combat, QTE, inventory, and commands. |
-| [`game/symbian3rd_savegame.md`](game/symbian3rd_savegame.md) | ~9.5 KiB | Save slots, scene/unit streams, sidecars, and reconstruction. |
+| [`game/symbian3rd_player.md`](game/symbian3rd_player.md) | ~41.2 KiB| Player, Sword, states, combat, QTE, inventory, and commands. |
+| [`game/symbian3rd_savegame.md`](game/symbian3rd_savegame.md) | ~11.4 KiB| Save slots, scene/unit streams, sidecars, and reconstruction. |
 | [`game/symbian3rd_specialenemies.md`](game/symbian3rd_specialenemies.md) | ~17 KiB | Worm, Ghost, Lamper, and Weed. |
 | [`game/symbian3rd_triggers.md`](game/symbian3rd_triggers.md) | ~27 KiB | All interaction trigger classes and persistence. |
 
@@ -72,18 +72,19 @@ is not current technical guidance; active documents do not depend on it for curr
 | Document | Approx. size | Read when |
 |---|---:|---|
 | [`analysis/a320_entry_point_analysis.md`](analysis/a320_entry_point_analysis.md) | ~7.0 KiB | Dingoo CCDL extraction, MIPS image layout, imports, and startup chain. |
-| [`analysis/arm_a320_body_delta_inventory.md`](analysis/arm_a320_body_delta_inventory.md) | ~9.5 KiB | Thin ARM/A320 delta index: ledger-derived stats, open questions, errata pointers, package index. Start here. |
-| [`analysis/arm_a320_core_deltas.md`](analysis/arm_a320_core_deltas.md) | ~5.8 KiB | Core family navigation and the canonical verbatim `DOC-WRONG` errata table (with owner links). |
-| [`analysis/arm_a320_core_resources_streams.md`](analysis/arm_a320_core_resources_streams.md) | ~15.6 KiB | Confirmed core deltas (46 rows) for FilePak/resources, streams, string tables, sound names, and init/resume. |
-| [`analysis/arm_a320_core_math_geometry.md`](analysis/arm_a320_core_math_geometry.md) | ~7.3 KiB | Confirmed core deltas (16 rows) for fixed-point scalar, vector, matrix, plane, and projection math. |
-| [`analysis/arm_a320_core_render_game.md`](analysis/arm_a320_core_render_game.md) | ~23.4 KiB | Confirmed core deltas (42 rows) for renderer, clipping, raster, selectors, shaders, presentation, and units. |
-| [`analysis/arm_a320_platform_bodies.md`](analysis/arm_a320_platform_bodies.md) | ~3.0 KiB | Platform/runtime family navigation and canonical shared markers (`—` ARM offset, `source=A4-P-`, `(N/A)`). |
+| [`analysis/arm_a320_body_delta_inventory.md`](analysis/arm_a320_body_delta_inventory.md) | ~9.6 KiB| Thin ARM/A320 delta index: ledger-derived stats, open questions, errata pointers, package index. Start here. |
+| [`analysis/arm_a320_core_deltas.md`](analysis/arm_a320_core_deltas.md) | ~5.6 KiB| Core family navigation and the canonical verbatim `DOC-WRONG` errata table (with owner links). |
+| [`analysis/arm_a320_core_resources_streams.md`](analysis/arm_a320_core_resources_streams.md) | ~21.8 KiB| Confirmed core deltas (57 rows) for resources, animation, streams, configuration, and engine lifecycle/teardown. |
+| [`analysis/arm_a320_core_math_geometry.md`](analysis/arm_a320_core_math_geometry.md) | ~10.9 KiB| Confirmed core deltas (24 rows) for fixed-point scalar/vector/matrix math, trigonometry, and ray/segment geometry. |
+| [`analysis/arm_a320_core_render_game.md`](analysis/arm_a320_core_render_game.md) | ~38.9 KiB| Confirmed core deltas (62 rows) for renderer/raster/shaders, dialog/UI, presentation, units, and teardown. |
+| [`analysis/arm_a320_platform_bodies.md`](analysis/arm_a320_platform_bodies.md) | ~2.5 KiB| Platform/runtime family navigation and canonical shared markers (`—` ARM offset, `source=A4-P-`, `(N/A)`). |
 | [`analysis/arm_a320_platform_io.md`](analysis/arm_a320_platform_io.md) | ~15.1 KiB | Platform interface mappings (37 rows) for FilePak/SPK, `fsys_*`/file IO, wide paths, and path encodings. |
 | [`analysis/arm_a320_platform_av.md`](analysis/arm_a320_platform_av.md) | ~25.0 KiB | Platform interface mappings (54 rows) for audio/waveout/voice device code and LCD/`VID_impl` video. |
-| [`analysis/arm_a320_platform_system.md`](analysis/arm_a320_platform_system.md) | ~24.4 KiB | Platform mappings (40 rows) for OS/input/USB/serial/cache/launcher and 21 `RUNTIME` rows with confidence. |
-| [`analysis/arm_a320_candidates.md`](analysis/arm_a320_candidates.md) | ~8.2 KiB | The 13 unresolved candidate rows with verbatim confidence/status, absence caveats, and next steps. |
-| [`analysis/arm_a320_ledger.jsonl`](analysis/arm_a320_ledger.jsonl) | ~782 KiB | Byte-verbatim 556-row ledger snapshot (row source of truth). Query by ID/class; do not bulk-read into context. |
-| [`analysis/evidence/README.md`](analysis/evidence/README.md) | ~2.4 KiB | Frozen evidence package tree and mapping from embedded provenance paths to committed evidence paths. |
+| [`analysis/arm_a320_platform_system.md`](analysis/arm_a320_platform_system.md) | ~25.2 KiB| Platform mappings (43 rows) for OS/input/USB/serial/cache/launcher plus 21 original `RUNTIME` rows. |
+| [`analysis/arm_a320_runtime_additional.md`](analysis/arm_a320_runtime_additional.md) | ~14.4 KiB| 137 additional runtime rows for string/memory, soft-float, LZW, C++ exception, and DWARF bodies. |
+| [`analysis/arm_a320_candidates.md`](analysis/arm_a320_candidates.md) | ~8.2 KiB | The 12 unresolved candidate rows with verbatim confidence/status, absence caveats, and next steps. |
+| [`analysis/arm_a320_ledger.jsonl`](analysis/arm_a320_ledger.jsonl) | ~1595.4 KiB| Byte-verbatim 1006-row ledger snapshot (row source of truth). Query by ID/class; do not bulk-read into context. |
+| [`analysis/evidence/README.md`](analysis/evidence/README.md) | ~7.8 KiB| Frozen evidence package tree and mapping from embedded provenance paths to committed evidence paths. |
 | [`analysis/symbian3rd_entry_point_analysis.md`](analysis/symbian3rd_entry_point_analysis.md) | ~3.8 KiB | Symbian entry point, startup chain, and application objects. |
 | [`analysis/s2dsdk_correlation.md`](analysis/s2dsdk_correlation.md) | ~21 KiB | Confirmed Soft2D lineage and important differences. |
 | [`analysis/symbian3rd_relocations.md`](analysis/symbian3rd_relocations.md) | ~5.2 KiB | E32 relocation encoding and address mapping. |
@@ -112,14 +113,14 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`status/parity/P08.md`](status/parity/P08.md) | ~22 KiB | Parity rows for scene and game camera. |
 | [`status/parity/P09.md`](status/parity/P09.md) | ~17 KiB | Parity rows for units, physics, collision, paths. |
 | [`status/parity/P10.md`](status/parity/P10.md) | ~22 KiB | Parity rows for map units and triggers. |
-| [`status/parity/P11.md`](status/parity/P11.md) | ~24 KiB | Parity rows for player and sword. |
+| [`status/parity/P11.md`](status/parity/P11.md) | ~24.3 KiB| Parity rows for player and sword. |
 | [`status/parity/P12.md`](status/parity/P12.md) | ~16 KiB | Parity rows for common enemy/pools. |
 | [`status/parity/P13.md`](status/parity/P13.md) | ~14 KiB | Parity rows for Maid/Bully. |
 | [`status/parity/P14.md`](status/parity/P14.md) | ~12 KiB | Parity rows for special enemies. |
 | [`status/parity/P15.md`](status/parity/P15.md) | ~19 KiB | Parity rows for named enemies/Lord/Boss. |
-| [`status/parity/P16.md`](status/parity/P16.md) | ~37 KiB | Parity rows for generic UI/menus/config/extras. |
+| [`status/parity/P16.md`](status/parity/P16.md) | ~37.1 KiB| Parity rows for generic UI/menus/config/extras. |
 | [`status/parity/P17.md`](status/parity/P17.md) | ~0.9 KiB | Parity rows for concrete GameUI/items/unlocks. |
-| [`status/parity/P18.md`](status/parity/P18.md) | ~29 KiB | Parity rows for save/load continuation. |
+| [`status/parity/P18.md`](status/parity/P18.md) | ~28.5 KiB| Parity rows for save/load continuation. |
 | [`status/parity/P19.md`](status/parity/P19.md) | ~2.7 KiB | Parity rows for objects/models/animation/effects. |
 | [`status/parity/P20.md`](status/parity/P20.md) | ~1.9 KiB | Parity rows for raster/BSP/shaders. |
 | [`status/parity/P21.md`](status/parity/P21.md) | ~1.3 KiB | Parity rows for audio/license/platform. |

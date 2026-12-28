@@ -206,7 +206,6 @@ void Scene::StartNewGame(const soft3d::NewGameOptions& options)
     useCameraListener = 0;
     gameOverStage = 0;
     specialDoorIndex = -1;
-    eventFlags.fill(0);
     unitManager->SetHealthPackCount(0);
     player->ResetAll(unitManager->GetData());
     player->SetPosition({});
