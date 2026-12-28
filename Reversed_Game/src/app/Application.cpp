@@ -320,6 +320,8 @@ int Application::Run()
                 engine->GetInput().RestoreState(movieReader->GetPreparedInput());
                 replayingFrame = true;
             }
+        } else {
+            sdlInput.UpdateHeld(engine->GetInput());
         }
         if (movieWriter != nullptr) {
             movieWriter->WriteInput(MovieFrame(), engine->GetInput());

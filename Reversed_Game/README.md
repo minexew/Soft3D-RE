@@ -207,6 +207,10 @@ voice state continues advancing; active sounds resume at their current positions
 - Number keys retain their phone-key bindings (1 is the native secondary menu binding; 9 is used by
   native direct-number back paths). About uses 9 for local page Back and E/soft-right for a full exit
   to Main; other dialogs retain their own native action-7/soft-right paths.
+- Held keys are polled once per frame rather than using OS auto-repeat timing. Long-press actions
+  (such as charging the musket with fire/Space) trigger on the seventh held frame — six frame intervals
+  after the first held frame, matching native A320 button polling — and stay active until release.
+  Short taps click on release; releasing a charging musket early cancels the shot.
 - Hold Tab: temporarily fast-forward without changing simulation frames; audible output is muted.
 - F6: toggle paused frame-advance mode; F7: run one frame while paused.
 - F8: stop recording or interrupt replay and take control without stopping the engine.

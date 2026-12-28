@@ -576,6 +576,19 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME soft3d_sdl_input COMMAND soft3d_sdl_input_tests)
 
+        add_executable(game_sdl_input_tests
+            tests/test_sdl_input_game.cpp
+            src/platform/sdl/SdlInput.cpp
+        )
+        target_link_libraries(game_sdl_input_tests PRIVATE seven_days_game ${SOFT3D_SDL3_TARGET})
+        target_compile_definitions(game_sdl_input_tests PRIVATE
+            SOFT3D_TEST_ARCHIVE=u"${CMAKE_CURRENT_SOURCE_DIR}/src/resources/res.spk"
+        )
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(game_sdl_input_tests PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
+        add_test(NAME game_sdl_input COMMAND game_sdl_input_tests)
+
         add_executable(soft3d_sdl_video_tests
             tests/test_sdlvideo.cpp
             src/platform/sdl/SdlVideoBackend.cpp

@@ -15,11 +15,13 @@ are the production entry points used by the save menu and `GameEngine::LoadSaveS
 `MyGameUnitMgr::SaveState` and `LoadUnitState` own manager content and typed unit records. `LoadDlg`
 continues to read only the 44-byte header for display.
 
-Typed stream integers and vectors are big-endian. Raw event blocks, manager timer/door blocks,
-header words, gameitem records, and waypoint payloads are little-endian. Wide strings use a
-big-endian signed 16-bit byte count followed by UTF-16 code units without a terminator.
-`OutputFileStream` writes its trailing sentinel, so a valid scene file ends in a zero sentinel byte;
-the sidecar does not use that stream format.
+Typed stream integers and vectors are big-endian. Wide strings use a big-endian signed 16-bit byte
+count followed by raw `char16_t` bytes (little-endian code units on little-endian hosts) without a
+terminator. The 44-byte header words are little-endian; the two `0x2800`-byte event blocks and the
+16-byte game-item packed model names are raw bytes. Manager timer, door, waypoint, and game-item
+numeric words are serialized individually and are big-endian in current saves. `OutputFileStream`
+writes its trailing sentinel, so a valid scene file ends in a zero sentinel byte; the sidecar does
+not use that stream format.
 
 ## Forty-four-byte slot header
 
@@ -78,27 +80,52 @@ state. The `spt` directory is created for portable output.
 
 The native manager writer (`0x00047cdc`) emits:
 
-1. `0x100` raw bytes at manager `0x19c`: 32 `ScriptTimerRecord` values `{start,current}`. Both words
-   initialize to `-1`; start writes `{0,0}`, stop restores `{-1,-1}`, elapsed is `current-start`,
-   and each unpaused native update increments `current` when `start` is zero. GameSI IDs 93–95
-   expose these operations.
-2. `0x1000` raw bytes at manager `0x2500c`: 1024 little-endian door-state words.
+1. `0x100` bytes at manager `0x19c`: 32 `ScriptTimerRecord` values `{start,current}` as 64 big-endian
+   32-bit words. Both words initialize to `-1`; start writes `{0,0}`, stop restores `{-1,-1}`, elapsed
+   is `current-start`, and each unpaused native update increments `current` when `start` is zero.
+   GameSI IDs 93–95 expose these operations.
+2. `0x1000` bytes at manager `0x2500c`: 1024 big-endian 32-bit door-state words.
 3. Big-endian `int32` enemy-info group count, then each group as big-endian `int16 mapId` and `int16
    recordCount`.
 4. For each enemy spawn: two big-endian vectors, then big-endian `int16 active`, `enemyType`,
-   `unitId`, and `waypointCount`, followed by raw little-endian 0x1c-byte waypoint records `{Vec3
-   position, int32 waitTime, Vec3 direction}`.
+   `unitId`, and `waypointCount`, followed by 0x1c-byte waypoint records `{Vec3 position, int32
+   waitTime, Vec3 direction}` with big-endian 32-bit words.
 5. Big-endian `int32` gameitem group count, then big-endian `int16 mapId` and `int16 recordCount`,
-   followed by raw little-endian 0x60-byte `GameItemSpawnRecord` records.
+   followed by 0x60-byte `GameItemSpawnRecord` records with big-endian `itemId`/`pickupTextId`,
+   16 raw `packedModelName` bytes, and big-endian position, axis, and bounds words.
 6. One hundred big-endian 32-bit item runtime-state words.
 7. Unit records in bucket order 0 through 7, excluding map-owned buckets 6 and 7 and entries whose
    unit ID is `-1`.
 
-Portable correction XBB-993 converts the manager scalar payload helpers to big-endian, matching this
-native schema: timer/door words, group counts and `int16` fields, enemy vectors, waypoint scalars,
-item records, and the 100 runtime words. `TestManagerRoundTrip` checks `0x01020304` emits `01 02 03
-04`, `0x0102` emits `01 02`, and a BE-to-BE second save reproduces the loaded payload. The raw blocks
-and 44-byte header retain their little-endian encodings. [Correction evidence](../analysis/evidence/outbox/A5/XBB993_fix.md).
+Portable correction XBB-993 (`04c9847`) converts the manager scalar payload helpers to big-endian,
+matching this native schema. Timer/door words, waypoint scalars, and game-item numeric words changed
+from `WriteLe32` to `WriteBe32`; group counts, group/enemy `int16` fields, enemy spawn vectors, and
+the 100 runtime words already used big-endian `OutputStream` calls and kept their byte order. The
+header and `0x2800` event blocks also keep their encodings. `TestManagerRoundTrip` checks `0x01020304`
+emits `01 02 03 04`, `0x0102` emits `01 02`, and a BE-to-BE second save reproduces the loaded payload.
+[Correction evidence](../analysis/evidence/outbox/A5/XBB993_fix.md).
+
+### Pre-04c9847 portable save conversion
+
+Saves written before `04c9847` have little-endian 32-bit words in only four manager regions: the 64
+timer words, the 1024 door-state words, each waypoint's seven words, and each game-item spawn record's
+`itemId`, `pickupTextId`, and 18 position/axis/bounds words (skipping the 16-byte `packedModelName`).
+Every other byte and all field offsets and lengths are unchanged, so pre-commit files still pass
+`LoadSaveSlot` on newer builds but silently load scrambled values.
+
+`Tools/fix_save_endianness.py` converts these saves by reversing only those 32-bit words in place,
+preserving file size, header, unit records, trailing sentinel, and `spt/` sidecars. It parses the
+scene/player prefix and group tables to locate every field, validates structure against loader
+bounds, and by default (`--direction auto`) scores LE versus BE plausibility to convert LE payloads
+and skip already-BE ones; an ambiguous score tie with non-palindromic words is refused unless
+`--direction le-to-be` or `be-to-le` is given (`be-to-le` also converts new saves back for pre-commit
+builds). In-place runs write `<name>.sav.bak` backups; `--dry-run`, `--no-backup`, and `-o OUT` are
+supported. Pass slot files or persistence directories; directories contribute only top-level
+`slot*.sav` files, never `spt/`:
+
+```sh
+python3 Tools/fix_save_endianness.py /path/to/save-directory
+```
 
 The manager loader resets ordinary buckets and the serialized 32-record block, replaces both data
 tables transactionally after validation, resets the embedded StayBox cursor, and restores all

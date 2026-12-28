@@ -26,6 +26,11 @@ SDL_Event KeyEvent(SDL_EventType type, SDL_Keycode key, bool repeat = false)
     return event;
 }
 
+void EndFrame(soft3d::Input& input)
+{
+    input.Update();
+}
+
 } // namespace
 
 int main()
@@ -73,20 +78,65 @@ int main()
         sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyFirstDown(Key::Left));
         CHECK(input.IsKeyFirstDown(Key::Number1));
-        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_LEFT, true);
-        sdlInput.ProcessEvent(input, event);
-        CHECK(input.IsKeyPress(Key::Left));
-        CHECK(input.GetRepeatCount(Key::Left) == 0);
-        for (int repeat = 0; repeat < 5; ++repeat) {
+
+        for (int i = 0; i < 20; ++i) {
             event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_LEFT, true);
             sdlInput.ProcessEvent(input, event);
         }
-        CHECK(input.IsKeyPress(Key::Left));
+        CHECK(!input.IsKeyPress(Key::Left));
         CHECK(input.GetRepeatCount(Key::Left) == 0);
+        CHECK(input.GetKeyState(Key::Left) == (soft3d::keyDown | soft3d::keyFirstDown));
+
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
+        CHECK(input.IsKeyDown(Key::Left));
+        CHECK(!input.IsKeyFirstDown(Key::Left));
+        CHECK(!input.IsKeyPress(Key::Left));
+        CHECK(input.GetRepeatCount(Key::Left) == 0);
+
+        for (int frame = 1; frame <= 5; ++frame) {
+            sdlInput.UpdateHeld(input);
+            EndFrame(input);
+            CHECK(input.IsKeyDown(Key::Left));
+            CHECK(!input.IsKeyPress(Key::Left));
+            CHECK(input.GetRepeatCount(Key::Left) == frame);
+        }
+
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_LEFT, true);
+        sdlInput.ProcessEvent(input, event);
+        sdlInput.ProcessEvent(input, event);
+        CHECK(!input.IsKeyPress(Key::Left));
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
+        CHECK(input.IsKeyPress(Key::Left));
+        CHECK(input.IsKeyDown(Key::Left));
+        CHECK(input.GetRepeatCount(Key::Left) == 0);
+        CHECK(input.GetKeyState(Key::Left) == (soft3d::keyDown | soft3d::keyPress));
+
+        for (int frame = 0; frame < 30; ++frame) {
+            if (frame % 2 == 0) {
+                event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_LEFT, true);
+                sdlInput.ProcessEvent(input, event);
+            }
+            sdlInput.UpdateHeld(input);
+            EndFrame(input);
+            CHECK(input.IsKeyPress(Key::Left));
+            CHECK(input.IsKeyDown(Key::Left));
+            CHECK(input.GetRepeatCount(Key::Left) == 0);
+        }
+
         event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_LEFT);
         sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyClick(Key::Left));
+        CHECK(!input.IsKeyPress(Key::Left));
+        CHECK(!input.IsKeyDown(Key::Left));
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
+        CHECK(!input.IsKeyClick(Key::Left));
+        CHECK(input.IsKeyUp(Key::Left));
+        CHECK(input.GetKeyState(Key::Left) == soft3d::keyUp);
         CHECK(input.IsKeyDown(Key::Number1));
+
         event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_8);
         event.key.mod = SDL_KMOD_SHIFT;
         sdlInput.ProcessEvent(input, event);
@@ -95,29 +145,104 @@ int main()
         sdlInput.ProcessEvent(input, event);
         CHECK(input.IsKeyClick(Key::Asterisk));
         CHECK(input.IsKeyUp(Key::Number8));
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
 
+        sdlInput.Clear();
+        input.ClearKey();
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_SPACE);
+        sdlInput.ProcessEvent(input, event);
+        for (int frame = 0; frame < 3; ++frame) {
+            sdlInput.UpdateHeld(input);
+            EndFrame(input);
+        }
+        event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_SPACE);
+        sdlInput.ProcessEvent(input, event);
+        CHECK(input.IsKeyClick(Key::Accept));
+        CHECK(!input.IsKeyPress(Key::Accept));
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
+        CHECK(input.IsKeyUp(Key::Accept));
+
+        sdlInput.Clear();
+        input.ClearKey();
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_RETURN);
+        sdlInput.ProcessEvent(input, event);
+        event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_RETURN);
+        sdlInput.ProcessEvent(input, event);
+        sdlInput.UpdateHeld(input);
+        CHECK(input.IsKeyClick(Key::Accept));
+        EndFrame(input);
+        CHECK(input.GetKeyState(Key::Accept) == soft3d::keyUp);
+
+        sdlInput.Clear();
+        input.ClearKey();
         event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_UP);
         sdlInput.ProcessEvent(input, event, 1);
         CHECK(input.IsKeyFirstDown(Key::Left));
-        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_UP, true);
-        sdlInput.ProcessEvent(input, event, 2);
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
+        for (int frame = 1; frame <= 6; ++frame) {
+            event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_UP, true);
+            sdlInput.ProcessEvent(input, event, 2);
+            sdlInput.UpdateHeld(input);
+            EndFrame(input);
+            if (frame < 6) {
+                CHECK(!input.IsKeyPress(Key::Left));
+            }
+        }
         CHECK(input.IsKeyPress(Key::Left));
-        CHECK(input.GetRepeatCount(Key::Left) == 0);
         CHECK(input.IsKeyUp(Key::Right));
         event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_UP);
         sdlInput.ProcessEvent(input, event, 2);
         CHECK(input.IsKeyClick(Key::Left));
         CHECK(input.IsKeyUp(Key::Right));
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
+
+        sdlInput.Clear();
+        input.ClearKey();
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_UP);
+        sdlInput.ProcessEvent(input, event);
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_SPACE);
+        sdlInput.ProcessEvent(input, event);
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
+        for (int frame = 1; frame <= 6; ++frame) {
+            for (int repeat = 0; repeat < 3; ++repeat) {
+                event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_UP, true);
+                sdlInput.ProcessEvent(input, event);
+            }
+            sdlInput.UpdateHeld(input);
+            EndFrame(input);
+            if (frame < 6) {
+                CHECK(!input.IsKeyPress(Key::Accept));
+            } else {
+                CHECK(input.IsKeyPress(Key::Accept));
+            }
+        }
+        CHECK(input.IsKeyPress(Key::Up));
+        event = KeyEvent(SDL_EVENT_KEY_UP, SDLK_UP);
+        sdlInput.ProcessEvent(input, event);
+        CHECK(input.IsKeyClick(Key::Up));
+        CHECK(input.IsKeyPress(Key::Accept));
+        CHECK(input.IsKeyDown(Key::Accept));
+
+        event = KeyEvent(SDL_EVENT_WINDOW_FOCUS_LOST, SDLK_SPACE);
+        sdlInput.ProcessEvent(input, event);
+        CHECK(!input.IsAnyKeyDown());
+        CHECK(!input.IsAnyKeyClick());
+        event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_SPACE, true);
+        sdlInput.ProcessEvent(input, event);
+        sdlInput.UpdateHeld(input);
+        EndFrame(input);
+        CHECK(!input.IsAnyKeyDown());
 
         event = KeyEvent(SDL_EVENT_KEY_DOWN, SDLK_ESCAPE);
         sdlInput.ProcessEvent(input, event);
-        CHECK(!input.IsKeyDown(Key::Accept));
-        CHECK(input.IsKeyDown(Key::Number1));
-        event = KeyEvent(SDL_EVENT_WINDOW_FOCUS_LOST, SDLK_SPACE);
-        sdlInput.ProcessEvent(input, event);
-        CHECK(input.IsKeyUp(Key::Number1));
-        CHECK(!input.IsAnyKeyDown());
-        CHECK(!input.IsAnyKeyClick());
+        CHECK(input.IsKeyUp(Key::Accept));
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

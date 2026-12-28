@@ -115,12 +115,13 @@ Key TranslateEventKey(const SDL_Event& event, int controlOrientation)
 void SdlInput::Clear()
 {
     pressedKeys.fill(Key::None);
+    lastKeyDownFrames.fill(0);
 }
 
 void SdlInput::ProcessEvent(Input& input, const SDL_Event& event, int controlOrientation)
 {
     if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
-        pressedKeys.fill(Key::None);
+        Clear();
         input.ClearKey();
         return;
     }
@@ -130,21 +131,18 @@ void SdlInput::ProcessEvent(Input& input, const SDL_Event& event, int controlOri
 
     const int scancode = static_cast<int>(event.key.scancode);
     const bool validScancode = scancode >= 0 && scancode < SDL_SCANCODE_COUNT;
-    Key key = TranslateEventKey(event, controlOrientation);
     if (event.type == SDL_EVENT_KEY_DOWN) {
+        if (event.key.repeat) {
+            return;
+        }
+        const Key key = TranslateEventKey(event, controlOrientation);
         if (validScancode) {
-            if (event.key.repeat == 0 || pressedKeys[scancode] == Key::None) {
-                pressedKeys[scancode] = key;
-            } else {
-                key = pressedKeys[scancode];
-            }
+            pressedKeys[scancode] = key;
+            lastKeyDownFrames[scancode] = frameCounter;
         }
-        if (event.key.repeat == 1) {
-            input.KeyPress(key, true);
-        } else {
-            input.KeyDown(key, true);
-        }
+        input.KeyDown(key, true);
     } else {
+        Key key = TranslateEventKey(event, controlOrientation);
         if (validScancode && pressedKeys[scancode] != Key::None) {
             key = pressedKeys[scancode];
         }
@@ -153,6 +151,18 @@ void SdlInput::ProcessEvent(Input& input, const SDL_Event& event, int controlOri
             pressedKeys[scancode] = Key::None;
         }
     }
+}
+
+void SdlInput::UpdateHeld(Input& input)
+{
+    for (int scancode = 0; scancode < SDL_SCANCODE_COUNT; ++scancode) {
+        const Key key = pressedKeys[scancode];
+        if (key != Key::None && lastKeyDownFrames[scancode] != frameCounter) {
+            input.KeyDown(key, true);
+            lastKeyDownFrames[scancode] = frameCounter;
+        }
+    }
+    ++frameCounter;
 }
 
 } // namespace soft3d::platform

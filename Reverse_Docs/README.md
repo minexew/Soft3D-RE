@@ -63,7 +63,7 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`game/symbian3rd_mapunits.md`](game/symbian3rd_mapunits.md) | ~19 KiB | Things, map units, traps, and StayBox. |
 | [`game/symbian3rd_namedenemies.md`](game/symbian3rd_namedenemies.md) | ~23 KiB | Victor, Sam, Prisoner, Kate, DarkKen, Lord, and Boss. |
 | [`game/symbian3rd_player.md`](game/symbian3rd_player.md) | ~41.2 KiB| Player, Sword, states, combat, QTE, inventory, and commands. |
-| [`game/symbian3rd_savegame.md`](game/symbian3rd_savegame.md) | ~11.4 KiB| Save slots, scene/unit streams, sidecars, and reconstruction. |
+| [`game/symbian3rd_savegame.md`](game/symbian3rd_savegame.md) | ~13.2 KiB| Save slots, scene/unit streams, sidecars, and reconstruction. |
 | [`game/symbian3rd_specialenemies.md`](game/symbian3rd_specialenemies.md) | ~17 KiB | Worm, Ghost, Lamper, and Weed. |
 | [`game/symbian3rd_triggers.md`](game/symbian3rd_triggers.md) | ~27 KiB | All interaction trigger classes and persistence. |
 
