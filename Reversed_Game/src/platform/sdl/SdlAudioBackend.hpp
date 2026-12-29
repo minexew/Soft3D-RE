@@ -18,6 +18,12 @@ public:
 
 private:
     SDL_AudioStream* stream = nullptr;
+#ifdef _WIN32
+    bool wasapiPrebuffer = false;
+    bool playbackResumed = false;
+    int prebufferTargetBytes = 0;
+    int pendingBytes = 0;
+#endif
 };
 
 } // namespace soft3d::platform

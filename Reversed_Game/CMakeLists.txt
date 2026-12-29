@@ -566,6 +566,18 @@ if(BUILD_TESTING)
     add_test(NAME seven_days_movie COMMAND seven_days_movie_tests)
 
     if(TARGET seven_days)
+        add_executable(soft3d_sdl_audio_tests
+            tests/test_sdlaudio.cpp
+            src/platform/sdl/SdlAudioBackend.cpp
+        )
+        target_link_libraries(soft3d_sdl_audio_tests PRIVATE soft3d ${SOFT3D_SDL3_TARGET})
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(soft3d_sdl_audio_tests PRIVATE -Wall -Wextra -Wpedantic)
+        endif()
+        add_test(NAME soft3d_sdl_audio COMMAND soft3d_sdl_audio_tests)
+        set_tests_properties(soft3d_sdl_audio PROPERTIES
+            ENVIRONMENT "SDL_AUDIODRIVER=dummy")
+
         add_executable(soft3d_sdl_input_tests
             tests/test_sdlinput.cpp
             src/platform/sdl/SdlInput.cpp

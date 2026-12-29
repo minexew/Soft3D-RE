@@ -428,6 +428,15 @@ conversion only. Pause/resume closes and recreates the SDL stream, matching the 
 semantics rather than resetting voices. A null backend leaves the manager and manually driven
 `MixBlock` usable for tests and silent builds.
 
+On Windows, the SDL backend detects WASAPI and starts its stream paused. It queries the actual device
+period and queues the source-equivalent of one device period plus one 400-sample mixing block,
+rounded up to whole mixing blocks, before resuming playback. This produces a 50 ms target for device
+periods up to 25 ms and a 75 ms target for a 32 ms period, adding only real mixed PCM and no synthetic
+samples or extra logical mixes. A failed device-period query uses the 75 ms fallback. Clearing WASAPI
+output for suppression also pauses the stream; later submissions repeat the same prebuffer before
+playback resumes. Linux and non-WASAPI Windows drivers retain immediate resume and clear behavior.
+This host-only policy does not change voice positions, completion, or the S3DM logical audio timeline.
+
 S3DM version 2 movie recording/replay selects a separate frame-driven device policy. No worker is
 created; each active engine update synchronously mixes 400-sample blocks to the cumulative target
 `frames * 16000 / 17`. This prevents host audio timing from changing voice completion, environment
@@ -445,7 +454,9 @@ looping and completion, mode reset, voice allocation, the two native PCM hashes 
 one-byte/final-word decoder boundary, fade-in/out quantization and wrap continuation,
 global-volume gating, fixed-point distances, positional muting, threaded pause/resume, frame-driven
 sample counts/completion/pause/resume, output suppression with exact resumed tails, backend start
-failure, and the complete 90/45/0 recovery cycle. A native mixer differential checks first samples
+failure, and the complete 90/45/0 recovery cycle. `tests/test_sdlaudio.cpp` checks immediate playback
+on ordinary drivers and WASAPI's adaptive paused prebuffer, minimum block count, and
+pause/clear/rebuffer cycle. A native mixer differential checks first samples
 889, -499, 16385, -16382 and FNV-1a `03c55681`, plus completed positions 4/4/0/1 for direct, shift,
 zero-volume, and zero-count voices. A near/far scheduler case verifies closer activation on voice 2
 while the displaced active instance remains on voice 1, followed by zero-volume schedule rebuild

@@ -120,10 +120,12 @@ voice-completion state. Ordinary non-movie runs keep the worker-driven implement
 
 Fast-forward changes only host presentation. The device still advances its frame/sample counters and
 mixes every block, but suppresses backend submission. Entering and leaving fast-forward discards
-queued backend PCM, using `SDL_ClearAudioStream` for SDL output. One-shots completed during
-fast-forward therefore cannot play later, while active music, loops, and effects resume at their
-current logical positions without pitch shifting. This policy leaves the version 2 logical timeline
-and movie format unchanged.
+queued backend PCM, using `SDL_ClearAudioStream` for SDL output. Windows/WASAPI additionally pauses
+and prebuffers subsequent already-mixed PCM under the
+[SDL host policy](symbian3rd_audio.md#portable-reconstruction-and-sdl3-boundary).
+One-shots completed during fast-forward therefore cannot play later, while active music, loops, and
+effects resume at their current logical positions without pitch shifting. This policy leaves the
+version 2 logical timeline and movie format unchanged.
 
 S3DM version 1 did not capture or control this dependency and is **incompatible** with version 2.
 There is no legacy fallback: the reader rejects version 1 before playback, and version 2 requires the
