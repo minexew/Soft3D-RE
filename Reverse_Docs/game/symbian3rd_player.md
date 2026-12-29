@@ -47,7 +47,9 @@ Important player fields are:
 | `0x714`, `0x718` | Play time and death count. |
 | `0x724`, `0x728` | Sixteen-frame counter and heal-to-full request. |
 | `0x72c` | Young-Ken model flag. |
-| `0x730`, `0x734`, `0x738` | HP, maximum HP, and initial HP/ten. These also alias unarmed damage phases 0–2. |
+| `0x730`, `0x734`, `0x738` | HP, maximum HP, and danger/melee word `maxHealth/3` (33 at default `maxHealth` 100). `Player_Reset` (`0x000393f0`–`0x00039404`) sets `+0x738` once; damage, healing, and load do not rewrite it. Portable field `Player::healthThirds` (`GetDangerHealthThreshold()`). It aliases melee word index 2 and is the HUD danger threshold. |
+| `0x73c`–`0x750` | Melee flat-table words 3–8: `10, 20, 20, 40, 20, 50` written in `Player_Reset` (`0x3916c`–`0x391a8`). |
+| `0x754`–`0x783`, `0x784`–`0x78c` | 12-word gun damage table (`{27,27,15,15}, {40,40,20,20}, {60,60,30,30}`) and three gun distance thresholds (`0x140000`, `0x280000`, `0x3c0000`), initialized in `Player_Reset`. |
 | `0x790`, `0x794` | Gun experience and level; level-up thresholds at `0x798`/`0x79c` are 50/100. |
 | `0x7a0`–`0x7a8` | Current action, animation direction, and loop flag. |
 | `0x7ac`, `0x7b0`, `0x7b4` | Control map, scene, and sword. |
@@ -184,17 +186,21 @@ weapon 2 in A2/B2 and weapon 3 only in A2 → 23, gun `C2` → 24, hurt → 25, 
 original decompiler sometimes shows a sound's `this` as the weapon index; disassembly confirms that
 the player is the receiver.
 
-Ordinary melee damage is read from `0x730 + 4 * (type * 2 + attackPhase)`:
+Ordinary melee damage (`Player_GetAttackDamage` `0x0003bd80`, load at `0x0003c048`–`0x0003c078`) is
+read from `0x730 + 4 * (2 * type + attackPhase)` with no index clamp after
+`IsBoundsInside(sword.hitBounds)` passes. Weapon-3 phase 2 and weapon-4 phase 2 branch to their
+special handlers before this load, so melee word indices 10 and above are not reached through melee:
 
 | Type | Phase 0 | Phase 1 | Phase 2 |
 |---|---:|---:|---:|
-| 0 unarmed | current HP | maximum HP | initial HP/10 |
-| 1 knife | 10 | 20 | 20 |
-| 2 sword | 40 | 20 | 50 |
-| 3 gun fallback | 27 | 27 | 15 |
-| 4 special | 15 | 40 | 40 |
+| 0 unarmed | current HP (`+0x730`) | maximum HP (`+0x734`) | `+0x738` (`maxHealth/3`, 33) |
+| 1 knife | `+0x738` (`+0x730` word 2 aliasing, 33) | 10 | 20 |
+| 2 sword | 20 | 20 | 40 |
+| 3 musket | 40 | 20 | gun branch (`gunTargets` sum) |
+| 4 special | 50 | 27 | weapon-4 segment branch (125 or 0) |
 
-The unarmed alias is original behavior, not a documentation mistake. Melee deliberately invokes the
+The `type=1, phase=0` aliasing of word 2 (`+0x738`, equal to word 2 of `type=0, phase=2`) is original
+behavior, not a documentation mistake. Melee deliberately invokes the
 target's **bounds-query** virtual with the full `sword.hitBounds`; testing only its minimum corner
 loses valid intersections. Nonpositive damage with no attacker returns without changing health or
 state (`0x0003c0d0`–`0x0003c0e0`). `Player_DamageFrom` checks only the healing flag at
@@ -207,11 +213,25 @@ overflow undefined behavior.
 Target selection (`Player_SelectAttackTarget`, `0x0003ba0c`) uses range `0xf0000`, or `0x270f0000`
 when weapon > 2 and `gunAttackActive != 0` (`0x0003ba34`–`0x0003ba50`), regardless of gun level. It
 rejects BSP occlusion and targets outside the forward cone and faces the nearest accepted enemy.
-Enemy states 16/17 and dying state 15 are excluded. Gun-target refresh at `0x0003db24` instead
-excludes only removed states 16/17; dying targets remain eligible there.
+Native LOS traces here (`0x0003bc18`), in `Player_IsGunTarget` (`0x0003dae8`), and in weapon-4 phase-2
+damage (`0x0003bf44`) call `Bsp_TracePerceptionLine` (`0x0001eb60`) and test word `result+0xc == 0`;
+portable substitutes `bsp->Trace` (native `Bsp_Trace` `0x11378` brush-clipping semantics) at these sites,
+a documented LOS divergence (`P15-K03`, `../formats/sbp_format.md#collision-trace-entry-points`).
+Enemy states 16/17 and dying state 15 are excluded. Gun-target refresh at `0x0003db24` filters `Enemy_IsRemoved` (states 16/17) in its outer loop and then
+calls `Player_IsGunTarget` (`0x0003d984`). That function requires weapon 3 and `attackPhase == 2`, calls
+slot `0x68` `IsSegmentInside(position, far)` with `far = position + forward * (2 * nPlayerDistance)` at
+`0x0003da60`, and requires a clear BSP trace from `position` to `position + forward * nPlayerDistance`
+(`0x0003da90`–`0x0003daec`). `IsSegmentInside` dispatches to `Enemy_QuerySegment` (`0x00072208`), which
+rejects `nState >= 15` and disabled collision; consequently dying state-15 targets never enter
+`gunTargets` despite passing the outer loop's filter. `SelectGunTarget` runs at the end of `Player_Update`
+on the C2-entry frame (`attackPhase` is set to 2 by `CAttackC2::Enter`, and `C2_Update` clears it on frame
+T+1 before `UpdateGunTargets` runs again); `Player_Update` precedes unit updates, so `Lord` polls the
+fresh `gunTargets` on frame T while `attackPhase` is still 2.
 
-Gun phase 2 maintains two targets. Damage uses target distance against thresholds 0, `0x280000`, and
-`0x3c0000`, with a fourth fallback tier:
+Gun phase 2 maintains two targets (nearest in slot 0; slot 1 requires `gunLevel > 0`). Damage uses target
+distance against signed strict-`<` thresholds `0x140000` (20), `0x280000` (40), and `0x3c0000` (60) units
+in `Player_GetGunDamage` (`0x0003d890`). The fallback column (column 3) is used when no tier matched or
+the matched entry's damage was 0 (`0x0003d944`):
 
 | Level | Tier 0 | Tier 1 | Tier 2 | Fallback |
 |---|---:|---:|---:|---:|
@@ -503,7 +523,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p11-b03"></a>**P11-B03** | Nonpositive amount with null attacker branches directly to return at `0x3c0e0`; no fallback 1 is applied. Valid attacker ATK clamps to >=1 and health subtraction wraps. |
 | <a id="p11-b04"></a>**P11-B04** | Only `usedItemHealing` suppresses damage; young flag is never read. Stores attacker then calls Damage(0). |
 | <a id="p11-b05"></a>**P11-B05** | Extended range requires weapon>2 AND gunAttackActive!=0 at `0x3ba34`–`0x3ba50`, otherwise `0xf0000`; no gun-level read. Removed and dying targets are rejected. |
-| <a id="p11-b06"></a>**P11-B06** | Gun refresh excludes only removed states 16/17; dying state 15 is not rejected. Melee uses the separate state-15 filter. |
+| <a id="p11-b06"></a>**P11-B06** | Gun refresh outer loop filters `Enemy_IsRemoved` (states 16/17), but `SelectGunTarget` -> `IsSegmentInside` -> `Enemy_QuerySegment` rejects `nState >= 15` and disabled collision, so state-15 targets never enter `gunTargets`. |
 | <a id="p11-b07"></a>**P11-B07** | Reset clears navigating `+0x6d0`; neither reset writes selections. Both constructors initialize selectedNote/selectedItem to -1. |
 | <a id="p11-b08"></a>**P11-B08** | Navigation-only branch clears velocity, conditionally updates shadow, clears item-trigger count and returns; no `pushing` store exists. |
 | <a id="p11-b09"></a>**P11-B09** | Serialized word is day-start healthPackDayStart `+0xb30`, loaded back into that field; live manager count is not written by these bodies or native ResetAll. |

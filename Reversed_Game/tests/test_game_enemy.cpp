@@ -1590,7 +1590,7 @@ void TestBullyDay3Encounter()
     player->Update();
     enemy.SetPosition(player->GetPosition());
     enemy.SetCollisionBounds({{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}});
-    enemy.SetHealth(20);
+    enemy.SetHealth(10);
     enemy.ForceHitCooldown(0);
     CHECK(enemy.ReceivePlayerAttack());
     CHECK(enemy.GetQtePhase() == 6 && enemy.GetEncounterMode() == 1);
@@ -1731,9 +1731,9 @@ void TestBullyDay5Encounter()
     enemy.SetPosition(player->GetPosition());
     enemy.SetCollisionBounds({{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}});
     enemy.UpdatePickup();
-    CHECK(enemy.GetHealth() == 240 && enemy.GetState() == game::EnemyHurt);
+    CHECK(enemy.GetHealth() == 250 && enemy.GetState() == game::EnemyHurt);
     CHECK(enemy.GetSawState() == 0 && enemy.IsKnockbackPending());
-    enemy.SetHealth(20);
+    enemy.SetHealth(10);
     enemy.ForceHitCooldown(0);
     CHECK(enemy.ReceivePlayerAttack());
     CHECK(enemy.GetState() == game::EnemyDying && enemy.GetThrowPhase() == 3);
@@ -2007,7 +2007,7 @@ void TestLamperEncounter()
     player->Update();
     enemy.SetCollisionBounds({{INT32_MIN, INT32_MIN, INT32_MIN}, {INT32_MAX, INT32_MAX, INT32_MAX}});
     CHECK(enemy.ReceivePlayerAttack());
-    CHECK(enemy.GetHealth() == 30 && enemy.GetState() == game::EnemyDying);
+    CHECK(enemy.GetHealth() == 40 && enemy.GetState() == game::EnemyDying);
     CHECK(!enemy.IsCollisionEnabled() && enemy.GetBloodLife() == 0);
     enemy.Damage(1);
     CHECK(enemy.GetBloodLife() == 0);
@@ -2036,7 +2036,7 @@ void TestWeedEncounter()
     manager->SetRandomSeed(754);
     CHECK(enemy.ReceivePlayerAttack());
     CHECK(*manager->GetRandomState() == 0x09c4dded);
-    CHECK(enemy.GetHealth() == 60 && enemy.GetState() == game::EnemyKnockback);
+    CHECK(enemy.GetHealth() == 70 && enemy.GetState() == game::EnemyKnockback);
     CHECK(enemy.GetHitCooldown() == 8 && enemy.GetBloodLife() == 0);
 
     enemy.SetHealth(80);
@@ -2044,11 +2044,11 @@ void TestWeedEncounter()
     manager->SetRandomSeed(448);
     CHECK(enemy.ReceivePlayerAttack());
     CHECK(*manager->GetRandomState() == 0x05dd9983);
-    CHECK(enemy.GetHealth() == 60 && enemy.GetState() == game::EnemyHurt);
+    CHECK(enemy.GetHealth() == 70 && enemy.GetState() == game::EnemyHurt);
     enemy.Damage(1);
     CHECK(enemy.GetBloodLife() == 0);
 
-    enemy.SetHealth(20);
+    enemy.SetHealth(10);
     enemy.ForceHitCooldown(0);
     manager->SetRandomSeed(0x12345678);
     CHECK(enemy.ReceivePlayerAttack());

@@ -112,9 +112,20 @@ animation state, resource/renderer/audio pointers, and an optional positional `S
 at `0x000ee190` builds one matrix from object zero's axes and the unit position, writes that matrix
 to every object, and recomputes every object's world bounds before LOD depth is sampled. LOD update
 (`0x000ee0a8`) starts at 70 fixed-point units and halves the threshold while moving toward object
-zero. Submission selects opaque queue 3 with negated depth or transparent queue 4 with positive
-depth. A shadow is submitted in queue 2 only when its transform is dirty, then the dirty flag
-clears.
+zero. Submission selects queue 3 with negated depth or queue 4 with positive depth. In native
+`VisUnit_SubmitRenderables` (`0x000d9db8`) the queue/sort-key branch calls `0x00028ea4` on `pPrimaryObject`
+(`this+0x58`), which returns word `+0x28` of the material-0 runtime object (`[obj+0x58]`, null-checked)
+or 0 when material 0 is absent. `ObjectMaterial_BindDescriptor` (`0x000ec410`) initializes runtime
+`+0x28` from SOJ descriptor `blendMode` (`+0x10`), and runtime updates can change it (for example the
+3→2→1 destruction transitions); it is **not** `ObjectGroup_GetCameraDepth` despite that historical
+Ghidra label (`0x000da4c4` on `objectGroup` at `this+0x54` supplies camera depth). Native takes queue 4
+with positive depth (`object0+4`) when material-0 runtime `blendMode != 0` and queue 3 with negated
+depth otherwise (`0x000d9e10`–`0x000d9e74`). Portable `VisUnit::SubmitRenderables` currently branches
+on `Object::HasTransparency()` (`Units.cpp:734`), which is true for **any** material with `blendMode != 0`
+or any non-null `detailTextures[i]`, rather than material-0 runtime blend alone — a remaining native
+divergence for multi-material or detail-textured objects. Single-material opaque models (such as
+`oszm_fu_aa`, material-0 blend 0, no detail texture) take queue 3 under both rules. A shadow is
+submitted in queue 2 only when enabled (`+0x5c`) and dirty (`+0x5d`), then `+0x5d` clears.
 
 `VisUnit_LoadObjects` (`0x000d9374`) allocates the group only when absent, clears old objects, and
 selects object zero as the primary pointer. Existing current-LOD/depth fields survive until the next
@@ -131,9 +142,16 @@ animation-time write. `Object_SetAnimation` itself resets time to zero when clea
 and leaves direction, looping and pause unchanged; the group pause clear still follows. Portable code
 clears its logical matrix-palette container on null rather than retaining the native stale allocation.
 Primary and secondary bounds refresh from object zero at `0x000d987c` and `0x000e787c`.
-`VisUnit_SetDepthBias` and `VisUnit_SetLightingEnabled` (`0x000d9fdc`/`0x000dc07c`) each process
-object slots 0 and 1 on ARM, but iterate three object slots on A320. Portable null/range checks prevent
-native invalid accesses on shorter groups.
+`VisUnit_SetDepthBias` (`0x000d9fdc`) and `VisUnit_SetLightingEnabled` (`0x000dc07c`) on ARM each loop
+only **slot 0**: index starts at 0 and the loop test is `cmp r3, #0x0; bgt exit` (`0x000d9ffc`–`0x000da004`,
+`0x000dc0a0`–`0x000dc0a8`), so only `i = 0` runs before `i = 1` exits. Each fetches `ObjectGroup_GetObject`
+(`0x00010ec8`) slot 0, null-checks it, and calls `Object_SetDepthBias` (`0x000da4f4`) or
+`Object_SetLightingEnabled` (`0x00031cfc`). A320 (`VisUnit_SetDepthBias` `0x80a78594`,
+`VisUnit_SetLightingEnabled` `0x80a76984`) instead loops `slti v0, a2, 3` over slots 0–2. This is a real
+ARM↔A320 version delta, and ARM is authoritative: ARM touches slot 0 only. Portable
+`VisUnit::SetDepthBias`/`SetLightingEnabled` currently loop `index < 2` and `test_units.cpp` asserts both
+slots 0 and 1 change — a remaining divergence from ARM slot-0-only behavior, not an intentional safety
+guard (native already null-checks slot 0).
 
 Direct one-shot sounds return voice -1. Positional sound uses `SoundInstance` and removal by its
 list index, not its mixer voice. `VisUnit_StopSound` (`0x000da37c`) preserves that distinction.
@@ -263,14 +281,16 @@ unconditionally. Only the unobstructed final next-node branch at `0x00077690` ch
 absolute component is at least `0x28f` before normalizing. These are intentionally different native
 paths, not one shared threshold rule.
 
-`Creature_IsWithinRadius` (`0x00077a18`) computes the distance through `0x00129824`, whose arithmetic
-is shared with `CalculateFixedPointDistance`, but compares it with the word at `center + 0x0c`,
-ignoring its third register argument. Native execution confirms that changing only this adjacent word
-changes the result. `Player_IsGunTarget` passes the embedded player position, so the effective
-threshold is the following `localBounds.minimum.x`; portable code passes that field explicitly
-instead of performing an out-of-field read. Weapon-4 heavy attack instead calls virtual slot `0x68`,
-`Creature_IsSegmentInside` at `0x000779b0`, with explicit start/end vectors; no adjacent stack radius
-is involved.
+`Creature_IsWithinRadius` (`0x00077a18`) computes `Length(center - position)` through `0x00129824`
+and compares it with the word at `center + 0x0c`, ignoring its third register argument (`r2`). Its
+only native caller is `Lamper_TestAttackHit` (`0x00090b5c`, `blx` through player vtable slot `0x6c`
+at `0x00090c90`): `r1` points to a stack `Vec3` at `fp-0x24` whose adjacent `+0x0c` word (`fp-0x18`)
+holds `hitDistance`. Portable `Creature::IsWithinRadius(center, radius)` takes that adjacent word
+explicitly as `radius`, and `Lamper::TestAttackHit` passes `hitDistance`. Neither gun targeting nor
+weapon-4 heavy attack calls `0x77a18`: `Player_IsGunTarget` (`0x0003d984`) calls virtual slot `0x68`,
+`Creature_IsSegmentInside` at `0x000779b0`, via `blx` at `0x0003da60` with `player.position` and
+`far = position + forward * (2 * nPlayerDistance)`, and weapon-4 heavy attack calls the same slot
+via `blx` at `0x0003bea8` with explicit `start`/`end` stack vectors (`fp-0x2c` and `fp-0x54`).
 
 `HearSound` (`0x00076aec`) distinguishes position-based and id-based events and clears stale state
 outside range. `SetNavigationEnabled` clears destination state and velocity when enabled.
@@ -395,7 +415,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p09-a07"></a>**P09-A07** | Native stores argument 3 into `this+8`, tests target enabled byte, and may invoke target virtual slot `0x0c` with argument 2. Only data/vtable references were found. |
 | <a id="p09-a08"></a>**P09-A08** | Group allocation occurs only when absent; reload clears objects but retains current LOD/depth until update. Name construction is ineffective. Main Things animation accepts null/missing resource, applies it with direction=loop=1, and returns zero. Native null clear sets animation null/time 0 and restores primary model bounds without changing direction, loop or pause; the group helper subsequently clears pause. Opcode 228 still sets speed, but playback with null leaves direction/loop unchanged. |
 | <a id="p09-a09"></a>**P09-A09** | Build/transpose object-zero axis matrix, add position, update every matrix and world bound, sample depth, then select LOD. Direction and animation bounds use object zero; rendering/post-update use current primary. |
-| <a id="p09-a10"></a>**P09-A10** | Native animation handling does not force time zero: playback sets native start/end and the final helper clears pause. Depth bias and lighting each process slots 0 and 1. Both command callers verified. |
+| <a id="p09-a10"></a>**P09-A10** | Native animation handling does not force time zero: playback sets native start/end and the final helper clears pause. On ARM, `SetDepthBias` (`0xd9fdc`) and `SetLightingEnabled` (`0xdc07c`) each process **slot 0 only** (`cmp i, #0; bgt`); A320 processes slots 0–2 (`slti i, 3`). Portable currently loops `index < 2`, diverging from ARM. |
 | <a id="p09-a11"></a>**P09-A11** | Existing positional instance receives direct data/looping stores; Initialize is new-allocation-only. Stop uses list index for positional sound and voice for direct sound. Position update requires listIndex!=-1 and nonnull manager. |
 | <a id="p09-a12"></a>**P09-A12** | Near-zero uses signed <=0x28f and optional Y bit 9; per-axis candidate order X,Y(if enabled),Z; all-blocked/partial rules, scale-by-100/normalize/original length; at most five traces, remaining -= hit fraction, slide multiplier 0x1028f. |
 | <a id="p09-a13"></a>**P09-A13** | Clear axis flags/save old position/friction/direction/yaw/movement/restore/step-ground/visual-light/shadow/bounds order. Yaw uses signed halfword and current primary stored axis Z at Object+0x24, not matrix/fallback. Ground and shadow traces remain distinct. |
@@ -403,6 +423,6 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p09-a15"></a>**P09-A15** | Timer increments as 16 bits, then timer and duration use signed LDRSH for thresholds/equality. Destruction copies object-zero position/X/Y/Z/model matrix to alternate, then selected primary world bounds to collision bounds. |
 | <a id="p09-a16"></a>**P09-A16** | Navigation enable clears destination state/velocity when true; hearing has position versus ID dedupe/clear behavior; snap traces down 0xa0000 into movement trace and updates previous position; query wrappers use virtual hits. |
 | <a id="p09-a17"></a>**P09-A17** | Arrival copies target Y into current position and preserves current X/Z. Direct/retry/fallback paths always normalize/scale; only the final unobstructed next-node branch applies >=0x28f. Target-node X/Z bounds are absolute ±0x11999; start-node and next-node traces retain Y-shrunk path bounds. Current-node arrival clears both Y components and requires distance>=0 and <1.0. |
-| <a id="p09-a18"></a>**P09-A18** | Native computes distance but compares with `center+0x0c`; third register is ignored. Gun caller passes embedded position, making the following localBounds.minimum.x the effective threshold. |
-| <a id="p09-a19"></a>**P09-A19** | This caller passes a stack-local start. The native callee's `center+0x0c` therefore reads an indeterminate adjacent stack word, not a stable object bound or the supplied end vector. |
+| <a id="p09-a18"></a>**P09-A18** | Native `IsWithinRadius` ignores its third register and compares distance with `center+0x0c`. Its sole native caller is `Lamper_TestAttackHit` (slot `0x6c`, `blx` at `0x90c90`), where `center+0xc` is stack `hitDistance`. Gun `SelectGunTarget` (`0x3d984`) does not call it; it calls slot `0x68` `IsSegmentInside` at `0x3da60`. |
+| <a id="p09-a19"></a>**P09-A19** | Weapon-4 phase-2 branch calls slot `0x68` `IsSegmentInside` (`0x779b0`, `blx` at `0x3bea8`) with explicit stack `start` (`fp-0x2c`) and `end` (`fp-0x54`), then a `nPlayerDistance - 1.0` BSP trace for 125 damage. No adjacent-word read is involved. |
 | <a id="p09-a20"></a>**P09-A20** | Native destruction releases group/shadow/alternate/sound objects and manager subobjects; duplicate constructors inspected independently have matching stores. |

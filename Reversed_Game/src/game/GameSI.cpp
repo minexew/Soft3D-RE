@@ -1505,7 +1505,7 @@ void GameSI::SetThingIntensityBounce(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 4);
     RequireThing(command).SetMaterialIntensityBounce(command.GetArgument(1).GetFixed(),
-        command.GetArgument(2).GetFixed(), command.GetArgument(3).GetFixed());
+        command.GetArgument(2).GetFixed(), command.GetArgument(3).GetShort());
 }
 
 void GameSI::SetThingVisible(soft3d::ScriptCommand& command)

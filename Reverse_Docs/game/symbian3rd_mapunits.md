@@ -185,7 +185,7 @@ Portable calls validate the bucket-2 class where ARM would otherwise dereference
 | 222 | `0x6c31c` `GameSI_SetThingDirection` | ID and fixed direction XYZ through the visual direction slot. |
 | 223 | `0x6c3e8` `GameSI_SetPickableItem` | ID and short item ID. |
 | 224 | `0x6c458` `GameSI_SetThingCollision` | ID and collision-enabled boolean. |
-| 225 | `0x6c4c0` `GameSI_SetThingIntensityBounce` | ID, fixed minimum/maximum, raw 32-bit period. The handler calls `ScriptValue_GetFixed` at `0x0006c544`; the material callee performs the 32-bit `period << 16`. |
+| 225 | `0x6c4c0` `GameSI_SetThingIntensityBounce` | ID (`short`), fixed minimum/maximum (`GetFixed`, raw 32-bit), signed `short` period. Arg3 calls `GetShort` (`0x6dbc8`, `LSL16`/`ASR16` `int16_t` sign extension) at `0x0006c544` (`lh` on A320). The material tests `period != 0` before computing `period << 16`. |
 | 226 | `0x6c564` `GameSI_SetThingVisible` | ID and visibility boolean. |
 | 227 | `0x6c5cc` `GameSI_IsThingVisible` | ID; returns visibility. |
 | 228 | `0x6c63c` `GameSI_SetThingAnimation` | ID, animation name, integer speed, signed-byte direction and loop flag; loads the resource and applies playback/speed to every LOD and optional shadow object. A missing resource is nonfatal in ARM; no exception is raised. It clears the animation and resets time to zero; speed is still applied, while playback leaves direction and looping unchanged with no animation. Map 1010 requests `r_bug_stand_a`/`r_bug_run_a`, whereas the shipped resources omit `_a`; the native call does not alias them. |

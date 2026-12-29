@@ -332,11 +332,17 @@ depth = depthBase + dx * depthX + dy * depthY
 ```
 
 BSP depth is reciprocal: larger values are nearer, and the untextured constant 1 is consequently far
-away. The portable polygon renderer rejects a new pixel when `depth16 <= oldDepth`, not with the
-forward-Z comparison used by the generic SOJ path. At the start of each `Bsp::Render`, it initializes
-pixels to `0x00010000` (black with the far depth 1), then emits current-frame spans. The original
-sentinel surface emits those black spans for uncovered pixels as well, so stale RGB is replaced rather
-than retained. Portable per-pixel depth comparison replaces the original linked-span depth ordering.
+away. Native `Bsp_RasterizeLightmappedSpans` (`0x00104e14`) contains no depth compare and no framebuffer
+read: it advances `depth` per pixel by a wrapping add of `depthX` from one initial span-start depth and
+unconditionally stores `lightmapColor | ((depth >> 8 & 0xffff) << 16)` on the span nodes built upstream
+by `Bsp_BuildSurfaceSpans`/`Bsp_SortSpans`/`Bsp_BuildSpans` (`0x001019e4`–`0x00102c13`). Visibility and
+overlap ordering are decided by that linked-span occlusion pipeline rather than a per-pixel Z test.
+The portable polygon renderer instead walks each convex face and rejects a new pixel when
+`depth16 <= oldDepth`, not with the forward-Z comparison used by the generic SOJ path. At the start of
+each `Bsp::Render`, it initializes pixels to `0x00010000` (black with the far depth 1), then emits
+current-frame faces. Removing this `oldDepth` guard is not native parity either: faces are visited in
+front-to-back BSP node order without linked-span clipping, so later farther faces overwrite nearer
+floor pixels and leave their smaller `depth16` in the shared buffer.
 
 `FixedMat4_ProjectPointNormalized` (`0x000b42c0`) projects world coordinates through the combined
 view-projection matrix with one signed 64-bit accumulation per output row, then applies the viewport's
@@ -455,6 +461,55 @@ faces during cache generation. This is separate from `GetLightIntensity`. Portab
 these per-face masks and cache contributions, and no portable production `AddDynamicLight` caller
 was found. P20-B08 keeps this uncalled rendering integration unresolved with a one-face/one-light
 native-harness plan.
+
+## Collision trace entry points
+
+Native has two separate BSP trace entry points. Physics/movement box traces call `Bsp_Trace`
+(`0x00011378`, equal-endpoint `0x00107d10`, line `Bsp_TraceBox` `0x00107db4` — 29 direct `bl` call sites
+in `7days_Symbian3rd.bin`), which portable `Bsp::Trace` (`BspCollision.cpp`) reproduces per `P09-B01`–`P09-B05`.
+Perception, target, and line-of-sight traces call **`Bsp_TracePerceptionLine` (`0x0001eb60`)** — 11 direct
+`bl` call sites across eight functions (`Kate_Update` `0x1e9b8`/`0x1ea64`, `DarkKen_SelectAttack` `0x211f0`,
+`DarkKen_TestAttackHit` `0x2172c`, `Player_SelectAttackTarget` `0x3bc18`, `Player_GetAttackDamage` weapon-4
+clipped trace `0x3bf44`, `Player_IsGunTarget` `0x3dae8`, `Enemy_UpdatePerception` `0x74544`/`0x74608`,
+`Enemy_SelectAttack` `0x74ca0`, `FatMaid_CanThrowProjectile` `0x92f1c`). Portable currently has no separate
+`Bsp_TracePerceptionLine` method and calls `bsp->Trace` at those sites (`P15-K03`).
+
+Instruction-verified `Bsp_TracePerceptionLine` behavior:
+- Returns the result struct pointer (`r0 = out`, 48 bytes); callers read the signed 32-bit word at
+  `result + 0xc` (`startSolid`) as a hit/no-hit boolean (`0`/`1`).
+- Dispatch uses `FixedVec3_Equal` (`0x00011454`, exact per-component `FixedEqual` `0x000114dc` `cmp`):
+  nonzero when all three coordinates are equal.
+- Equal-endpoint point branch `Bsp_TracePerceptionPoint` (`0x0001ebdc`) -> `Bsp_TracePointSolid`
+  (`0x00107210`): zeroes all 48 result bytes (`memset` via `0xa76dc`, so `fraction` stays 0), calls
+  `Bsp_FindLeaf` (`0x001070c8`) on the point itself (not `point + bounds.minimum`), sets word `result+0xc`
+  to `1` iff `(leaf->contents & 1) != 0` (`str` word at `0x00107274`, leaving other solid flags 0), and
+  copies the point into `endPosition` (`+0`). With default zero bounds, portable `Bsp::Trace` returns the
+  same `.startSolid` boolean and `endPosition`; it differs only in leaving `fraction = 1` and setting
+  `brushStartSolid`/`allSolid` flags that `0x1eb60` callers do not read.
+- Line branch calls `Bsp_TraceBounds` (`0x001072b0`) with stack argument root node pointer
+  `[bsp + 0x2aecc]`, which zeroes the result, stores initial `endPosition = end`, and recurses
+  `Bsp_TraceNodeRecursive` (`0x001074c0`) over BSP split planes:
+  - Internal node (`*node == -1`): plane at `node+0x18`, children `+0x1c` and `+0x20`. Distances are
+    `point[type] + distance` for `type <= 2` and helper `0x81298` for non-axial planes. Same-side segments
+    recurse only the matching child (`+0x1c` when both `d1, d2 >= 0`, `+0x20` when both `< 0`). Crossing
+    segments compute `inv = TraceReciprocal(d1 - d2)` (`0x00109e28`) and overlapping `0x800` (0.125-unit)
+    margin fractions clamped to `[0, 1.0]` (`0x800` and `0x10000` constants with add/sub and multiply
+    helpers), build sub-endpoints via `0x127ffc`, and recurse both child halves.
+  - Leaf: if `(contents & 1) == 0` returns 0 without setting any flag. If `contents & 1` is nonzero, it
+    sets word `result + 0xc` to `1` **unconditionally** (`0x0010758c` `str`), optionally updates
+    `endPosition` from the current sub-segment start when distance metric `0x001296f4` improves on best
+    at `bsp + 0x2af60`, and returns `1`. It **never clips individual brushes** (`ClipBrush` is not called).
+  - After recursion, `Bsp_TraceBounds` leaves `endPosition = end` if `+0xc` is still 0, or nudges
+    `endPosition` along the contact plane normal by `0x8000` when nonzero.
+
+Consequence of substituting `bsp->Trace` (`0x11378` semantics): for `.startSolid` checks the two line paths
+both return a collision boolean, but native `0x1eb60` tests **solid-leaf plane volumes (`contents & 1`)**
+with `±0.125`-unit overlap margins and no brush-hull clipping, whereas `Bsp_Trace` sweeps bounds through
+`TraceNode` (with `+0x50000` = 5-unit non-axial split offset) and clips **individual brushes** (`ClipLeaf`/
+`ClipBrush`), setting `startSolid` when `fraction < 1`. Inside open cavities of `contents & 1` leaves,
+around non-solid brushes, or near diagonal BSP splits they can disagree. In the baseline Lord arena trace
+`SelectAttackTarget` candidates had `ss = 0` (LOS clear), so this gap did not block Lord targeting; it is a
+remaining cross-game perception/LOS divergence (`P15-K03`).
 
 ## Map-model transforms
 

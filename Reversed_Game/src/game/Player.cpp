@@ -232,7 +232,7 @@ void Player::Reset(const GameData& data)
     SetDirection({0, 0, soft3d::fixedOne});
     maxHealth = 100;
     health = maxHealth;
-    healthTenths = health / 10;
+    healthThirds = maxHealth / 3;
     hurtRequest = 0;
     hurt2Request = 0;
     hurt3Request = 0;
@@ -705,9 +705,7 @@ bool Player::SelectGunTarget(soft3d::GameUnit* target) const
     }
     const soft3d::Vec3 far = soft3d::Add(position,
         soft3d::Scale(forward, soft3d::FixedMultiply(0x20000, combat->GetPlayerDistance())));
-    (void)far;
-    // Native 0x77a18 reads the word following center instead of its third argument.
-    if (!creature->IsWithinRadius(position, GetLocalBounds().minimum.x)) {
+    if (!creature->IsSegmentInside(position, far)) {
         return false;
     }
     const soft3d::Vec3 end = soft3d::Add(position,
@@ -717,7 +715,7 @@ bool Player::SelectGunTarget(soft3d::GameUnit* target) const
 
 int32_t Player::GetGunDamage(int32_t targetIndex, soft3d::GameUnit* target) const
 {
-    static constexpr soft3d::Fixed thresholds[3] = {0, 0x280000, 0x3c0000};
+    static constexpr soft3d::Fixed thresholds[3] = {0x140000, 0x280000, 0x3c0000};
     static constexpr int32_t damage[3][4] = {
         {27, 27, 15, 15}, {40, 40, 20, 20}, {60, 60, 30, 30}
     };
@@ -774,15 +772,12 @@ int32_t Player::GetAttackDamage(soft3d::GameUnit* target)
     if (!creature->IsBoundsInside(sword->GetHitBounds())) {
         return 0;
     }
-    static constexpr int32_t damage[5][3] = {
-        {0, 0, 0}, {10, 20, 20}, {40, 20, 50}, {27, 27, 15}, {15, 40, 40}
-    };
-    if (GetWeapon() == 0) {
-        if (attackPhase == 0) return health;
-        if (attackPhase == 1) return maxHealth;
-        return healthTenths;
+    const int32_t flat[11] = {health, maxHealth, healthThirds, 10, 20, 20, 40, 20, 50, 27, 27};
+    const int32_t index = 2 * GetWeapon() + attackPhase;
+    if (index < 0 || index >= 11) {
+        return 0;
     }
-    return damage[std::clamp(GetWeapon(), 0, 4)][std::clamp(attackPhase, 0, 2)];
+    return flat[index];
 }
 
 bool Player::HasAttackingEnemy() const

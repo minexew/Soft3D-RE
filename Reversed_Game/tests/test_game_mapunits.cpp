@@ -199,6 +199,13 @@ void TestAddVariantsAndBasicCommands()
     fixture.Execute(225, {Argument::Short(1), Argument::Fixed(0x1000), Argument::Fixed(0x8000),
                           Argument::Short(10)});
     CHECK(thing.GetObject(0)->GetMaterialIntensityState(0)[1] == 0x8000);
+    CHECK(thing.GetObject(0)->GetMaterialIntensityState(0)[3] == 2866);
+    fixture.Execute(225, {Argument::Short(1), Argument::Fixed(0x1000), Argument::Fixed(0x8000),
+                          Argument::Short(-10)});
+    CHECK(thing.GetObject(0)->GetMaterialIntensityState(0)[3] == -2867);
+    fixture.Execute(225, {Argument::Short(1), Argument::Fixed(0x1000), Argument::Fixed(0x8000),
+                          Argument::Int(0x10000)});
+    CHECK(thing.GetObject(0)->GetMaterialIntensityState(0)[3] == 0);
     fixture.Execute(226, {Argument::Short(1), Argument::Bool(false)});
     CHECK(fixture.Execute(227, {Argument::Short(1)}, true) == 0);
     fixture.Execute(226, {Argument::Short(1), Argument::Bool(true)});

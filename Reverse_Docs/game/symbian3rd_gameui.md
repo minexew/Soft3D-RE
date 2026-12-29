@@ -93,8 +93,9 @@ controller preserves this order:
 3. Subtitle/special-door bars and text last.
 
 The prompt uses one quarter of its texture per frame and advances every four frames. State 7 element
-0 advances only while `0 < health <= initialHealthTenths` (10 at the default 100 HP), so the danger
-animation stays stopped at full health. `GameUIDlg_RenderInventoryHealth` (`0x0005a3f4`) is the
+0 advances only while `0 < health <= dangerThreshold` (`+0x738` = `maxHealth/3` from `Player_Reset`,
+i.e. 33 at default maximum health 100 and unchanged by damage), so the danger animation stays stopped
+above that threshold. `GameUIDlg_RenderInventoryHealth` (`0x0005a3f4`) is the
 portrait's health-status overlay, not a current/max-health selector. It reads signed player health at
 `+0x730` and the danger threshold at `+0x738`: health `<= threshold` selects state-0 element 8;
 otherwise health `<= threshold << 1` (wrapping 32-bit shift) selects element 9; otherwise element 10.

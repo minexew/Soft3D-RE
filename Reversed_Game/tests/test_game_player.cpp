@@ -305,13 +305,13 @@ void TestAttackChainsAndDamage()
     TestEnemy enemy;
     player->ChangeState(game::PlayerAttackA2);
     player->Update();
-    CHECK(player->GetAttackDamage(&enemy) == 20);
+    CHECK(player->GetAttackDamage(&enemy) == 10);
     const auto hitBounds = player->GetSword()->GetHitBounds();
     CHECK(hitBounds.minimum.x < hitBounds.maximum.x ||
           hitBounds.minimum.y < hitBounds.maximum.y ||
           hitBounds.minimum.z < hitBounds.maximum.z);
     enemy.SetCollisionBounds({hitBounds.maximum, hitBounds.maximum});
-    CHECK(player->GetAttackDamage(&enemy) == 20);
+    CHECK(player->GetAttackDamage(&enemy) == 10);
     player->ChangeState(game::PlayerStand);
     player->DamageFrom(&enemy);
     CHECK(player->GetHealth() == 93);
@@ -932,7 +932,7 @@ void TestAttackRangeAndTargetFiltering()
     player->ChangeState(game::PlayerAttackB2);
     CHECK(player->GetAttackPhase() == 2);
     player->Update();
-    CHECK(player->GetAttackDamage(&enemy) == 50);
+    CHECK(player->GetAttackDamage(&enemy) == 40);
 
     player->ChangeState(game::PlayerStand);
     player->PrepareWeapon(manager->GetData(), 4);
@@ -957,12 +957,81 @@ void TestAttackRangeAndTargetFiltering()
     FinishAnimation(player);
     player->Update();
     CHECK(player->GetCurrentStateId() == game::PlayerAttackC2);
-    auto bounds = player->GetLocalBounds();
-    bounds.minimum.x = 0x1000000;
-    player->SetLocalBounds(bounds);
+    CHECK(player->GetLocalBounds().minimum.x < 0);
     player->UpdateGunTargets();
-    CHECK(player->GetAttackDamage(&enemy) == 40);
+    CHECK(player->GetAttackDamage(&enemy) == 0);
+
+    player->SetPosition({});
+    player->SetForward({0, 0, soft3d::fixedOne});
+    player->ChangeState(game::PlayerStand);
+    player->ChangeState(game::PlayerAttackC2);
+    CHECK(player->GetAttackPhase() == 2);
+    enemy.SetPosition({0, 0, 10 * 0x10000});
+    enemy.SetCollisionBounds({{-0x10000, -0x10000, 9 * 0x10000},
+                              {0x10000, 0x10000, 11 * 0x10000}});
+    enemy.distance = 10 * 0x10000;
+    const int gunLevel = player->GetGunLevel();
+    const int closeDamage = gunLevel == 0 ? 27 : gunLevel == 1 ? 40 : 60;
+    const int farDamage = gunLevel == 0 ? 15 : gunLevel == 1 ? 20 : 30;
+    player->UpdateGunTargets();
+    CHECK(player->GetAttackDamage(&enemy) == closeDamage);
+
+    enemy.SetCollisionBounds({{5 * 0x10000, -0x10000, 9 * 0x10000},
+                              {7 * 0x10000, 0x10000, 11 * 0x10000}});
+    player->UpdateGunTargets();
+    CHECK(player->GetAttackDamage(&enemy) == 0);
+
+    enemy.SetCollisionBounds({{-0x10000, -0x10000, 49 * 0x10000},
+                              {0x10000, 0x10000, 51 * 0x10000}});
+    enemy.distance = 50 * 0x10000;
+    player->UpdateGunTargets();
+    CHECK(player->GetAttackDamage(&enemy) == farDamage);
     manager->RemoveUnit(&enemy, 0, false);
+}
+
+void TestNativeMeleeTableAndHealthThirds()
+{
+    GameFixture fixture;
+    auto* player = fixture.scene->GetPlayer();
+    TestEnemy enemy;
+    CHECK(player->GetDangerHealthThreshold() == 33);
+
+    const soft3d::Vec3 wideMin{-0x3fffffff, -0x3fffffff, -0x3fffffff};
+    const soft3d::Vec3 wideMax{0x3fffffff, 0x3fffffff, 0x3fffffff};
+
+    player->ChangeState(game::PlayerAttackC2);
+    player->Update();
+    CHECK(player->GetAttackPhase() == 0);
+    player->SetHealth(50);
+    CHECK(player->GetDangerHealthThreshold() == 33);
+    enemy.SetCollisionBounds({wideMin, wideMax});
+    const int32_t phase0[5] = {50, 33, 20, 40, 50};
+    for (int w = 0; w < 5; ++w) {
+        player->SetWeapon(w);
+        CHECK(player->GetAttackDamage(&enemy) == phase0[w]);
+    }
+
+    player->ChangeState(game::PlayerAttackA2);
+    player->Update();
+    CHECK(player->GetAttackPhase() == 1);
+    const int32_t phase1[5] = {100, 10, 20, 20, 27};
+    for (int w = 0; w < 5; ++w) {
+        player->SetWeapon(w);
+        CHECK(player->GetAttackDamage(&enemy) == phase1[w]);
+    }
+
+    player->ChangeState(game::PlayerAttackB2);
+    CHECK(player->GetAttackPhase() == 2);
+    const int32_t phase2Melee[3] = {33, 20, 40};
+    for (int w = 0; w < 3; ++w) {
+        player->SetWeapon(w);
+        CHECK(player->GetAttackDamage(&enemy) == phase2Melee[w]);
+    }
+
+    enemy.SetCollisionBounds({{-0x10000000, -0x10000000, -0x10000000},
+                              {-0x1000000, -0x1000000, -0x1000000}});
+    player->SetWeapon(1);
+    CHECK(player->GetAttackDamage(&enemy) == 0);
 }
 
 void TestNativeQteKeySelection()
@@ -1275,6 +1344,7 @@ int main()
         TestSwordConstructionAndCulling();
         TestDamageAndResetBoundaries();
         TestAttackRangeAndTargetFiltering();
+        TestNativeMeleeTableAndHealthThirds();
         TestNativeQteKeySelection();
         TestNativeInterruptionPriority();
         TestMaterialAndAnimationOverrides();

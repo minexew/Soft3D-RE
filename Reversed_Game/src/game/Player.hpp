@@ -180,7 +180,7 @@ public:
     bool IsPushingUnit(int32_t id) const;
     int32_t GetHealth() const { return health; }
     int32_t GetMaxHealth() const { return maxHealth; }
-    int32_t GetDangerHealthThreshold() const { return healthTenths; }
+    int32_t GetDangerHealthThreshold() const { return healthThirds; }
     int32_t GetWeapon() const { return sword->GetType(); }
     int32_t GetGunExperience() const { return gunExperience; }
     int32_t GetGunLevel() const { return gunLevel; }
@@ -352,7 +352,7 @@ private:
     int32_t young = 0;
     int32_t health = 100;
     int32_t maxHealth = 100;
-    int32_t healthTenths = 10;
+    int32_t healthThirds = 33;
     int32_t gunExperience = 0;
     int32_t gunLevel = 0;
     int32_t currentAction = 0;
