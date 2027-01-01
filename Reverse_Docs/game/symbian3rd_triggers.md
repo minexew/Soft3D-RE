@@ -369,8 +369,8 @@ All handlers use the standard argument array/count/output convention.
 | 167 | `GameSI_SetHideTriggerLimits` `0x699f8` | Sets horizontal and vertical fixed angular limits. |
 | 168 | `GameSI_EnableHideTrigger` `0x69a9c` | Sets enabled state. |
 | 169 | `GameSI_AddItemTrigger` `0x69b0c` | Short ID, initial item ID, six fixed bounds values. |
-| 170 | `GameSI_AddItemTriggerItem` `0x69c30` | Adds a short item ID to the first free slot. |
-| 171 | `GameSI_EnableItemTrigger` `0x69ca0` | Sets enabled state. |
+| 170 | `GameSI_AddItemTriggerItem` `0x69c30` | Uses the untyped bucket-4 result without a native null/type check and adds a short item ID to the first signed-negative slot. Missing or incompatible hits cause invalid native field accesses. |
+| 171 | `GameSI_EnableItemTrigger` `0x69ca0` | Uses the untyped bucket-4 result without a native null/type check, then directly calls `ItemTrigger_SetEnabled` to write the normalized Boolean to `+0x54`. A missing ID causes an invalid native store. |
 | 172 | `GameSI_AddTalkTrigger` `0x69d10` | Short ID, six fixed bounds values, fade-at-end boolean. |
 | 173 | `GameSI_SetTalkTriggerCameraPosition` `0x69e34` | Sets fixed camera XYZ. |
 | 174 | `GameSI_AddTalkTriggerCamera` `0x69eec` | ID, short actor ID, target XYZ, axis-X XYZ. |
@@ -380,8 +380,19 @@ All handlers use the standard argument array/count/output convention.
 | 178 | `GameSI_EnableTalkTrigger` `0x6a1d8` | Sets enabled and resets line index/timer. |
 | 179 | `GameSI_RemoveInteractionTrigger` `0x6a248` | Deleting removal from bucket 4. |
 
-Portable lookups validate class/ID where the original would dereference an invalid pointer; the
-ARM-defined missing-ID behavior above is preserved explicitly.
+`GameUnitManager_FindUnit` compares only the ID and returns the first bucket-4 match. Item, Act, Pick,
+Hide, and Talk triggers have their enabled word at `+0x54`; Event instead has a player pointer and Door
+has its unlocking flag there. Shipped `day5/ep1055` function 0 ordinal 1 uses command 171 on Act
+trigger 3, and `day5/ep2051` does the same on Act trigger 1. In `day7/ep1012`, Act trigger 2 is the
+newest duplicate and command 171 disables it while leaving the older Item trigger 2 enabled. These are
+valid native writes. The direct item setter changes only the enabled word; it does not run the target
+class's ordinary prompt, camera-vector, line-index, or timer side effects.
+
+Portable command 170 retains its Item-specific class/null guard. Command 171 reproduces the direct
+enabled-only write for Item, Act, Pick, Hide, and Talk hits without calling their ordinary setters.
+Missing, Event, Door, and other incompatible hits throw `GameSIError` instead of reproducing the
+native null access or corruption of unrelated `+0x54` state. Other argument/count, null, and class
+checks remain explicit portable safety boundaries.
 
 ## Verification
 

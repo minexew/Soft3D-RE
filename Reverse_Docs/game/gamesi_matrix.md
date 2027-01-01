@@ -160,7 +160,7 @@ result. ID 69's callback is empty despite its position in the camera family.
 | 168 | `0x00069a9c` | `short,bool` | Hide trigger | `GameSI::EnableHideTrigger` | triggers, integration |
 | 169 | `0x00069b0c` | `short,short,fixed×6` | Item trigger | `GameSI::AddItemTrigger` | triggers, integration |
 | 170 | `0x00069c30` | `short,short` | Item trigger | `GameSI::AddItemTriggerItem` | triggers, integration |
-| 171 | `0x00069ca0` | `short,bool` | Item trigger | `GameSI::EnableItemTrigger` | triggers, integration |
+| 171 | `0x00069ca0` | `short,bool` | Trigger enabled word | `GameSI::EnableItemTrigger` | triggers, integration |
 | 172 | `0x00069d10` | `short,fixed×6,bool` | Talk trigger | `GameSI::AddTalkTrigger` | triggers, integration |
 | 173 | `0x00069e34` | `short,fixed×3` | Talk camera | `GameSI::SetTalkTriggerCameraPosition` | triggers, integration |
 | 174 | `0x00069eec` | `short,short,fixed×6` | Talk camera | `GameSI::AddTalkTriggerCamera` | triggers, integration |
@@ -276,6 +276,9 @@ result. ID 69's callback is empty despite its position in the camera family.
 - ID 63 clears the scene camera warmup counter at native `Scene+0x1af8` and sets the camera instant
   flag when unfreezing. ID 100 also stores the packed fog color at `Bsp+0x2a2a8`, consumed by native
   32-bit fog span `0x00102f38`; disabling fog does not clear that word.
+- Command 171 uses an untyped bucket-4 lookup followed by direct `ItemTrigger_SetEnabled`; shipped
+  `day5/ep1055` validly targets Act trigger 3 through their shared native enabled offset. See
+  [trigger command semantics](symbian3rd_triggers.md#gamesi-commands).
 - Native context words are scene `0x40`, unit manager `0x44`, camera `0x48`, player `0x4c`, GameUI
   `0x50`, audio `0x54`, resources `0x58`, BSP `0x5c`, and ControlMap `0x60`. Camera paths use `0x64`
   and the script back-pointer `0x3c`. Portable wrappers sometimes reach the same effective objects

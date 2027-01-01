@@ -92,6 +92,7 @@ public:
     void Configure(Pickable* pickable, MyGameUnitMgr* manager, Player* player,
                    soft3d::ControlMap* controls, TriggerUiHost* ui);
     void SetEnabled(bool enabled);
+    void SetEnabledState(bool enabled) { this->enabled = enabled ? 1 : 0; }
     void Update() override;
     void SaveState(soft3d::OutputStream& stream) const override;
     void LoadState(soft3d::InputStream& stream) override;
@@ -181,6 +182,7 @@ public:
     void Configure(CameraController* camera, Scene* scene, Player* player,
                    soft3d::ControlMap* controls, TriggerUiHost* ui);
     void SetEnabled(bool enabled);
+    void SetEnabledState(bool enabled) { this->enabled = enabled ? 1 : 0; }
     void Update() override;
     void SaveState(soft3d::OutputStream& stream) const override;
     void LoadState(soft3d::InputStream& stream) override;
@@ -226,6 +228,7 @@ public:
 
     void Configure(Player* player, soft3d::ControlMap* controls, TriggerUiHost* ui);
     void SetEnabled(bool enabled);
+    void SetEnabledState(bool enabled) { this->enabled = enabled ? 1 : 0; }
     void Update() override;
     void SaveState(soft3d::OutputStream& stream) const override;
     void LoadState(soft3d::InputStream& stream) override;
@@ -301,6 +304,7 @@ public:
     void Configure(Scene* scene, MyGameUnitMgr* manager, Player* player,
                    soft3d::ControlMap* controls, TriggerUiHost* ui);
     void SetEnabled(bool enabled);
+    void SetEnabledState(bool enabled) { this->enabled = enabled ? 1 : 0; }
     void SetFadeAtEnd(bool value) { fadeAtEnd = value ? 1 : 0; }
     void SetCameraPosition(const soft3d::Vec3& value) { cameraPosition = value; }
     void AddCamera(int32_t actorId, const soft3d::Vec3& target, const soft3d::Vec3& axisX);

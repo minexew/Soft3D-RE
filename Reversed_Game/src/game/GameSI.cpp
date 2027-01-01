@@ -984,7 +984,31 @@ void GameSI::AddItemTriggerItem(soft3d::ScriptCommand& command)
 void GameSI::EnableItemTrigger(soft3d::ScriptCommand& command)
 {
     RequireArguments(command, 2);
-    RequireItemTrigger(command).SetEnabled(command.GetArgument(1).GetBool());
+    const int32_t id = command.GetArgument(0).GetShort();
+    auto* unit = context.unitManager->FindUnit(4, id);
+    const bool enabled = command.GetArgument(1).GetBool();
+    if (auto* trigger = dynamic_cast<ItemTrigger*>(unit)) {
+        trigger->SetEnabled(enabled);
+        return;
+    }
+    if (auto* trigger = dynamic_cast<ActTrigger*>(unit)) {
+        trigger->SetEnabledState(enabled);
+        return;
+    }
+    if (auto* trigger = dynamic_cast<PickTrigger*>(unit)) {
+        trigger->SetEnabledState(enabled);
+        return;
+    }
+    if (auto* trigger = dynamic_cast<HideTrigger*>(unit)) {
+        trigger->SetEnabledState(enabled);
+        return;
+    }
+    if (auto* trigger = dynamic_cast<TalkTrigger*>(unit)) {
+        trigger->SetEnabledState(enabled);
+        return;
+    }
+    throw GameSIError(command.GetId(), GetArmHandlerAddress(command.GetId()),
+                      "item trigger ID " + std::to_string(id) + " does not exist");
 }
 
 void GameSI::AddTalkTrigger(soft3d::ScriptCommand& command)

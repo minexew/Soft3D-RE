@@ -624,6 +624,191 @@ void TestItemTrigger()
     CHECK(manager->FindUnit(4, 60) == nullptr);
 }
 
+void TestItemTriggerActAlias()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    const auto bounds = BoundsArguments(2);
+    auto itemArguments = std::vector<Argument>{Argument::Short(1), Argument::Short(51)};
+    itemArguments.insert(itemArguments.end(), bounds.begin(), bounds.end());
+    fixture.Execute(169, itemArguments);
+    auto actArguments = std::vector<Argument>{Argument::Short(3)};
+    actArguments.insert(actArguments.end(), bounds.begin(), bounds.end());
+    fixture.Execute(159, actArguments);
+    auto* item = dynamic_cast<game::ItemTrigger*>(manager->FindUnit(4, 1));
+    auto* act = dynamic_cast<game::ActTrigger*>(manager->FindUnit(4, 3));
+    CHECK(item != nullptr && act != nullptr);
+    fixture.Execute(164, {Argument::Short(3), Argument::Fixed(1), Argument::Fixed(2),
+        Argument::Fixed(3), Argument::Fixed(4), Argument::Fixed(5), Argument::Fixed(6)});
+    manager->Update();
+    CHECK(item->IsEnabled() && act->IsEnabled() && act->IsPromptActive());
+    CHECK(fixture.Ui().GetInteractionPrompt() == 3);
+    const soft3d::Vec3 cameraPosition = act->GetCameraPosition();
+    const soft3d::Vec3 cameraTarget = act->GetCameraTarget();
+    const auto cameraUnchanged = [&] {
+        return act->GetCameraPosition().x == cameraPosition.x &&
+            act->GetCameraPosition().y == cameraPosition.y &&
+            act->GetCameraPosition().z == cameraPosition.z &&
+            act->GetCameraTarget().x == cameraTarget.x &&
+            act->GetCameraTarget().y == cameraTarget.y &&
+            act->GetCameraTarget().z == cameraTarget.z;
+    };
+
+    fixture.Execute(171, {Argument::Short(3), Argument::Bool(false)});
+    CHECK(!act->IsEnabled() && item->IsEnabled());
+    CHECK(act->IsPromptActive() && fixture.Ui().GetInteractionPrompt() == 3);
+    CHECK(cameraUnchanged());
+    manager->Update();
+    CHECK(!act->IsPromptActive() && fixture.Ui().GetInteractionPrompt() == -1);
+    CHECK(cameraUnchanged());
+
+    fixture.Execute(171, {Argument::Short(3), Argument::Bool(true)});
+    CHECK(act->IsEnabled() && item->IsEnabled() && cameraUnchanged());
+    fixture.Execute(171, {Argument::Short(1), Argument::Bool(false)});
+    CHECK(!item->IsEnabled() && act->IsEnabled());
+}
+
+void TestItemTriggerDuplicateIds()
+{
+    const auto bounds = BoundsArguments(2);
+    auto itemArguments = std::vector<Argument>{Argument::Short(2), Argument::Short(72)};
+    itemArguments.insert(itemArguments.end(), bounds.begin(), bounds.end());
+    auto actArguments = std::vector<Argument>{Argument::Short(2)};
+    actArguments.insert(actArguments.end(), bounds.begin(), bounds.end());
+    {
+        GameFixture fixture;
+        auto* manager = fixture.scene->GetUnitManager();
+        fixture.Execute(169, itemArguments);
+        auto* item = dynamic_cast<game::ItemTrigger*>(manager->FindUnit(4, 2));
+        fixture.Execute(159, actArguments);
+        auto* act = dynamic_cast<game::ActTrigger*>(manager->FindUnit(4, 2));
+        CHECK(item != nullptr && act != nullptr && manager->FindUnit(4, 2) == act);
+        fixture.Execute(171, {Argument::Short(2), Argument::Bool(false)});
+        CHECK(item->IsEnabled() && !act->IsEnabled());
+    }
+    {
+        GameFixture fixture;
+        auto* manager = fixture.scene->GetUnitManager();
+        fixture.Execute(159, actArguments);
+        auto* act = dynamic_cast<game::ActTrigger*>(manager->FindUnit(4, 2));
+        fixture.Execute(169, itemArguments);
+        auto* item = dynamic_cast<game::ItemTrigger*>(manager->FindUnit(4, 2));
+        CHECK(item != nullptr && act != nullptr && manager->FindUnit(4, 2) == item);
+        fixture.Execute(171, {Argument::Short(2), Argument::Bool(false)});
+        CHECK(!item->IsEnabled() && act->IsEnabled());
+    }
+}
+
+void TestItemTriggerEnabledAliases()
+{
+    const auto bounds = BoundsArguments(2);
+    {
+        GameFixture fixture;
+        auto* manager = fixture.scene->GetUnitManager();
+        fixture.Execute(221, AddThingArguments(10));
+        fixture.Execute(223, {Argument::Short(10), Argument::Short(2)});
+        auto arguments = std::vector<Argument>{Argument::Short(20), Argument::Short(10),
+            Argument::Short(7)};
+        arguments.insert(arguments.end(), bounds.begin(), bounds.end());
+        fixture.Execute(153, arguments);
+        auto* trigger = dynamic_cast<game::PickTrigger*>(manager->FindUnit(4, 20));
+        CHECK(trigger != nullptr && trigger->IsAvailable());
+        manager->Update();
+        const auto* linked = trigger->GetPickable();
+        CHECK(trigger->IsPromptActive() && fixture.Ui().GetInteractionPrompt() == 0);
+        fixture.Execute(171, {Argument::Short(20), Argument::Bool(false)});
+        CHECK(!trigger->IsEnabled() && trigger->IsPromptActive());
+        CHECK(fixture.Ui().GetInteractionPrompt() == 0 &&
+              trigger->GetPickable() == linked && trigger->GetDialogTitleId() == 7);
+        fixture.Execute(171, {Argument::Short(20), Argument::Bool(true)});
+        CHECK(trigger->IsEnabled() && trigger->IsAvailable() && trigger->IsPromptActive());
+        CHECK(fixture.Ui().GetInteractionPrompt() == 0 &&
+              trigger->GetPickable() == linked && trigger->GetDialogTitleId() == 7);
+    }
+    {
+        GameFixture fixture;
+        auto* manager = fixture.scene->GetUnitManager();
+        auto arguments = std::vector<Argument>{Argument::Short(21), Argument::Short(3),
+            Argument::Fixed(0x20000), Argument::Fixed(0x30000), Argument::Fixed(0x40000),
+            Argument::Fixed(0), Argument::Fixed(0), Argument::Fixed(0x10000)};
+        arguments.insert(arguments.end(), bounds.begin(), bounds.end());
+        fixture.Execute(166, arguments);
+        auto* trigger = dynamic_cast<game::HideTrigger*>(manager->FindUnit(4, 21));
+        CHECK(trigger != nullptr);
+        manager->Update();
+        CHECK(trigger->IsPromptActive() && fixture.Ui().GetInteractionPrompt() == 4);
+        fixture.Execute(171, {Argument::Short(21), Argument::Bool(false)});
+        CHECK(!trigger->IsEnabled() && trigger->IsPromptActive());
+        CHECK(fixture.Ui().GetInteractionPrompt() == 4 && trigger->GetMaskIndex() == 2 &&
+              trigger->GetHidePosition().y == 0x30000 &&
+              trigger->GetCameraDirection().z == 0x10000);
+        fixture.Execute(171, {Argument::Short(21), Argument::Bool(true)});
+        CHECK(trigger->IsEnabled() && trigger->IsPromptActive());
+        CHECK(fixture.Ui().GetInteractionPrompt() == 4 && trigger->GetMaskIndex() == 2 &&
+              trigger->GetHidePosition().y == 0x30000 &&
+              trigger->GetCameraDirection().z == 0x10000);
+    }
+    {
+        GameFixture fixture;
+        auto* manager = fixture.scene->GetUnitManager();
+        auto arguments = std::vector<Argument>{Argument::Short(22)};
+        arguments.insert(arguments.end(), bounds.begin(), bounds.end());
+        arguments.push_back(Argument::Bool(false));
+        fixture.Execute(172, arguments);
+        fixture.Execute(175, {Argument::Short(22), Argument::Short(301),
+            Argument::Short(0), Argument::Short(-1)});
+        auto* trigger = dynamic_cast<game::TalkTrigger*>(manager->FindUnit(4, 22));
+        CHECK(trigger != nullptr);
+        manager->Update();
+        CHECK(trigger->IsPromptActive() && fixture.Ui().GetInteractionPrompt() == 5);
+        fixture.scene->GetPlayer()->SetNavigationEnabled(false);
+        fixture.Click();
+        manager->Update();
+        CHECK(trigger->IsEnabled() && trigger->IsPromptActive() && trigger->GetTimer() == 5 &&
+              trigger->GetLineIndex() == 0);
+        fixture.Execute(171, {Argument::Short(22), Argument::Bool(false)});
+        CHECK(!trigger->IsEnabled() && trigger->IsPromptActive() && trigger->GetTimer() == 5 &&
+              trigger->GetLineIndex() == 0 && fixture.Ui().GetInteractionPrompt() == 5);
+        fixture.Execute(171, {Argument::Short(22), Argument::Bool(true)});
+        CHECK(trigger->IsEnabled() && trigger->IsPromptActive() && trigger->GetTimer() == 5 &&
+              trigger->GetLineIndex() == 0 && fixture.Ui().GetInteractionPrompt() == 5);
+    }
+}
+
+void ExpectItemTriggerError(GameFixture& fixture, int16_t id)
+{
+    try {
+        fixture.Execute(171, {Argument::Short(id), Argument::Bool(false)});
+    } catch (const game::GameSIError& error) {
+        CHECK(error.GetCommandId() == 171 && error.GetArmAddress() == 0x00069ca0);
+        return;
+    }
+    CHECK(false);
+}
+
+void TestItemTriggerAliasErrors()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    const auto bounds = BoundsArguments(2);
+    auto eventArguments = std::vector<Argument>{Argument::Short(80), Argument::Int(2),
+        Argument::Short(77)};
+    eventArguments.insert(eventArguments.end(), bounds.begin(), bounds.end());
+    fixture.Execute(149, eventArguments);
+    auto* event = dynamic_cast<game::EventTrigger*>(manager->FindUnit(4, 80));
+    CHECK(event != nullptr);
+    ExpectItemTriggerError(fixture, 80);
+    CHECK(event->GetRemainingCount() == 2 && event->GetTextId() == 77);
+
+    fixture.Execute(155, AddDoorArguments(81, 12, 99, 4, 2010, 2020));
+    auto* door = dynamic_cast<game::DoorTrigger*>(manager->FindUnit(4, 81));
+    CHECK(door != nullptr);
+    ExpectItemTriggerError(fixture, 81);
+    CHECK(door->IsEnabled() && !door->IsUnlocking() && door->GetUnlockTimer() == 0 &&
+          door->GetNextMap() == 2010 && !door->IsPromptActive());
+    ExpectItemTriggerError(fixture, 999);
+}
+
 void TestTalkTrigger()
 {
     GameFixture fixture;
@@ -942,6 +1127,10 @@ int main()
         TestActTrigger();
         TestHideTrigger();
         TestItemTrigger();
+        TestItemTriggerActAlias();
+        TestItemTriggerDuplicateIds();
+        TestItemTriggerEnabledAliases();
+        TestItemTriggerAliasErrors();
         TestTalkTrigger();
         TestTalkTriggerFadeAtEnd();
         TestCameraAndLightPersistence();
