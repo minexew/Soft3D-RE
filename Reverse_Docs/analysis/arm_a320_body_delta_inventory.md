@@ -79,13 +79,15 @@ Full verbatim claim/correction cells and verified owner links live once in [the 
 - The P1d CameraSpot constructor mapping was rejected: `0x80a8b540` remains auto-named because its callers are Player destructor variants. Player-state bodies and `0x80abf51c` retain their concrete next-anchor queues in the census.
 - Naming and semantic coverage are separate: 444 initial auto-named functions received saved, independently checked renames; 1935 remain. All 2379 initial census rows have dispositions, and all 300 newly matched ARM/A320 pairs have validated semantic rows.
 - P5 reviewed all 39 new DELTA/REWRITE rows: XBB-582 requires no hook because every concrete notification target is empty; XBB-775 is corrected with a native-derived regression. Seven teardown ownership mappings and the after-62-frame event-flag value remain UNVERIFIED.
-- N4 P5: 13 rows already follow ARM; XBB-993 manager payload endianness is corrected with direct native-byte and round-trip coverage. Other build variants and every shipped save asset remain unverified.
+- N4 P5: 13 rows already follow ARM; XBB-993's mixed manager encoding is corrected with exact-offset,
+  world-health-pack, migration and replay coverage. The maintainer confirmed the reported map-103 scenario
+  on EKA2L1; broader Symbian coverage and the separate live-enemy native-reader incompatibility remain open.
 - The alternate 32/36 suite retains 14 real-fixture failures caused by using the 64/68 archive through the 32/36 reader.
 - Matrix state: see the [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
 
 ## Evidence index
 
-- Shared ledger: [arm_a320_ledger.jsonl](arm_a320_ledger.jsonl), SHA-256 `c0592109fa69b4648bbc93ebf7eb08c244e3da45d5f83f15756861e5cb902fd6`.
+- Shared ledger: [arm_a320_ledger.jsonl](arm_a320_ledger.jsonl), SHA-256 `1744d1bf7969bfd58d35f47bd22db6d9eb377b10843dbb60640bbff0c81787c7`.
 - Final naming census and live list: [a320_fun_census.jsonl](evidence/a320_fun_census.jsonl), [final_find_functions_1985.json](evidence/a320/final_find_functions_1985.json).
 - Naming saturation and rejected-mapping arbitration: [P1d_report.md](evidence/outbox/A1/P1d_report.md), [P1D_UNITS_report.md](evidence/outbox/A3/P1D_UNITS_report.md), [P1_census_conflicts.jsonl](evidence/outbox/A0/P1_census_conflicts.jsonl).
 - N2 correspondence and semantic closure: [N2_RESOURCE_SUPPLEMENT_report.md](evidence/outbox/A3/N2_RESOURCE_SUPPLEMENT_report.md), [N2_P3_01_report.md](evidence/outbox/A3/N2_P3_01_report.md), [N2_P3_02_report.md](evidence/outbox/A3/N2_P3_02_report.md).
@@ -93,7 +95,9 @@ Full verbatim claim/correction cells and verified owner links live once in [the 
 - N3 correspondence and semantic closure: [N3_RESOURCE_SUPPLEMENT_report.md](evidence/outbox/A3/N3_RESOURCE_SUPPLEMENT_report.md), [N3_P3_01_report.md](evidence/outbox/A3/N3_P3_01_report.md), [N3_P3_02_report.md](evidence/outbox/A3/N3_P3_02_report.md).
 - N3 portable review: [N3_P5_assessment.md](evidence/outbox/A5/N3_P5_assessment.md) — 10 ARM matches and three documentation-only mappings; no portable changes.
 - N4 correspondence and semantic closure: [N4_CONSTANT_SUPPLEMENT_report.md](evidence/outbox/A3/N4_CONSTANT_SUPPLEMENT_report.md), [N4_P3_01_report.md](evidence/outbox/A3/N4_P3_01_report.md), [N4_P3_02_report.md](evidence/outbox/A3/N4_P3_02_report.md).
-- N4 portable review: [N4_P5_assessment.md](evidence/outbox/A5/N4_P5_assessment.md) — 13 ARM matches and one corrected manager-endian mismatch. [XBB993_fix.md](evidence/outbox/A5/XBB993_fix.md) verifies direct bytes, round trips, and the 46/46 default suite.
+- N4 portable state: 13 ARM matches; XBB-993's mixed-endian correction is owned by
+  [P18](../status/parity/P18.md#p18-s20) and the [current save schema](../game/symbian3rd_savegame.md#manager-content).
+  Raw-copy instructions supersede the earlier A5 proposal to convert the raw regions to BE.
 - Semantic completion: [P3_status.json](evidence/outbox/A0/P3_status.json) and the canonical package index.
 - Writeback history: [writeback.log](evidence/reports/writeback.log); final checkpoints: [naming_coverage.json](evidence/outbox/A0/naming_coverage.json).
 - Portable baseline and P5 resolution: [P0_baseline.md](evidence/outbox/A5/P0_baseline.md), [P5_assessment.md](evidence/outbox/A5/P5_assessment.md), [P5_XBB582_mapping.md](evidence/outbox/A3/P5_XBB582_mapping.md), [XBB775_fix.md](evidence/outbox/A5/XBB775_fix.md) (final default suite 46/46).

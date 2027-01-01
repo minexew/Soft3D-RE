@@ -15,13 +15,15 @@ are the production entry points used by the save menu and `GameEngine::LoadSaveS
 `MyGameUnitMgr::SaveState` and `LoadUnitState` own manager content and typed unit records. `LoadDlg`
 continues to read only the 44-byte header for display.
 
-Typed stream integers and vectors are big-endian. Wide strings use a big-endian signed 16-bit byte
-count followed by raw `char16_t` bytes (little-endian code units on little-endian hosts) without a
-terminator. The 44-byte header words are little-endian; the two `0x2800`-byte event blocks and the
-16-byte game-item packed model names are raw bytes. Manager timer, door, waypoint, and game-item
-numeric words are serialized individually and are big-endian in current saves. `OutputFileStream`
-writes its trailing sentinel, so a valid scene file ends in a zero sentinel byte; the sidecar does
-not use that stream format.
+Typed stream integers and vectors are big-endian unless identified as raw regions below. Wide strings use a
+big-endian signed 16-bit byte count followed by raw `char16_t` bytes (little-endian code units on
+little-endian hosts) without a terminator. The 44-byte header words are little-endian; the two
+`0x2800`-byte event blocks and the 16-byte game-item packed model names are raw bytes. Native manager
+timer, door, waypoint, and game-item records are raw little-endian memory blocks; portable accesses their
+numeric words through explicit little-endian helpers. Manager group counts/headers, enemy spawn vectors
+and scalars, and the 100 runtime words remain big-endian. `OutputFileStream` writes a trailing sentinel
+whose native contents are uninitialized. Portable writes a zero sentinel, and portable loading accepts
+any sentinel byte; the sidecar does not use that stream format.
 
 ## Forty-four-byte slot header
 
@@ -80,48 +82,44 @@ state. The `spt` directory is created for portable output.
 
 The native manager writer (`0x00047cdc`) emits:
 
-1. `0x100` bytes at manager `0x19c`: 32 `ScriptTimerRecord` values `{start,current}` as 64 big-endian
-   32-bit words. Both words initialize to `-1`; start writes `{0,0}`, stop restores `{-1,-1}`, elapsed
-   is `current-start`, and each unpaused native update increments `current` when `start` is zero.
-   GameSI IDs 93–95 expose these operations.
-2. `0x1000` bytes at manager `0x2500c`: 1024 big-endian 32-bit door-state words.
+1. `0x100` bytes at manager `0x19c`: 32 `ScriptTimerRecord` values `{start,current}` as 64 little-endian
+   32-bit words in a raw native block. Both words initialize to `-1`; start writes `{0,0}`, stop restores
+   `{-1,-1}`, elapsed is `current-start`, and each unpaused native update increments `current` when
+   `start` is zero. GameSI IDs 93–95 expose these operations.
+2. `0x1000` bytes at manager `0x2500c`: 1024 little-endian 32-bit door-state words in a raw native block.
 3. Big-endian `int32` enemy-info group count, then each group as big-endian `int16 mapId` and `int16
    recordCount`.
 4. For each enemy spawn: two big-endian vectors, then big-endian `int16 active`, `enemyType`,
-   `unitId`, and `waypointCount`, followed by 0x1c-byte waypoint records `{Vec3 position, int32
-   waitTime, Vec3 direction}` with big-endian 32-bit words.
+   `unitId`, and `waypointCount`, followed by raw 0x1c-byte waypoint records `{Vec3 position, int32
+   waitTime, Vec3 direction}` with little-endian 32-bit words.
 5. Big-endian `int32` gameitem group count, then big-endian `int16 mapId` and `int16 recordCount`,
-   followed by 0x60-byte `GameItemSpawnRecord` records with big-endian `itemId`/`pickupTextId`,
-   16 raw `packedModelName` bytes, and big-endian position, axis, and bounds words.
+   followed by raw 0x60-byte `GameItemSpawnRecord` records with little-endian `itemId`/`pickupTextId`,
+   16 raw `packedModelName` bytes, and little-endian position, axis, and bounds words.
 6. One hundred big-endian 32-bit item runtime-state words.
 7. Unit records in bucket order 0 through 7, excluding map-owned buckets 6 and 7 and entries whose
    unit ID is `-1`.
 
-Portable correction XBB-993 (`04c9847`) converts the manager scalar payload helpers to big-endian,
-matching this native schema. Timer/door words, waypoint scalars, and game-item numeric words changed
-from `WriteLe32` to `WriteBe32`; group counts, group/enemy `int16` fields, enemy spawn vectors, and
-the 100 runtime words already used big-endian `OutputStream` calls and kept their byte order. The
-header and `0x2800` event blocks also keep their encodings. `TestManagerRoundTrip` checks `0x01020304`
-emits `01 02 03 04`, `0x0102` emits `01 02`, and a BE-to-BE second save reproduces the loaded payload.
-[Correction evidence](../analysis/evidence/outbox/A5/XBB993_fix.md).
+Portable uses explicit little-endian helpers for the four native raw regions so its bytes match on any
+host. `TestManagerRoundTrip` checks exact manager-relative offsets: raw word `0x01020304` emits
+`04 03 02 01`, group map `0x0102` emits `01 02`, and runtime word `0x12345678` emits `12 34 56 78`.
+A mixed-endian load followed by a second save reproduces the complete payload.
 
-### Pre-04c9847 portable save conversion
+### Overbroad-BE portable save recovery
 
-Saves written before `04c9847` have little-endian 32-bit words in only four manager regions: the 64
-timer words, the 1024 door-state words, each waypoint's seven words, and each game-item spawn record's
+Portable builds beginning at `04c9847` incorrectly wrote the four native raw regions as big-endian:
+the 64 timer words, 1024 door-state words, every waypoint's seven words, and each game-item record's
 `itemId`, `pickupTextId`, and 18 position/axis/bounds words (skipping the 16-byte `packedModelName`).
-Every other byte and all field offsets and lengths are unchanged, so pre-commit files still pass
-`LoadSaveSlot` on newer builds but silently load scrambled values.
+True ARM saves and earlier portable saves already use native little-endian bytes in these regions.
 
-`Tools/fix_save_endianness.py` converts these saves by reversing only those 32-bit words in place,
-preserving file size, header, unit records, trailing sentinel, and `spt/` sidecars. It parses the
-scene/player prefix and group tables to locate every field, validates structure against loader
-bounds, and by default (`--direction auto`) scores LE versus BE plausibility to convert LE payloads
-and skip already-BE ones; an ambiguous score tie with non-palindromic words is refused unless
-`--direction le-to-be` or `be-to-le` is given (`be-to-le` also converts new saves back for pre-commit
-builds). In-place runs write `<name>.sav.bak` backups; `--dry-run`, `--no-backup`, and `-o OUT` are
-supported. Pass slot files or persistence directories; directories contribute only top-level
-`slot*.sav` files, never `spt/`:
+`Tools/fix_save_endianness.py` reverses only those 32-bit words, preserving file size, header, packed
+names, runtime words, unit records, arbitrary trailing sentinel, and `spt/` sidecars. It parses the
+scene/player prefix and group tables to locate every field and validates structure against loader
+bounds. By default (`--direction auto`) it scores LE versus BE plausibility, converts overbroad-BE
+payloads to native LE, and skips already-native files. An ambiguous non-neutral score tie is refused
+unless `--direction be-to-le` is given. Use `le-to-be` only to produce compatibility output for the
+broken intermediate builds. In-place runs write `<name>.sav.bak` backups; `--dry-run`, `--no-backup`,
+and `-o OUT` are supported. Pass slot files or persistence directories; directories contribute only
+top-level `slot*.sav` files, never `spt/`:
 
 ```sh
 python3 Tools/fix_save_endianness.py /path/to/save-directory
@@ -164,9 +162,11 @@ each derived loader begins with unit ID. Its native switch covers:
 | `0x27` | `ItemTrigger` | 4 |
 | `0x28` | `TalkTrigger` | 4 |
 
-PickTrigger appends a big-endian linked-thing ID after its own state. Zero means no link. A nonzero
-ID must resolve to a reconstructed Pickable in bucket 2; portable loading rejects an unresolved or
-wrongly typed link. Record `0x26` never represents an enemy.
+PickTrigger appends a big-endian linked-thing ID after its own state. A null pointer writes zero, but
+the native reader calls `FindUnit` for every serialized value: an existing bucket-2 unit with ID zero is
+linked, while a missing ID (including `-1`) returns null. Portable follows that lookup and continues
+with a null link when no unit exists. It rejects a wrongly typed match as a memory-safety boundary.
+Record `0x26` never represents an enemy.
 
 Native writers can also emit live pooled-enemy records whose configured unit types are
 `0x0a`–`0x1a`, one for each of the 17 pool types. The native reconstruction switch has no cases for
@@ -179,6 +179,8 @@ The native manager writer does not iterate the embedded StayBox array even thoug
 case `0x26`. Portable writing emits active, non-`-1` StayBoxes after ordinary bucket records so
 saves round-trip them. These enemy and StayBox additions are deliberate portable completion fixes
 for native writer/reader asymmetries, not claims that the original switch contains those cases.
+Portable scene files containing live enemy records are likewise incompatible with the native reader;
+a native-compatible export or auxiliary enemy sidecar requires a separate persistence policy.
 
 ## Determinism and portable corrections
 
@@ -196,8 +198,8 @@ the portable implementation:
 A save number and timestamp naturally change in a new header. Determinism therefore compares scene
 bytes from offset `0x2c` onward and compares the complete script sidecar. Tests cover both immediate
 second saves and repeated 40-frame continuations from the same original slot on every day with the
-same injected zero seed. They also destroy and reconstruct the engine to prove that four live health
-packs survive through item runtime word 1. Environment scheduling cursors, voices, camera transition
+same injected zero seed. They also destroy and reconstruct the engine to prove that four inventory
+health packs survive through item runtime word 1. Environment scheduling cursors, voices, camera transition
 state, and other fields absent from the native schema are reset rather than serialized.
 
 Native day loading and successful slot loading both reseed the manager from the platform clock

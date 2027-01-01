@@ -119,8 +119,10 @@ The `+0x04` gameitem word is therefore a **dialog title text ID**, not a sound i
 generic item-acquisition sound is separately played by `Player_AddItem` at index 141.
 
 Save (`0x0003f440`) appends enabled, title text ID, and linked thing ID. Load (`0x0003f4c0`) reads
-only enabled and title text ID; `MyGameUnitMgr_LoadUnitState` reads the following linked thing ID
-and restores the pointer.
+only enabled and title text ID; `MyGameUnitMgr_LoadUnitState` reads the following linked thing ID and
+calls `FindUnit(2, id)` unconditionally. An existing ID-0 Pickable is linked; missing IDs, including
+`-1`, return null. Portable follows that lookup and null continuation but rejects a wrongly typed match
+as a memory-safety boundary.
 
 ### `DoorTriggerLayout` — 0xa4 bytes
 
@@ -333,9 +335,10 @@ default fixed-camera position.
 `MyGameUnitMgr_FinishMapLoad` (`0x00043e80`) calls `MyGameUnitMgr_SpawnMapItems` (`0x00047198`) only
 for a new map, not when restoring saved state. `SpawnMapItems` selects the first gameitem group
 matching the current map, skips zero item IDs, and creates descending-ID Pickable/PickTrigger pairs
-beginning at 9999. Each Pickable retains a mutable pointer to its originating record; pickup zeroes
-that record's item ID and suppresses later respawn. Duplicate map groups remain valid and the first
-wins.
+beginning at 9999. Ordinary spawning establishes each Pickable's mutable originating-record pointer;
+pickup then zeroes that record and suppresses later respawn. Full restore does not reconstruct the
+pointer, so a post-restore pickup leaves the record nonzero and permits later table-driven respawn.
+Duplicate map groups remain valid and the first wins.
 
 Real day-1 map 2008 creates exactly one pair: unit ID 9999, item 1005, and dialog title text ID 26.
 

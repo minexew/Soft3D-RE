@@ -95,6 +95,12 @@ fields at `+0x18/+0x1c` directly. It does **not** subtract `0x8000`. The viewpor
 adjusted centers `(halfSize << 16) - 0x8000` at `+0x20/+0x24` for other consumers; the near-edge
 clipper has its own scale/center layout and does use adjusted centers. Projected X/Y add `0xffff` before an arithmetic `>> 16`.
 
+The A320 implementation at `0x80a22ac4` is materially different: it computes reciprocal depth as
+`(0x40000000 / (cameraZ >> 2)) << 8` with direct signed division. This retains finer depth steps than
+ARM's normalized table and `<< 10`; the A320 BSP still uses its reciprocal16 path. Substituting the A320
+formula is therefore a cross-platform behavior choice, not an ARM parity correction. Its experimental
+effect on the Lord arena seal is recorded in `../status/human_validation.md#h-lord-arena-001`.
+
 Near clipping (`Renderer_ClipNearEdge`, `0x000d5f2c`) interpolates camera positions, UVs, and
 intensity at Z=1.0. Its reciprocal-depth output is the original constant `0x1000000`, not a
 recomputed ideal value. The clipping pipeline executes near, left, right, **bottom, top** in that order;

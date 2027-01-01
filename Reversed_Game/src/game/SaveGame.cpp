@@ -29,6 +29,17 @@ bool ReadBe32(soft3d::InputStream& stream, int32_t& value)
     return true;
 }
 
+bool ReadLe32(soft3d::InputStream& stream, int32_t& value)
+{
+    uint8_t bytes[4]{};
+    if (stream.Read(bytes, 4) != soft3d::S3D_OK) return false;
+    value = static_cast<int32_t>(static_cast<uint32_t>(bytes[0]) |
+                                 static_cast<uint32_t>(bytes[1]) << 8 |
+                                 static_cast<uint32_t>(bytes[2]) << 16 |
+                                 static_cast<uint32_t>(bytes[3]) << 24);
+    return true;
+}
+
 bool ReadBe16(soft3d::InputStream& stream, int16_t& value)
 {
     uint8_t bytes[2]{};
@@ -77,44 +88,54 @@ bool WriteBeVec3(soft3d::OutputStream& stream, const soft3d::Vec3& value)
     return WriteBe32(stream, value.x) && WriteBe32(stream, value.y) && WriteBe32(stream, value.z);
 }
 
-bool ReadBeBounds(soft3d::InputStream& stream, soft3d::ObjectBounds& value)
+bool ReadLeVec3(soft3d::InputStream& stream, soft3d::Vec3& value)
 {
-    return ReadBeVec3(stream, value.minimum) && ReadBeVec3(stream, value.maximum);
+    return ReadLe32(stream, value.x) && ReadLe32(stream, value.y) && ReadLe32(stream, value.z);
 }
 
-bool WriteBeBounds(soft3d::OutputStream& stream, const soft3d::ObjectBounds& value)
+bool WriteLeVec3(soft3d::OutputStream& stream, const soft3d::Vec3& value)
 {
-    return WriteBeVec3(stream, value.minimum) && WriteBeVec3(stream, value.maximum);
+    return WriteLe32(stream, value.x) && WriteLe32(stream, value.y) && WriteLe32(stream, value.z);
+}
+
+bool ReadLeBounds(soft3d::InputStream& stream, soft3d::ObjectBounds& value)
+{
+    return ReadLeVec3(stream, value.minimum) && ReadLeVec3(stream, value.maximum);
+}
+
+bool WriteLeBounds(soft3d::OutputStream& stream, const soft3d::ObjectBounds& value)
+{
+    return WriteLeVec3(stream, value.minimum) && WriteLeVec3(stream, value.maximum);
 }
 
 bool ReadWaypoint(soft3d::InputStream& stream, EnemyWaypoint& waypoint)
 {
-    return ReadBeVec3(stream, waypoint.position) && ReadBe32(stream, waypoint.waitTime) &&
-           ReadBeVec3(stream, waypoint.direction);
+    return ReadLeVec3(stream, waypoint.position) && ReadLe32(stream, waypoint.waitTime) &&
+           ReadLeVec3(stream, waypoint.direction);
 }
 
 bool WriteWaypoint(soft3d::OutputStream& stream, const EnemyWaypoint& waypoint)
 {
-    return WriteBeVec3(stream, waypoint.position) && WriteBe32(stream, waypoint.waitTime) &&
-           WriteBeVec3(stream, waypoint.direction);
+    return WriteLeVec3(stream, waypoint.position) && WriteLe32(stream, waypoint.waitTime) &&
+           WriteLeVec3(stream, waypoint.direction);
 }
 
 bool ReadGameItem(soft3d::InputStream& stream, GameItemSpawnRecord& record)
 {
-    return ReadBe32(stream, record.itemId) && ReadBe32(stream, record.pickupTextId) &&
+    return ReadLe32(stream, record.itemId) && ReadLe32(stream, record.pickupTextId) &&
            stream.Read(record.packedModelName.data(), record.packedModelName.size()) == soft3d::S3D_OK &&
-           ReadBeVec3(stream, record.position) && ReadBeVec3(stream, record.axisX) &&
-           ReadBeVec3(stream, record.axisY) && ReadBeVec3(stream, record.axisZ) &&
-           ReadBeBounds(stream, record.pickupBounds);
+           ReadLeVec3(stream, record.position) && ReadLeVec3(stream, record.axisX) &&
+           ReadLeVec3(stream, record.axisY) && ReadLeVec3(stream, record.axisZ) &&
+           ReadLeBounds(stream, record.pickupBounds);
 }
 
 bool WriteGameItem(soft3d::OutputStream& stream, const GameItemSpawnRecord& record)
 {
-    return WriteBe32(stream, record.itemId) && WriteBe32(stream, record.pickupTextId) &&
+    return WriteLe32(stream, record.itemId) && WriteLe32(stream, record.pickupTextId) &&
            stream.Write(record.packedModelName.data(), record.packedModelName.size()) == soft3d::S3D_OK &&
-           WriteBeVec3(stream, record.position) && WriteBeVec3(stream, record.axisX) &&
-           WriteBeVec3(stream, record.axisY) && WriteBeVec3(stream, record.axisZ) &&
-           WriteBeBounds(stream, record.pickupBounds);
+           WriteLeVec3(stream, record.position) && WriteLeVec3(stream, record.axisX) &&
+           WriteLeVec3(stream, record.axisY) && WriteLeVec3(stream, record.axisZ) &&
+           WriteLeBounds(stream, record.pickupBounds);
 }
 
 std::size_t Remaining(const soft3d::InputStream& stream)
@@ -189,11 +210,11 @@ soft3d::result MyGameUnitMgr::SaveState(soft3d::OutputStream& stream) const
 {
     for (const auto& record : scriptTimers) {
         for (int32_t value : record) {
-            if (!WriteBe32(stream, value)) return soft3d::S3D_MEMORY;
+            if (!WriteLe32(stream, value)) return soft3d::S3D_MEMORY;
         }
     }
     for (int32_t value : doorStates) {
-        if (!WriteBe32(stream, value)) return soft3d::S3D_MEMORY;
+        if (!WriteLe32(stream, value)) return soft3d::S3D_MEMORY;
     }
 
     const auto& enemyGroups = data.GetEnemyInfoGroups();
@@ -263,11 +284,11 @@ soft3d::result MyGameUnitMgr::LoadUnitState(soft3d::InputStream& stream)
     }
     for (auto& record : scriptTimers) {
         for (int32_t& value : record) {
-            if (!ReadBe32(stream, value)) return soft3d::S3D_FORMAT;
+            if (!ReadLe32(stream, value)) return soft3d::S3D_FORMAT;
         }
     }
     for (int32_t& value : doorStates) {
-        if (!ReadBe32(stream, value)) return soft3d::S3D_FORMAT;
+        if (!ReadLe32(stream, value)) return soft3d::S3D_FORMAT;
     }
 
     int32_t enemyGroupCount = 0;
@@ -446,14 +467,12 @@ soft3d::result MyGameUnitMgr::LoadUnitState(soft3d::InputStream& stream)
             int32_t linkedThing = 0;
             if (stream.ReadInt32(linkedThing) != soft3d::S3D_OK) return soft3d::S3D_FORMAT;
             Pickable* pickable = nullptr;
-            if (linkedThing != 0) {
-                for (const auto& pending : pendingUnits) {
-                    if (pending.second == 2 && pending.first->GetUnitId() == linkedThing) {
-                        pickable = dynamic_cast<Pickable*>(pending.first.get());
-                        break;
-                    }
+            for (const auto& pending : pendingUnits) {
+                if (pending.second == 2 && pending.first->GetUnitId() == linkedThing) {
+                    pickable = dynamic_cast<Pickable*>(pending.first.get());
+                    if (pickable == nullptr) return soft3d::S3D_FORMAT;
+                    break;
                 }
-                if (pickable == nullptr) return soft3d::S3D_FORMAT;
             }
             trigger->Configure(pickable, this, concretePlayer, controls, interactionUi);
             if (stream.HasError()) return soft3d::S3D_FORMAT;

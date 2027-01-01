@@ -131,9 +131,16 @@ For every nonzero item ID it decodes the model name, creates a `Pickable` throug
 stores the originating record pointer at Pickable `0x68c`, and creates the linked `PickTrigger` with
 the serialized title text ID and bounds. Consumer analysis establishes its role: this word becomes
 the pickup choice dialog title, while `Player_AddItem` independently plays sound 141.
-`Pickable_PickUp` zeroes that record's item ID to prevent table-driven respawn. Unit IDs descend
-from 9999. Duplicate map groups are valid: day 4 contains map 3009 twice, and the first occurrence
-wins. Portable Pickable behavior, concrete PickTrigger creation, and real spawning are implemented.
+`Pickable_PickUp` zeroes that record's item ID while the originating-record link is valid, preventing
+table-driven respawn. Full restore does not reconstruct the link, so this suppression does not apply to
+a pickup after restore; see `symbian3rd_mapunits.md`. Unit IDs descend from 9999. Duplicate map groups
+are valid: day 4 contains map 3009 twice, and the first occurrence wins. Portable Pickable behavior,
+concrete PickTrigger creation, and real spawning are implemented.
+
+Shipped collectible health packs use these table records. None of the 217 shipped SST files assigns
+item 1 to a script Pickable. The only scripted `oi_yaoping_a`, in `day1/ep2013.sst`, is an event-74
+visual effect created as an ordinary `Things` (type 0) and later removed; it has no item assignment or
+PickTrigger and is not collectible.
 
 Shipped values:
 

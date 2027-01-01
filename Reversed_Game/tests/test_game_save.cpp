@@ -47,6 +47,26 @@ void WriteFile(const std::filesystem::path& path, const std::vector<uint8_t>& by
     CHECK(output.good());
 }
 
+void CheckBytesAt(const std::vector<uint8_t>& data, std::size_t offset,
+                  const std::vector<uint8_t>& expected)
+{
+    CHECK(offset + expected.size() <= data.size());
+    CHECK(std::equal(expected.begin(), expected.end(), data.begin() + offset));
+}
+
+void CheckLeWordsAt(const std::vector<uint8_t>& data, std::size_t offset,
+                    const std::vector<int32_t>& expected)
+{
+    for (const int32_t value : expected) {
+        const uint32_t bits = static_cast<uint32_t>(value);
+        CheckBytesAt(data, offset, {
+            static_cast<uint8_t>(bits), static_cast<uint8_t>(bits >> 8),
+            static_cast<uint8_t>(bits >> 16), static_cast<uint8_t>(bits >> 24),
+        });
+        offset += 4;
+    }
+}
+
 struct GameFixture {
     explicit GameFixture(const std::filesystem::path& persistence)
         : engine(MakeConfig())
@@ -102,6 +122,33 @@ void Click(GameFixture& fixture, soft3d::Key key = soft3d::Key::Accept)
     fixture.RunFrames(1);
 }
 
+void CheckVec3(const soft3d::Vec3& actual, const soft3d::Vec3& expected)
+{
+    CHECK(actual.x == expected.x && actual.y == expected.y && actual.z == expected.z);
+}
+
+void LoadMapForWorldItemTest(GameFixture& fixture, int mapId)
+{
+    fixture.engine.GetScriptEngine().Unload();
+    fixture.engine.GetScriptEngine().SetState(soft3d::ScriptState::Initialized);
+    CHECK(fixture.scene->LoadMap(mapId) == 0);
+    for (int frame = 0; frame < 50 && !fixture.scene->IsMapLoaded(); ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->IsMapLoaded());
+    fixture.RunFrames(2);
+    CHECK(fixture.scene->GetUnitManager()->IsMapReady());
+}
+
+game::Pickable* AddLinkTestPickable(game::MyGameUnitMgr& manager, int32_t id)
+{
+    auto* pickable = dynamic_cast<game::Pickable*>(manager.AddThing(id, 3, 1, true, u"r_ken_a",
+        {}, {soft3d::fixedOne, 0, 0}, {0, soft3d::fixedOne, 0}, {0, 0, soft3d::fixedOne}));
+    CHECK(pickable != nullptr);
+    pickable->SetItemId(1005);
+    return pickable;
+}
+
 void PopulateUnits(game::MyGameUnitMgr& manager)
 {
     const soft3d::ObjectBounds bounds{{-0x10000, -0x20000, -0x30000},
@@ -124,6 +171,8 @@ void PopulateUnits(game::MyGameUnitMgr& manager)
     auto* talk = manager.AddTalkTrigger(900, bounds, true);
     talk->AddLine(28, 12, -1);
     manager.AddPickTrigger(1000, 203, 26, bounds);
+    AddLinkTestPickable(manager, 0);
+    manager.AddPickTrigger(1001, 0, 26, bounds);
     manager.AddStayBox(1100, bounds);
 }
 
@@ -169,6 +218,8 @@ void TestManagerRoundTrip()
     game::GameItemSpawnRecord itemRecord;
     itemRecord.itemId = 0x01020304;
     itemRecord.pickupTextId = 0x01020305;
+    itemRecord.packedModelName = {0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
+                                  0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff};
     itemRecord.position = {0x01020306, 0, 0};
     itemRecord.axisX = {0x01020307, 0, 0};
     itemRecord.axisY = {0x01020308, 0, 0};
@@ -182,29 +233,44 @@ void TestManagerRoundTrip()
     CHECK(manager.SaveState(first) == soft3d::S3D_OK);
     CHECK(first.GetSize() > 0x100 + 0x1000 + 400);
     std::vector<uint8_t> original(first.GetData(), first.GetData() + first.GetSize());
-    CHECK(original[0] == 0xff && original[1] == 0xff && original[2] == 0xff && original[3] == 0xff);
-    CHECK(original[0x100] == 0 && original[0x103] == 0);
-    CHECK(original[0x100 + 3 * 4] == 1 && original[0x100 + 3 * 4 + 1] == 2 &&
-          original[0x100 + 3 * 4 + 2] == 3 && original[0x100 + 3 * 4 + 3] == 4);
-    const std::vector<uint8_t> enemyBytes{0x01, 0x02, 0x00, 0x01, 0x01, 0x02, 0x03, 0x04};
-    CHECK(std::search(original.begin(), original.end(), enemyBytes.begin(), enemyBytes.end()) != original.end());
-    const std::vector<uint8_t> waypointBytes{0x01, 0x02, 0x03, 0x06, 0, 0, 0, 0,
-                                             0, 0, 0, 0, 0x01, 0x02, 0x03, 0x07};
-    CHECK(std::search(original.begin(), original.end(), waypointBytes.begin(), waypointBytes.end()) != original.end());
-    const std::vector<uint8_t> itemBytes{0x01, 0x02, 0x03, 0x04, 0x01, 0x02, 0x03, 0x05};
-    CHECK(std::search(original.begin(), original.end(), itemBytes.begin(), itemBytes.end()) != original.end());
-    const std::vector<uint8_t> runtimeBytes{0x12, 0x34, 0x56, 0x78};
-    CHECK(std::search(original.begin(), original.end(), runtimeBytes.begin(), runtimeBytes.end()) != original.end());
+    CheckBytesAt(original, 0x0000, {0xff, 0xff, 0xff, 0xff});
+    CheckBytesAt(original, 0x0100, {0x00, 0x00, 0x00, 0x00});
+    CheckBytesAt(original, 0x010c, {0x04, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x1100, {0x00, 0x00, 0x00, 0x01});
+    CheckBytesAt(original, 0x1104, {0x01, 0x02, 0x00, 0x01});
+    CheckBytesAt(original, 0x1108, {0x01, 0x02, 0x03, 0x04});
+    CheckBytesAt(original, 0x1114, {0x01, 0x02, 0x03, 0x05});
+    CheckBytesAt(original, 0x1120, {0x01, 0x02, 0x01, 0x03, 0x01, 0x04, 0x00, 0x01});
+    CheckBytesAt(original, 0x1128, {0x06, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x1134, {0x07, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x1138, {0x08, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x1144, {0x00, 0x00, 0x00, 0x01});
+    CheckBytesAt(original, 0x1148, {0x01, 0x02, 0x00, 0x01});
+    CheckBytesAt(original, 0x114c, {0x04, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x1150, {0x05, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x1154, {0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
+                                    0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff});
+    CheckBytesAt(original, 0x1164, {0x06, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x1170, {0x07, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x117c, {0x08, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x1188, {0x09, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x1194, {0x0a, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x11a0, {0x0b, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x11b0, {0x00, 0x00, 0x00, 0x07});
+    CheckBytesAt(original, 0x11bc, {0x12, 0x34, 0x56, 0x78});
+    CheckBytesAt(original, 0x133c, {0x00, 0x00, 0x00, 0x1a, 0x00, 0x00, 0x04, 0xc0});
 
-    // XBB-993: ARM manager payloads use big-endian scalar fields; establish one timer through input.
-    original[0] = 1;
-    original[1] = 2;
-    original[2] = 3;
-    original[3] = 4;
-    original[4] = 0;
-    original[5] = 0;
-    original[6] = 1;
-    original[7] = 2;
+    // Native manager input establishes timer zero's start and current as LE words.
+    original[0] = 4;
+    original[1] = 3;
+    original[2] = 2;
+    original[3] = 1;
+    original[4] = 2;
+    original[5] = 1;
+    original[6] = 0;
+    original[7] = 0;
+    CheckBytesAt(original, 0x0000, {0x04, 0x03, 0x02, 0x01});
+    CheckBytesAt(original, 0x0004, {0x02, 0x01, 0x00, 0x00});
 
     soft3d::InputDataStream input;
     input.SetData(original.data(), static_cast<int32_t>(original.size()));
@@ -226,6 +292,7 @@ void TestManagerRoundTrip()
           restoredItemGroups[0].records.size() == 1);
     const game::GameItemSpawnRecord& restoredItem = restoredItemGroups[0].records[0];
     CHECK(restoredItem.itemId == 0x01020304 && restoredItem.pickupTextId == 0x01020305);
+    CHECK(restoredItem.packedModelName == itemRecord.packedModelName);
     CHECK(restoredItem.position.x == 0x01020306 && restoredItem.axisX.x == 0x01020307 &&
           restoredItem.axisY.x == 0x01020308 && restoredItem.axisZ.x == 0x01020309);
     CHECK(restoredItem.pickupBounds.minimum.x == 0x0102030a && restoredItem.pickupBounds.maximum.x == 0x0102030b);
@@ -239,28 +306,63 @@ void TestManagerRoundTrip()
     }
     CHECK(manager.FindUnit(1, 100) != nullptr);
     for (int id = 200; id <= 203; ++id) CHECK(manager.FindUnit(2, id) != nullptr);
-    for (int id : {400, 500, 600, 700, 800, 900, 1000}) CHECK(manager.FindUnit(4, id) != nullptr);
+    for (int id : {400, 500, 600, 700, 800, 900, 1000, 1001}) {
+        CHECK(manager.FindUnit(4, id) != nullptr);
+    }
     auto* pick = dynamic_cast<game::PickTrigger*>(manager.FindUnit(4, 1000));
     CHECK(pick != nullptr && pick->GetPickable() != nullptr && pick->GetPickable()->GetUnitId() == 203);
+    auto* zeroPick = dynamic_cast<game::PickTrigger*>(manager.FindUnit(4, 1001));
+    CHECK(zeroPick != nullptr && zeroPick->GetPickable() != nullptr &&
+          zeroPick->GetPickable()->GetUnitId() == 0 && zeroPick->GetPickable() == manager.FindUnit(2, 0));
     CHECK(fixture.engine.GetContent().items[4].runtimeState == 0x12345678);
 
     soft3d::OutputDataStream second;
     CHECK(manager.SaveState(second) == soft3d::S3D_OK);
     CHECK(second.GetSize() == first.GetSize());
-    CHECK(second.GetData()[0] == 1 && second.GetData()[1] == 2 &&
-          second.GetData()[2] == 3 && second.GetData()[3] == 4);
+    CHECK(second.GetData()[0] == 4 && second.GetData()[1] == 3 &&
+          second.GetData()[2] == 2 && second.GetData()[3] == 1);
     CHECK(std::equal(original.begin(), original.end(), second.GetData()));
 
-    std::vector<uint8_t> badLink = original;
+    AddLinkTestPickable(manager, -1);
+    const soft3d::ObjectBounds omittedBounds{{-0x10000, -0x20000, -0x30000},
+                                             {0x10000, 0x20000, 0x30000}};
+    manager.AddPickTrigger(1002, -1, 26, omittedBounds);
+    soft3d::OutputDataStream omitted;
+    CHECK(manager.SaveState(omitted) == soft3d::S3D_OK);
+    input.SetData(omitted.GetData(), omitted.GetSize());
+    CHECK(manager.LoadUnitState(input) == soft3d::S3D_OK);
+    auto* omittedPick = dynamic_cast<game::PickTrigger*>(manager.FindUnit(4, 1002));
+    CHECK(omittedPick != nullptr && omittedPick->GetPickable() == nullptr &&
+          manager.FindUnit(2, -1) == nullptr);
+
+    std::vector<uint8_t> missingLink = original;
     const std::array<uint8_t, 8> pickHeader{0, 0, 0, 0x25, 0, 0, 0x03, 0xe8};
-    const auto found = std::search(badLink.begin(), badLink.end(), pickHeader.begin(), pickHeader.end());
-    CHECK(found != badLink.end());
-    const std::size_t linkOffset = static_cast<std::size_t>(found - badLink.begin()) + 80;
-    badLink[linkOffset] = 0x7f;
-    badLink[linkOffset + 1] = 0xff;
-    badLink[linkOffset + 2] = 0xff;
-    badLink[linkOffset + 3] = 0xff;
-    input.SetData(badLink.data(), badLink.size());
+    const auto found = std::search(missingLink.begin(), missingLink.end(), pickHeader.begin(), pickHeader.end());
+    CHECK(found != missingLink.end());
+    const std::size_t linkOffset = static_cast<std::size_t>(found - missingLink.begin()) + 80;
+    missingLink[linkOffset] = 0x7f;
+    missingLink[linkOffset + 1] = 0xff;
+    missingLink[linkOffset + 2] = 0xff;
+    missingLink[linkOffset + 3] = 0xff;
+    input.SetData(missingLink.data(), missingLink.size());
+    CHECK(manager.LoadUnitState(input) == soft3d::S3D_OK);
+    CHECK(input.IsEnd() && !input.HasError());
+    pick = dynamic_cast<game::PickTrigger*>(manager.FindUnit(4, 1000));
+    CHECK(pick != nullptr && pick->GetPickable() == nullptr);
+    soft3d::OutputDataStream continued;
+    CHECK(manager.SaveState(continued) == soft3d::S3D_OK);
+
+    std::vector<uint8_t> wrongTypeLink = original;
+    wrongTypeLink[linkOffset] = 0;
+    wrongTypeLink[linkOffset + 1] = 0;
+    wrongTypeLink[linkOffset + 2] = 0;
+    wrongTypeLink[linkOffset + 3] = 200;
+    input.SetData(wrongTypeLink.data(), wrongTypeLink.size());
+    CHECK(manager.LoadUnitState(input) == soft3d::S3D_FORMAT);
+
+    std::vector<uint8_t> truncatedLink = original;
+    truncatedLink.resize(linkOffset + 2);
+    input.SetData(truncatedLink.data(), truncatedLink.size());
     CHECK(manager.LoadUnitState(input) == soft3d::S3D_FORMAT);
 }
 
@@ -360,6 +462,171 @@ void TestFreshProcessHealthPackContinuation()
         CHECK(fixture.scene->GetMapProgress() == -1);
         CHECK(fixture.scene->GetUnitManager()->IsMapReady());
     }
+}
+
+void TestWorldHealthPackRestoreAndNativeRespawnQuirk()
+{
+    TemporaryDirectory temporary;
+    GameFixture fixture(temporary.path);
+    fixture.engine.StartNewGame();
+    fixture.RunFrames(57);
+    LoadMapForWorldItemTest(fixture, 1014);
+
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    auto* group = manager->GetData().FindGameItemGroup(1014);
+    CHECK(group != nullptr && group->records.size() == 2);
+    CHECK(group->records[0].itemId == 1007 && group->records[1].itemId == 1 &&
+          group->records[1].pickupTextId == 26);
+    auto* health = dynamic_cast<game::Pickable*>(manager->FindUnit(2, 9998));
+    auto* trigger = dynamic_cast<game::PickTrigger*>(manager->FindUnit(4, 9998));
+    CHECK(health != nullptr && health->GetItemId() == 1 && health->GetObject(0) != nullptr);
+    CHECK(trigger != nullptr && trigger->GetPickable() == health && trigger->GetDialogTitleId() == 26);
+    CHECK(manager->FindUnit(2, 9999) != nullptr && manager->GetBucketCount(2) == 2);
+    CheckVec3(health->GetPosition(), group->records[1].position);
+    CheckVec3(health->GetObject(0)->GetAxisX(), group->records[1].axisX);
+    CheckVec3(health->GetObject(0)->GetAxisY(), group->records[1].axisY);
+    CheckVec3(health->GetObject(0)->GetAxisZ(), group->records[1].axisZ);
+
+    soft3d::OutputDataStream managerState;
+    CHECK(manager->SaveState(managerState) == soft3d::S3D_OK);
+    const std::vector<uint8_t> managerBytes(managerState.GetData(),
+        managerState.GetData() + managerState.GetSize());
+    CheckBytesAt(managerBytes, 0x1234, {0x01, 0x00, 0x00, 0x00, 0x1a, 0x00, 0x00, 0x00});
+
+    manager->SetHealthPackCount(6);
+    CHECK(player->GetHealthPackCount() == 6 && !player->HasItem(1));
+    CHECK(fixture.engine.GetScriptEngine().LoadFromPak(u".\\day1\\ep0",
+        fixture.engine.GetResourceManager().GetFilePak()) == soft3d::S3D_OK);
+    CHECK(fixture.scene->SaveSaveSlot(1));
+    CHECK(fixture.engine.LoadSaveSlot(1));
+    fixture.engine.GetScriptEngine().Unload();
+    fixture.engine.GetScriptEngine().SetState(soft3d::ScriptState::Initialized);
+
+    group = manager->GetData().FindGameItemGroup(1014);
+    health = dynamic_cast<game::Pickable*>(manager->FindUnit(2, 9998));
+    trigger = dynamic_cast<game::PickTrigger*>(manager->FindUnit(4, 9998));
+    CHECK(group != nullptr && group->records.size() == 2 && group->records[1].itemId == 1);
+    CHECK(health != nullptr && health->GetItemId() == 1 && health->GetObject(0) != nullptr);
+    CHECK(trigger != nullptr && trigger->GetPickable() == health);
+    CHECK(player->GetHealthPackCount() == 6 && !player->HasItem(1));
+    CHECK(manager->GetBucketCount(2) == 2);
+    CheckVec3(health->GetPosition(), group->records[1].position);
+    CheckVec3(health->GetObject(0)->GetAxisX(), group->records[1].axisX);
+    CheckVec3(health->GetObject(0)->GetAxisY(), group->records[1].axisY);
+    CheckVec3(health->GetObject(0)->GetAxisZ(), group->records[1].axisZ);
+
+    fixture.RunFrames(40);
+    CHECK(fixture.scene->GetMapProgress() == -1 && manager->IsMapReady());
+    CHECK(manager->GetBucketCount(2) == 2 && manager->FindUnit(2, 9998) == health &&
+          manager->FindUnit(4, 9998) == trigger);
+
+    health->PickUp(player);
+    CHECK(player->GetHealthPackCount() == 7 && player->HasItem(1));
+    CHECK(group->records[0].itemId == 1007 && group->records[1].itemId == 1);
+
+    LoadMapForWorldItemTest(fixture, 1014);
+    group = manager->GetData().FindGameItemGroup(1014);
+    health = dynamic_cast<game::Pickable*>(manager->FindUnit(2, 9998));
+    trigger = dynamic_cast<game::PickTrigger*>(manager->FindUnit(4, 9998));
+    CHECK(group != nullptr && group->records.size() == 2 && group->records[1].itemId == 1);
+    CHECK(health != nullptr && health->GetItemId() == 1 && health->GetObject(0) != nullptr);
+    CHECK(trigger != nullptr && trigger->GetPickable() == health);
+    CHECK(player->GetHealthPackCount() == 7 && player->HasItem(1));
+    CheckVec3(health->GetPosition(), group->records[1].position);
+    CheckVec3(health->GetObject(0)->GetAxisX(), group->records[1].axisX);
+    CheckVec3(health->GetObject(0)->GetAxisY(), group->records[1].axisY);
+    CheckVec3(health->GetObject(0)->GetAxisZ(), group->records[1].axisZ);
+}
+
+void TestDay5ZeroHoleHealthPackRestore()
+{
+    TemporaryDirectory temporary;
+    GameFixture fixture(temporary.path);
+    fixture.engine.SetPreUpdateEnabled(true);
+    fixture.engine.SetInGame(true);
+    fixture.scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+    CHECK(fixture.scene->LoadDay(5) == soft3d::S3D_OK);
+    fixture.RunFrames(57);
+
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    auto* group = manager->GetData().FindGameItemGroup(103);
+    CHECK(group != nullptr && group->records.size() == 5);
+    const std::array<int32_t, 5> freshItems{1, 1, 1, 57, 1035};
+    for (std::size_t index = 0; index < freshItems.size(); ++index) {
+        CHECK(group->records[index].itemId == freshItems[index]);
+    }
+    group->records[1].itemId = 0;
+    group->records[4].itemId = 0;
+    LoadMapForWorldItemTest(fixture, 103);
+    group = manager->GetData().FindGameItemGroup(103);
+
+    const std::array<int32_t, 3> unitIds{9999, 9998, 9997};
+    const std::array<int32_t, 3> itemIds{1, 1, 57};
+    const std::array<std::size_t, 3> recordIndices{0, 2, 3};
+    const auto checkSpawns = [&](const game::GameItemGroup* current) {
+        CHECK(current != nullptr && current->records.size() == 5);
+        CHECK(current->records[1].itemId == 0 && current->records[4].itemId == 0);
+        CHECK(manager->GetBucketCount(2) == 3 && manager->GetBucketCount(4) == 3);
+        for (std::size_t index = 0; index < unitIds.size(); ++index) {
+            const game::GameItemSpawnRecord& record = current->records[recordIndices[index]];
+            auto* pickable = dynamic_cast<game::Pickable*>(manager->FindUnit(2, unitIds[index]));
+            auto* trigger = dynamic_cast<game::PickTrigger*>(manager->FindUnit(4, unitIds[index]));
+            CHECK(pickable != nullptr && pickable->GetItemId() == itemIds[index] &&
+                  pickable->GetObject(0) != nullptr);
+            CHECK(trigger != nullptr && trigger->GetPickable() == pickable &&
+                  trigger->GetDialogTitleId() == record.pickupTextId);
+            if (itemIds[index] == 1) {
+                CHECK(record.itemId == 1 && record.pickupTextId == 23);
+                CheckVec3(pickable->GetPosition(), record.position);
+                CheckVec3(pickable->GetObject(0)->GetAxisX(), record.axisX);
+                CheckVec3(pickable->GetObject(0)->GetAxisY(), record.axisY);
+                CheckVec3(pickable->GetObject(0)->GetAxisZ(), record.axisZ);
+            }
+        }
+        CHECK(manager->FindUnit(2, 9996) == nullptr && manager->FindUnit(4, 9996) == nullptr);
+    };
+    checkSpawns(group);
+    CHECK(player->GetHealthPackCount() == 0 && !player->HasItem(1));
+
+    soft3d::OutputDataStream managerState;
+    CHECK(manager->SaveState(managerState) == soft3d::S3D_OK);
+    const std::vector<uint8_t> managerBytes(managerState.GetData(),
+        managerState.GetData() + managerState.GetSize());
+    CheckBytesAt(managerBytes, 0x16e4, {0x01, 0x00, 0x00, 0x00, 0x17, 0x00, 0x00, 0x00});
+    CheckLeWordsAt(managerBytes, 0x16fc, {
+        0x9bf034, -0x364f00, 0xe60000,
+        0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x10000,
+        0x9b0000, -0x370000, 0xe30000, 0x9d0000, -0x360000, 0xea0000,
+    });
+    CheckBytesAt(managerBytes, 0x1744, {0x00, 0x00, 0x00, 0x00});
+    CheckBytesAt(managerBytes, 0x17a4, {0x01, 0x00, 0x00, 0x00, 0x17, 0x00, 0x00, 0x00});
+    CheckLeWordsAt(managerBytes, 0x17bc, {
+        0x37f5c2, -0x2fbeab, 0x11177f0,
+        -0x10000, 0, 0, 0, 0x10000, 0, 0, 0, -0x10000,
+        0x3a0000, -0x370000, 0x10e0000, 0x3b0000, -0x360000, 0x1140000,
+    });
+    CheckBytesAt(managerBytes, 0x1804, {0x39, 0x00, 0x00, 0x00, 0x17, 0x00, 0x00, 0x00});
+    CheckBytesAt(managerBytes, 0x1864, {0x00, 0x00, 0x00, 0x00});
+
+    CHECK(fixture.engine.GetScriptEngine().LoadFromPak(u".\\day5\\ep0",
+        fixture.engine.GetResourceManager().GetFilePak()) == soft3d::S3D_OK);
+    CHECK(fixture.scene->SaveSaveSlot(1));
+    CHECK(fixture.engine.LoadSaveSlot(1));
+    fixture.engine.GetScriptEngine().Unload();
+    fixture.engine.GetScriptEngine().SetState(soft3d::ScriptState::Initialized);
+    group = manager->GetData().FindGameItemGroup(103);
+    checkSpawns(group);
+    CHECK(player->GetHealthPackCount() == 0 && !player->HasItem(1));
+
+    fixture.RunFrames(40);
+    CHECK(fixture.scene->GetMapProgress() == -1 && manager->IsMapReady());
+    CHECK(manager->GetBucketCount(2) == 3 && manager->GetBucketCount(4) == 3);
+    for (const int32_t unitId : unitIds) {
+        CHECK(manager->FindUnit(2, unitId) != nullptr && manager->FindUnit(4, unitId) != nullptr);
+    }
+    CHECK(player->GetHealthPackCount() == 0 && !player->HasItem(1));
 }
 
 void TestProgressionFamilies()
@@ -608,6 +875,8 @@ int main()
         TestManagerRoundTrip();
         TestFullSceneRoundTripAndResume();
         TestFreshProcessHealthPackContinuation();
+        TestWorldHealthPackRestoreAndNativeRespawnQuirk();
+        TestDay5ZeroHoleHealthPackRestore();
         TestProgressionFamilies();
         TestMalformedInputs();
     } catch (const std::exception& error) {

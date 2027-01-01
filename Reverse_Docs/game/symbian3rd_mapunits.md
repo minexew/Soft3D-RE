@@ -68,8 +68,10 @@ velocity, and no position change over 20 further updates. `Pickable_Update` (`0x
 base update and forces object intensity to zero.
 
 `Pickable_PickUp` (`0x0003f9c8`) calls `Player_AddItem(itemId, true)` and zeroes the originating
-gameitem record's item ID when linked. This suppresses table-driven respawn; the pointer is
-reconstructed from map content during full loading rather than serialized.
+gameitem record's item ID only when Pickable `+0x68c` is linked. Ordinary `SpawnMapItems` establishes
+that pointer. Full native and portable loading do not reconstruct it: restore suppresses table spawning,
+so a post-restore pickup deletes the unit but leaves the record nonzero, permitting respawn on a later
+ordinary visit.
 
 ## Breakable hit and destruction state
 
