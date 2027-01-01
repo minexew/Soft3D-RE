@@ -773,6 +773,13 @@ void Scene::RestartAfterGameOver()
     eventFlags = dayStartSnapshot;
     RequireStatus(LoadDay(day), "Scene_RestartAfterGameOver");
     gameOverStage = 0;
+    player->deathState = 0;
+}
+
+void Scene::SetGameOverStage(int stage)
+{
+    gameOverStage = stage;
+    if (player != nullptr) player->deathState = stage;
 }
 
 void Scene::PostUpdate()
@@ -788,11 +795,10 @@ void Scene::PostUpdate()
     }
     bsp->PostUpdateEntities();
     player->PostUpdate();
-    if (player->IsDeathComplete() && gameOverStage == 0) {
-        gameOverStage = 2;
-    }
-    if (gameOverStage == 3) {
-        if (engine.GetInput().IsKeyClick(soft3d::Key::Number7) ||
+    if (player->deathState == 3) {
+        gameOverStage = 3;
+        engine.GetGameUi()->RenderElementAtTime(7, 3, 0);
+        if (engine.GetInput().IsKeyClick(soft3d::Key::Number6) ||
             engine.GetInput().IsKeyClick(soft3d::Key::Accept)) {
             RestartAfterGameOver();
         }
@@ -801,19 +807,23 @@ void Scene::PostUpdate()
             engine.SetPreUpdateEnabled(true);
             engine.ReturnToMainMenu();
             gameOverStage = 0;
+            player->deathState = 0;
         }
     }
-    if (gameOverStage == 2) {
+    if (player->deathState == 2) {
+        gameOverStage = 2;
         if (inkShader.IsActive()) {
             ++inkTimer;
             if (inkTimer > 16 || (inkTimer > 8 && engine.GetInput().IsAnyKeyClick())) {
                 engine.SetPreUpdateEnabled(false);
+                player->deathState = 3;
                 gameOverStage = 3;
                 return;
             }
         }
         if (inkShader.IsCompleted()) {
             engine.SetPreUpdateEnabled(false);
+            player->deathState = 3;
             gameOverStage = 3;
         } else if (!inkShader.IsActive()) {
             engine.GetAudioManager().StopAllSounds();
@@ -1076,6 +1086,12 @@ void Scene::ShowQte(int32_t key, int32_t time, int32_t mode)
 void Scene::AdvanceQteUi()
 {
     if (qteUiTime > 0) --qteUiTime;
+}
+
+int32_t Scene::AdvanceQteFailureFrame()
+{
+    qteUiMode = soft3d::AddFixed(qteUiMode, 1);
+    return qteUiMode;
 }
 
 void Scene::FailQte()

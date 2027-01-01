@@ -208,7 +208,6 @@ void GameUIDlg::OpenMenu()
     mode = 0;
     selection = 0;
     itemAction = 0;
-    directMap = 0;
     mapOffsetX = 0;
     mapOffsetY = 0;
     SetPaused(true);
@@ -305,18 +304,6 @@ int GameUIDlg::Render(uint32_t context)
     if (!menuOpen) {
         if (engine.GetGameplayHooks().renderGameHud) {
             engine.GetGameplayHooks().renderGameHud();
-        }
-        if (interactionPrompt != -1) ++interactionPromptFrame;
-        const bool canOpen = !engine.GetGameplayHooks().canOpenGameMenu ||
-                             engine.GetGameplayHooks().canOpenGameMenu();
-        if (canOpen && !dialogActive && !subtitleActive && !hideMaskActive) {
-            ControlMap& controls = engine.GetControlMap();
-            if (controls.ActionClick(engine.GetInput(), 7, false)) {
-                OpenMenu();
-                Sound(engine, 4);
-            } else if (controls.ActionClick(engine.GetInput(), 6, false)) {
-                OpenMap();
-            }
         }
         return 1;
     }
@@ -430,6 +417,9 @@ int GameUIDlg::Render(uint32_t context)
     case 14:
         RenderInventory(true);
         break;
+    }
+    if (!menuOpen && engine.GetGameplayHooks().renderGameSubtitle) {
+        engine.GetGameplayHooks().renderGameSubtitle();
     }
     return 1;
 }

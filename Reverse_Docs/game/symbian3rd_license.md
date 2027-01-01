@@ -248,8 +248,8 @@ nondeterministic words; portable rejects short reads and unavailable host identi
 verification as an intentional host safety boundary.
 
 Native reader texture side effect: on digest success it allocates a new `0x184` `TextureRes` and stores
-it at `GameEngine+0x11258` **without deleting a prior pointer on that path** (`0x7015c`–`0x701a4`) and
-calls `ParseStxTexture` (`0x701d8`). The writer deletes any old `GE+0x11258`, allocates a replacement,
+it at `GameEngine+0x11258` (`pRegistrationTexture` in Ghidra) **without deleting a prior pointer on that
+path** (`0x7015c`–`0x701a4`) and calls `ParseStxTexture` (`0x701d8`). The writer deletes any old `GE+0x11258`, allocates a replacement,
 and parses plaintext `stxData` (`0x6fe14`) **regardless of whether opening `7days.bin` succeeded**
 (`0x6fd0c` onward). Portable models non-null `GE+0x11258` through `registrationPayloadPresent` (set on
 local save even on open failure, set before the server `payloadHandler`, and set on successful load),

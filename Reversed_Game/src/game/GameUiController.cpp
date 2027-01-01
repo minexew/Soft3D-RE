@@ -47,6 +47,16 @@ soft3d::ScreenRect FullImage(const soft3d::Texture* texture)
         0, 0, static_cast<int32_t>(texture->GetWidth()), static_cast<int32_t>(texture->GetHeight())};
 }
 
+int32_t WrapMul32(int32_t left, int32_t right)
+{
+    return static_cast<int32_t>(static_cast<uint32_t>(left) * static_cast<uint32_t>(right));
+}
+
+int32_t WrapSub32(int32_t left, int32_t right)
+{
+    return static_cast<int32_t>(static_cast<uint32_t>(left) - static_cast<uint32_t>(right));
+}
+
 bool IsUnavailableMap(int32_t day, int32_t mapId)
 {
     static constexpr int32_t ids[] = {
@@ -86,6 +96,7 @@ void GameUiController::InstallHooks()
 {
     soft3d::GameplayHooks& hooks = engine.GetGameplayHooks();
     hooks.renderGameHud = [this] { RenderHud(); };
+    hooks.renderGameSubtitle = [this] { RenderSubtitle(); };
     hooks.renderGameHideMask = [this] { RenderHideMask(); };
     hooks.renderMap = [this](int32_t mapId) { RenderMap(mapId); };
     hooks.closeGameMap = [this] {
@@ -117,7 +128,6 @@ void GameUiController::InstallHooks()
         scene.ShowQte(1, 0, 0);
         scene.SetQteMode(waitMode);
         scene.SetHideMask(0, false);
-        qteFailureFrame = 0;
     };
     hooks.setGamePaused = [this](bool paused) { scene.GetUnitManager()->SetPaused(paused); };
     hooks.closeGameplayDocument = [this] {
@@ -147,7 +157,6 @@ void GameUiController::InstallHooks()
         return true;
     };
     hooks.canChangeGameMenu = [this] { return CanChangeMenu(); };
-    hooks.canOpenGameMenu = [this] { return CanOpenMenu(); };
     hooks.prepareGameModels = [this](int32_t mode, int32_t selection) {
         PrepareModels(mode, selection);
     };
@@ -219,9 +228,9 @@ bool GameUiController::CanChangeMenu() const
 
 bool GameUiController::CanOpenMenu() const
 {
-    return CanChangeMenu() && scene.GetTransitionTimer() == 0 &&
-           scene.GetQteUiFailure() == 0 && !scene.GetPlayer()->IsDead() &&
-           !scene.IsHideMaskActive();
+    return scene.GetTransitionTimer() == 0 && !scene.GetPlayer()->IsDead() &&
+           !ui->IsDialogActive() && scene.GetQteUiFailure() == 0 &&
+           scene.GetQteUiTime() == 0 && !ui->IsSubtitleActive() && !ui->IsHideMaskActive();
 }
 
 void GameUiController::SetPrompt(int32_t prompt)
@@ -270,31 +279,46 @@ soft3d::TextureRes* GameUiController::LoadTexture(const char16_t* name, int32_t 
 
 void GameUiController::RenderHud()
 {
-    SynchronizeContent();
     Player* player = scene.GetPlayer();
+    if (scene.GetTransitionTimer() != 0) {
+        RenderSubtitle();
+        return;
+    }
     if (player->IsDeathComplete()) {
         ui->RenderElementAtTime(7, 1, 0);
         ui->RenderElementAtTime(7, 2, 0);
-        return;
     }
     if (player->IsDead()) return;
+    SynchronizeContent();
     RenderInteractionPrompt();
     RenderQte();
     RenderHideMask();
     RenderDialog();
     RenderHealth();
     RenderGunHud();
+    if (CanOpenMenu()) {
+        soft3d::ControlMap& controls = engine.GetControlMap();
+        if (controls.ActionClick(engine.GetInput(), 7, false)) {
+            ui->OpenMenu();
+            engine.GetAudioManager().PlaySound(4, false);
+        } else if (controls.ActionClick(engine.GetInput(), 6, false)) {
+            ui->OpenMap();
+        }
+    }
     if (player->GetSelectedNoteSlot() >= 0) {
         ui->OpenDocument(player->GetSelectedNoteSlot());
-    } else if (player->GetSelectedItemSlot() >= 0) {
+    }
+    if (player->GetSelectedItemSlot() >= 0) {
         ui->OpenItemDescription(player->GetSelectedItemSlot());
     }
-    RenderSubtitle();
+    if (!ui->IsMenuOpen()) RenderSubtitle();
 }
 
 void GameUiController::RenderInteractionPrompt()
 {
     const int32_t prompt = ui->GetInteractionPrompt();
+    if (prompt == -1) return;
+    ++ui->interactionPromptFrame;
     soft3d::TextureRes* resource = ui->GetGameplayTexture(prompt);
     if (resource == nullptr || resource->GetTexture() == nullptr) return;
     const soft3d::Texture* texture = resource->GetTexture();
@@ -311,8 +335,8 @@ void GameUiController::RenderQte()
         soft3d::TextureRes* resource = ui->GetGameplayTexture(UiQteHint1 + waitMode - 1);
         if (resource != nullptr && resource->GetTexture() != nullptr) {
             uint32_t blend = 0;
-            const int32_t counter = scene.GetPlayer()->GetStateCounter();
-            const int32_t duration = scene.GetPlayer()->GetQteDuration();
+            const int32_t counter = scene.GetPlayer()->GetStateTimer();
+            const int32_t duration = scene.GetPlayer()->GetQteDelay();
             if (counter < 1 || duration - 1 < counter) blend = 3;
             else if (counter < 2 || duration - 2 < counter) blend = 4;
             else if (counter < 3 || duration - 3 < counter) blend = 5;
@@ -325,22 +349,21 @@ void GameUiController::RenderQte()
         return;
     }
     if (scene.GetQteUiFailure() != 0) {
-        const int32_t frame = qteFailureFrame++;
-        if (frame < 8) {
-            soft3d::TextureRes* resource = ui->GetGameplayTexture(UiQteOver1 + (frame >> 1));
-            if (resource != nullptr && resource->GetTexture() != nullptr) {
-                const soft3d::Texture* texture = resource->GetTexture();
-                engine.GetScreenBlitter().BlitUnscaled(texture,
-                    (engine.GetWidth() - static_cast<int32_t>(texture->GetWidth())) / 2,
-                    (engine.GetHeight() - static_cast<int32_t>(texture->GetHeight())) / 2 + 40,
-                    FullImage(texture));
-            }
-        } else {
+        const int32_t counter = scene.AdvanceQteFailureFrame();
+        if (counter > 7) {
             scene.ClearQteFailure();
+            return;
+        }
+        soft3d::TextureRes* resource = ui->GetGameplayTexture(UiQteOver1 + (counter >> 1));
+        if (resource != nullptr && resource->GetTexture() != nullptr) {
+            const soft3d::Texture* texture = resource->GetTexture();
+            engine.GetScreenBlitter().BlitUnscaled(texture,
+                (engine.GetWidth() - static_cast<int32_t>(texture->GetWidth())) / 2,
+                (engine.GetHeight() - static_cast<int32_t>(texture->GetHeight())) / 2 + 40,
+                FullImage(texture));
         }
         return;
     }
-    qteFailureFrame = 0;
     if (scene.GetQteUiTime() > 0 && scene.GetQteUiKey() >= 0 && scene.GetQteUiKey() < 4) {
         scene.AdvanceQteUi();
         const int32_t key = scene.GetQteUiKey();
@@ -420,7 +443,7 @@ void GameUiController::RenderDialog()
                 ui->dialogResult = 0;
                 ui->CloseDialog();
             }
-        } else if (kind == 4 && --ui->dialogTimer == 0) {
+        } else if (--ui->dialogTimer == 0) {
             ui->dialogResult = 0;
             ui->dialogActive = 0;
         }
@@ -521,37 +544,61 @@ void GameUiController::RenderHealth()
 void GameUiController::RenderGunHud()
 {
     if (ui->IsSubtitleActive() || ui->IsGunHudEnabled() == 0 ||
-        scene.GetPlayer()->GetWeapon() != 3 || scene.GetSpecialDoorIndex() != -1 ||
+        scene.GetPlayer()->GetWeapon() != 3 || scene.GetMapProgress() != -1 ||
         scene.GetDay() == 7) {
         return;
     }
     Player* player = scene.GetPlayer();
     const int32_t level = player->GetGunLevel();
-    const int32_t background = level == 0 ? UiGunBackground0 : level == 1 ? UiGunBackground1 : UiGunFill;
-    soft3d::TextureRes* resource = ui->GetGameplayTexture(background);
-    if (resource != nullptr && resource->GetTexture() != nullptr) {
-        engine.GetScreenBlitter().BlitUnscaled(resource->GetTexture(), 5, 5,
-                                               FullImage(resource->GetTexture()));
-    }
+    const soft3d::Texture* background0 = nullptr;
+    soft3d::TextureRes* background0Resource = ui->GetGameplayTexture(UiGunBackground0);
+    if (background0Resource != nullptr) background0 = background0Resource->GetTexture();
+    const soft3d::Texture* fill = nullptr;
     soft3d::TextureRes* fillResource = ui->GetGameplayTexture(UiGunFill);
-    if (level < 2 && fillResource != nullptr && fillResource->GetTexture() != nullptr) {
-        const int32_t width = static_cast<int32_t>(fillResource->GetTexture()->GetWidth());
-        const int32_t experience = level == 0 ? player->GetGunExperience()
-                                              : player->GetGunExperience() - 50;
-        const int32_t maximum = level == 0 ? 50 : 50;
-        const int32_t right = maximum == 0 ? 0 : experience * width / maximum;
-        engine.GetScreenBlitter().BlitUnscaled(fillResource->GetTexture(), 5, 5,
-            {0, 0, right, static_cast<int32_t>(fillResource->GetTexture()->GetHeight())});
+    if (fillResource != nullptr) fill = fillResource->GetTexture();
+
+    constexpr int32_t gunThreshold0 = 50;
+    constexpr int32_t gunThreshold1 = 100;
+    if (level == 0) {
+        if (background0 != nullptr) {
+            engine.GetScreenBlitter().BlitUnscaled(background0, 5, 5, FullImage(background0));
+        }
+        if (fill != nullptr && background0 != nullptr) {
+            const int32_t width = static_cast<int32_t>(fill->GetWidth());
+            const int32_t right = WrapMul32(player->GetGunExperience(), width) / gunThreshold0;
+            engine.GetScreenBlitter().BlitUnscaled(fill, 5, 5,
+                {0, 0, right, static_cast<int32_t>(background0->GetHeight())});
+        }
+    } else if (level == 1) {
+        soft3d::TextureRes* background1Resource = ui->GetGameplayTexture(UiGunBackground1);
+        if (background1Resource != nullptr && background1Resource->GetTexture() != nullptr) {
+            const soft3d::Texture* background1 = background1Resource->GetTexture();
+            engine.GetScreenBlitter().BlitUnscaled(background1, 5, 5, FullImage(background1));
+        }
+        if (fill != nullptr && background0 != nullptr) {
+            const int32_t width = static_cast<int32_t>(fill->GetWidth());
+            const int32_t right = WrapMul32(
+                WrapSub32(player->GetGunExperience(), gunThreshold0), width) /
+                (gunThreshold1 - gunThreshold0);
+            engine.GetScreenBlitter().BlitUnscaled(fill, 5, 5,
+                {0, 0, right, static_cast<int32_t>(background0->GetHeight())});
+        }
+    } else if (level == 2 && fill != nullptr) {
+        engine.GetScreenBlitter().BlitUnscaled(fill, 5, 5, FullImage(fill));
     }
+
     soft3d::TextureRes* levelResource = ui->GetGameplayTexture(UiGunLevel);
     if (levelResource == nullptr || levelResource->GetTexture() == nullptr) return;
-    const int32_t width = static_cast<int32_t>(levelResource->GetTexture()->GetWidth()) / 3;
+    const soft3d::Texture* levelTexture = levelResource->GetTexture();
+    const int32_t fullWidth = static_cast<int32_t>(levelTexture->GetWidth());
+    const int32_t cellWidth = fullWidth / 3;
     int32_t x = 68;
     for (int32_t index = 0; index <= level; ++index) {
-        engine.GetScreenBlitter().BlitUnscaled(levelResource->GetTexture(), x, 20,
-            {index * width, 0, index * width + width,
-             static_cast<int32_t>(levelResource->GetTexture()->GetHeight())});
-        x -= width + 2;
+        const int32_t left = WrapMul32(index, fullWidth) / 3;
+        const int32_t right = left + cellWidth;
+        engine.GetScreenBlitter().BlitUnscaled(levelTexture, x, 20,
+            {left, 0, right, static_cast<int32_t>(levelTexture->GetHeight())});
+        x -= cellWidth + 2;
     }
 }
 

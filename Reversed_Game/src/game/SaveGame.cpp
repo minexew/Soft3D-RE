@@ -600,6 +600,7 @@ bool Scene::LoadSaveSlot(int slot)
     dayIntroPending = 0;
     showDayTitle = 0;
     transitionStage = 0;
+    gameOverStage = 0;
     transitionTimer = 0;
     SetLoadMapParams(0, {}, {0, 0, soft3d::fixedOne}, 0);
     UnloadLevel();

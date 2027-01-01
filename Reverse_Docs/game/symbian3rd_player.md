@@ -54,7 +54,7 @@ Important player fields are:
 | `0x7a0`–`0x7a8` | Current action, animation direction, and loop flag. |
 | `0x7ac`, `0x7b0`, `0x7b4` | Control map, scene, and sword. |
 | `0x7b8`–`0x7c4` | Hurt 1/2/3/4 requests. |
-| `0x7c8`, `0x7cc` | Animated-death selector and death state: 0 alive, 1 dying, 2 complete. |
+| `0x7c8`, `0x7cc` | Animated-death selector and death state: 0 alive, 1 dying, 2 death-anim complete (Ink), 3 game-over input. |
 | `0x7d0`–`0x7d8` | Attacker, knockback speed, and initial knockback velocity. |
 | `0x7e4`, `0x7e8` | Shared state timer and counter. |
 | `0x7ec` | Automatically selected melee target. |
@@ -313,8 +313,10 @@ actions 12–15 from names 21–24 and calls the sword's type-2 QTE loader for n
 - `CDie`: with animation enabled chooses action 11 when hurt 2 is pending and action 9 otherwise,
   plays sound 26. Completion sets death state 2 and clears the presentation shader. The hurt-2 path
   instead waits for exact animation time `0x1518`, then pauses all player objects and completes.
-  Nonanimated death completes immediately. Scene post-update turns completed death into
-  Ink/game-over stage 2.
+  Nonanimated death completes immediately. Scene post-update (`0x2e634`) runs Ink while `deathState` is
+  2, sets `deathState = 3` on timeout/click or Ink completion, and in state 3 draws SDT `7/3` (`0x2e7b8`)
+  and handles restart (`Number6`/`Accept`) and menu return (`SoftRight`/`Number9`) before zeroing
+  `deathState`.
 - `CPush`: action 10, keep-direction, computes a side position and expands player bounds to include
   the target, plays the target push sound, attaches the pusher, and disables target collision. Exit
   detaches and re-enables collision but **does not restore the enlarged player bounds**. While

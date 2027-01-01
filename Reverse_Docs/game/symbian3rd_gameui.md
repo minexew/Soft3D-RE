@@ -45,7 +45,7 @@ and explicit padding, plus `GameUIMapMarkerRecord` (0x0c). The main regions are:
 | `0x248` | Menu mode: -1 game, 0/11 transitions, 1 main, 2 inventory, 3 map, 4 files, 5 options, 6 examine, 7 bindings, 8/9 confirmations, 10 item actions, 12 completion, 13 save, 14 combination. |
 | `0x254`–`0x268` | Six interaction-prompt textures. |
 | `0x26c`, `0x270` | Prompt ID and animation frame. |
-| `0x274`–`0x284` | QTE time, zero-based key, blink/mash mode, failure animation, and wait-hint mode. |
+| `0x274`–`0x284` | QTE time, zero-based key, blink/mash mode (reused as failure counter), failure flag, and wait-hint mode. |
 | `0x288`–`0x2d4` | QTE key, alpha, result, guide, and waiting-hint textures. |
 | `0x2dc`–`0x2e4` | HUD bar and left/right help textures. |
 | `0x2f8`–`0x318` | Current map texture, four floor textures, map ID texture, offsets, and floor. |
@@ -53,15 +53,17 @@ and explicit padding, plus `GameUIMapMarkerRecord` (0x0c). The main regions are:
 | `0x340`–`0x374` | Dialog kind/active/text, four options, secondary label, line/result/count/portrait/timer state. |
 | `0x378`, `0x37c` | Hide-mask active and resource index. |
 | `0x380` | Item error-message timer. |
+| `0x384`–`0x38c` | Player, base font string manager, and GameEngine pointers. |
 | `0x390` | Item action; reused as map blink direction. |
 | `0x3bc` | Combination source; reused as map blink frame. |
 | `0x3c4`, `0x3c8` | Portrait and simple-dialog text widths. |
 | `0x3d0` | Item-preview view matrix. |
-| `0x410` | Menu/modal-open flag. |
+| `0x410` | Menu-open flag (distinct from mode `+0x248`). |
 | `0x430`, `0x434` | Subtitle active and text ID; special doors use the same path. |
+| `0x438` | Direct-map flag. |
 | `0x43c`–`0x444` | Shared selection, document scroll, and document-view flag. |
-| `0x448` | Eight 12-byte custom marker descriptors `{x,y,type}`. |
-| `0x4b0`–`0x4c0` | Gun HUD enable and four gun textures. |
+| `0x448` | Eight 12-byte `{int x, y, type}` custom marker records. |
+| `0x4b0`–`0x4c0` | Gun HUD enable (`0x4b0`), `qiang_01` fill (`0x4b4`), `qiang_02` level-0 background (`0x4b8`), `qiang_03` level-1 background (`0x4bc`), and `qiang_04` level icons (`0x4c0`). |
 | `0x4c4`, `0x4c8` | Two door-marker textures. |
 | `0x4e4` | Eight `{sin,cos}` map-direction vectors. |
 
@@ -71,11 +73,12 @@ dialog timer, subtitle state, item error, centering and the photo pointer. It st
 for combination source, hide index and subtitle text. It does **not** clear custom marker descriptors,
 dialog result/secondary/lines/count/portrait, save status, gun-HUD enable, map offsets, document-view
 state, or QTE wait-hint mode `+0x284`. Initialization at `0x00055360` is a separate sequence and must
-not be confused with this narrower reset. Portable `Scene` owns the active/wait QTE fields separately;
-the controller reset hook clears active QTE/hide state while preserving wait mode.
-Day resource loading at `0x000562dc` acquires `qiang_01`–`qiang_04` at cache level 2 only for day 5
-and resets the gun-HUD enable word. `GameUI_ClearDayResources` (`0x000563fc`) is an original empty
-function.
+not be confused with this narrower reset. Portable `Scene` owns QTE fields (`qteUiMode` doubles as
+`+0x27c` active mode / failure counter via `AdvanceQteFailureFrame`); the reset hook calls `ShowQte(1,0,0)`
+and preserves wait mode `+0x284`, matching native `+0x27c`/`+0x284` reset writes.
+Day resource loading (`0x562dc`) loads `qiang_01`–`qiang_04` from `.\ui\` at cache level 2 for day 5,
+nulls all four pointers otherwise (`0x563ac`), and zeroes `+0x4b0` on the common tail (`0x563dc`).
+`GameUI_ClearDayResources` (`0x563fc`) is an original empty body.
 
 The uncalled getter at `0x0006e120` returns inherited storage: `+0x80` is inherited Dialog
 element-template 1 `value3`, not an unknown GameUI gameplay field. It is now named
@@ -84,33 +87,57 @@ exposes the same storage, so no duplicate GameUI wrapper was added.
 
 ## HUD and overlay order
 
-`GameUIDlg_Update` (`0x000566cc`) is the native dispatcher. Outside the menu, the portable
-controller preserves this order:
+`GameUIDlg_Update` (`0x000566cc`, vtable `+0x14` at `0x13f47c`) is called first by
+`Dialog_UpdateAndRender` (`0xf8480`), then empty `Dialog_Update` (`0xf84e4`, `+0x10`); base `Dialog`
+draws no SDT states here. Non-menu path (`menuOpen` `+0x410` == 0 -> `0x59808`): `transitionTimer`
+(`Scene+0x9cc`) != 0 (`0x59818`) skips to tail `0x59eb4`. With timer 0, `deathState`
+(`player+0x7cc`) == 2 draws SDT `7/1`/`7/2`; any `deathState != 0` returns without subtitle. Only
+timer 0/death 0 call in order prompt, QTE, hide mask, dialog, health, gun HUD, then input/note/item
+blocks, then tail `0x59eb4` (`RenderSubtitle` `0x5e3e8` if `menuOpen == 0` for any death state).
 
-1. A completed player death draws SDT state 7 elements 1 and 2 and suppresses ordinary HUD
-   processing.
-2. Interaction prompt, QTE, hide mask, modal dialog, health, gun HUD.
-3. Subtitle/special-door bars and text last.
+Prompt (`0x5a518`) checks `+0x26c` != -1, pre-increments `+0x270` (`0x5a554`), and blits cell
+`((frame&15)>>2)` of width `W>>2` at `(blitterW-cellW-1, 1)`. Health (`0x5a4a8`) advances `7/0` via
+`Dialog_AdvanceElementTime` for subtitle 0 and signed `0 < health <= +0x738` (`maxHealth/3` from
+`Player_Reset`, 33 at max 100). `GameUIDlg_RenderInventoryHealth` (`0x0005a3f4`) is the portrait's
+health-status overlay, not a current/max-health selector. It reads signed player health at `+0x730`
+and the danger threshold at `+0x738`: health `<= threshold` selects state-0 element 8; otherwise
+health `<= threshold << 1` (wrapping 32-bit shift) selects element 9; otherwise element 10. Native
+calls at `0x00056b1c`, `0x000570a8`, `0x00058934`, `0x00058e48`, and `0x00059274` cover the main
+menu, inventory, examine, item-action, and combination paths. Portable `GameContent` carries current
+health/threshold from the player, and `GameUIDlg::RenderInventoryHealth` now runs in all five paths.
 
-The prompt uses one quarter of its texture per frame and advances every four frames. State 7 element
-0 advances only while `0 < health <= dangerThreshold` (`+0x738` = `maxHealth/3` from `Player_Reset`,
-i.e. 33 at default maximum health 100 and unchanged by damage), so the danger animation stays stopped
-above that threshold. `GameUIDlg_RenderInventoryHealth` (`0x0005a3f4`) is the
-portrait's health-status overlay, not a current/max-health selector. It reads signed player health at
-`+0x730` and the danger threshold at `+0x738`: health `<= threshold` selects state-0 element 8;
-otherwise health `<= threshold << 1` (wrapping 32-bit shift) selects element 9; otherwise element 10.
-Native calls at `0x00056b1c`, `0x000570a8`, `0x00058934`, `0x00058e48`, and `0x00059274` cover the
-main menu, inventory, examine, item-action, and combination paths. Portable `GameContent` carries
-current health/threshold from the player, and `GameUIDlg::RenderInventoryHealth` now runs in all five
-paths.
+QTE (`RenderQte` `0x5a6cc`; `ShowQte` `0x5ac74`, `FailQte` `0x5acdc`): `+0x274` time, `+0x278`
+zero-based key, `+0x27c` mode/failure counter, `+0x280` failure flag, `+0x284` wait mode (priority
+`+0x284` -> `+0x280` -> active). Show writes `key-1`/`time`/`mode` and zeroes `+0x280`/`+0x284`;
+fail stores `0,0,1,0` to `+0x274`/`+0x27c`/`+0x280`/`+0x284`; level reset keeps `+0x284`. Active
+(`qteTime>0`, `0<=key<=3`) decrements `+0x274` (`0x5aa18`) before blink (`Input_IsKeyDown(key+13)`
+if mode 0 else `qteTime % (mode*2) <= mode`); draws `+0x288` icon with `+0x2a8` alpha at
+`((W-tw)>>1, ((H-th)>>1)+40)` and `+0x2c8` guide at `(x+22,y+28)` if mode != 0. Write
+`(x,y) = ((W-tw)>>1, ((H-th)>>1)+40)`. Wait hints read only `stateTimer` (`player+0x7e4`) and
+`qteDelay` (`player+0x9c0`): blends 3/4/5 for `timer<1 || timer>delay-1` /
+`timer<2 || timer>delay-2` / `timer<3 || timer>delay-3` else 0 (so timer 1 is blend 4; `delay=12`
+timers `12..1` give `3,4,5,0,0,0,0,0,0,0,5,4`), drawing `+0x2d0+(waitMode-1)*4` full at `(x,y)` with
+blend reset to 0. Failure reuses `+0x27c` (`[P17-U03](../status/parity/P17.md#p17-u03)`):
+pre-increment, draws `+0x2b8[counter>>1]` at `(x,y)` for signed `counter <= 7` (indices
+`0,1,1,2,2,3,3` over 7 draws), else clears `+0x280` on render 8 undrawn, leaving `+0x27c=8`
+(`0x5a904`). `CQTE` owns QTE input/results.
 
-QTE functions are `GameUI_ShowQte` (`0x0005ac74`) and `GameUI_FailQte` (`0x0005acdc`). Keys are
-stored zero-based. Active/mash mode is `+0x27c`; waiting-hint mode is the independent `+0x284` and
-has rendering priority. Show/fail clear wait mode, while level reset preserves it. Single-hit mode
-follows the mapped phone key; mash mode alternates from the remaining frame count. Failure displays
-four result textures at two frames each. Waiting hints use the player's state counter and original
-QTE duration to select blend modes 3/4/5 at the two endpoints. The existing `PlayerStateSet::CQTE`
-remains the sole input/result state machine.
+Gun HUD (`0x60d6c`, `0x60d84`–`0x60dd8`) requires subtitle `+0x430` == 0, enable `+0x4b0` != 0 (any
+nonzero), weapon == 3 (`Player_GetWeapon`, `pSword` `+0x7b4` halfword `+0xd0`), `mapProgress`
+(`Scene+0x9f0`) == -1 exact (`cmn #1`), `day` (`Scene+0x38`) != 7 (ARM-only vs A320 `0x80ab0ed0`);
+no special-door guard. A320 `0x80ab0ed0` corroborates `mapProgress == -1` (`0x80ab0f24`) and A320
+HUD dispatcher `FUN_80aaa66c` corroborates outer `transitionTimer == 0` (`0x80aac144`); A320 omits
+`day != 7` and does not clear `+0x2f8` in its `LoadDayResources` (`XBB-932`), so ARM stays
+authoritative for those two. Level 0/1/2 bg `qiang_02`/`qiang_03`/`qiang_01` at `(5,5)`; levels 0/1
+partial `qiang_01` fill `{0,0,right,qiang_02_H}` with `right=(exp*W)/t0` or `((exp-t0)*W)/(t1-t0)`;
+level 2 `qiang_01` full; others no bg/fill. `t0`/`t1` (`player+0x798`/`+0x79c`) = 50/100 from
+`Player_Reset` only (unsaved, reset on load); wrap mul/sub, `__aeabi_idivmod` quotient `r0`. Icons
+for signed `0 <= i <= level` use `qiang_04` at `(x,20)` (`x=68` step `-(W/3)-2`), `left=(i*W)/3`,
+`right=left+W/3` (shipped `80x19`/`42x14`). Native derefs textures without null guards. Saved enable
+loads before map load (`0x2fdfc`); native load frame 0 can have timer 0/progress 0 (`Scene_Update`
+`0x2d3c8`–`0x2d4c4` exits `0x2e62c` pre-increment) and timer stays != 0 until timer-36 reset
+(`0x2ddbc`) past progress -1. Native has no loading bar (`Scene_PrepareRender` `0x2ee0c` stage
+clears/fades only) and no gun HUD while loading.
 
 Hide masks use `fengmian_bj` and `fengmian_bj2` from `ui`, selected by the hide index. Subtitles
 fill the top and bottom 32-pixel strips black and draw anchored base-font text in the lower strip.
@@ -358,22 +385,23 @@ manual open/close, fog and gray-shader restoration, and the direct pickup path t
 
 ### Menu open/close guards
 
-`GameUI_SetMenuOpen` (`0x00056478`) applies the same entry guards to opening and closing. It returns
-when QTE time is positive, mode is 0 or 11, day-intro `+0x98c`, pending-save `+0x998`, or next-level
-`+0x994` is nonzero, map progress `+0x9f0` is nonnegative, or show-day-title `+0x990` is nonzero (in
-that instruction order). Opening sets `menuOpen=1`, mode 0, selection/item-action zero, mutes music,
-suspends scripts, saves the nonfade shader when changed, zeros map offsets, and pauses units. Closing
-selects mode 11 rather than immediately clearing `menuOpen`, enables preparation, restores
-script/music/shader/fog state, and unpauses units.
-
-Portable `canChangeGameMenu` maps exactly those common fields through `GameUiController`; the generic
-dialog owns the mode guards and no longer uses an invented `!menuOpen` early return. The outer native
-HUD path separately requires transition **timer** `Scene+0x9cc == 0`, zero QTE-failure `+0x280`, zero
-player death state `+0x7cc`, and inactive dialog/subtitle/hide mask. It is not a transition-stage or
-game-over-stage test. `GameUiController::CanOpenMenu` now preserves those outer conditions, and
-`RenderHud` returns before direct pickup entry for every nonzero death state. Real-frame coverage
-exercises QTE open/close rejection, modes 0/11, QTE failure, next-level/map load, day intro/title, and
-death. Pending-save has no current portable producer and remains an explicit test-coverage gap.
+Inner `GameUI_SetMenuOpen` guards (`0x56478`, `0x56494`–`0x56524`): `qteTime` (`+0x274`) > 0 rejects
+(`<= 0` incl. negative passes), mode `== 0 || == 11` (negative passes), `+0x98c`/`+0x998`/`+0x994`
+!= 0, `mapProgress` `+0x9f0` >= 0, `showDayTitle` `+0x990` != 0; no timer/death/click-guard checks.
+Open sets `menuOpen` (`+0x410`)=1, mode 0, `+0x43c`=0, `+0x390`=0, offsets 0, saves shader if !=
+`Scene+0x918`, keeps `directMap` (`+0x438`); close sets mode 11, `+0x390`=0, `+0x3a8`=0 (not
+`menuOpen`=0, cleared at `0x56aa8` mode 11 end then tail `0x59eb4`). Click-only guards after six HUD
+calls (`0x598a8`–`0x598f4`): `+0x344` (dialog), `+0x280` (qteFailure), `+0x274` (`qteTime == 0`
+exact), `+0x430`, `+0x378` all == 0. Action 7 always sounds 4 after `SetMenuOpen(true)`; action 6
+always sets mode 3/`+0x390`=1/map state/`directMap`=1 and sounds 7 after it, even on inner refusal
+(`menuOpen` may stay 0, mode 3). Note (`player+0xf34`, `0x59d30`) and item (`+0xf38`, `0x59e58`)
+auto-opens are two sequential blocks after clicks and on click-guard failure (skipped on timer/death
+!= 0), setting mode 4/6 after `SetMenuOpen(true)`, item last. `CanChangeMenu` maps inner,
+`CanOpenMenu` outer click guards. Menu prologue (`0x56740`–`0x56804`): modes 1/3/4/6 reset shader if
+!= `Scene+0x918`; `day>1` blits `pRegistrationTexture` (`GE+0x11258`) at `(0,0)` (omitted by
+portable; [P21-B11](../status/parity/P21.md#p21-b11)). The `saveSlotPending` (`+0x998`) inner guard
+is unit-tested; production slot load bypasses `saveSlotPending` deferred scheduling
+([P18-S27](../status/parity/P18.md#p18-s27)).
 
 ## Recovered commands
 
@@ -403,16 +431,22 @@ the selected actions.
 Exact FNV-1a dummy-presented frame baselines are:
 
 ```text
-HUD            9e1588f5    event          c9d6244d
-simple         e5a84f0d    choice         29653d4d
-menu sliding   0a0b94e5
-timed          28028a4d    QTE            700054fd
-QTE failure    caccd2d5    subtitle       bb123405
-hide mask      03b3be25    menu           727b19fd
-inventory      e6374345    item actions   b4291cb5
-item examine   bed9d55     map            ac605735
-map/other hand 96792195     About model    73d4e91d
+hud            792f4515    event          9705cd1d
+simple         7fde026d    choice         059d8e8d
+timed          d0f0ff0d    qte            6a4fff85
+qte_failure    08aa8bf5    subtitle       5dcdb875
+hide           984d70e5    menu           727b19fd
+inventory      e6374345    item_actions   b4291cb5
+item_examine   bed9d55     map            52acd2f5
+about          73d4e91d
+mapOtherOrientation  a8606f15
 ```
+
+`TestExactRendering` waits for the initial transition to finish (`transitionStage == 0`,
+`transitionTimer == 0` per the outer `0x59808`–`0x59818` gate) before capturing; each `FrameHash()` runs
+one `RunFrames(1)` and hashes dummy presented pixels. `subtitle` is captured after `SetSubtitle(true, 24)`
+immediately following `qte_failure` without clearing failure: `FailQte` set `+0x27c = 0`, so `qte_failure`
+drew `qte_over` index 0 and the next frame's failure render uses counter 2 (index `1`) under the strips.
 
 The choice hash includes native `0x6fff0000` FillRect high state; the five menu hashes include the
 health overlay. The menu/inventory/action/examine hashes use homogeneous row-3 vertex depth from
@@ -448,7 +482,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p16-b18"></a>**P16-B18** | Same native header-word-5 selection for in-game save display. |
 | <a id="p16-b19"></a>**P16-B19** | Missing file plays sound 6 and stays active. Existing file calls load and deactivates without reading the result. Native filename helper opens rb and closes on success; it is not cached header.present. |
 | <a id="p16-b20"></a>**P16-B20** | Direct entry retains Player+0xf38 and copies it to selection. Direct Back/Accept stores mode=-1/menuOpen=0/selection=0/sentinel=-1, restores shader/preparation/script/music and unpauses, without sound 4. Ordinary selectedItem==-1 stores mode 2 and plays sound 4. |
-| <a id="p16-b21"></a>**P16-B21** | Common guards: QTE>0, mode 0/11, dayIntro+98c, savePending+998, nextLevel+994, mapProgress+9f0>=0, showTitle+990!=0. Open stores menuOpen=1/mode=0/selection=itemAction=0 and suspends/mutes/pauses; close stores mode=11, not menuOpen=0, then restores. Outer path additionally checks transitionTimer+9cc, qteFailure+280, deathState+7cc, dialog/subtitle/hide. |
+| <a id="p16-b21"></a>**P16-B21** | Inner guards: qteTime>0 (negative passes), mode==0 or ==11 (negative passes), dayIntro+98c, savePending+998, nextLevel+994, mapProgress+9f0>=0, showTitle+990!=0; no timer/death/click-guard checks. Open stores menuOpen+410=1/mode=0/selection+43c=0/+390=0, offsets 0, shader if != Scene+0x918, keeps directMap+438; close stores mode=11/+390=0/savedShader=0, keeps menuOpen until 0x56aa8. Non-menu HUD needs timer+9cc==0 and deathState+7cc==0. Click-only guards after 6 HUD calls: dialog+344, qteFailure+280, qteTime+274 (exact 0), subtitle+430, hide+378 all ==0. Action 7 always sounds 4; action 6 always sets mode 3/+390=1/directMap=1 and sounds 7 after SetMenuOpen, even on inner refusal. |
 | <a id="p16-b22"></a>**P16-B22** | Native body remains an original no-op. Inline Help arithmetic must not be moved into this function. |
 | <a id="p16-b23"></a>**P16-B23** | Raw streams write/read 32 secondary-binding bytes, volume, vibration, three 100-word arrays, then three completion words: exactly 1,252 bytes in the existing portable order. Missing file leaves state untouched; primary tables are not serialized. Native valid-file behavior matches. |
 | <a id="p16-b24"></a>**P16-B24** | GameUI+0x4e0 is Scene+0x770 manager (store `0x2c9b8`); digit value is manager+0x15c3c. Native increments/decrements that same live word. Portable uses corresponding healthPackCount. ARM/source path agrees. |

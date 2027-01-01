@@ -189,7 +189,9 @@ public:
     int32_t GetQteResult() const { return qteResult; }
     int32_t GetQteKey() const { return qteKey; }
     int32_t GetQteDuration() const { return qteDuration; }
+    int32_t GetQteDelay() const { return qteDelay; }
     int32_t GetStateCounter() const { return stateCounter; }
+    int32_t GetStateTimer() const { return stateTimer; }
     int32_t GetPlayTime() const { return playTime; }
     int32_t GetSelectedItemSlot() const { return selectedItem; }
     int32_t GetSelectedNoteSlot() const { return selectedNote; }

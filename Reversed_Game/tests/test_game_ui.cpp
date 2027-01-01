@@ -16,6 +16,29 @@
 #include <string>
 #include <vector>
 
+namespace game {
+
+struct SceneTestAccess {
+    static void SetMapProgress(Scene& scene, int32_t value) { scene.mapProgress = value; }
+    static void SetTransition(Scene& scene, int32_t stage, int32_t timer)
+    {
+        scene.transitionStage = stage;
+        scene.transitionTimer = timer;
+    }
+    static void SetDayPresentation(Scene& scene, bool intro, bool title)
+    {
+        scene.dayIntroPending = intro ? 1 : 0;
+        scene.showDayTitle = title ? 1 : 0;
+    }
+    static void SetSpecialDoorIndex(Scene& scene, int32_t value) { scene.specialDoorIndex = value; }
+    static void SetQteTime(Scene& scene, int32_t value) { scene.qteUiTime = value; }
+    static void SetQteFailure(Scene& scene, int32_t value) { scene.qteUiFailure = value; }
+    static void SetSaveSlotPending(Scene& scene, int32_t value) { scene.saveSlotPending = value; }
+    static void SetDay(Scene& scene, int32_t value) { scene.day = value; }
+};
+
+} // namespace game
+
 namespace {
 
 #define CHECK(condition) Check((condition), __LINE__)
@@ -185,6 +208,198 @@ struct GameFixture {
     std::unique_ptr<game::GameSI> gameInterface;
     std::filesystem::path directory;
 };
+
+using PixelBuffer = std::vector<uint32_t>;
+
+PixelBuffer CurrentPixels(GameFixture& fixture)
+{
+    const auto* texture = fixture.engine.GetRenderer().GetCurrentTexture();
+    const auto* pixels = reinterpret_cast<const uint32_t*>(texture->GetPixels());
+    return {pixels, pixels + fixture.engine.GetWidth() * fixture.engine.GetHeight()};
+}
+
+struct PixelDifference {
+    int total = 0;
+    int gun = 0;
+    int outsideGun = 0;
+};
+
+PixelDifference Difference(const PixelBuffer& left, const PixelBuffer& right)
+{
+    CHECK(left.size() == right.size());
+    PixelDifference result;
+    for (std::size_t index = 0; index < left.size(); ++index) {
+        if (left[index] == right[index]) continue;
+        ++result.total;
+        const int x = static_cast<int>(index % 320);
+        const int y = static_cast<int>(index / 320);
+        if (x >= 5 && x < 85 && y >= 5 && y < 34) ++result.gun;
+        else ++result.outsideGun;
+    }
+    return result;
+}
+
+void ResetHudCase(GameFixture& fixture)
+{
+    auto* scene = fixture.scene;
+    auto* ui = scene->GetGameUi();
+    ui->ResetLevelState();
+    scene->SetGameOverStage(0);
+    game::SceneTestAccess::SetMapProgress(*scene, -1);
+    game::SceneTestAccess::SetTransition(*scene, 0, 0);
+    game::SceneTestAccess::SetDayPresentation(*scene, false, false);
+    game::SceneTestAccess::SetSpecialDoorIndex(*scene, -1);
+    game::SceneTestAccess::SetQteTime(*scene, 0);
+    game::SceneTestAccess::SetQteFailure(*scene, 0);
+    scene->GetPlayer()->SetHealth(100);
+    scene->GetPlayer()->ClearSelectedNote();
+    scene->GetPlayer()->ClearSelectedItem();
+    ui->SetGunHudEnabled(0);
+    fixture.engine.GetInput().ClearKey();
+    fixture.engine.GetAudioManager().StopAllSounds();
+    fixture.engine.GetAudioManager().ClearSoundInstances();
+    fixture.engine.GetRenderer().Clear(0);
+}
+
+void PrepareGunFixture(GameFixture& fixture)
+{
+    fixture.Start();
+    for (int count = 0; count < 50 && fixture.scene->GetTransitionStage() != 0; ++count) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->GetTransitionStage() == 0);
+    CHECK(fixture.scene->LoadDay(5) == soft3d::S3D_OK);
+    game::SceneTestAccess::SetDayPresentation(*fixture.scene, false, false);
+    game::SceneTestAccess::SetMapProgress(*fixture.scene, -1);
+    game::SceneTestAccess::SetTransition(*fixture.scene, 0, 0);
+    game::SceneTestAccess::SetSpecialDoorIndex(*fixture.scene, -1);
+    fixture.scene->SetGameOverStage(0);
+    auto* player = fixture.scene->GetPlayer();
+    player->PrepareWeapon(fixture.scene->GetUnitManager()->GetData(), 3);
+    player->SetWeapon(3);
+    fixture.scene->GetGameUi()->SetGunHudEnabled(1);
+    fixture.engine.GetInput().ClearKey();
+}
+
+PixelDifference RenderGunTwin(GameFixture& fixture, int32_t enabled = 1)
+{
+    auto* ui = fixture.scene->GetGameUi();
+    ui->SetGunHudEnabled(0);
+    fixture.engine.GetRenderer().Clear(0);
+    ui->Render(0);
+    const PixelBuffer disabled = CurrentPixels(fixture);
+    ui->SetGunHudEnabled(enabled);
+    fixture.engine.GetRenderer().Clear(0);
+    ui->Render(0);
+    const PixelBuffer active = CurrentPixels(fixture);
+    return Difference(disabled, active);
+}
+
+uint32_t ReadBe32(const std::vector<uint8_t>& bytes, std::size_t offset)
+{
+    CHECK(offset + 4 <= bytes.size());
+    return static_cast<uint32_t>(bytes[offset]) << 24 |
+           static_cast<uint32_t>(bytes[offset + 1]) << 16 |
+           static_cast<uint32_t>(bytes[offset + 2]) << 8 |
+           static_cast<uint32_t>(bytes[offset + 3]);
+}
+
+void WriteBe32(std::vector<uint8_t>& bytes, std::size_t offset, uint32_t value)
+{
+    CHECK(offset + 4 <= bytes.size());
+    bytes[offset] = static_cast<uint8_t>(value >> 24);
+    bytes[offset + 1] = static_cast<uint8_t>(value >> 16);
+    bytes[offset + 2] = static_cast<uint8_t>(value >> 8);
+    bytes[offset + 3] = static_cast<uint8_t>(value);
+}
+
+std::vector<uint8_t> SavePlayer(game::Player* player)
+{
+    soft3d::OutputDataStream output;
+    player->SaveState(output);
+    return {output.GetData(), output.GetData() + output.GetSize() + 1};
+}
+
+std::size_t VerifyGunLevelOffset(game::Player* player)
+{
+    soft3d::OutputDataStream visual;
+    player->VisUnit::SaveState(visual);
+    const std::vector<uint8_t> level0 = SavePlayer(player);
+    player->AddGunExperience(100);
+    const std::vector<uint8_t> level2 = SavePlayer(player);
+    const std::size_t offset = static_cast<std::size_t>(visual.GetSize() + 40);
+    CHECK(ReadBe32(level0, offset) == 0);
+    CHECK(ReadBe32(level2, offset) == 2);
+    CHECK(ReadBe32(level0, offset - 4) == 0);
+    CHECK(ReadBe32(level2, offset - 4) == 100);
+    return offset;
+}
+
+void LoadPatchedGunLevel(game::Player* player, std::size_t offset, int32_t level)
+{
+    std::vector<uint8_t> saved = SavePlayer(player);
+    WriteBe32(saved, offset, static_cast<uint32_t>(level));
+    soft3d::InputDataStream input(saved.data(), static_cast<int32_t>(saved.size()));
+    player->LoadState(input);
+    CHECK(!input.HasError());
+    CHECK(player->GetGunLevel() == level);
+}
+
+int32_t ExpectedWrapProduct(int32_t left, int32_t right)
+{
+    return static_cast<int32_t>(static_cast<uint32_t>(left) * static_cast<uint32_t>(right));
+}
+
+const soft3d::Texture* GunTexture(GameFixture& fixture, int index)
+{
+    auto* resource = fixture.scene->GetGameUi()->GetGameplayTexture(index);
+    CHECK(resource != nullptr && resource->GetTexture() != nullptr);
+    return resource->GetTexture();
+}
+
+void BlitFull(GameFixture& fixture, const soft3d::Texture* texture, int32_t x, int32_t y,
+              uint32_t blend = 0)
+{
+    fixture.engine.GetScreenBlitter().BlitUnscaled(texture, x, y,
+        {0, 0, static_cast<int32_t>(texture->GetWidth()), static_cast<int32_t>(texture->GetHeight())}, blend);
+}
+
+PixelBuffer ExpectedGunFrame(GameFixture& fixture, int32_t level, int32_t experience)
+{
+    fixture.engine.GetRenderer().Clear(0);
+    const soft3d::Texture* background0 = GunTexture(fixture, soft3d::UiGunBackground0);
+    const soft3d::Texture* background1 = GunTexture(fixture, soft3d::UiGunBackground1);
+    const soft3d::Texture* fill = GunTexture(fixture, soft3d::UiGunFill);
+    const soft3d::Texture* icons = GunTexture(fixture, soft3d::UiGunLevel);
+    const int32_t fillWidth = static_cast<int32_t>(fill->GetWidth());
+    const int32_t bottom = static_cast<int32_t>(background0->GetHeight());
+    if (level == 0) {
+        BlitFull(fixture, background0, 5, 5);
+        const int32_t right = ExpectedWrapProduct(experience, fillWidth) / 50;
+        fixture.engine.GetScreenBlitter().BlitUnscaled(fill, 5, 5, {0, 0, right, bottom});
+    } else if (level == 1) {
+        BlitFull(fixture, background1, 5, 5);
+        const int32_t right = ExpectedWrapProduct(experience - 50, fillWidth) / 50;
+        fixture.engine.GetScreenBlitter().BlitUnscaled(fill, 5, 5, {0, 0, right, bottom});
+    } else if (level == 2) {
+        BlitFull(fixture, fill, 5, 5);
+    }
+    const int32_t fullWidth = static_cast<int32_t>(icons->GetWidth());
+    const int32_t cellWidth = fullWidth / 3;
+    int32_t x = 68;
+    for (int32_t index = 0; index <= level; ++index) {
+        const int32_t left = ExpectedWrapProduct(index, fullWidth) / 3;
+        fixture.engine.GetScreenBlitter().BlitUnscaled(icons, x, 20,
+            {left, 0, left + cellWidth, static_cast<int32_t>(icons->GetHeight())});
+        x -= cellWidth + 2;
+    }
+    return CurrentPixels(fixture);
+}
+
+bool UiSoundActive(GameFixture& fixture)
+{
+    return !fixture.engine.GetAudioManager().IsVoiceFinished(1);
+}
 
 void TestCommandsAndStatistics()
 {
@@ -864,6 +1079,7 @@ void TestHudNativeGates()
     {
         GameFixture fixture;
         fixture.Start();
+        game::SceneTestAccess::SetTransition(*fixture.scene, 0, 0);
         auto* player = fixture.scene->GetPlayer();
         player->AddItem(2, true);
         CHECK(player->GetSelectedItemSlot() >= 0);
@@ -874,6 +1090,572 @@ void TestHudNativeGates()
         CHECK(fixture.scene->GetGameUi()->GetMode() == 6);
         CHECK(fixture.scene->GetGameUi()->IsMenuOpen());
     }
+}
+
+void TestGunHudNativeMapAndTransitionGates()
+{
+    GameFixture fixture;
+    PrepareGunFixture(fixture);
+    auto* scene = fixture.scene;
+    auto* ui = scene->GetGameUi();
+    auto* player = scene->GetPlayer();
+
+    for (int32_t progress : {-2, -1, 0, 50, 100, 101, 102, 103}) {
+        game::SceneTestAccess::SetMapProgress(*scene, progress);
+        game::SceneTestAccess::SetTransition(*scene, 0, 0);
+        const PixelDifference diff = RenderGunTwin(fixture);
+        CHECK((diff.total > 0) == (progress == -1));
+        CHECK(diff.outsideGun == 0);
+    }
+
+    game::SceneTestAccess::SetMapProgress(*scene, -1);
+    for (int32_t timer : {0, 1, 8, 24, 36}) {
+        game::SceneTestAccess::SetTransition(*scene, 0, timer);
+        const PixelDifference diff = RenderGunTwin(fixture);
+        CHECK((diff.total > 0) == (timer == 0));
+        CHECK(diff.outsideGun == 0);
+    }
+
+    game::SceneTestAccess::SetTransition(*scene, 3, 0);
+    CHECK(RenderGunTwin(fixture).total > 0);
+    game::SceneTestAccess::SetTransition(*scene, 0, 1);
+    CHECK(RenderGunTwin(fixture).total == 0);
+
+    game::SceneTestAccess::SetTransition(*scene, 0, 0);
+    game::SceneTestAccess::SetSpecialDoorIndex(*scene, 3);
+    CHECK(RenderGunTwin(fixture).total > 0);
+    game::SceneTestAccess::SetSpecialDoorIndex(*scene, -1);
+    ui->SetSubtitle(true, 24);
+    CHECK(RenderGunTwin(fixture).total == 0);
+    ui->SetSubtitle(false, -1);
+
+    player->SetWeapon(0);
+    CHECK(RenderGunTwin(fixture).total == 0);
+    player->SetWeapon(3);
+    game::SceneTestAccess::SetDay(*scene, 7);
+    CHECK(RenderGunTwin(fixture).total == 0);
+    game::SceneTestAccess::SetDay(*scene, 5);
+    CHECK(RenderGunTwin(fixture, -1).total > 0);
+}
+
+void TestGunHudLevelsAndNativeArithmetic()
+{
+    GameFixture fixture;
+    PrepareGunFixture(fixture);
+    auto* scene = fixture.scene;
+    auto* player = scene->GetPlayer();
+    auto* ui = scene->GetGameUi();
+
+    CHECK(GunTexture(fixture, soft3d::UiGunFill)->GetWidth() == 80);
+    CHECK(GunTexture(fixture, soft3d::UiGunFill)->GetHeight() == 19);
+    CHECK(GunTexture(fixture, soft3d::UiGunBackground0)->GetWidth() == 80);
+    CHECK(GunTexture(fixture, soft3d::UiGunBackground0)->GetHeight() == 19);
+    CHECK(GunTexture(fixture, soft3d::UiGunBackground1)->GetWidth() == 80);
+    CHECK(GunTexture(fixture, soft3d::UiGunBackground1)->GetHeight() == 19);
+    CHECK(GunTexture(fixture, soft3d::UiGunLevel)->GetWidth() == 42);
+    CHECK(GunTexture(fixture, soft3d::UiGunLevel)->GetHeight() == 14);
+
+    for (const auto& test : {std::pair<int32_t, int32_t>{0, 25}, {1, 75}, {2, 100}}) {
+        player->Reset(scene->GetUnitManager()->GetData());
+        player->PrepareWeapon(scene->GetUnitManager()->GetData(), 3);
+        player->SetWeapon(3);
+        player->AddGunExperience(test.second);
+        CHECK(player->GetGunLevel() == test.first);
+        ui->ResetLevelState();
+        scene->SetGameOverStage(0);
+        ui->SetGunHudEnabled(1);
+        fixture.engine.GetRenderer().Clear(0);
+        ui->Render(0);
+        const PixelBuffer actual = CurrentPixels(fixture);
+        const PixelBuffer expected = ExpectedGunFrame(fixture, test.first, test.second);
+        CHECK(Difference(actual, expected).total == 0);
+    }
+
+    player->Reset(scene->GetUnitManager()->GetData());
+    player->PrepareWeapon(scene->GetUnitManager()->GetData(), 3);
+    player->SetWeapon(3);
+    const std::size_t gunLevelOffset = VerifyGunLevelOffset(player);
+    for (int32_t level : {-1, 3}) {
+        LoadPatchedGunLevel(player, gunLevelOffset, level);
+        ui->ResetLevelState();
+        scene->SetGameOverStage(0);
+        ui->SetGunHudEnabled(1);
+        fixture.engine.GetRenderer().Clear(0);
+        ui->Render(0);
+        const PixelBuffer actual = CurrentPixels(fixture);
+        const PixelBuffer expected = ExpectedGunFrame(fixture, level, 100);
+        CHECK(Difference(actual, expected).total == 0);
+    }
+
+    // Shipped H=19 and W=42 do not dynamically distinguish the bg0-height and (i*W)/3 formulas.
+}
+
+void TestHudNonMenuDispatchNativeFlow()
+{
+    GameFixture fixture;
+    PrepareGunFixture(fixture);
+    auto* scene = fixture.scene;
+    auto* ui = scene->GetGameUi();
+    auto* player = scene->GetPlayer();
+
+    for (int32_t death : {0, 1, 2}) {
+        ResetHudCase(fixture);
+        player->SetHealth(10);
+        ui->SetInteractionPrompt(3);
+        ui->SetElementCurrentTime(7, 0, 0);
+        scene->ShowQte(1, 5, 0);
+        game::SceneTestAccess::SetQteFailure(*scene, 1);
+        ui->ShowTimedMessage(23, 7);
+        player->AddItem(1001, true);
+        player->AddItem(2, true);
+        fixture.engine.GetAudioManager().StopAllSounds();
+        fixture.engine.GetAudioManager().ClearSoundInstances();
+        ui->SetSubtitle(true, 24);
+        scene->SetGameOverStage(death);
+        game::SceneTestAccess::SetTransition(*scene, 1, 1);
+        game::SceneTestAccess::SetMapProgress(*scene, 0);
+        fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
+        fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
+
+        fixture.engine.GetRenderer().Clear(0);
+        fixture.engine.GetGameplayHooks().renderGameSubtitle();
+        const PixelBuffer expected = CurrentPixels(fixture);
+        fixture.engine.GetRenderer().Clear(0);
+        ui->Render(0);
+        CHECK(Difference(CurrentPixels(fixture), expected).total == 0);
+        CHECK(ui->GetInteractionPromptFrame() == 0);
+        CHECK(ui->GetElementCurrentTime(7, 0) == 0);
+        CHECK(scene->GetQteUiTime() == 5 && scene->GetQteUiFailure() == 1);
+        CHECK(ui->GetDialogTimer() == 7);
+        CHECK(ui->GetMode() == -1 && !ui->IsMenuOpen());
+        CHECK(!UiSoundActive(fixture));
+    }
+
+    {
+        ResetHudCase(fixture);
+        ui->SetInteractionPrompt(3);
+        game::SceneTestAccess::SetTransition(*scene, 1, 1);
+        fixture.engine.GetRenderer().Clear(0x1234);
+        const PixelBuffer before = CurrentPixels(fixture);
+        ui->Render(0);
+        CHECK(Difference(CurrentPixels(fixture), before).total == 0);
+        CHECK(ui->GetInteractionPromptFrame() == 0);
+    }
+
+    {
+        ResetHudCase(fixture);
+        ui->SetInteractionPrompt(3);
+        ui->SetSubtitle(true, 24);
+        game::SceneTestAccess::SetTransition(*scene, 1, 1);
+        game::SceneTestAccess::SetMapProgress(*scene, 0);
+        fixture.RunFrames(1);
+        CHECK(ui->GetInteractionPromptFrame() == 0);
+        const PixelBuffer frame = CurrentPixels(fixture);
+        CHECK((frame[0] & 0xffffU) == 0);
+        CHECK((frame[(fixture.engine.GetHeight() - 1) * 320] & 0xffffU) == 0);
+    }
+
+    for (int32_t death : {1, 3, -1}) {
+        ResetHudCase(fixture);
+        ui->SetInteractionPrompt(3);
+        ui->SetSubtitle(true, 24);
+        player->AddItem(2, true);
+        fixture.engine.GetAudioManager().StopAllSounds();
+        fixture.engine.GetAudioManager().ClearSoundInstances();
+        scene->SetGameOverStage(death);
+        fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
+        fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
+        fixture.engine.GetRenderer().Clear(0x1234);
+        const PixelBuffer before = CurrentPixels(fixture);
+        ui->Render(0);
+        CHECK(Difference(CurrentPixels(fixture), before).total == 0);
+        CHECK(ui->GetInteractionPromptFrame() == 0);
+        CHECK(ui->GetMode() == -1 && !ui->IsMenuOpen());
+        CHECK(!UiSoundActive(fixture));
+    }
+
+    {
+        ResetHudCase(fixture);
+        ui->SetInteractionPrompt(3);
+        ui->SetSubtitle(true, 24);
+        player->AddItem(2, true);
+        fixture.engine.GetAudioManager().StopAllSounds();
+        fixture.engine.GetAudioManager().ClearSoundInstances();
+        scene->SetGameOverStage(2);
+        fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
+        fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
+        fixture.engine.GetRenderer().Clear(0);
+        ui->RenderElementAtTime(7, 1, 0);
+        ui->RenderElementAtTime(7, 2, 0);
+        const PixelBuffer expected = CurrentPixels(fixture);
+        fixture.engine.GetRenderer().Clear(0);
+        ui->Render(0);
+        CHECK(Difference(CurrentPixels(fixture), expected).total == 0);
+        CHECK(ui->GetInteractionPromptFrame() == 0);
+        CHECK(ui->GetMode() == -1 && !ui->IsMenuOpen());
+        CHECK(!UiSoundActive(fixture));
+    }
+
+    {
+        ResetHudCase(fixture);
+        game::SceneTestAccess::SetQteTime(*scene, -1);
+        fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
+        fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
+        ui->Render(0);
+        CHECK(!ui->IsMenuOpen() && !UiSoundActive(fixture));
+        fixture.engine.GetInput().ClearKey();
+        ui->OpenMenu();
+        CHECK(ui->IsMenuOpen() && ui->GetMode() == 0);
+    }
+
+    for (soft3d::Key key : {soft3d::Key::SoftRight, soft3d::Key::Asterisk}) {
+        ResetHudCase(fixture);
+        game::SceneTestAccess::SetMapProgress(*scene, 0);
+        fixture.engine.GetInput().KeyDown(key);
+        fixture.engine.GetInput().KeyUp(key);
+        ui->Render(0);
+        CHECK(!ui->IsMenuOpen());
+        CHECK(UiSoundActive(fixture));
+        if (key == soft3d::Key::Asterisk) {
+            CHECK(ui->GetMode() == 3 && ui->IsDirectMap());
+        } else {
+            CHECK(ui->GetMode() == -1);
+        }
+    }
+
+    for (int32_t blocked : {0, 1}) {
+        for (soft3d::Key key : {soft3d::Key::SoftRight, soft3d::Key::Asterisk}) {
+            ResetHudCase(fixture);
+            game::SceneTestAccess::SetMapProgress(*scene, 0);
+            if (blocked == 0) game::SceneTestAccess::SetTransition(*scene, 1, 1);
+            else scene->SetGameOverStage(1);
+            fixture.engine.GetInput().KeyDown(key);
+            fixture.engine.GetInput().KeyUp(key);
+            ui->Render(0);
+            CHECK(!ui->IsMenuOpen() && !UiSoundActive(fixture));
+            CHECK(ui->GetMode() == -1 && !ui->IsDirectMap());
+        }
+    }
+
+    {
+        ResetHudCase(fixture);
+        player->AddItem(1001, true);
+        player->AddItem(2, true);
+        CHECK(player->GetSelectedNoteSlot() >= 0 && player->GetSelectedItemSlot() >= 0);
+        ui->Render(0);
+        CHECK(ui->GetMode() == 6 && ui->IsMenuOpen());
+    }
+
+    for (int32_t note : {0, 1}) {
+        ResetHudCase(fixture);
+        ui->SetSubtitle(true, 24);
+        if (note != 0) player->AddItem(1001, true);
+        else player->AddItem(2, true);
+        fixture.engine.GetRenderer().Clear(0x1234);
+        const PixelBuffer before = CurrentPixels(fixture);
+        ui->Render(0);
+        CHECK(Difference(CurrentPixels(fixture), before).total == 0);
+        CHECK(ui->IsMenuOpen());
+        CHECK(ui->GetMode() == (note != 0 ? 4 : 6));
+    }
+
+    {
+        ResetHudCase(fixture);
+        game::SceneTestAccess::SetMapProgress(*scene, 0);
+        ui->SetSubtitle(true, 24);
+        player->AddItem(1001, true);
+        fixture.engine.GetRenderer().Clear(0);
+        fixture.engine.GetGameplayHooks().renderGameSubtitle();
+        const PixelBuffer expected = CurrentPixels(fixture);
+        fixture.engine.GetRenderer().Clear(0);
+        ui->Render(0);
+        CHECK(Difference(CurrentPixels(fixture), expected).total == 0);
+        CHECK(ui->GetMode() == 4 && !ui->IsMenuOpen());
+    }
+}
+
+void TestInteractionPromptPreincrement()
+{
+    GameFixture fixture;
+    PrepareGunFixture(fixture);
+    auto* scene = fixture.scene;
+    auto* ui = scene->GetGameUi();
+
+    ResetHudCase(fixture);
+    ui->SetInteractionPrompt(3);
+    for (int32_t expected = 1; expected <= 3; ++expected) {
+        fixture.engine.GetRenderer().Clear(0);
+        ui->Render(0);
+        CHECK(ui->GetInteractionPromptFrame() == expected);
+    }
+
+    fixture.engine.GetRenderer().Clear(0);
+    ui->Render(0);
+    CHECK(ui->GetInteractionPromptFrame() == 4);
+    const PixelBuffer actual = CurrentPixels(fixture);
+    auto* resource = ui->GetGameplayTexture(3);
+    CHECK(resource != nullptr && resource->GetTexture() != nullptr);
+    const soft3d::Texture* texture = resource->GetTexture();
+    const int32_t width = static_cast<int32_t>(texture->GetWidth()) / 4;
+    fixture.engine.GetRenderer().Clear(0);
+    fixture.engine.GetScreenBlitter().BlitUnscaled(texture,
+        fixture.engine.GetWidth() - width - 1, 1,
+        {width, 0, width * 2, static_cast<int32_t>(texture->GetHeight())});
+    CHECK(Difference(actual, CurrentPixels(fixture)).total == 0);
+
+    game::SceneTestAccess::SetTransition(*scene, 1, 1);
+    fixture.engine.GetRenderer().Clear(0x1234);
+    PixelBuffer before = CurrentPixels(fixture);
+    ui->Render(0);
+    CHECK(Difference(CurrentPixels(fixture), before).total == 0);
+    CHECK(ui->GetInteractionPromptFrame() == 4);
+
+    scene->SetGameOverStage(1);
+    game::SceneTestAccess::SetTransition(*scene, 0, 0);
+    ui->Render(0);
+    CHECK(ui->GetInteractionPromptFrame() == 4);
+
+    scene->SetGameOverStage(0);
+    ui->OpenMenu();
+    CHECK(ui->IsMenuOpen());
+    ui->Render(0);
+    CHECK(ui->GetInteractionPromptFrame() == 4);
+
+    ResetHudCase(fixture);
+    CHECK(ui->GetInteractionPrompt() == -1 && ui->GetInteractionPromptFrame() == 0);
+    ui->Render(0);
+    CHECK(ui->GetInteractionPromptFrame() == 0);
+}
+
+void TestMenuCloseSubtitleTail()
+{
+    GameFixture fixture;
+    PrepareGunFixture(fixture);
+    auto* scene = fixture.scene;
+    auto* ui = scene->GetGameUi();
+    auto& hooks = fixture.engine.GetGameplayHooks();
+
+    ResetHudCase(fixture);
+    ui->OpenMenu();
+    CHECK(ui->IsMenuOpen() && ui->GetMode() == 0);
+    for (int count = 0; count < 11 && ui->GetMode() == 0; ++count) ui->Render(0);
+    CHECK(ui->GetMode() == 1);
+    ui->CloseMenu();
+    CHECK(ui->GetMode() == 11 && ui->IsMenuOpen());
+    ui->SetSubtitle(true, 24);
+
+    const auto originalHud = hooks.renderGameHud;
+    const auto originalSubtitle = hooks.renderGameSubtitle;
+    int hudCalls = 0;
+    int subtitleCalls = 0;
+    int subtitlePixels = 0;
+    hooks.renderGameHud = [&] {
+        ++hudCalls;
+        originalHud();
+    };
+    hooks.renderGameSubtitle = [&] {
+        ++subtitleCalls;
+        const PixelBuffer before = CurrentPixels(fixture);
+        originalSubtitle();
+        const PixelBuffer after = CurrentPixels(fixture);
+        subtitlePixels = Difference(before, after).total;
+        CHECK(subtitlePixels > 0);
+        for (std::size_t index = 0; index < before.size(); ++index) {
+            if (before[index] == after[index]) continue;
+            const int y = static_cast<int>(index / 320);
+            CHECK(y < 32 || y >= fixture.engine.GetHeight() - 32);
+        }
+    };
+    bool completed = false;
+    for (int count = 0; count < 20 && !completed; ++count) {
+        fixture.engine.GetRenderer().Clear(0x1234);
+        ui->Render(0);
+        completed = !ui->IsMenuOpen();
+        if (!completed) CHECK(subtitleCalls == 0);
+    }
+    CHECK(completed && ui->GetMode() == -1);
+    CHECK(hudCalls == 0 && subtitleCalls == 1 && subtitlePixels > 0);
+
+    ResetHudCase(fixture);
+    ui->OpenMap();
+    CHECK(ui->IsMenuOpen() && ui->GetMode() == 3 && ui->IsDirectMap());
+    ui->SetSubtitle(true, 24);
+    hudCalls = 0;
+    subtitleCalls = 0;
+    subtitlePixels = 0;
+    fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
+    ui->Render(0);
+    CHECK(!ui->IsMenuOpen() && ui->GetMode() == -1 && !ui->IsDirectMap());
+    CHECK(hudCalls == 0 && subtitleCalls == 1 && subtitlePixels > 0);
+    hooks.renderGameHud = originalHud;
+    hooks.renderGameSubtitle = originalSubtitle;
+}
+
+int32_t NativeWaitBlend(int32_t timer, int32_t delay)
+{
+    if (timer < 1 || delay - 1 < timer) return 3;
+    if (timer < 2 || delay - 2 < timer) return 4;
+    if (timer < 3 || delay - 3 < timer) return 5;
+    return 0;
+}
+
+void TestQteFailureNativeSequence()
+{
+    GameFixture fixture;
+    PrepareGunFixture(fixture);
+    auto* scene = fixture.scene;
+    auto* ui = scene->GetGameUi();
+
+    ResetHudCase(fixture);
+    const auto renderExpected = [&](int32_t index) {
+        fixture.engine.GetRenderer().Clear(0);
+        ui->Render(0);
+        const PixelBuffer actual = CurrentPixels(fixture);
+        fixture.engine.GetRenderer().Clear(0);
+        if (index >= 0) {
+            const soft3d::Texture* texture = GunTexture(fixture, soft3d::UiQteOver1 + index);
+            BlitFull(fixture, texture,
+                (fixture.engine.GetWidth() - static_cast<int32_t>(texture->GetWidth())) / 2,
+                (fixture.engine.GetHeight() - static_cast<int32_t>(texture->GetHeight())) / 2 + 40);
+        }
+        CHECK(Difference(actual, CurrentPixels(fixture)).total == 0);
+    };
+
+    scene->FailQte();
+    CHECK(scene->GetQteUiTime() == 0 && scene->GetQteUiMode() == 0);
+    CHECK(scene->GetQteUiFailure() == 1 && scene->GetQteUiWaitMode() == 0);
+    const std::array<int32_t, 7> indices = {0, 1, 1, 2, 2, 3, 3};
+    for (int32_t render = 1; render <= 8; ++render) {
+        renderExpected(render <= 7 ? indices[render - 1] : -1);
+        CHECK(scene->GetQteUiMode() == render);
+        CHECK(scene->GetQteUiFailure() == (render < 8 ? 1 : 0));
+    }
+    renderExpected(-1);
+    renderExpected(-1);
+    CHECK(scene->GetQteUiMode() == 8 && scene->GetQteUiFailure() == 0);
+
+    scene->FailQte();
+    renderExpected(0);
+    CHECK(scene->GetQteUiMode() == 1 && scene->GetQteUiFailure() == 1);
+
+    ResetHudCase(fixture);
+    scene->FailQte();
+    renderExpected(0);
+    renderExpected(1);
+    renderExpected(1);
+    CHECK(scene->GetQteUiMode() == 3);
+    scene->FailQte();
+    renderExpected(0);
+    CHECK(scene->GetQteUiMode() == 1 && scene->GetQteUiFailure() == 1);
+
+    scene->ShowQte(2, 10, 2);
+    CHECK(scene->GetQteUiFailure() == 0 && scene->GetQteUiMode() == 2);
+    CHECK(scene->GetQteUiTime() == 10 && scene->GetQteUiKey() == 1);
+
+    ResetHudCase(fixture);
+    scene->FailQte();
+    fixture.RunFrames(1);
+    CHECK(scene->GetQteUiMode() == 1 && scene->GetQteUiFailure() == 1);
+
+    ResetHudCase(fixture);
+    scene->FailQte();
+    game::SceneTestAccess::SetTransition(*scene, 1, 1);
+    fixture.engine.GetRenderer().Clear(0x1234);
+    const PixelBuffer before = CurrentPixels(fixture);
+    ui->Render(0);
+    CHECK(Difference(CurrentPixels(fixture), before).total == 0);
+    CHECK(scene->GetQteUiMode() == 0 && scene->GetQteUiFailure() == 1);
+    game::SceneTestAccess::SetTransition(*scene, 0, 0);
+    ui->OpenMenu();
+    CHECK(ui->IsMenuOpen());
+    ui->Render(0);
+    CHECK(scene->GetQteUiMode() == 0 && scene->GetQteUiFailure() == 1);
+}
+
+void TestQteWaitHintNativeBlendFields()
+{
+    GameFixture fixture;
+    PrepareGunFixture(fixture);
+    auto* scene = fixture.scene;
+    auto* ui = scene->GetGameUi();
+    auto* player = scene->GetPlayer();
+    const std::vector<int32_t> expected = {3, 4, 5, 0, 0, 0, 0, 0, 0, 0, 5, 4};
+    std::array<bool, 6> observed{};
+    bool oldFieldsDiffer = false;
+
+    ResetHudCase(fixture);
+    scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+    player->BeginQTE(12, 28, 5);
+    scene->SetQteMode(2);
+    for (int32_t timer = 12; timer >= 1; --timer) {
+        if (timer != 12) fixture.RunFrames(1);
+        CHECK(player->GetStateTimer() == timer);
+        CHECK(player->GetQteDelay() == 12);
+        CHECK(scene->GetQteUiWaitMode() == 2);
+        const int32_t blend = NativeWaitBlend(timer, 12);
+        CHECK(blend == expected[12 - timer]);
+        observed[static_cast<std::size_t>(blend)] = true;
+
+        fixture.engine.GetRenderer().Clear(0);
+        ui->Render(0);
+        const PixelBuffer actual = CurrentPixels(fixture);
+        fixture.engine.GetRenderer().Clear(0);
+        const soft3d::Texture* texture = GunTexture(fixture, soft3d::UiQteHint1 + 1);
+        BlitFull(fixture, texture,
+            (fixture.engine.GetWidth() - static_cast<int32_t>(texture->GetWidth())) / 2,
+            (fixture.engine.GetHeight() - static_cast<int32_t>(texture->GetHeight())) / 2 + 40,
+            static_cast<uint32_t>(blend));
+        CHECK(Difference(actual, CurrentPixels(fixture)).total == 0);
+        CHECK(player->GetStateTimer() == timer);
+
+        const int32_t oldBlend = NativeWaitBlend(player->GetStateCounter(), player->GetQteDuration());
+        if (oldBlend != blend) oldFieldsDiffer = true;
+    }
+    CHECK(observed[0] && observed[3] && observed[4] && observed[5]);
+    CHECK(oldFieldsDiffer);
+}
+
+void TestDialogDefaultKindTimer()
+{
+    GameFixture fixture;
+    PrepareGunFixture(fixture);
+    auto* ui = fixture.scene->GetGameUi();
+    ResetHudCase(fixture);
+    ui->ShowTimedResultMessage(23, 2);
+    ui->SetDialogString(4, 33);
+    CHECK(ui->GetDialogKind() == 4 && ui->IsDialogActive());
+    CHECK(ui->GetDialogResult() == -1 && ui->GetDialogSecondaryTextId() == 33);
+
+    ui->Render(0);
+    CHECK(ui->GetDialogTimer() == 1 && ui->IsDialogActive());
+    CHECK(ui->GetDialogResult() == -1 && ui->GetDialogSecondaryTextId() == 33);
+    ui->Render(0);
+    CHECK(ui->GetDialogTimer() == 0 && !ui->IsDialogActive());
+    CHECK(ui->GetDialogResult() == 0 && ui->GetDialogSecondaryTextId() == 33);
+}
+
+void TestPendingSaveMenuGuard()
+{
+    GameFixture fixture;
+    PrepareGunFixture(fixture);
+    auto* scene = fixture.scene;
+    auto* ui = scene->GetGameUi();
+    ResetHudCase(fixture);
+    game::SceneTestAccess::SetSaveSlotPending(*scene, 1);
+
+    ui->OpenMenu();
+    CHECK(!ui->IsMenuOpen());
+    fixture.engine.GetInput().KeyDown(soft3d::Key::SoftRight);
+    fixture.engine.GetInput().KeyUp(soft3d::Key::SoftRight);
+    ui->Render(0);
+    CHECK(!ui->IsMenuOpen());
+    CHECK(UiSoundActive(fixture));
+
+    game::SceneTestAccess::SetSaveSlotPending(*scene, 0);
+    fixture.engine.GetInput().ClearKey();
+    ui->OpenMenu();
+    CHECK(ui->IsMenuOpen() && ui->GetMode() == 0);
 }
 
 void TestMapAvailabilityAndProjectionLoad()
@@ -1086,6 +1868,7 @@ void TestStoryEventDialogTextRect()
 {
     GameFixture fixture;
     fixture.Start();
+    game::SceneTestAccess::SetTransition(*fixture.scene, 0, 0);
     auto* ui = fixture.scene->GetGameUi();
     soft3d::StringManager* baseFont = fixture.engine.GetBaseFont();
     constexpr int32_t eventTextId = 22;
@@ -1124,6 +1907,7 @@ void TestDualStoryTextPlacement()
 {
     GameFixture fixture;
     fixture.Start();
+    game::SceneTestAccess::SetTransition(*fixture.scene, 0, 0);
     auto* ui = fixture.scene->GetGameUi();
     soft3d::StringManager* baseFont = fixture.engine.GetBaseFont();
     soft3d::StringManager* secondaryFont = fixture.engine.GetSecondaryFont();
@@ -1181,6 +1965,7 @@ void TestLevelResetNativeState()
 {
     GameFixture fixture;
     fixture.Start();
+    game::SceneTestAccess::SetTransition(*fixture.scene, 0, 0);
     auto* ui = fixture.scene->GetGameUi();
     auto* scene = fixture.scene;
     ui->SetDialogString(0, 30);
@@ -1230,6 +2015,10 @@ void TestExactRendering()
 {
     GameFixture fixture;
     fixture.Start();
+    for (int count = 0; count < 50 && fixture.scene->GetTransitionStage() != 0; ++count) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->GetTransitionStage() == 0);
     auto* ui = fixture.scene->GetGameUi();
     auto* player = fixture.scene->GetPlayer();
     fixture.RunFrames(1);
@@ -1304,11 +2093,15 @@ void TestExactRendering()
     fixture.Click();
     const uint32_t about = fixture.FrameHash();
     CHECK(index == hashes.size());
+    // The outer HUD gate requires transitionTimer==0 (ARM 0x59808-0x59818), so these frames
+    // start after the transition finishes; their world/fade backgrounds advance accordingly.
     // Event text uses native kind-0 left = portraitWidth + 8 at 0x5e5e4 and 0x5e6ac-0x5e6d0.
+    // Failure pre-increments its counter (ARM 0x5a8d8-0x5a8e8), so the subtitle frame after
+    // the first index-0 failure uses index 1 in the native 0,1,1,2,2,3,3 sequence.
     constexpr std::array<uint32_t, 13> expected = {
-        0x9e1588f5U, 0xf564386dU, 0xe5a84f0dU, 0x29653d4dU,
-        0x28028a4dU, 0x700054fdU, 0xcaccd2d5U, 0xbb123405U,
-        0x3b3be25U, 0x727b19fdU, 0xe6374345U, 0xb4291cb5U, 0xbed9d55U,
+        0x792f4515U, 0x9705cd1dU, 0x7fde026dU, 0x059d8e8dU,
+        0xd0f0ff0dU, 0x6a4fff85U, 0x8aa8bf5U, 0x5dcdb875U,
+        0x984d70e5U, 0x727b19fdU, 0xe6374345U, 0xb4291cb5U, 0xbed9d55U,
     };
     bool hashesMatch = true;
     for (std::size_t index = 0; index < hashes.size(); ++index) {
@@ -1341,6 +2134,15 @@ int main()
         TestPickupExamineSuppressesWorldPreparation();
         TestCompletionFlow();
         TestHudNativeGates();
+        TestGunHudNativeMapAndTransitionGates();
+        TestGunHudLevelsAndNativeArithmetic();
+        TestHudNonMenuDispatchNativeFlow();
+        TestInteractionPromptPreincrement();
+        TestMenuCloseSubtitleTail();
+        TestQteFailureNativeSequence();
+        TestQteWaitHintNativeBlendFields();
+        TestDialogDefaultKindTimer();
+        TestPendingSaveMenuGuard();
         TestMapAvailabilityAndProjectionLoad();
         TestMapNavigationAndMarkerDays();
         TestStoryEventDialogTextRect();

@@ -89,14 +89,17 @@ Cache-level-2 clearing must be followed by player-resource reload; otherwise the
 `ObjectRes` pointers dangle. Portable `GameEngine` also destroys its scene before `UiManager`,
 because scene teardown resets `GameUIDlg`.
 
-The incremental loader uses 26 calls and progress values 0, 4, …, 96, 98, 100. Map IDs below 1000 use
-native format `0%d.sbp` (`Scene_Update` `0x0002df0c` loads `0x0013cf40`), so map 101 is `0101.sbp`;
-larger IDs use `%d.sbp`. A failed current-day map restarts at zero under `day1`; failure of the fallback
-frees the BSP. Once 100 is reached, an
-active initializer selects 101, while script state 3 selects 102. A newly assigned 102 immediately
-increments to 103 in the same update; 103 on the following update calls `Scene_FinishMapLoad`, then
-stores -1. `Scene_FinishMapLoad` uses `SimpleScript_StartTasks` (`0x00031bd0`) to set state 4 and
-update immediately. The real `day2/ep0` map 1001 exercises the day-1 fallback in the portable tests.
+The incremental loader uses 26 calls and chunk progress values 0, 4, …, 96, 98, 100 (`mapProgress` at
+`Scene+0x9f0`). Map IDs below 1000 use native format `0%d.sbp` (`Scene_Update` `0x0002df0c` loads
+`0x0013cf40`), so map 101 is `0101.sbp`; larger IDs use `%d.sbp`. A failed current-day map restarts at
+zero under `day1`; failure of the fallback frees the BSP. Above 99 and not 103, native stores `100 + delay`
+(`0x2e044`–`0x2e068`): `delay` starts at 1 and becomes 2 when `restoreSavedState != 0` and
+`transitionTimer` (`+0x9cc`) == 29 (`0x2de74`–`0x2de98`), or when `restoreSavedState == 0` and script
+state is 3 (`Initialized`, `0x2de9c`–`0x2dec4`); reaching 100 disables player navigation (`0x2e018`–
+`0x2e03c`). A newly assigned 102 immediately increments to 103 in the same update; 103 on the following
+update calls `Scene_FinishMapLoad`, then stores -1 (`0x2e0b8`–`0x2e0c4`). `Scene_FinishMapLoad` uses
+`SimpleScript_StartTasks` (`0x00031bd0`) to set state 4 and update immediately. The real `day2/ep0` map
+1001 exercises the day-1 fallback in the portable tests.
 
 `Scene_LoadMap` calls `Player_LoadMaterials` through primary vtable slot `0x34` after unloading and
 then clears only player presentation visibility at `+0x9dc`. It does not clear generic visibility.
@@ -105,16 +108,32 @@ mode, and nonnegative doors enable player navigation through vtable slot `0x5c`.
 calls that slot with true. Portable trigger-list clearing and null/bounds guards are explicit safety
 differences around native dangling-pointer paths.
 
-Ordinary `Scene_PostUpdate` calls `Bsp_PostUpdateEntities` (`0x0010702c`) before player and manager
-post-update. The native loop invokes virtual `+0x24` for each nonnull entity; reachable BspUnit
-update/post-update bodies at `0x000fd904`/`0x000fd920` are original no-ops. `Scene_PrepareRender`
-has no GameUI-mode early return: BSP/visible-entity work precedes the `GameEngine +0xca34` gate on
-player/unit submission. Covered dialogs suppress the caller through the GameUI/engine-prepare
-lifecycle documented in `symbian3rd_gameui.md`.
+Ordinary `Scene_PostUpdate` (`0x2e634`) calls `Bsp_PostUpdateEntities` (`0x0010702c`) before player
+post-update (`+0x24` virtual) and death/game-over handling, then manager `PostUpdateUnits` on paths
+that fall through to `0x2ebf4`. The native BSP loop invokes virtual `+0x24` for each nonnull entity;
+reachable BspUnit update/post-update bodies at `0x000fd904`/`0x000fd920` are original no-ops. Game-over
+state lives directly in `player->deathState` (`+0x7cc`): state 2 runs Ink progression (`nInkTimer` `+0x910`),
+transitions to state 3 on `inkTimer > 16` or `inkTimer > 8` with any key click (`0x2ea94`/`0x2eadc`,
+disabling pre-update and skipping `PostUpdateUnits` via `0x2ec18`) or when Ink completes (`0x2eb14`,
+running `PostUpdateUnits`). While `deathState == 3` (checked first at `0x2e798`–`0x2e7a0`), native draws
+SDT `7/3` via `Dialog_RenderElementAtTime(gameUi, 7, 3, 0)` at `0x2e7b8` before input checks, then checks
+restart keys key 8 (`Number6`) or key 19 (`Accept`) (`0x2e7c4`/`0x2e7dc`) and menu-return keys key 18
+(`SoftRight`) or key 11 (`Number9`) (`0x2e9d8`/`0x2e9f4`), storing `deathState = 0` after restart
+(`0x2e9cc`) or main-menu return (`0x2ea28`). `Scene_PostUpdate` runs in `Engine_RunFrame` after
+`Engine_RenderFrame` and before `video.Update` (GameEngine vtable `+0x28` `GameEngine_PostUpdate`
+`0x708d8`). `Scene_PrepareRender` has no GameUI-mode early return: BSP/visible-entity work precedes the
+`GameEngine +0xca34` gate on player/unit submission, and for transition stages 1–3 (`+0x9c8`) it clears
+`transitionColor` (`+0x9c4`) and submits only the stage door/player models (`0x2eecc`–`0x2efe4`), with no
+loading progress bar. Covered dialogs suppress the caller through the GameUI/engine-prepare lifecycle
+documented in `symbian3rd_gameui.md`.
 
-`Scene_ReturnToMainMenu` clears day, transition-stage and pending request/authorization fields, but
-does not natively reset map ID, map progress, transition timer, game-over stage or special-door
-index. Those former portable stores were removed rather than treated as required host cleanup.
+`Scene_ReturnToMainMenu` (`0x2ec28`) clears day (`+0x38`), transition stage (`+0x9c8`), day-intro
+(`+0x98c`), show-day-title (`+0x990`), next-level (`+0x994`), and save-slot pending (`+0x998`) plus
+authorization fields, calls `InitializeGameState`, `Scene_UnloadLevel`, and `Scene_LoadMenuBackdrop`,
+and does not natively reset map ID, map progress, or transition timer. Native has no Scene `gameOverStage`
+or `specialDoorIndex` fields: game-over state is `player->deathState` (`+0x7cc`, zeroed by the game-over
+return caller at `0x2ea28`) and special doors use GameUI subtitle state. Those former portable stores
+were removed rather than treated as required host cleanup.
 
 The principal methods are `Scene_Update` (`0x0002d100`), `Scene_PostUpdate` (`0x0002e634`),
 `Scene_PrepareRender` (`0x0002ee0c`), and `Scene_SubmitRenderables` (`0x0002f088`). Named
@@ -458,18 +477,18 @@ These scoped native-behavior records belong to the parity rows in the linked sco
 | <a id="p08-a05"></a>**P08-A05** | Door zero directly seeds desired/current camera fields, then computes transition target; no fixed-mode setup. Nonnegative door calls navigation=true. |
 | <a id="p08-a06"></a>**P08-A06** | Preserve health, generic visibility and other unwritten fields; reset transient combat/QTE/death/path state. Active FPS exits and clears itself. |
 | <a id="p08-a07"></a>**P08-A07** | Unload calls navigation=true. Manager reset clears buckets/lensflares/timers only; no pause or interaction reset exists. |
-| <a id="p08-a08"></a>**P08-A08** | Sub-1000 maps use `0%d.sbp` without an underscore; 26 chunk steps, current-day then day-1 fallback, delay 1/2 selection, 102->103 and finalization order match. |
+| <a id="p08-a08"></a>**P08-A08** | Sub-1000 maps use `0%d.sbp` without an underscore; 26 chunk steps, current-day then day-1 fallback, `100 + delay` (`delay` 2 on restore timer 29 or non-restore script state 3, else 1), 102->103 and finalization order. |
 | <a id="p08-a09"></a>**P08-A09** | Timer 28 disables navigation, not visibility. Timer 31 calls StartFade only when Renderer_IsFogEnabled()==0; stage 4/close sound still occur. |
-| <a id="p08-a10"></a>**P08-A10** | Clear only native pending/transition/day/authorization stores; do not reset mapId/progress/timer/gameOver/specialDoor. |
-| <a id="p08-a11"></a>**P08-A11** | Door post-update has no special-door high-word exclusion; ordinary order is BSP virtual+0x24, player, then manager units. |
+| <a id="p08-a10"></a>**P08-A10** | Clear native day/transition-stage/pending/day-title/authorization stores and call InitializeGameState/Unload/LoadMenuBackdrop; do not reset mapId/progress/transitionTimer. Native has no Scene gameOverStage or specialDoorIndex fields (deathState is player+0x7cc; special doors use GameUI subtitle). |
+| <a id="p08-a11"></a>**P08-A11** | Door post-update has no special-door high-word exclusion; ordinary order is BSP PostUpdateEntities, player PostUpdate, then deathState game-over handling, then manager PostUpdateUnits on fallthrough paths. deathState is the game-over state word: 2 runs Ink and sets 3; 3 draws SDT 7/3 at 0x2e7b8 first, checks Number6(8)/Accept(19) restart and SoftRight(18)/Number9(11) menu return, and stores deathState 0 on those paths (0x2e9cc, 0x2ea28). |
 | <a id="p08-a12"></a>**P08-A12** | BSP prepare/render/visible submission precede engine+0xca34 gate on player/units. No GameUI-mode switch exists in the scene body. |
 | <a id="p08-a13"></a>**P08-A13** | Mode-0 completion saves/disables fog and disables preparation; close restores preparation, saved non-fade shader and conditionally saved fog. |
 | <a id="p08-a14"></a>**P08-A14** | Pickup selects mode 6, clears error timer and disables scene preparation without executing mode 0. |
 | <a id="p08-a15"></a>**P08-A15** | Native constant is 10056 from 0x2740+8, not 10000. Slot-7 failure begins authorization and clears input; normal door handling then continues. |
 | <a id="p08-a16"></a>**P08-A16** | Four resources/channel, next-delay=-1 selection, finished-voice gate, elapsed>=delay, random ranges and player/camera listener selection match. |
 | <a id="p08-a17"></a>**P08-A17** | Day-7 `7nd_a` selection, centered blits, fade polling and shader choices match. |
-| <a id="p08-a18"></a>**P08-A18** | Restore day-start player state, reset player, reset script/camera, set manager map=-1, restore event snapshot, reload current day. |
-| <a id="p08-a19"></a>**P08-A19** | Successful native load lifecycle resets manager RNG from platform clock and directly clears pause. |
+| <a id="p08-a18"></a>**P08-A18** | Inlined game-over restart (0x2e7f0–0x2e9cc): shader/ink/input/camera/prepare/control-map setup, RestoreDayState, Player_Reset, script/camera Reset, manager map=-1 and restoreSavedState=0, InitializeGameState(engine,1,1) at 0x2e988, copy 0x2800 event snapshot, Scene_LoadDay(day), then store player deathState=0 at 0x2e9cc. |
+| <a id="p08-a19"></a>**P08-A19** | GameEngine_LoadSaveSlot (0x7143c) schedules slot restore by storing Scene+0x998 (0x7158c) and calls MyGameUnitMgr_ResetRandomSeed at 0x715c0 before Scene_Update decodes Scene_LoadSave (0x2d438). Helper 0x43e38 passes platform clock low word to Random_SetSeed and directly clears manager pause +0x194; reset is not gated on body-load success (Scene_Update ignores Scene_LoadSave return at 0x2d43c–0x2d444). Only other native caller is Scene_LoadDay at 0x2c590. |
 | <a id="p08-a20"></a>**P08-A20** | All 22 door model/open/close entries match native-initialized memory. Actual day resource counts are 9,13,13,18,14,4,3. |
 | <a id="p08-a21"></a>**P08-A21** | These bodies are intentionally empty or true compiled duplicates. |
 | <a id="p08-a22"></a>**P08-A22** | Native unchecked malformed pointers, resource errors and stale trigger pointers can fault; portable guards valid behavior while preventing those faults. |

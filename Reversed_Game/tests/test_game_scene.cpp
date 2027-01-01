@@ -6,6 +6,7 @@
 #include "soft3d/MenuBackdrop.hpp"
 #include "soft3d/TextureRes.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <iostream>
@@ -933,6 +934,66 @@ void TestDoorTransitionFrames()
     CHECK(fixture.scene->GetTransitionTimer() == 0);
 }
 
+void ReachGameOverInputStage(GameFixture& fixture)
+{
+    fixture.engine.StartNewGame();
+    fixture.RunFrames(56);
+    fixture.scene->SetGameOverStage(2);
+    fixture.RunFrames(1);
+    CHECK(fixture.scene->GetGameOverStage() == 2);
+    CHECK(fixture.scene->GetInkShader()->IsActive());
+    for (int frame = 0; frame < 24 && fixture.scene->GetGameOverStage() != 3; ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->GetGameOverStage() == 3);
+    auto* player = fixture.scene->GetPlayer();
+    CHECK(player->IsDead() && !player->IsDeathComplete());
+
+    auto* ui = fixture.scene->GetGameUi();
+    const soft3d::SdtElement& gameOver = ui->GetData().states[7].elements[3];
+    const soft3d::SdtVisual* visual = ui->GetVisual(gameOver.visualIndex);
+    CHECK(visual != nullptr && !visual->hidden);
+
+    ui->SetSubtitle(true, 24);
+    fixture.engine.GetRenderer().Clear(0x1234);
+    const auto* pixels = reinterpret_cast<const uint32_t*>(
+        fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+    const std::vector<uint32_t> before(pixels, pixels + 320 * 240);
+    ui->Render(0);
+    CHECK(std::equal(before.begin(), before.end(), pixels));
+}
+
+void TestGameOverDeathStateThree()
+{
+    {
+        GameFixture fixture;
+        ReachGameOverInputStage(fixture);
+        fixture.engine.GetInput().KeyDown(soft3d::Key::Number7);
+        fixture.engine.GetInput().KeyUp(soft3d::Key::Number7);
+        fixture.RunFrames(1);
+        CHECK(fixture.scene->GetGameOverStage() == 3);
+        CHECK(!fixture.scene->IsDayIntroPending());
+
+        fixture.engine.GetInput().KeyDown(soft3d::Key::Number6);
+        fixture.engine.GetInput().KeyUp(soft3d::Key::Number6);
+        fixture.RunFrames(1);
+        CHECK(fixture.scene->GetGameOverStage() == 0);
+        CHECK(!fixture.scene->GetPlayer()->IsDead());
+        CHECK(fixture.scene->IsDayIntroPending());
+        CHECK(fixture.scene->GetDay() == 1);
+    }
+    for (soft3d::Key key : {soft3d::Key::SoftRight, soft3d::Key::Number9}) {
+        GameFixture fixture;
+        ReachGameOverInputStage(fixture);
+        fixture.engine.GetInput().KeyDown(key);
+        fixture.engine.GetInput().KeyUp(key);
+        fixture.RunFrames(1);
+        CHECK(fixture.scene->GetGameOverStage() == 0);
+        CHECK(!fixture.scene->GetPlayer()->IsDead());
+        CHECK(!fixture.engine.IsInGame());
+    }
+}
+
 void TestDayTitlesAndGameOver()
 {
     {
@@ -1172,6 +1233,7 @@ int main()
         TestAllDayResourceSelection();
         TestDoorTransitionFrames();
         TestDayTitlesAndGameOver();
+        TestGameOverDeathStateThree();
         TestDebugConsole();
         std::cout << "game scene tests passed\n";
         return 0;

@@ -66,7 +66,6 @@ private:
     soft3d::TextureRes* mapTexture = nullptr;
     soft3d::TextureRes* photoTexture = nullptr;
     int32_t mapDirection = 0;
-    int32_t qteFailureFrame = 0;
 };
 
 } // namespace game

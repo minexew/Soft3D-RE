@@ -63,16 +63,27 @@ body. Portable `SaveSlotInfo::GetSaveNumber()` reads word 5 and `GetPlayTime()` 
 8. `MyGameUnitMgr_SaveState` content and unit records, continuing until the stream sentinel/EOF.
 9. The separately written script archive.
 
-The reader loads day-specific GameUI/font resources, restores music/environment state, prepares
-concrete enemy pools before loading the player, and only then loads manager/unit state. Both native
-and portable full-slot entry paths unload the old level first. The complete native unload body is
-`0x0002c700`–`0x0002c87b`; `0x0002c808` is its fallthrough continuation, not a separate function.
-That teardown clears the old music pointer and resets environment scheduling. Native
-`Scene_LoadSave` calls `AudioManager_PlayMusic` even for an empty saved name (`0x0002fb54`–
-`0x0002fb70`); portable skips that call after equivalent teardown, so no stale track survives.
-The reader subsequently reloads the script sidecar and begins the normal restore-map transition.
-Map-owned camera and light triggers are excluded from the unit writer and reconstructed from BSP
-entity data. Restore finalization skips ordinary table-driven item/enemy spawning.
+The body reader `Scene_LoadSave` itself loads day-specific GameUI/font resources, restores
+music/environment state, prepares concrete enemy pools before loading the player, and only then loads
+manager/unit state, reloading the script sidecar and returning. It does not set map progress or
+transition fields. Native `GameEngine_LoadSaveSlot` (`0x0007143c`) resets player from header statistics,
+scripts and camera, queues `Scene+0x998` (`0x7158c`), runs `InitializeGameState(this,1,1)` (`0x71598`),
+and reseeds manager RNG (`0x715c0`) at scheduling time without decoding or validating the body.
+`Scene_Update` (`0x2d3c8`–`0x2d4c4`) later unloads the old level (`Scene_UnloadLevel` `0x2d3e8`; complete
+body `0x0002c700`–`0x0002c87b`, fallthrough `0x2c808`), clears black, sets `mapProgress = 0` and
+`transitionTimer = 0`, calls `Scene_LoadSave` at `0x2d438` and ignores its return (`0x2d43c`–`0x2d444`),
+then calls `Scene_BeginMapLoad` (`0x2d44c`), sets `transitionStage = 1`, and calls
+`SetLoadMapParams(0, restoredPos, restoredForward, 0)` (`0x2d4c0`) before branching to `0x2e62c` with
+`transitionTimer` still 0. Native unload teardown clears the old music pointer and resets environment
+scheduling. `Scene_LoadSave` calls `AudioManager_PlayMusic` even for an empty saved name (`0x0002fb54`–
+`0x0002fb70`); portable skips that call after equivalent teardown, so no stale track survives. Portable
+instead calls `Scene::LoadSaveSlot` synchronously from `GameEngine::LoadSaveSlot` (no production writer
+sets `saveSlotPending` nonzero), pre-zeroes door params before `BeginMapLoad`, calls `RestoreDayAndMap`
+after unit load (no native counterpart in this path), and resets RNG at the end of `LoadSaveSlot` —
+divergences tracked in [P18-S27](../status/parity/P18.md#p18-s27) and
+[P18-S31](../status/parity/P18.md#p18-s31). Map-owned camera and light triggers are excluded from the
+unit writer and reconstructed from BSP entity data. Restore finalization skips ordinary table-driven
+item/enemy spawning.
 
 The portable implementation checks every fixed-section read, string, environment count, and sidecar
 result. Missing or truncated files and invalid days fail instead of continuing with partially read
@@ -202,9 +213,12 @@ same injected zero seed. They also destroy and reconstruct the engine to prove t
 health packs survive through item runtime word 1. Environment scheduling cursors, voices, camera transition
 state, and other fields absent from the native schema are reset rather than serialized.
 
-Native day loading and successful slot loading both reseed the manager from the platform clock
-through `MyGameUnitMgr_ResetRandomSeed` (`0x00043e38`). Portable replay therefore records seed
-checkpoints at `Scene::LoadDay` and `Scene::LoadSaveSlot`; it cannot restore only one initial seed.
+Native day loading reseeds the manager from the platform clock in `Scene_LoadDay` (`bl` at `0x2c590`)
+and slot scheduling reseeds in `GameEngine_LoadSaveSlot` (`bl` at `0x715c0`), both through
+`MyGameUnitMgr_ResetRandomSeed` (`0x00043e38`), which also clears manager pause `+0x194`. Native slot
+reseed therefore runs before body decoding and even when body decode later fails; portable currently
+reseeds at the end of `Scene::LoadSaveSlot` (`P18-S31`). Portable replay records seed checkpoints at
+`Scene::LoadDay` and `Scene::LoadSaveSlot`; it cannot restore only one initial seed.
 Movie startup embeds the current config and all existing slot/sidecar files, then redirects the
 engine to a retained, isolated replay persistence directory. See `../engine/replay_diagnostics.md`.
 

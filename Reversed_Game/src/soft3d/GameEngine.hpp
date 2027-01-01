@@ -45,6 +45,7 @@ struct GameplayHooks {
     std::function<void(int)> renderMap;
     std::function<void()> closeGameMap;
     std::function<void()> renderGameHud;
+    std::function<void()> renderGameSubtitle;
     std::function<void()> renderGameHideMask;
     std::function<int(int, int)> useItem;
     std::function<bool(int, int)> combineItems;
@@ -54,7 +55,6 @@ struct GameplayHooks {
     std::function<bool()> closeGameplayDocument;
     std::function<bool()> closeGameplayItem;
     std::function<bool()> canChangeGameMenu;
-    std::function<bool()> canOpenGameMenu;
     std::function<void(int, int)> prepareGameModels;
     std::function<bool(int)> saveGame;
     std::function<void()> finishGame;

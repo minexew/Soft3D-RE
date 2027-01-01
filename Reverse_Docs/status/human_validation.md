@@ -29,7 +29,7 @@ a walkthrough item.
 
 | Field | Value |
 |---|---|
-| Source revision | `72e129b6c0438b75658197a5d1be4a06fcd458f8` plus the mixed-endian persistence and PickTrigger-link working-tree corrections |
+| Source revision | `326bb0935367ad9fd183c68a8554684ff6f7751f` plus the working-tree GameUI HUD, menu-guard, QTE, game-over state, and dialog timer corrections |
 | Build directory | `Reversed_Game/build` |
 | Build type / compiler | `Debug`; `/usr/bin/c++` |
 | CMake options | `SOFT3D_BUILD_APP=ON`, `BUILD_TESTING=ON`, `SOFT3D_LOG_BACKEND=NULL`, `SOFT3D_AUDIO_REVERSE_NIBBLE_ORDER=OFF`, `SOFT3D_SPK_ENGLISH_LAYOUT=OFF`, `SOFT3D_TRIG_USE_MATH=OFF` |
@@ -44,19 +44,32 @@ options, and test result.
 
 ### Latest recorded automated matrix
 
-The latest recorded full-matrix checkpoint used source baseline `72e129b6c` plus the working-tree
-persistence corrections above. Default, STDIO, host-math, WAR, and ASan/UBSan each passed **48/48**;
-SDL-independent core passed **38/38**. English layout passed **27/27** applicable tests; its full-suite
-result retained the same 21 Chinese-archive-dependent failures as the pre-change baseline because no
-matching 32/36 archive is available. No English-resource parity is claimed. Python passed **6/6 SOJ**
-and **8/8 S3DTEX**.
+The latest recorded full-matrix checkpoint used source baseline
+`326bb0935367ad9fd183c68a8554684ff6f7751f` plus the working-tree GameUI HUD, menu-guard, QTE,
+game-over state, and dialog timer corrections (Chinese `res.spk` SHA-256 unchanged from the table
+above). Sequential builds ran in the existing variant directories; CTests ran with
+`--output-on-failure --parallel 2` in two concurrent waves. Default (`build`), STDIO (`build/log`),
+host-math (`build/math`), WAR (`build/war`), and ASan/UBSan (`build-asan`) each passed **48/48**
+(CTest wall times 166.52 s, 170.24 s, 168.29 s, 168.12 s, and 420.01 s respectively). SDL-independent
+core (`build/core`) passed **38/38** (107.55 s). Python passed **6/6 SOJ** and **8/8 S3DTEX**.
 
-Focused persistence validation covered exact native manager bytes, real map-1014/map-103 world health
-packs, supplied-slot migration and 40/400-frame continuation, a 245-frame converted-movie differential,
-and converted crash-movie playback smoke. The separately recorded EKA2L1 retest confirms the reported
-map-103 issue; this matrix does not close other human validation issues. Later sessions must replace
-this checkpoint only with a new complete result and source revision, not accumulate another status copy.
+English layout (`SOFT3D_SPK_ENGLISH_LAYOUT=ON`, `SOFT3D_BUILD_APP=OFF`, `build/eng-spk`) passed
+**24/38** CTest entries (24/24 non-archive tests). The 14 failing tests are the exact same 14 CTest
+IDs as the pre-change `LastTestsFailed.log` and fail at fixture setup `engine.Init()` in 0.01–0.09 s
+(13 tests, including `game_license` at 0.09 s) or movie archive check (`seven_days_movie`, 1.64 s), because test CMake fixes
+`SOFT3D_TEST_ARCHIVE` to Chinese 64-byte `res.spk` while English layout looks up 32-byte paths; no
+matching Symbian English archive is wired into `SOFT3D_TEST_ARCHIVE`. No English-resource parity
+is claimed.
 
+Focused GameUI validation in these runs covered native HUD dispatch/timer/death gates,
+`mapProgress == -1` gun gating and level/fill/icon formulas, prompt pre-increment, outer vs inner
+menu guards including `saveSlotPending`, QTE wait-hint `stateTimer`/`qteDelay` blends and `+0x27c`
+failure sequence (`0,1,1,2,2,3,3`), default-kind dialog timer, `player->deathState` game-over state 3
+SDT `7/3` and keys, and Unicorn execution of native `0x5a6cc`/`0x5acdc`. `day5-native-le.s3m`
+1,300-frame A/B and real `seven_days` replays produced byte-identical traces to the pre-fix baseline
+with gun HUD differing only per native gates and zero gun pixels on loading windows. This matrix does
+not close human validation issues without maintainer retest. Later sessions must replace this
+checkpoint only with a new complete result and source revision, not accumulate another status copy.
 ### Validation limits
 
 See `validation_limits.md` for the canonical automated-coverage and parity limits.
@@ -150,6 +163,7 @@ awaiting retest. Continuous completion and unchecked content rows still require 
 | <a id="h-license-load-001"></a>**H-LICENSE-LOAD-001** | P1/P2 pending impact | Loading a Day-2+ save opened authorization repeatedly, unlike the original's one-time activation. Native saves `7days.bin` after local success/failure exit at `0x30bf0`/`0x30da8` and reloads it in `GameEngine_LoadRegistrationData` (`0x6fe50`, called at `0x6fa00`); portable originally omitted persistence. Follow-up: portable-created `7days_re.bin` did not activate the original ARM game on the Symbian emulator. | **Persistence code present; Day-2 retest and raw-buffer interchange still open.** Fresh-engine Day-2 save/load passes without `OfflineAuthorized`. Supplied real emulator ARM `7days.bin` (initial schedule, identity digest `f5c472…`, words 0–8) and portable `7days_re.bin` (zero schedule, host ASCII identity digest `bd5b6a…`, same words, FNV `bd86df91`) were run through native Unicorn writer/reader and portable C++: DES/MD5/layout match (`7days_re.bin` is byte-identical to native writer given zero schedule + ASCII host buffers), and native reader **accepts** `7days_re.bin` when identity buffers match ASCII host bytes but **rejects** it at `0x700b0` on identity digest mismatch. Maintainer confirmed the cause is identity (IMEI) mismatch between emulator and portable host, not DES; zero stored schedule is legal to native reader. Still open without code change in this UI-scoped pass: raw serial (`iSerialNumber` UTF-16LE at `GE+0x10748`) and model (`iModel` at `GE+0x10848`) 256-byte buffers hashing to `f5c472…` are uncaptured ([P21-B11](parity/P21.md#p21-b11)); local save schedule argument (`sessionKeySchedule` vs native initial `GE+0x10948`, [P21-B15](parity/P21.md#p21-b15)); and native once-at-logo load placement vs per-Scene `Initialize` ([P21-B08](parity/P21.md#p21-b08)). Retry SMS timeout reset and Accept/Back key differences are also open at [P21-B14](parity/P21.md#p21-b14). |
 | <a id="h-license-sms-ui-001"></a>**H-LICENSE-SMS-UI-001** | P2 | Portable scene licensing progress screen overlapped the number of SMS sent on the text label. Systemic follow-up also asked for similar text-drawing instances. | **Code corrected; human retest pending.** Root cause is cursor ownership, not hardcoded coordinates alone: native `StringManager_DrawStringAtPoint` (`0xe0ed4`) and ByIndex wrapper (`0xdffcc`) mutate the caller's `S3dPoint` (`ApplyPointAnchor` `0xe14e0` then per-glyph/code-3 width advance), while `Scene_DrawAuthorization` state 2 (`0x30744`–`0x30958`) restores only `point.y` and steps `x += 4` from the advanced cursor. Portable `StringManager::DrawString` took `Point` by value (and restored initial `originalColor` on code 2 instead of native's saved-current slot updated at `0xe0fe8`), so 413, attempt count, 415 and denominator all anchored around unmodified `center`. Fixed point overloads to `Point&` + `Point&&` and saved-color semantics in `Font.*`, chained one `center` in `Scene::DrawAuthorization` (`P16-A21`, [P21-B05](parity/P21.md#p21-b05)), and verified native ARM Unicorn point-draw pixels/cursors exact on 35/35 non-negative-start cases including both state-2 chains. `TestPointDrawing`, `TestStoryEventDialogTextRect` (`left=43`/`right=312`, 228/228 bits at native vs 42/228 old), `TestDualStoryTextPlacement` (separate `secondaryFont`/`baseFont` glyph checks at `initialX=18`, `pointY=203`) and `game_license` `TestEngineAuthorizationFlow` (`0x52a2258d`, state-5 `0xae67eecd`) pass; `TestExactRendering` kind-0 `hashes[1]` changed `0xc9d6244d`→`0xf564386d` (other 12 hashes unchanged). Real-frame before/after PNGs show `Number of messages sent 1 /9` separated (ink `1` `[250,253)`, `/` `[259,262)`, `9` `[264,269)` matching native). Systemic sweep of all 18 native point-draw call sites and sibling range/rect loops found sibling loops already matching and no other point-caller cursor bug, but found and corrected `GameUiController::RenderDialog` text layout divergences (`P17-U04`): kind-0 story text `left` was +8 px right (`left += width+8` on 8 vs native `0` init giving `portraitWidth+8`, `right` 312 instead of 320 on 320-wide screen; affects 155 static `OpenDialog` calls across 72 shipped scripts), plus kind-1 single-text native rect formula and dual-text secondary font manager (`GetSecondaryFont()` vs `GetBaseFont()`), `pointY` (`juqing_01` height giving 203, not `juqing_02` giving 189), and signed `asr #1` centering. Human visual retest pending. |
 | <a id="h-ui-completion-001"></a>**H-UI-COMPLETION-001** | P1 progression | Portable completion returned directly to the ordinary menu, omitting native post-game credits/statistics and their fade. | **Code corrected through real scene frames; human ending retest pending.** `TestCompletionFlow` covers unlock/save order, counters, Help activation, fade boundary, statistics and New Game selection. No original-emulator ending comparison is claimed. |
+| <a id="h-gun-hud-load-001"></a>**H-GUN-HUD-LOAD-001** | P2 | Musket (gun) HUD appeared immediately when loading save slot 1 during loading screens (`day5-native-le.s3m`, `startMode=2`). The embedded save legitimately has gun-HUD enable BE32 1 at slot offset `0x504e` and weapon type 3. Native gates are outer `transitionTimer == 0` (`0x59818`) and `deathState == 0` before the six HUD calls, plus inner `mapProgress == -1` (`cmn #1` `0x60dc0`), `gunHudEnabled != 0`, `Player_GetWeapon == 3`, subtitle `+0x430 == 0`, `day != 7` (`0x60d6c`); portable used an invented `specialDoorIndex` guard, omitted outer timer/death gates, and advanced prompt frame after HUD. | **Code corrected; human loading-screen retest pending.** `RenderGunHud` and non-menu `RenderHud`/`GameUIDlg::Render` now follow native gates/flow and gun formulas; adjacent prompt, menu outer/inner guard, QTE wait/failure counter, default-kind dialog timer, and `deathState` game-over state-3 divergences fixed in the same sweep (tests in linked rows). `TestGunHudNativeMapAndTransitionGates`, `TestGunHudLevelsAndNativeArithmetic`, `TestHudNonMenuDispatchNativeFlow`, and `TestGunHudSuppressedDuringSaveRestore` (`game_ui`/`game_save`) pass. On `day5-native-le.s3m` over 1,300 frames (1,246 movie + 54 manual), gun-enabled A vs gun-suppressed B pixel differences equal the native predicate on all 1,300 frames: movie gun frames are `35–109`, `146–322`, `334–405`, `442–1056`, `1093–1162`, `1234–1245` (1,021 vs 1,128 before; 0 gun-diff pixels in loading windows `0–34`, `110–145`, `1057–1092`, which previously drew 107 loading movie frames); each diff frame changes 825 px in `[5,5]–[84,33]`; replay trace is byte-identical to pre-fix baseline; A/B simulation state and saves are byte-identical; all non-prompt simulation fields match baseline and `promptFrame` carries only the exact -5 offset from the 5 skipped increments on `30–34`. Rows: [P17-U05](parity/P17.md#p17-u05), [P17-U01](parity/P17.md#p17-u01), [P17-U02](parity/P17.md#p17-u02), [P17-U03](parity/P17.md#p17-u03). Separate unresolved deferred-load scheduling and load-RNG timing differences remain at [P18-S27](parity/P18.md#p18-s27) and [P18-S31](parity/P18.md#p18-s31) (can shift load-frame timing, not gun gating). No human or original-emulator retest is claimed. |
 
 A deterministic save round trip can preserve the same wrong format, and fixed script frame budgets
 do not detect an indefinite later cutscene; closure rules are in `../conventions.md`.

@@ -35,12 +35,12 @@ a 0x1125c-byte object containing the scene, UI, script, font, menu, and game-sta
 | `+0x74` | `s3dVideo` | Embedded platform-video forwarder. |
 | `+0x80` | `RenderQueues *` | 0xb0c-byte, seven-queue allocation. |
 | `+0x84` | `s3dResManager *` | Resource cache and FilePak owner. |
-| `+0x88` | audio manager pointer | Software audio subsystem. |
-| `+0x8c` | input pointer | Input state. |
+| `+0x88` | `AudioManager *` | Software audio subsystem. |
+| `+0x8c` | `Input *` | Input state. |
 | `+0x90` | `Camera *` | 0x168-byte camera/projection helper; constructor `Camera_Ctor` `0x000fc8c0`. |
 | `+0x94` | `Renderer *` | 0x1a388-byte renderer. |
 | `+0x98` | `ScreenBlitter *` | 0x134-byte 2D blitter. |
-| `+0x9c` | platform timer helpers | Two Symbian helper objects. |
+| `+0x9c`, `+0xa0` | observer pointers (`void *` in Ghidra) | 8-byte phone-services subobject (`CPhoneServices_Ctor` `0x000ae6bc`): `CSmsSessionObserver` (`+0x9c`, `pSmsSessionObserver`) and `CPhoneObserver` (`+0xa0`, `pPhoneObserver`); notified on start/resume/suspend. |
 
 The `Engine` vtable at `0x0015d7b0` and `GameEngine` vtable at `0x00141888` establish the hook order
 below. Previously undefined vtable-target functions have been created and named in Ghidra.
@@ -77,7 +77,7 @@ The field is not initialized or updated in this build. See `symbian3rd_debug.md`
 
 | Offset | Object |
 |---:|---|
-| `+0xa4` | 0x6b68-byte `Scene`, constructed by `0x0002a0f4`. |
+| `+0xa4` | `Scene *` (`pScene`) to 0x6b68-byte `Scene`, constructed by `0x0002a0f4`. |
 | `+0xca28` | 0xcc-byte UI/renderable manager. |
 | `+0xca2c` | 0x2ac-byte `MainUIDlg`. |
 | `+0xca30` | In-game flag. |
@@ -86,6 +86,7 @@ The field is not initialized or updated in this build. See `symbian3rd_debug.md`
 | `+0xca40` | Embedded script engine. |
 | `+0x106f0` | Language/resource-variant selector. |
 | `+0x106f4`–`+0x106fc` | Three serialized game-state words. |
+| `+0x11258` | `pRegistrationTexture` — registration `TextureRes *` (`void *` in Ghidra); see [registration record](../game/symbian3rd_license.md#registration-record). |
 
 The remaining large game-state and embedded structures have not been assigned invented field names.
 `../game/symbian3rd_game.md` now inventories the confirmed scene members, lifecycle methods,
@@ -154,7 +155,7 @@ microsecond limiter.
 The reconstruction's default frame path retains that limiter. Its optional
 `SetFrameLimitingEnabled(false)` application extension skips only sleeping and keeps clock anchors
 current for later re-enablement. `NextRandomSeed` similarly defaults to `GetCurrentTime`; movie
-recording/replay installs a host source so native day/load reseeding points remain deterministic.
+recording/replay installs a host source so portable day/load reseeding points remain deterministic.
 Neither hook changes ordinary engine behavior. See `replay_diagnostics.md`.
 
 `InitializeGameState` (`0x00070ee0`) is the shared new-game/load/menu transition reset. It stores the

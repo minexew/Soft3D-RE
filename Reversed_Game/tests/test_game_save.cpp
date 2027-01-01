@@ -47,6 +47,55 @@ void WriteFile(const std::filesystem::path& path, const std::vector<uint8_t>& by
     CHECK(output.good());
 }
 
+std::size_t GunEnableOffset(const std::vector<uint8_t>& saved)
+{
+    const auto read32 = [&](std::size_t offset) {
+        CHECK(offset + 4 <= saved.size());
+        return static_cast<uint32_t>(saved[offset]) << 24 |
+               static_cast<uint32_t>(saved[offset + 1]) << 16 |
+               static_cast<uint32_t>(saved[offset + 2]) << 8 |
+               static_cast<uint32_t>(saved[offset + 3]);
+    };
+    const auto skipWideString = [&](std::size_t& cursor) {
+        CHECK(cursor + 2 <= saved.size());
+        const uint16_t bytes = static_cast<uint16_t>(saved[cursor]) << 8 | saved[cursor + 1];
+        cursor += 2 + bytes;
+        CHECK(cursor <= saved.size());
+    };
+
+    std::size_t cursor = 44 + 8;
+    skipWideString(cursor);
+    for (int channel = 0; channel < 2; ++channel) {
+        CHECK(cursor + 12 <= saved.size());
+        const uint32_t count = read32(cursor + 8);
+        cursor += 12;
+        CHECK(count <= 4);
+        for (uint32_t index = 0; index < count; ++index) skipWideString(cursor);
+    }
+    cursor += 2 * 0x2800;
+    CHECK(cursor + 4 <= saved.size());
+    return cursor;
+}
+
+struct GunPixelDifference {
+    int total = 0;
+    int outside = 0;
+};
+
+GunPixelDifference CompareGunFrames(const uint32_t* left, const uint32_t* right)
+{
+    GunPixelDifference result;
+    for (int y = 0; y < 240; ++y) {
+        for (int x = 0; x < 320; ++x) {
+            const int index = y * 320 + x;
+            if (left[index] == right[index]) continue;
+            ++result.total;
+            if (x < 5 || x >= 85 || y < 5 || y >= 34) ++result.outside;
+        }
+    }
+    return result;
+}
+
 void CheckBytesAt(const std::vector<uint8_t>& data, std::size_t offset,
                   const std::vector<uint8_t>& expected)
 {
@@ -727,6 +776,131 @@ void TestProgressionFamilies()
     }
 }
 
+void TestGunHudSuppressedDuringSaveRestore()
+{
+    TemporaryDirectory sourceDirectory;
+    TemporaryDirectory disabledDirectory;
+    TemporaryDirectory enabledDirectory;
+    {
+        GameFixture source(sourceDirectory.path);
+        source.scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+        source.engine.StartNewGame();
+        CHECK(source.scene->LoadDay(5) == soft3d::S3D_OK);
+        for (int count = 0; count < 100 &&
+             (source.scene->IsDayIntroPending() || source.scene->IsNextLevelPending()); ++count) {
+            source.RunFrames(1);
+        }
+        CHECK(!source.scene->IsDayIntroPending() && !source.scene->IsNextLevelPending());
+        source.engine.GetScriptEngine().SuspendForMenu();
+        CHECK(source.scene->LoadMap(104) == 0);
+        for (int count = 0; count < 400; ++count) {
+            if (source.scene->GetMapProgress() == -1 && source.scene->GetTransitionStage() == 0) break;
+            source.RunFrames(1);
+        }
+        CHECK(source.scene->GetDay() == 5 && source.scene->GetMapId() == 104);
+        CHECK(source.scene->GetMapProgress() == -1 && source.scene->GetTransitionStage() == 0);
+        auto* player = source.scene->GetPlayer();
+        player->PrepareWeapon(source.scene->GetUnitManager()->GetData(), 3);
+        player->SetWeapon(3);
+        CHECK(player->GetWeapon() == 3 && player->GetGunLevel() == 0);
+        source.scene->GetGameUi()->SetGunHudEnabled(0);
+        CHECK(source.scene->SaveSaveSlot(1));
+    }
+
+    const auto sourceSlot = sourceDirectory.path / "slot1.sav";
+    const auto sourceSidecar = sourceDirectory.path / "spt" / "slot1.sav";
+    const std::vector<uint8_t> saved = ReadFile(sourceSlot);
+    const std::vector<uint8_t> sidecar = ReadFile(sourceSidecar);
+    const std::size_t gunOffset = GunEnableOffset(saved);
+    CHECK(gunOffset + 4 <= saved.size());
+    CHECK(saved[gunOffset] == 0 && saved[gunOffset + 1] == 0 &&
+          saved[gunOffset + 2] == 0 && saved[gunOffset + 3] == 0);
+
+    for (const auto* directory : {&disabledDirectory, &enabledDirectory}) {
+        std::filesystem::create_directories(directory->path / "spt");
+        WriteFile(directory->path / "slot1.sav", saved);
+        WriteFile(directory->path / "spt" / "slot1.sav", sidecar);
+    }
+    std::vector<uint8_t> enabledSave = ReadFile(enabledDirectory.path / "slot1.sav");
+    enabledSave[gunOffset] = 0;
+    enabledSave[gunOffset + 1] = 0;
+    enabledSave[gunOffset + 2] = 0;
+    enabledSave[gunOffset + 3] = 1;
+    WriteFile(enabledDirectory.path / "slot1.sav", enabledSave);
+
+    GameFixture disabled(disabledDirectory.path);
+    GameFixture enabled(enabledDirectory.path);
+    for (GameFixture* fixture : {&disabled, &enabled}) {
+        fixture->scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+        fixture->scene->GetUiController()->InstallHooks();
+        fixture->engine.SetRandomSeedSource([] { return uint32_t{0x42}; });
+        CHECK(fixture->engine.LoadSaveSlot(1));
+    }
+    CHECK(disabled.scene->GetGameUi()->IsGunHudEnabled() == 0);
+    CHECK(enabled.scene->GetGameUi()->IsGunHudEnabled() == 1);
+    CHECK(disabled.scene->GetMapProgress() == 0 && enabled.scene->GetMapProgress() == 0);
+    CHECK(disabled.scene->GetTransitionTimer() == 0 && enabled.scene->GetTransitionTimer() == 0);
+    CHECK(disabled.scene->GetPlayer()->GetWeapon() == 3 && enabled.scene->GetPlayer()->GetWeapon() == 3);
+    CHECK(disabled.scene->GetPlayer()->GetGunLevel() == 0 && enabled.scene->GetPlayer()->GetGunLevel() == 0);
+
+    disabled.engine.GetRenderer().Clear(0);
+    enabled.engine.GetRenderer().Clear(0);
+    disabled.scene->GetGameUi()->Render(0);
+    enabled.scene->GetGameUi()->Render(0);
+    const auto* disabledPreupdate = reinterpret_cast<const uint32_t*>(
+        disabled.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+    const auto* enabledPreupdate = reinterpret_cast<const uint32_t*>(
+        enabled.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+    CHECK(CompareGunFrames(disabledPreupdate, enabledPreupdate).total == 0);
+
+    int firstVisibleFrame = -1;
+    for (int frame = 0; frame < 45; ++frame) {
+        CHECK(disabled.scene->GetMapProgress() == enabled.scene->GetMapProgress());
+        CHECK(disabled.scene->GetTransitionTimer() == enabled.scene->GetTransitionTimer());
+        CHECK(disabled.scene->GetPlayer()->GetPosition().x == enabled.scene->GetPlayer()->GetPosition().x);
+        CHECK(disabled.scene->GetPlayer()->GetPosition().y == enabled.scene->GetPlayer()->GetPosition().y);
+        CHECK(disabled.scene->GetPlayer()->GetPosition().z == enabled.scene->GetPlayer()->GetPosition().z);
+        CHECK(disabled.scene->GetPlayer()->GetHealth() == enabled.scene->GetPlayer()->GetHealth());
+        CHECK(disabled.scene->GetPlayer()->GetGunExperience() == enabled.scene->GetPlayer()->GetGunExperience());
+        CHECK(disabled.engine.GetScriptEngine().GetState() == enabled.engine.GetScriptEngine().GetState());
+        disabled.RunFrames(1);
+        enabled.RunFrames(1);
+        CHECK(disabled.scene->GetGameUi()->IsGunHudEnabled() == 0);
+        CHECK(enabled.scene->GetGameUi()->IsGunHudEnabled() == 1);
+
+        const auto* disabledBackend = dynamic_cast<const soft3d::platform::DummyVideoBackend*>(
+            disabled.engine.GetVideo().GetBackend());
+        const auto* enabledBackend = dynamic_cast<const soft3d::platform::DummyVideoBackend*>(
+            enabled.engine.GetVideo().GetBackend());
+        CHECK(disabledBackend != nullptr && enabledBackend != nullptr);
+        const uint32_t* left = disabledBackend->GetPresentedPixels().data();
+        const uint32_t* right = enabledBackend->GetPresentedPixels().data();
+        const GunPixelDifference diff = CompareGunFrames(left, right);
+        const bool nativeGunVisible = enabled.scene->GetMapProgress() == -1 &&
+            enabled.scene->GetTransitionTimer() == 0 &&
+            !enabled.scene->GetGameUi()->IsSubtitleActive() &&
+            enabled.scene->GetPlayer()->GetWeapon() == 3 && enabled.scene->GetDay() != 7;
+        CHECK((diff.total > 0) == nativeGunVisible);
+        const auto* disabledCurrent = reinterpret_cast<const uint32_t*>(
+            disabled.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+        const auto* enabledCurrent = reinterpret_cast<const uint32_t*>(
+            enabled.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+        // Active presentation shaders can remap output, so check the native HUD bounds pre-present.
+        const GunPixelDifference currentDiff = CompareGunFrames(disabledCurrent, enabledCurrent);
+        CHECK((currentDiff.total > 0) == nativeGunVisible);
+        CHECK(currentDiff.outside == 0);
+        if (enabled.engine.GetRenderer().GetActiveShader() == nullptr) CHECK(diff.outside == 0);
+        if (frame <= 34) CHECK(diff.total == 0);
+        if (nativeGunVisible && firstVisibleFrame < 0) firstVisibleFrame = frame;
+        CHECK(disabled.scene->GetMapProgress() == enabled.scene->GetMapProgress());
+        CHECK(disabled.scene->GetTransitionTimer() == enabled.scene->GetTransitionTimer());
+        CHECK(disabled.scene->GetPlayer()->GetHealth() == enabled.scene->GetPlayer()->GetHealth());
+        CHECK(disabled.scene->GetPlayer()->GetGunExperience() == enabled.scene->GetPlayer()->GetGunExperience());
+        CHECK(disabled.engine.GetScriptEngine().GetState() == enabled.engine.GetScriptEngine().GetState());
+    }
+    CHECK(firstVisibleFrame == 35);
+}
+
 void TestMalformedInputs()
 {
     TemporaryDirectory temporary;
@@ -878,6 +1052,7 @@ int main()
         TestWorldHealthPackRestoreAndNativeRespawnQuirk();
         TestDay5ZeroHoleHealthPackRestore();
         TestProgressionFamilies();
+        TestGunHudSuppressedDuringSaveRestore();
         TestMalformedInputs();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

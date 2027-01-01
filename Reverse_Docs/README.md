@@ -28,8 +28,8 @@ is not current technical guidance; active documents do not depend on it for curr
 
 | Document | Approx. size | Read when |
 |---|---:|---|
-| [`engine/gameengine_api.md`](engine/gameengine_api.md) | ~18 KiB | Engine lifecycle, queues, rendering, and presentation. |
-| [`engine/replay_diagnostics.md`](engine/replay_diagnostics.md) | ~14 KiB | Reconstruction-only S3DM movies, replay controls, RNG checkpoints, and runtime tracing. |
+| [`engine/gameengine_api.md`](engine/gameengine_api.md) | ~19.1 KiB | Engine lifecycle, queues, rendering, and presentation. |
+| [`engine/replay_diagnostics.md`](engine/replay_diagnostics.md) | ~15.5 KiB | Reconstruction-only S3DM movies, replay controls, RNG checkpoints, and runtime tracing. |
 | [`engine/resmanager_api.md`](engine/resmanager_api.md) | ~7.9 KiB | Resource-manager cache and lookup. |
 | [`engine/resource_parsing_api.md`](engine/resource_parsing_api.md) | ~12 KiB | Resource objects and SAU/SOJ/SAI/STX loaders. |
 | [`engine/soft3d_geometry.md`](engine/soft3d_geometry.md) | ~24 KiB | Matrix, projection, Plane/Ray, and PointCloud APIs. |
@@ -56,14 +56,14 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`game/gamesi_matrix.md`](game/gamesi_matrix.md) | ~29 KiB | Complete GameSI callback and integration matrix. |
 | [`game/symbian3rd_camera.md`](game/symbian3rd_camera.md) | ~29 KiB | Game camera, triggers, transitions, and environment audio. |
 | [`game/symbian3rd_enemy.md`](game/symbian3rd_enemy.md) | ~30 KiB | Common Enemy AI, pools, combat, commands, and persistence. |
-| [`game/symbian3rd_game.md`](game/symbian3rd_game.md) | ~35 KiB | Game architecture, Scene, ownership, and subsystem map. |
-| [`game/symbian3rd_gameui.md`](game/symbian3rd_gameui.md) | ~39.9 KiB | GameUI, HUD, maps, inventory, dialogs, and extras. |
+| [`game/symbian3rd_game.md`](game/symbian3rd_game.md) | ~38.3 KiB | Game architecture, Scene, ownership, and subsystem map. |
+| [`game/symbian3rd_gameui.md`](game/symbian3rd_gameui.md) | ~43.7 KiB | GameUI, HUD, maps, inventory, dialogs, and extras. |
 | [`game/symbian3rd_license.md`](game/symbian3rd_license.md) | ~34.1 KiB | License protocol, authorization, device services, and vibration. |
 | [`game/symbian3rd_maidbully.md`](game/symbian3rd_maidbully.md) | ~23 KiB | Maid and Bully families. |
 | [`game/symbian3rd_mapunits.md`](game/symbian3rd_mapunits.md) | ~19 KiB | Things, map units, traps, and StayBox. |
 | [`game/symbian3rd_namedenemies.md`](game/symbian3rd_namedenemies.md) | ~23 KiB | Victor, Sam, Prisoner, Kate, DarkKen, Lord, and Boss. |
-| [`game/symbian3rd_player.md`](game/symbian3rd_player.md) | ~41.2 KiB| Player, Sword, states, combat, QTE, inventory, and commands. |
-| [`game/symbian3rd_savegame.md`](game/symbian3rd_savegame.md) | ~13.2 KiB| Save slots, scene/unit streams, sidecars, and reconstruction. |
+| [`game/symbian3rd_player.md`](game/symbian3rd_player.md) | ~44.1 KiB | Player, Sword, states, combat, QTE, inventory, and commands. |
+| [`game/symbian3rd_savegame.md`](game/symbian3rd_savegame.md) | ~14.9 KiB | Save slots, scene/unit streams, sidecars, and reconstruction. |
 | [`game/symbian3rd_specialenemies.md`](game/symbian3rd_specialenemies.md) | ~17 KiB | Worm, Ghost, Lamper, and Weed. |
 | [`game/symbian3rd_triggers.md`](game/symbian3rd_triggers.md) | ~27 KiB | All interaction trigger classes and persistence. |
 
@@ -97,8 +97,8 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`conventions.md`](conventions.md) | ~11.6 KiB | Shared evidence, address, cross-binary, disposition, safety, table, and documentation rules. |
 | [`status/portable_parity_ledger.md`](status/portable_parity_ledger.md) | ~0.8 KiB | Current parity, validation, and historical-handoff routing. |
 | [`status/refactoring_polish_roadmap.md`](status/refactoring_polish_roadmap.md) | ~23 KiB | Remaining tasks, exits, gates, and execution order. |
-| [`status/parity/INDEX.md`](status/parity/INDEX.md) | ~12 KiB | Parity coverage, disposition roll-up, and open-item routing. |
-| [`status/human_validation.md`](status/human_validation.md) | ~39.6 KiB | Human protocol, reproduction/test baseline, and current issue states. |
+| [`status/parity/INDEX.md`](status/parity/INDEX.md) | ~12.2 KiB | Parity coverage, disposition roll-up, and open-item routing. |
+| [`status/human_validation.md`](status/human_validation.md) | ~43.1 KiB | Human protocol, reproduction/test baseline, and current issue states. |
 | [`status/walkthrough_checklist.md`](status/walkthrough_checklist.md) | ~42 KiB | Human-only walkthrough, extras, branches, and regression checklist. |
 | [`status/validation_limits.md`](status/validation_limits.md) | ~2.1 KiB | Canonical limits on automated and human validation claims. |
 
@@ -110,7 +110,7 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`status/parity/P05.md`](status/parity/P05.md) | ~23 KiB | Parity rows for IO, streams, archives, resources, images. |
 | [`status/parity/P06.md`](status/parity/P06.md) | ~23 KiB | Parity rows for lifecycle, input, video, application. |
 | [`status/parity/P07.md`](status/parity/P07.md) | ~13 KiB | Parity rows for SST VM and GameSI. |
-| [`status/parity/P08.md`](status/parity/P08.md) | ~22 KiB | Parity rows for scene and game camera. |
+| [`status/parity/P08.md`](status/parity/P08.md) | ~24.8 KiB | Parity rows for scene and game camera. |
 | [`status/parity/P09.md`](status/parity/P09.md) | ~17 KiB | Parity rows for units, physics, collision, paths. |
 | [`status/parity/P10.md`](status/parity/P10.md) | ~22 KiB | Parity rows for map units and triggers. |
 | [`status/parity/P11.md`](status/parity/P11.md) | ~24.3 KiB| Parity rows for player and sword. |
@@ -118,9 +118,9 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`status/parity/P13.md`](status/parity/P13.md) | ~14 KiB | Parity rows for Maid/Bully. |
 | [`status/parity/P14.md`](status/parity/P14.md) | ~12 KiB | Parity rows for special enemies. |
 | [`status/parity/P15.md`](status/parity/P15.md) | ~19 KiB | Parity rows for named enemies/Lord/Boss. |
-| [`status/parity/P16.md`](status/parity/P16.md) | ~39.2 KiB| Parity rows for generic UI/menus/config/extras. |
-| [`status/parity/P17.md`](status/parity/P17.md) | ~26.6 KiB | Parity rows for concrete GameUI/items/unlocks. |
-| [`status/parity/P18.md`](status/parity/P18.md) | ~28.5 KiB| Parity rows for save/load continuation. |
+| [`status/parity/P16.md`](status/parity/P16.md) | ~40.9 KiB | Parity rows for generic UI/menus/config/extras. |
+| [`status/parity/P17.md`](status/parity/P17.md) | ~36.9 KiB | Parity rows for concrete GameUI/items/unlocks. |
+| [`status/parity/P18.md`](status/parity/P18.md) | ~32.4 KiB | Parity rows for save/load continuation. |
 | [`status/parity/P19.md`](status/parity/P19.md) | ~2.7 KiB | Parity rows for objects/models/animation/effects. |
 | [`status/parity/P20.md`](status/parity/P20.md) | ~1.9 KiB | Parity rows for raster/BSP/shaders. |
 | [`status/parity/P21.md`](status/parity/P21.md) | ~29.9 KiB | Parity rows for audio/license/platform. |

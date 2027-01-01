@@ -96,8 +96,11 @@ path at startup.
 Native `MyGameUnitMgr_ResetRandomSeed` at `0x00043e38` reads the platform clock, writes the 32-bit
 state, and clears the manager pause flag. It has exactly two native callers:
 
-- `Scene_LoadDay` (`0x0002c3e0`), reached for new games and day transitions;
-- `GameEngine_LoadSaveSlot` (`0x0007143c`), after a successful save restore.
+- `Scene_LoadDay` (`0x0002c3e0`, call at `0x0002c590`), reached for new games and day transitions;
+- `GameEngine_LoadSaveSlot` (`0x0007143c`, call at `0x000715c0`), while **scheduling** a slot restore by
+  setting `Scene+0x998`, before `Scene_Update` decodes the body via `Scene_LoadSave` at `0x2d438`. It is
+  not gated on save-body success (`Scene_Update` ignores the `Scene_LoadSave` return at `0x2d43c`–
+  `0x2d444`); portable currently resets at the end of `Scene::LoadSaveSlot` (`P18-S31`).
 
 The shared LCG is `state = state * 0x343fd + 0x269ec3` modulo 2^32, with the result
 `(state >> 16) & 0x7fff` (`Random_Next`, `0x0009a29c`). Consequently, one seed only at movie start
