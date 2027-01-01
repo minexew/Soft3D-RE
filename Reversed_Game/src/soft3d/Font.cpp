@@ -493,26 +493,32 @@ void StringManager::ApplyAnchor(uint32_t anchor, const VisString* text, Point& p
     }
 }
 
-void StringManager::DrawString(uint32_t index, uint16_t color, uint32_t anchor, Point point) const
+void StringManager::DrawString(uint32_t index, uint16_t color, uint32_t anchor, Point& point) const
+{
+    DrawString(GetString(index), color, anchor, point);
+}
+
+void StringManager::DrawString(uint32_t index, uint16_t color, uint32_t anchor, Point&& point) const
 {
     DrawString(GetString(index), color, anchor, point);
 }
 
 void StringManager::DrawString(const VisString* text, uint16_t color, uint32_t anchor,
-                               Point point) const
+                               Point& point) const
 {
     if (font == nullptr || text == nullptr || text->GetLength() == 0) {
         return;
     }
     ApplyAnchor(anchor, text, point);
-    const uint16_t originalColor = color;
+    uint16_t savedColor = color;
     const uint32_t* codes = text->GetBuffer();
     for (uint32_t index = 0; index < text->GetLength(); ++index) {
         const uint32_t code = codes[index];
         if (code == 1 && index + 1 < text->GetLength()) {
+            savedColor = color;
             color = PackColor(codes[++index]);
         } else if (code == 2) {
-            color = originalColor;
+            color = savedColor;
         } else {
             DrawChar(code, color, point);
             point.x += static_cast<int32_t>(font->GetCharWidth(code));
@@ -521,6 +527,12 @@ void StringManager::DrawString(const VisString* text, uint16_t color, uint32_t a
             }
         }
     }
+}
+
+void StringManager::DrawString(const VisString* text, uint16_t color, uint32_t anchor,
+                               Point&& point) const
+{
+    DrawString(text, color, anchor, point);
 }
 
 void StringManager::ApplyRectAnchor(uint32_t anchor, const VisString* text, uint32_t start,

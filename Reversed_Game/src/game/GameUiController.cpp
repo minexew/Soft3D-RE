@@ -400,7 +400,7 @@ void GameUiController::RenderDialog()
                     engine.GetScreenBlitter().BlitUnscaled(portrait->GetTexture(), 3,
                         engine.GetHeight() - static_cast<int32_t>(portrait->GetTexture()->GetHeight()),
                         FullImage(portrait->GetTexture()), 4);
-                    left += static_cast<int32_t>(portrait->GetTexture()->GetWidth()) + 8;
+                    left = static_cast<int32_t>(portrait->GetTexture()->GetWidth()) + 8;
                 }
             }
             const uint16_t color = kind == 2 ? PackRgb565(249, 231, 0) : 0xffff;
@@ -449,19 +449,26 @@ void GameUiController::RenderDialog()
         engine.GetScreenBlitter().BlitUnscaled(texture,
             0, engine.GetHeight() - static_cast<int32_t>(texture->GetHeight()), FullImage(texture), 4);
     }
-    const int32_t titleY = engine.GetHeight() -
-        (background != nullptr && background->GetTexture() != nullptr
-            ? static_cast<int32_t>(background->GetTexture()->GetHeight()) : 0) + 5;
+    const int32_t choiceHeight = background != nullptr && background->GetTexture() != nullptr
+        ? static_cast<int32_t>(background->GetTexture()->GetHeight())
+        : 0;
     if (ui->GetDialogSecondaryTextId() == -1) {
+        const int32_t textTop = engine.GetHeight() - choiceHeight + 3;
         font->DrawString(ui->GetDialogTextId(), 0xffff, 4,
-            {16, titleY - 2, engine.GetWidth() - 16, titleY + 16});
+            {16, textTop, engine.GetWidth() - 16, textTop + (choiceHeight >> 1)});
     } else {
-        const uint32_t secondaryWidth = font->CountTextWidth(
-            font->GetString(ui->GetDialogSecondaryTextId()));
-        const uint32_t titleWidth = font->CountTextWidth(font->GetString(ui->GetDialogTextId()));
-        soft3d::Point point{static_cast<int32_t>(engine.GetWidth() - secondaryWidth - titleWidth - 8) / 2,
-                            titleY};
-        font->DrawString(ui->GetDialogSecondaryTextId(), PackRgb565(0, 255, 0), 17, point);
+        soft3d::StringManager* secondaryFont = engine.GetSecondaryFont();
+        const int32_t secondaryWidth = static_cast<int32_t>(secondaryFont->CountTextWidth(
+            secondaryFont->GetString(ui->GetDialogSecondaryTextId())));
+        const int32_t titleWidth = static_cast<int32_t>(font->CountTextWidth(
+            font->GetString(ui->GetDialogTextId())));
+        soft3d::TextureRes* storyEvent = ui->GetGameplayTexture(UiStoryEvent);
+        const int32_t pointY = storyEvent != nullptr && storyEvent->GetTexture() != nullptr
+            ? engine.GetHeight() - static_cast<int32_t>(storyEvent->GetTexture()->GetHeight()) + 5
+            : engine.GetHeight() - choiceHeight + 5;
+        const int32_t centeringSum = engine.GetWidth() - secondaryWidth - titleWidth - 8;
+        soft3d::Point point{centeringSum >> 1, pointY};
+        secondaryFont->DrawString(ui->GetDialogSecondaryTextId(), PackRgb565(0, 255, 0), 17, point);
         point.x += 8;
         font->DrawString(ui->GetDialogTextId(), 0xffff, 17, point);
     }

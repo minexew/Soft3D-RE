@@ -929,8 +929,8 @@ void Scene::DrawAuthorization()
     engine.GetScreenBlitter().Clear(0, 0, 0);
     const soft3d::ScreenRect full{0, 0, engine.GetWidth(), engine.GetHeight()};
     const soft3d::Rect textRect{10, 10, engine.GetWidth() - 10, engine.GetHeight() - 10};
-    const soft3d::Point leftHint{2, engine.GetHeight() - 16};
-    const soft3d::Point rightHint{engine.GetWidth() - 30, engine.GetHeight() - 16};
+    soft3d::Point leftHint{2, engine.GetHeight() - 16};
+    soft3d::Point rightHint{engine.GetWidth() - 30, engine.GetHeight() - 16};
     const auto accept = [this] {
         return engine.GetInput().IsKeyClick(soft3d::Key::Accept) ||
             engine.GetInput().IsKeyClick(soft3d::Key::SoftLeft);
@@ -952,19 +952,24 @@ void Scene::DrawAuthorization()
         }
     } else if (authorizationStage == 2) {
         engine.GetScreenBlitter().FillRect(0xffff, full);
-        const soft3d::Point center{textRect.left + ((textRect.right - textRect.left) >> 2),
-                                   textRect.top + ((textRect.bottom - textRect.top) >> 1)};
+        soft3d::Point center{textRect.left + ((textRect.right - textRect.left) >> 2),
+                             textRect.top + ((textRect.bottom - textRect.top) >> 1)};
         engine.GetSecondaryFont()->DrawString(411, 0, 4, textRect);
+        const int32_t savedCenterY = center.y;
         engine.GetSecondaryFont()->DrawString(413, 0, 0x41, center);
+        center.y = savedCenterY;
         soft3d::VisString number;
         number.Append(license->GetAuthorizationAttempts());
         engine.GetSecondaryFont()->DrawString(&number, 0, 0x44, center);
-        engine.GetSecondaryFont()->DrawString(415, 0, 0x44,
-                                              soft3d::Point{center.x + 4, center.y});
+        center.y = savedCenterY;
+        center.x += 4;
+        engine.GetSecondaryFont()->DrawString(415, 0, 0x44, center);
+        center.y = savedCenterY;
+        center.x += 4;
         number.Clear();
         number.Append(license->GetAuthorizationElapsed());
-        engine.GetSecondaryFont()->DrawString(&number, 0, 0x44,
-                                              soft3d::Point{center.x + 8, center.y});
+        engine.GetSecondaryFont()->DrawString(&number, 0, 0x44, center);
+        center.y = savedCenterY;
         authorizationStage = license->UpdateSceneAuthorization();
         if (authorizationStage == 4) {
             SaveRegistrationData();

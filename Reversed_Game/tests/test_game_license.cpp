@@ -452,6 +452,7 @@ void TestEngineAuthorizationFlow()
         CHECK(promptHash == 0xd893fa55);
         fixture.Click(soft3d::Key::Accept);
         CHECK(fixture.scene->GetAuthorizationStage() == 2);
+        // HashFrame does not advance the engine, so this is still the stage-1 framebuffer.
         const uint32_t progressHash = fixture.HashFrame();
         CHECK(progressHash == 0xd893fa55);
         fixture.RunFrames(9);
@@ -468,8 +469,14 @@ void TestEngineAuthorizationFlow()
         fixture.Click(soft3d::Key::Accept);
         CHECK(fixture.engine->RunFrame());
         CHECK(fixture.scene->GetAuthorizationStage() == 5);
+        // State 2 draws before UpdateSceneAuthorization selects state 5, so this is the
+        // progress framebuffer from that same frame, with native cursor positions.
         const uint32_t failureHash = fixture.HashFrame();
-        CHECK(failureHash == 0xbc523725);
+        CHECK(failureHash == 0x52a2258dU);
+        CHECK(fixture.engine->RunFrame());
+        CHECK(fixture.scene->GetAuthorizationStage() == 5);
+        const uint32_t stage5FailureHash = fixture.HashFrame();
+        CHECK(stage5FailureHash == 0xae67eecdU);
         fixture.Click(soft3d::Key::SoftRight);
         CHECK(!fixture.engine->IsInGame());
         CHECK(fixture.scene->GetAuthorizationActive() == 0);

@@ -39,8 +39,8 @@ Current parity and validation routing is indexed in `../portable_parity_ledger.m
 | [P14](P14.md) | `SpecialEnemies.*`; Worm/Ghost/Lamper/Weed and RNG ordering | `game_enemy`, real native maps | [25](P14.md#audit-rows) |
 | [P15-A](P15.md) | `NamedEnemies.*`; Victor/Sam/Prisoner/Kate/DarkKen and linked actors | `game_enemy`, real encounters | [40](P15.md#audit-rows) |
 | [P15-B](P15.md) | `Lord.*`, `Boss.*`; crystals/equipment/corpse and generic action sequences | `game_enemy`, real Lord map 1051 | [40](P15.md#audit-rows) |
-| [P16-A](P16.md) | `Font.*`, `Dialog.*`, `ScreenBlitter.*`, `UiManager.*`; SBN/SDT parsing, interpolation, blits, text | `soft3d_font`, `soft3d_ui`, `soft3d_sdk_utility` | [66](P16.md#audit-rows) |
-| [P16-B](P16.md) | `MenuDialogs.*`, generic `GameUIDlg.*`, `GameConfig.*`, `GameContent.hpp`; menus/extras/config separation | `soft3d_menu`, `game_ui`, `game_save`, `game_license` | [66](P16.md#audit-rows) |
+| [P16-A](P16.md) | `Font.*`, `Dialog.*`, `ScreenBlitter.*`, `UiManager.*`; SBN/SDT parsing, interpolation, blits, text | `soft3d_font`, `soft3d_ui`, `soft3d_sdk_utility` | [67](P16.md#audit-rows) |
+| [P16-B](P16.md) | `MenuDialogs.*`, generic `GameUIDlg.*`, `GameConfig.*`, `GameContent.hpp`; menus/extras/config separation | `soft3d_menu`, `game_ui`, `game_save`, `game_license` | [67](P16.md#audit-rows) |
 | [P17](P17.md) | `GameUiController.*`, `GameData.*`, `ResourceNames.cpp`; `MyGameUnitMgr.*` content ownership; HUD/items/maps/stats/unlocks | `game_ui`, `game_data`, real pickup/item frames | [30](P17.md#audit-rows) |
 | [P18](P18.md) | `SaveGame.cpp` plus every portable Save/Load/ArchiveState method in Units, scripts, Scene, player, triggers, map units and enemies | `game_save`, `game_integration`, `soft3d_stream`, all second-save fixtures | [33](P18.md#audit-rows) |
 | [P19-A](P19.md) | `Object.*`, `ObjectRes.*`, `Animation.*`; streams/bones/materials/transforms/bounds/SAI | `soft3d_engine`, `soft3d_effects`, exact animation boundaries | [16](P19.md#audit-rows) |
@@ -50,7 +50,7 @@ Current parity and validation routing is indexed in `../portable_parity_ledger.m
 | [P20-B](P20.md) | `BspRender.cpp`, `BspEffects.cpp`, `Bsp.*` rendering portions; PVS/lightmaps/styles/blood/dynamic lights | `soft3d_bsp_render`, exact blood/lightmap pixels | [10](P20.md#audit-rows) |
 | [P20-C](P20.md) | `PresentationShaders.*`; all six effects, orientation, history, terminal states | `soft3d_shaders`, scene ending/game-over frames | [8](P20.md#audit-rows) |
 | [P21-A](P21.md) | `AudioDevice.*`, `AudioManager.*`, `SoundInstance.*`, `AudioData.*`; dummy `DummyAudioBackend.*`; SDL `SdlAudioBackend.*` | `soft3d_audio`, `game_scene`, `seven_days_audio_smoke` | [13](P21.md#p21-a) |
-| [P21-B](P21.md) | `License.*`, `PlatformServices.hpp`, dummy/Test services, SDL `SdlVibrationBackend.*` | `game_license`, `game_scene`, `seven_days_movie`, app smoke | [13](P21.md#audit-rows) |
+| [P21-B](P21.md) | `License.*`, `PlatformServices.hpp`, dummy/Test services, SDL `SdlVibrationBackend.*` | `game_license`, `game_scene`, `seven_days_movie`, app smoke | [15](P21.md#audit-rows) |
 
 ## Disposition roll-up
 
@@ -71,12 +71,12 @@ Counts below describe exact row labels only. Compound and historical labels rema
 | [P13](P13.md) | 18 | 8 | 1 | 5 | 0 | 0 | 32 |
 | [P14](P14.md) | 19 | 4 | 1 | 1 | 0 | 0 | 25 |
 | [P15](P15.md) | 20 | 13 | 3 | 1 | 2 | 1 | 40 |
-| [P16](P16.md) | 3 | 48 | 1 | 3 | 0 | 11 | 66 |
+| [P16](P16.md) | 3 | 49 | 1 | 3 | 0 | 11 | 67 |
 | [P17](P17.md) | 12 | 13 | 1 | 4 | 0 | 0 | 30 |
 | [P18](P18.md) | 19 | 2 | 0 | 10 | 0 | 3 | 33 |
 | [P19](P19.md) | 10 | 15 | 0 | 12 | 0 | 0 | 37 |
 | [P20](P20.md) | 9 | 7 | 0 | 7 | 3 | 0 | 26 |
-| [P21](P21.md) | 16 | 7 | 0 | 7 | 2 | 0 | 32 |
+| [P21](P21.md) | 15 | 7 | 0 | 7 | 5 | 0 | 34 |
 | [PA](replay.md) | 1 | 0 | 0 | 0 | 0 | 1 | 2 |
 
 Replay diagnostics rows are in [replay.md](replay.md); they do not constitute an additional native SDK scope.
@@ -107,7 +107,10 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P20-B09](P20.md#p20-b09)
 - [P20-C08](P20.md#p20-c08)
 - [P21-A13](P21.md#p21-a13)
+- [P21-B08](P21.md#p21-b08)
 - [P21-B11](P21.md#p21-b11)
+- [P21-B14](P21.md#p21-b14)
+- [P21-B15](P21.md#p21-b15)
 - [Raster frame-181 lamp mismatch](../../engine/symbian3rd_raster.md#current-raster-regression-boundaries)
 - [P16 unlisted Main/GameUI dispatcher branches](P16.md#open-coverage-notes)
 
@@ -133,6 +136,7 @@ The canonical observations, dispositions, native addresses, tests, and close con
 - [H-UI-QUANTITY-001](../human_validation.md#h-ui-quantity-001)
 - [H-UI-MAP-001](../human_validation.md#h-ui-map-001)
 - [H-LICENSE-LOAD-001](../human_validation.md#h-license-load-001)
+- [H-LICENSE-SMS-UI-001](../human_validation.md#h-license-sms-ui-001)
 - [H-UI-COMPLETION-001](../human_validation.md#h-ui-completion-001)
 
 ## Historical session material

@@ -134,10 +134,16 @@ subtitle path, with the low word as its text ID.
 manager. **It does not clear the result.** `GameUI_ClearDialogResult` (`0x0005e380`) is the explicit
 -1 reset.
 
-Dialog string slots 0–3 are choices. Slot 4 aliases the secondary text label at `0x35c`. Pickup
-writes the item name to that slot before calling `GameUI_ShowChoiceDialog`; choice setup resets it,
-so the original ordering clears the label. This observable native quirk is preserved rather than
-fixed.
+Slots 0–3 are choices; `GameUI_SetDialogString` (`0x5e268`) stores unchecked at `this+0x34c+4*index`
+(`0x5e2a0`), so slot 4 aliases `+0x35c`. Pickup writes slot 4 before `ShowChoiceDialog`
+(`0x3f32c`/`0x3f348`); `ResetDialog` clears `+0x35c` (`0x5df44`) and all six trigger calls precede it.
+All 217 `.sst` in `res.spk` use command 74 only with slots 0/1 (twice), so dual text needs host calls or
+out-of-contract slot 4 after `ShowChoiceDialog`. Portable maps index 4 and guards other indices; reset
+order is preserved.
+
+Dialog fonts/geometry match native (formulas in [`sbn_format.md`](../formats/sbn_format.md#dialog-text-caller-geometry)
+and [P17-U04](../status/parity/P17.md#p17-u04)): `pBaseFont` = `baseFont` (`GE+0xca38`), `GE+0xca3c` =
+`secondaryFont`; kind-0 `left` = `portraitW+8`, kind-1 rect/`pointY`/managers/centering.
 
 ## Inventory, documents, and unlocks
 

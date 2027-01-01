@@ -103,8 +103,10 @@ public:
     uint32_t CountTextWidth(const VisString* text, uint32_t start = 0) const;
     uint32_t CountTextLines(const VisString* text, uint32_t start, uint32_t maxWidth) const;
     uint32_t GetTextHeight() const;
-    void DrawString(uint32_t index, uint16_t color, uint32_t anchor, Point point) const;
-    void DrawString(const VisString* text, uint16_t color, uint32_t anchor, Point point) const;
+    void DrawString(uint32_t index, uint16_t color, uint32_t anchor, Point& point) const;
+    void DrawString(uint32_t index, uint16_t color, uint32_t anchor, Point&& point) const;
+    void DrawString(const VisString* text, uint16_t color, uint32_t anchor, Point& point) const;
+    void DrawString(const VisString* text, uint16_t color, uint32_t anchor, Point&& point) const;
     void DrawString(uint32_t index, uint16_t color, Rect rect) const;
     void DrawString(const VisString* text, uint16_t color, Rect rect) const;
     void DrawString(uint32_t index, uint16_t color, uint32_t anchor, Rect rect) const;

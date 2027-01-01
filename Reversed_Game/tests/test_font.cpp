@@ -24,6 +24,40 @@ void Check(bool condition, int line)
 
 #define CHECK(condition) Check((condition), __LINE__)
 
+void Append32(std::vector<uint8_t>& bytes, uint32_t value)
+{
+    for (size_t index = 0; index < 4; ++index) bytes.push_back(static_cast<uint8_t>(value >> (index * 8)));
+}
+
+std::vector<uint8_t> MakeSbnWithStrings(const std::vector<std::vector<uint32_t>>& strings)
+{
+    std::vector<uint8_t> bytes;
+    Append32(bytes, 0);
+    Append32(bytes, static_cast<uint32_t>(strings.size()));
+    for (const auto& codes : strings) {
+        Append32(bytes, static_cast<uint32_t>(codes.size()));
+        for (uint32_t code : codes) Append32(bytes, code);
+    }
+    return bytes;
+}
+
+void CheckGlyphPixels(const soft3d::StringManager& manager, const std::vector<uint32_t>& pixels,
+                      int32_t stride, uint32_t code, uint16_t color, int32_t left, int32_t top)
+{
+    const uint32_t width = manager.GetFont()->GetCharWidth(code);
+    const uint32_t height = manager.GetFont()->GetCharHeight(code);
+    const uint8_t* bitmap = manager.GetFont()->GetFontRes(code);
+    for (uint32_t y = 0; y < height; ++y) {
+        for (uint32_t x = 0; x < width; ++x) {
+            const uint32_t bit = y * width + x;
+            const uint32_t expected = ((bitmap[bit >> 3] >> (bit & 7)) & 1) != 0
+                ? 0x7fff0000U | color
+                : 0;
+            CHECK(pixels[(top + static_cast<int32_t>(y)) * stride + left + x] == expected);
+        }
+    }
+}
+
 void TestRealFonts(soft3d::s3dFilePak& archive)
 {
     soft3d::StringManager base;
@@ -164,6 +198,106 @@ void TestTextAndDrawing(soft3d::StringManager& manager)
     CHECK(std::all_of(ranged.begin(), ranged.end(), [](uint32_t pixel) { return pixel == 0; }));
 }
 
+void TestPointDrawing(soft3d::StringManager& manager)
+{
+    constexpr int32_t stride = 320;
+    constexpr int32_t height = 32;
+    std::vector<uint32_t> target(stride * height, 0);
+    manager.SetRenderProperties(target.data(), stride, height);
+
+    const soft3d::VisString* english = manager.GetString(1);
+    CHECK(english != nullptr);
+    const int32_t englishWidth = static_cast<int32_t>(manager.CountTextWidth(english));
+    CHECK(englishWidth > 0);
+    soft3d::Point indexed{20, 30};
+    manager.DrawString(1, 0xf800, 0x41, indexed);
+    CHECK(indexed.x == 20 + englishWidth);
+    CHECK(indexed.y == 30 - static_cast<int32_t>(manager.GetTextHeight() >> 1));
+    const std::vector<uint32_t> indexedPixels = target;
+
+    std::fill(target.begin(), target.end(), 0);
+    soft3d::Point textPoint{20, 30};
+    manager.DrawString(english, 0xf800, 0x41, textPoint);
+    CHECK(textPoint.x == indexed.x && textPoint.y == indexed.y);
+    CHECK(target == indexedPixels);
+
+    std::fill(target.begin(), target.end(), 0);
+    manager.DrawString(1, 0xf800, 0x41, soft3d::Point{20, 30});
+    CHECK(target == indexedPixels);
+    std::fill(target.begin(), target.end(), 0);
+    manager.DrawString(english, 0xf800, 0x41, soft3d::Point{20, 30});
+    CHECK(target == indexedPixels);
+
+    const soft3d::VisString* prefix = manager.GetString(413);
+    CHECK(prefix != nullptr);
+    const int32_t prefixWidth = static_cast<int32_t>(manager.CountTextWidth(prefix));
+    soft3d::Point chain{85, 120};
+    manager.DrawString(413, 0, 0x41, chain);
+    const int32_t previousEndX = 85 + prefixWidth;
+    CHECK(chain.x == previousEndX);
+    CHECK(chain.y == 120 - static_cast<int32_t>(manager.GetTextHeight() >> 1));
+    chain.y = 120;
+    soft3d::VisString number;
+    number.Append(1);
+    const int32_t numberWidth = static_cast<int32_t>(manager.CountTextWidth(&number));
+    const int32_t nextOriginX = chain.x + 4 - (numberWidth >> 1);
+    chain.x += 4;
+    manager.DrawString(&number, 0, 0x44, chain);
+    CHECK(chain.x == nextOriginX + numberWidth);
+    CHECK(chain.y == 120 - static_cast<int32_t>(manager.GetTextHeight() >> 1));
+
+    std::fill(target.begin(), target.end(), 0);
+    manager.SetRenderProperties(target.data(), 32, height);
+    soft3d::VisString twoLetters(u"aa");
+    soft3d::Point clipped{30, 0};
+    manager.DrawString(&twoLetters, 0, 0, clipped);
+    CHECK(clipped.x == 30 + static_cast<int32_t>(manager.GetFont()->GetCharWidth(4)));
+    CHECK(clipped.y == 0);
+
+    const std::vector<std::vector<uint32_t>> strings = {
+        {4, 1, 0x00ff00, 4, 1, 0x0000ff, 4, 2, 4, 2, 4},
+        {4, 3, 0, 4},
+        {4, 1},
+    };
+    const auto sbn = MakeSbnWithStrings(strings);
+    CHECK(manager.ParseSbnFont(sbn.data(), sbn.size()) == soft3d::S3D_OK);
+    CHECK(manager.GetCount() == strings.size());
+
+    std::fill(target.begin(), target.end(), 0);
+    manager.SetRenderProperties(target.data(), 64, height);
+    soft3d::Point colorPoint{0, 0};
+    manager.DrawString(1, 0xf800, 0, colorPoint);
+    const int32_t glyphWidth = static_cast<int32_t>(manager.GetFont()->GetCharWidth(4));
+    CHECK(colorPoint.x == glyphWidth * 5 && colorPoint.y == 0);
+    static constexpr uint16_t expectedColors[] = {0xf800, 0x07e0, 0x001f, 0x07e0, 0x07e0};
+    for (int32_t index = 0; index < 5; ++index) {
+        CheckGlyphPixels(manager, target, 64, 4, expectedColors[index], index * glyphWidth, 0);
+    }
+
+    std::fill(target.begin(), target.end(), 0);
+    soft3d::Point controls{1, 2};
+    manager.DrawString(2, 0xf800, 0, controls);
+    CHECK(controls.x == 1 + glyphWidth * 2 + static_cast<int32_t>(manager.GetFont()->GetCharWidth(3)));
+    CHECK(controls.y == 2);
+    CheckGlyphPixels(manager, target, 64, 4, 0xf800, 1, 2);
+    CheckGlyphPixels(manager, target, 64, 4, 0xf800,
+                     1 + glyphWidth + static_cast<int32_t>(manager.GetFont()->GetCharWidth(3)), 2);
+    size_t glyphBits = 0;
+    const uint8_t* bitmap = manager.GetFont()->GetFontRes(4);
+    const uint32_t glyphHeight = manager.GetFont()->GetCharHeight(4);
+    for (uint32_t bit = 0; bit < static_cast<uint32_t>(glyphWidth) * glyphHeight; ++bit) {
+        glyphBits += (bitmap[bit >> 3] >> (bit & 7)) & 1;
+    }
+    CHECK(std::count_if(target.begin(), target.end(), [](uint32_t pixel) { return pixel != 0; }) ==
+          static_cast<int32_t>(glyphBits * 2));
+
+    std::fill(target.begin(), target.end(), 0);
+    soft3d::Point trailingColor{0, 0};
+    manager.DrawString(3, 0xf800, 0, trailingColor);
+    CHECK(trailingColor.x == glyphWidth && trailingColor.y == 0);
+    CheckGlyphPixels(manager, target, 64, 4, 0xf800, 0, 0);
+}
+
 } // namespace
 
 int main()
@@ -176,6 +310,7 @@ int main()
         CHECK(manager.LoadBaseFont(0, &archive) == soft3d::S3D_OK);
         CHECK(manager.LoadSbnFont(u".\\ui\\system.sbn", &archive) == soft3d::S3D_OK);
         TestTextAndDrawing(manager);
+        TestPointDrawing(manager);
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

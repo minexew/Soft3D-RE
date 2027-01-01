@@ -410,13 +410,12 @@ generic APIs are:
 - `StringManager_DrawStringInRect` (`0x000e0804`);
 - `StringManager_DrawStringAtPoint` (`0x000e0ed4`).
 
-The portable `Font` now implements `CountCodesOnWidth`, `CountTextWidthRange`, and line counting.
-`StringManager` implements unanchored and horizontally anchored rectangle drawing, ranged drawing,
-color control codes 1/2, line-break code 0, and space code 3. Horizontal anchor bits 2 and 4 select
-right and center alignment; vertical rectangle-anchor bits are not applied by the original helper.
-Language-2 text uses word-aware line measurement, while other languages use the simpler character
-loop. Range drawing uses inclusive `endLine - startLine + 1` accounting for language 2 and ignores
-the end-line counter in the other-language branch, matching the original control flow.
+Point-based drawing mutates the caller's `S3dPoint` cursor and uses one saved-color slot; see
+[`sbn_format.md`](sbn_format.md#point-text-drawing). Rectangle/range `StringManager` methods use local
+points without rect write-back and the same saved-current color slot on codes 1/2. Horizontal rect
+anchor masks `0x02` and `0x04` select right and center; vertical anchor bits are not applied there.
+Language-2 range/rect handling uses word-aware measurement and inclusive `endLine - startLine + 1`
+accounting; other languages use the character loop and ignore the range end counter, matching native.
 
 ## Initial handedness state
 

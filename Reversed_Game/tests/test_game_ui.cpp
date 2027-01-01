@@ -2,6 +2,7 @@
 #include "game/GameSI.hpp"
 #include "game/GameUiController.hpp"
 #include "game/Scene.hpp"
+#include "soft3d/Color.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 #include "soft3d/GameUIDlg.hpp"
 #include "soft3d/MenuDialogs.hpp"
@@ -1007,6 +1008,175 @@ void TestMapNavigationAndMarkerDays()
     }
 }
 
+std::pair<int32_t, size_t> CheckTextGlyphs(const soft3d::StringManager& font,
+                                            const soft3d::VisString* text, uint16_t color,
+                                            int32_t originX, int32_t originY,
+                                            const uint32_t* frame, int32_t stride)
+{
+    CHECK(text != nullptr);
+    uint16_t savedColor = color;
+    size_t checkedBits = 0;
+    int32_t x = originX;
+    for (uint32_t index = 0; index < text->GetLength(); ++index) {
+        const uint32_t code = text->GetBuffer()[index];
+        if (code == 1 && index + 1 < text->GetLength()) {
+            savedColor = color;
+            const uint32_t packed = text->GetBuffer()[++index];
+            color = soft3d::PackRgb565(packed >> 16, packed >> 8, packed);
+            continue;
+        }
+        if (code == 2) {
+            color = savedColor;
+            continue;
+        }
+        if (code > 3) {
+            const uint32_t width = font.GetFont()->GetCharWidth(code);
+            const uint32_t height = font.GetFont()->GetCharHeight(code);
+            const uint8_t* bitmap = font.GetFont()->GetFontRes(code);
+            CHECK(bitmap != nullptr);
+            for (uint32_t glyphY = 0; glyphY < height; ++glyphY) {
+                for (uint32_t glyphX = 0; glyphX < width; ++glyphX) {
+                    const uint32_t bit = glyphY * width + glyphX;
+                    if (((bitmap[bit >> 3] >> (bit & 7)) & 1) == 0) continue;
+                    const int32_t frameX = x + static_cast<int32_t>(glyphX);
+                    const int32_t frameY = originY + static_cast<int32_t>(glyphY);
+                    CHECK(frameX >= 0 && frameX < stride && frameY >= 0 && frameY < 240);
+                    CHECK(frame[frameY * stride + frameX] == (0x7fff0000U | color));
+                    ++checkedBits;
+                }
+            }
+        }
+        x += static_cast<int32_t>(font.GetFont()->GetCharWidth(code));
+    }
+    return {x, checkedBits};
+}
+
+size_t CountMatchingTextGlyphs(const soft3d::StringManager& font, const soft3d::VisString* text,
+                               uint16_t color, int32_t originX, int32_t originY,
+                               const uint32_t* frame, int32_t stride, int32_t xOffset)
+{
+    CHECK(text != nullptr);
+    size_t matches = 0;
+    int32_t x = originX;
+    for (uint32_t index = 0; index < text->GetLength(); ++index) {
+        const uint32_t code = text->GetBuffer()[index];
+        CHECK(code >= 3);
+        if (code > 3) {
+            const uint32_t width = font.GetFont()->GetCharWidth(code);
+            const uint32_t height = font.GetFont()->GetCharHeight(code);
+            const uint8_t* bitmap = font.GetFont()->GetFontRes(code);
+            CHECK(bitmap != nullptr);
+            for (uint32_t glyphY = 0; glyphY < height; ++glyphY) {
+                for (uint32_t glyphX = 0; glyphX < width; ++glyphX) {
+                    const uint32_t bit = glyphY * width + glyphX;
+                    if (((bitmap[bit >> 3] >> (bit & 7)) & 1) == 0) continue;
+                    const int32_t frameX = x + static_cast<int32_t>(glyphX) + xOffset;
+                    const int32_t frameY = originY + static_cast<int32_t>(glyphY);
+                    if (frameX < 0 || frameX >= stride || frameY < 0 || frameY >= 240) continue;
+                    matches += frame[frameY * stride + frameX] == (0x7fff0000U | color);
+                }
+            }
+        }
+        x += static_cast<int32_t>(font.GetFont()->GetCharWidth(code));
+    }
+    return matches;
+}
+
+void TestStoryEventDialogTextRect()
+{
+    GameFixture fixture;
+    fixture.Start();
+    auto* ui = fixture.scene->GetGameUi();
+    soft3d::StringManager* baseFont = fixture.engine.GetBaseFont();
+    constexpr int32_t eventTextId = 22;
+    const soft3d::VisString* text = baseFont->GetString(eventTextId);
+    CHECK(text != nullptr);
+    for (uint32_t index = 0; index < text->GetLength(); ++index) CHECK(text->GetBuffer()[index] >= 3);
+    const int32_t textWidth = static_cast<int32_t>(baseFont->CountTextWidth(text));
+    CHECK(textWidth > 0 && textWidth < ui->GetPortraitTextWidth());
+    ui->ShowEventMessage(eventTextId);
+    CHECK(ui->GetDialogKind() == 0 && ui->IsDialogActive());
+    fixture.engine.GetRenderer().Clear(0);
+    fixture.scene->GetUiController()->RenderHud();
+
+    const soft3d::TextureRes* portrait = ui->GetGameplayTexture(soft3d::UiPortrait);
+    const soft3d::TextureRes* background = ui->GetGameplayTexture(soft3d::UiStoryEvent);
+    CHECK(portrait != nullptr && portrait->GetTexture() != nullptr);
+    CHECK(background != nullptr && background->GetTexture() != nullptr);
+    const int32_t portraitWidth = static_cast<int32_t>(portrait->GetTexture()->GetWidth());
+    const int32_t backgroundHeight = static_cast<int32_t>(background->GetTexture()->GetHeight());
+    CHECK(portraitWidth == 35 && backgroundHeight == 42);
+    CHECK(ui->GetPortraitTextWidth() == fixture.engine.GetWidth() - portraitWidth - 16);
+    const int32_t nativeLeft = portraitWidth + 8;
+    const int32_t nativeTop = fixture.engine.GetHeight() - backgroundHeight + 8;
+    const int32_t nativeRight = nativeLeft + ui->GetPortraitTextWidth();
+    CHECK(nativeLeft == 43 && nativeTop == 206 && nativeRight == fixture.engine.GetWidth() - 8);
+    const auto* frame = reinterpret_cast<const uint32_t*>(
+        fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+    const auto native = CheckTextGlyphs(*baseFont, text, 0xffff, nativeLeft, nativeTop, frame, 320);
+    CHECK(native.first == nativeLeft + textWidth && native.second > 0);
+    const size_t oldPositionMatches = CountMatchingTextGlyphs(
+        *baseFont, text, 0xffff, nativeLeft, nativeTop, frame, 320, 8);
+    CHECK(oldPositionMatches < native.second);
+}
+
+void TestDualStoryTextPlacement()
+{
+    GameFixture fixture;
+    fixture.Start();
+    auto* ui = fixture.scene->GetGameUi();
+    soft3d::StringManager* baseFont = fixture.engine.GetBaseFont();
+    soft3d::StringManager* secondaryFont = fixture.engine.GetSecondaryFont();
+    CHECK(secondaryFont->GetCount() == 581);
+    constexpr int32_t secId = 22;
+    constexpr int32_t titleId = 1;
+    const soft3d::VisString* secondary = secondaryFont->GetString(secId);
+    const soft3d::VisString* title = baseFont->GetString(titleId);
+    const soft3d::VisString* wrongBaseSecondary = baseFont->GetString(secId);
+    CHECK(secondary != nullptr && title != nullptr);
+    CHECK(wrongBaseSecondary == nullptr || wrongBaseSecondary->GetLength() != secondary->GetLength() ||
+          !std::equal(secondary->GetBuffer(), secondary->GetBuffer() + secondary->GetLength(),
+                      wrongBaseSecondary->GetBuffer()));
+    for (uint32_t index = 0; index < secondary->GetLength(); ++index) CHECK(secondary->GetBuffer()[index] >= 3);
+    for (uint32_t index = 0; index < title->GetLength(); ++index) CHECK(title->GetBuffer()[index] >= 3);
+
+    ui->SetDialogString(0, 3);
+    ui->SetDialogString(1, 4);
+    ui->ShowChoiceDialog(titleId, 2, false);
+    ui->SetDialogString(4, secId);
+    CHECK(ui->GetDialogKind() == 1 && ui->IsDialogActive());
+    CHECK(ui->GetDialogTextId() == titleId && ui->GetDialogSecondaryTextId() == secId);
+    fixture.engine.GetRenderer().Clear(0);
+    fixture.scene->GetUiController()->RenderHud();
+
+    const int32_t secondaryWidth = static_cast<int32_t>(secondaryFont->CountTextWidth(secondary));
+    const int32_t titleWidth = static_cast<int32_t>(baseFont->CountTextWidth(title));
+    CHECK(secondaryWidth == 232 && titleWidth == 44);
+    const soft3d::TextureRes* storyEvent = ui->GetGameplayTexture(soft3d::UiStoryEvent);
+    const soft3d::TextureRes* storyChoice = ui->GetGameplayTexture(soft3d::UiStoryChoice);
+    CHECK(storyEvent != nullptr && storyEvent->GetTexture() != nullptr);
+    CHECK(storyChoice != nullptr && storyChoice->GetTexture() != nullptr);
+    const int32_t eventHeight = static_cast<int32_t>(storyEvent->GetTexture()->GetHeight());
+    const int32_t choiceHeight = static_cast<int32_t>(storyChoice->GetTexture()->GetHeight());
+    CHECK(eventHeight == 42 && choiceHeight == 56);
+    const int32_t pointY = fixture.engine.GetHeight() - eventHeight + 5;
+    const int32_t oldChoiceTitleY = fixture.engine.GetHeight() - choiceHeight + 5;
+    CHECK(pointY == 203 && oldChoiceTitleY == 189 && pointY != oldChoiceTitleY);
+    const int32_t centeringSum = fixture.engine.GetWidth() - secondaryWidth - titleWidth - 8;
+    const int32_t initialX = centeringSum / 2 -
+        (centeringSum < 0 && centeringSum % 2 != 0 ? 1 : 0);
+    CHECK(initialX == 18 && initialX >= 0);
+    const int32_t titleOriginX = initialX + secondaryWidth + 8;
+    CHECK(titleOriginX != initialX + 8);
+    const auto* frame = reinterpret_cast<const uint32_t*>(
+        fixture.engine.GetRenderer().GetCurrentTexture()->GetPixels());
+    const auto secondaryEnd = CheckTextGlyphs(*secondaryFont, secondary, soft3d::PackRgb565(0, 255, 0),
+                                               initialX, pointY, frame, 320);
+    CHECK(secondaryEnd.first == initialX + secondaryWidth && secondaryEnd.second > 0);
+    const auto titleEnd = CheckTextGlyphs(*baseFont, title, 0xffff, titleOriginX, pointY, frame, 320);
+    CHECK(titleEnd.first == titleOriginX + titleWidth && titleEnd.second > 0);
+}
+
 void TestLevelResetNativeState()
 {
     GameFixture fixture;
@@ -1134,8 +1304,9 @@ void TestExactRendering()
     fixture.Click();
     const uint32_t about = fixture.FrameHash();
     CHECK(index == hashes.size());
+    // Event text uses native kind-0 left = portraitWidth + 8 at 0x5e5e4 and 0x5e6ac-0x5e6d0.
     constexpr std::array<uint32_t, 13> expected = {
-        0x9e1588f5U, 0xc9d6244dU, 0xe5a84f0dU, 0x29653d4dU,
+        0x9e1588f5U, 0xf564386dU, 0xe5a84f0dU, 0x29653d4dU,
         0x28028a4dU, 0x700054fdU, 0xcaccd2d5U, 0xbb123405U,
         0x3b3be25U, 0x727b19fdU, 0xe6374345U, 0xb4291cb5U, 0xbed9d55U,
     };
@@ -1172,6 +1343,8 @@ int main()
         TestHudNativeGates();
         TestMapAvailabilityAndProjectionLoad();
         TestMapNavigationAndMarkerDays();
+        TestStoryEventDialogTextRect();
+        TestDualStoryTextPlacement();
         TestLevelResetNativeState();
         TestExactRendering();
         std::cout << "game UI tests passed\n";
