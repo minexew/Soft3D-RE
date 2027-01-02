@@ -254,8 +254,6 @@ protected:
     int32_t gunExperienceReward = 0;
     const soft3d::Animation* savedAnimation = nullptr;
     int32_t savedAnimationTime = 0;
-    int32_t moveMode = EnemyNoMovement;
-    soft3d::Vec3 moveTarget;
 };
 
 void ConfigureEnemy(Enemy& enemy, int32_t type);

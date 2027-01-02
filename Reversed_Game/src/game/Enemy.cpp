@@ -367,7 +367,7 @@ void Enemy::Spawn(const soft3d::Vec3& value)
     attackCooldown = 0;
     playerVisible = 0;
     collisionEnabled = true;
-    ResetNavigationPath();
+    ResetNavigationPathNodes();
     if (GetObject(0) != nullptr) {
         GetObject(0)->SetRenderMode(soft3d::ObjectRenderMode::Normal);
     }
@@ -647,13 +647,13 @@ bool Enemy::UpdatePerception()
     eye.y = soft3d::AddFixed(eye.y,
         soft3d::SubtractFixed(localBounds.maximum.y, localBounds.minimum.y) >> 1);
     eye.y = soft3d::SubtractFixed(eye.y, soft3d::fixedOne);
-    if (bsp != nullptr && bsp->Trace(eye, player->GetPosition()).startSolid) {
+    if (bsp != nullptr && bsp->TracePerceptionLine(eye, player->GetPosition()).startSolid) {
         soft3d::Vec3 playerEye = player->GetPosition();
         playerEye.y = soft3d::AddFixed(playerEye.y,
             soft3d::SubtractFixed(player->GetLocalBounds().maximum.y,
                                   player->GetLocalBounds().minimum.y) >> 1);
         playerEye.y = soft3d::SubtractFixed(playerEye.y, soft3d::fixedOne);
-        if (bsp->Trace(eye, playerEye).startSolid) {
+        if (bsp->TracePerceptionLine(eye, playerEye).startSolid) {
             return false;
         }
     }
@@ -673,7 +673,7 @@ int32_t Enemy::SelectAttack()
     if (player == nullptr || bsp == nullptr) {
         return 1;
     }
-    return bsp->Trace(position, player->GetPosition()).startSolid ? 0 : 1;
+    return bsp->TracePerceptionLine(position, player->GetPosition()).startSolid ? 0 : 1;
 }
 
 bool Enemy::RequestAttack()

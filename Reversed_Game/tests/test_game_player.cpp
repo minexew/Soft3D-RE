@@ -1,10 +1,17 @@
 #include <algorithm>
 #include <array>
+#include <atomic>
+#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <mutex>
+#include <thread>
+#include <vector>
 
 #define private public
 #include "soft3d/Renderable.hpp"
+#include "soft3d/Units.hpp"
 #undef private
 
 #include "game/GameSI.hpp"
@@ -946,9 +953,20 @@ void TestDamageAndResetBoundaries()
         CHECK(player->GetPosition().x == 0x300 && player->GetPosition().y == 0x600 &&
               player->GetPosition().z == 0x500);
         player->Reset(fixture.scene->GetUnitManager()->GetData());
+        player->reachedCurrentPathNode = true;
+        player->ResetForMap();
+        // ARM Player_ResetForMap clears only +0x6bc/+0x6b8 at 0x39710/0x39718.
+        CHECK(player->reachedCurrentPathNode);
         auto* camera = fixture.scene->GetCameraController();
         camera->SetMode(game::CameraController::FixedMode, {}, {0, 0, -soft3d::fixedOne},
                         0, nullptr, 0, true, 0);
+        CHECK(!player->NavigateTo({player->GetPosition().x + 0x20000,
+                                   player->GetPosition().y, player->GetPosition().z},
+                                  soft3d::fixedOne));
+        // Native Creature_SetNavigationEnabled clears Player's navigation word at 0x76ad4.
+        player->SetNavigationEnabled(true);
+        player->SetNavigationEnabled(false);
+        player->SetVelocity({});
         fixture.engine.GetControlMap().SetBinding(1, static_cast<uint32_t>(soft3d::Key::Up));
         fixture.engine.GetInput().KeyDown(soft3d::Key::Up);
         player->GetState(game::PlayerStand)->Update(player);

@@ -177,7 +177,7 @@ bool Victor::BeginLeapAtPlayer(int32_t selection)
     state = 6;
     leapPhase = 0;
     stateTime = 18;
-    PlaySound(leapSounds[1], false);
+    PlaySound(leapSounds[0], false);
     SetAnimation(leapAnimations[0], 1, false);
     SetAnimationSpeed(600);
     physicsFlags &= ~soft3d::PhysicKeepDirection;
@@ -214,8 +214,12 @@ void Victor::UpdateIdle()
 
 void Victor::UpdateChase()
 {
+    if (moveMode != EnemyNoMovement) {
+        Enemy::UpdateChase();
+        return;
+    }
     Enemy::UpdateChase();
-    if (moveMode != EnemyNoMovement || playerVisible == 0) {
+    if (playerVisible == 0) {
         return;
     }
     auto* manager = static_cast<MyGameUnitMgr*>(unitManager);
@@ -251,7 +255,7 @@ void Victor::UpdateLeap()
         }
         SetDirection(soft3d::Subtract(leapTarget, position));
         leapPhase = 1;
-        PlaySound(leapSounds[2], false);
+        PlaySound(leapSounds[1], false);
         SetAnimation(leapAnimations[1], 1, false);
         physicsFlags &= ~soft3d::PhysicUseMoveSlide;
         physicsFlags &= ~soft3d::PhysicStepOffset;
@@ -282,7 +286,7 @@ void Victor::UpdateLeap()
                 StopSound();
                 velocity = {};
                 leapPhase = 2;
-                PlaySound(leapSounds[0], false);
+                PlaySound(leapSounds[2], false);
                 SetAnimation(leapAnimations[2], 1, false);
                 return;
             }
@@ -291,7 +295,7 @@ void Victor::UpdateLeap()
             StopSound();
             velocity = {};
             leapPhase = 2;
-            PlaySound(leapSounds[0], false);
+            PlaySound(leapSounds[2], false);
             SetAnimation(leapAnimations[2], 1, false);
         }
     } else if (leapPhase == 2 && IsAnimationFinished()) {
@@ -480,7 +484,7 @@ void Kate::AlertLinkedBully()
     eye.y = soft3d::AddFixed(eye.y,
         soft3d::SubtractFixed(bounds.maximum.y, bounds.minimum.y) >> 1);
     eye.y = soft3d::SubtractFixed(eye.y, soft3d::fixedOne);
-    if (bsp == nullptr || !bsp->Trace(eye, position).startSolid) {
+    if (bsp == nullptr || !bsp->TracePerceptionLine(eye, position).startSolid) {
         linkedBully->playerVisible = 1;
         return;
     }
@@ -488,7 +492,7 @@ void Kate::AlertLinkedBully()
     kateEye.y = soft3d::AddFixed(kateEye.y,
         soft3d::SubtractFixed(localBounds.maximum.y, localBounds.minimum.y) >> 1);
     kateEye.y = soft3d::SubtractFixed(kateEye.y, soft3d::fixedOne);
-    if (!bsp->Trace(eye, kateEye).startSolid) {
+    if (!bsp->TracePerceptionLine(eye, kateEye).startSolid) {
         linkedBully->playerVisible = 1;
     }
 }
@@ -526,9 +530,10 @@ int CompareDarkKenRegionDistanceDescending(const Enemy* const* left, const Enemy
 
 void DarkKen::InitializeAnimations(const soft3d::Animation* const*)
 {
-    cacheLevel = 2;
-    LoadEnemyAnimationResources(*this, data, std::array<int32_t, 6>{25, 26, 26, 30, 33, 35});
-    cacheLevel = 3;
+    static constexpr std::array<int32_t, 6> base{25, 26, 26, 30, 33, 35};
+    for (std::size_t index = 0; index < base.size(); ++index) {
+        animations[index] = LoadEnemyAnimationResource(resourceManager, data, base[index], 2);
+    }
     attackAnimations[0] = LoadEnemyAnimationResource(resourceManager, data, 31, 2);
     attackAnimations[1] = LoadEnemyAnimationResource(resourceManager, data, 32, 2);
     static constexpr std::array<int32_t, 8> extra{68, 69, 69, 73, 76, 78, 74, 75};
@@ -646,6 +651,7 @@ int32_t DarkKen::GetRegionNeighbor(std::size_t region, std::size_t index) const
 
 void DarkKen::SetRegionTarget(int32_t index)
 {
+    // Safety boundary: native has no index bounds check.
     if (index < 0 || static_cast<std::size_t>(index) >= regions.size()) {
         return;
     }
@@ -655,46 +661,59 @@ void DarkKen::SetRegionTarget(int32_t index)
 
 void DarkKen::ChooseNextRegion()
 {
-    const soft3d::Fixed halfHeight =
-        soft3d::SubtractFixed(regions[0].maximum.y, regions[0].minimum.y) >> 1;
+    if (player == nullptr) {
+        return;
+    }
+    const soft3d::Fixed regionY = soft3d::ShiftRightFixed(
+        soft3d::AddFixed(regions[0].minimum.y, regions[0].maximum.y), 1);
     soft3d::Vec3 point = position;
-    point.y = soft3d::AddFixed(point.y, halfHeight);
+    point.y = regionY;
     int32_t enemyRegion = 0;
     while (enemyRegion < 16 && !Contains(regions[static_cast<std::size_t>(enemyRegion)], point)) {
         ++enemyRegion;
     }
-    if (player == nullptr) {
-        return;
-    }
     point = player->GetPosition();
-    point.y = soft3d::AddFixed(point.y, halfHeight);
+    point.y = regionY;
     int32_t playerRegion = 0;
     while (playerRegion < 16 && !Contains(regions[static_cast<std::size_t>(playerRegion)], point)) {
         ++playerRegion;
     }
-    if (playerRegion >= 16) {
-        return;
-    }
-    int32_t rank = 0;
-    while (rank < 15) {
-        const int32_t candidate = regionNeighbors[static_cast<std::size_t>(playerRegion)]
-                                                 [static_cast<std::size_t>(rank)];
+
+    const auto candidateAt = [this](int32_t region, int32_t rank) -> int32_t {
+        uint32_t byte = 0;
+        if (region < 16) {
+            byte = regionNeighbors[static_cast<std::size_t>(region)]
+                                  [static_cast<std::size_t>(rank)];
+        } else {
+            // Native row 16 aliases currentRegion and recentRegions on little-endian ARM.
+            const std::array<int32_t, 4> aliased{
+                currentRegion, recentRegions[0], recentRegions[1], recentRegions[2]};
+            const uint32_t word = static_cast<uint32_t>(aliased[static_cast<std::size_t>(rank / 4)]);
+            byte = (word >> (8 * (rank % 4))) & 0xffU;
+        }
+        return (byte & 0x80U) != 0 ? static_cast<int32_t>(byte) - 0x100
+                                   : static_cast<int32_t>(byte);
+    };
+
+    for (int32_t rank = 0; rank < 15; ++rank) {
+        const int32_t candidate = candidateAt(playerRegion, rank);
         if (candidate == enemyRegion) {
             return;
         }
-        if (std::find(recentRegions.begin(), recentRegions.end(), candidate) == recentRegions.end()) {
-            SetRegionTarget(candidate);
-            if (currentRegion != candidate) {
-                recentRegions[2] = recentRegions[1];
-                recentRegions[1] = recentRegions[0];
-                recentRegions[0] = currentRegion;
-                currentRegion = candidate;
-            }
-            return;
+        if (candidate == recentRegions[0] || candidate == recentRegions[1] ||
+            candidate == recentRegions[2]) {
+            continue;
         }
-        ++rank;
+        SetRegionTarget(candidate);
+        if (currentRegion != candidate) {
+            recentRegions[2] = recentRegions[1];
+            recentRegions[1] = recentRegions[0];
+            recentRegions[0] = currentRegion;
+            currentRegion = candidate;
+        }
+        return;
     }
-    SetRegionTarget(regionNeighbors[static_cast<std::size_t>(playerRegion)][0]);
+    SetRegionTarget(candidateAt(playerRegion, 0));
 }
 
 void DarkKen::Update()
@@ -735,7 +754,7 @@ void DarkKen::Update()
 void DarkKen::PostUpdate()
 {
     VisUnit::PostUpdate();
-    if (GetObject(0) != nullptr) {
+    if (GetAnimation() != nullptr) {
         gun->AdvanceAnimation();
         gunSecondary->AdvanceAnimation();
     }
@@ -810,7 +829,7 @@ int32_t DarkKen::SelectAttack()
         soft3d::SubtractFixed(localBounds.maximum.y, localBounds.minimum.y) >> 1);
     soft3d::Vec3 target = player->GetPosition();
     target.y = eye.y;
-    return bsp == nullptr || !bsp->Trace(eye, target).startSolid ? 1 : 0;
+    return bsp == nullptr || !bsp->TracePerceptionLine(eye, target).startSolid ? 1 : 0;
 }
 
 bool DarkKen::TestAttackHit()
@@ -830,7 +849,7 @@ bool DarkKen::TestAttackHit()
     }
     const soft3d::Vec3 far = soft3d::Add(start, soft3d::Scale(forward,
         soft3d::AddFixed(playerDistance, 0x50000)));
-    if (bsp != nullptr && bsp->Trace(start, far).startSolid) {
+    if (bsp != nullptr && bsp->TracePerceptionLine(start, far).startSolid) {
         return false;
     }
     attackHitDone = 1;

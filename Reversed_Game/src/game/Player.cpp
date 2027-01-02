@@ -227,7 +227,7 @@ void Player::Reset(const GameData& data)
     (void)data;
     sword->SetType(0);
     LoadAdultModel(false);
-    navigating = 0;
+    moveMode = 0;
     position = {};
     SetDirection({0, 0, soft3d::fixedOne});
     maxHealth = 100;
@@ -269,7 +269,7 @@ void Player::ResetForMap()
 {
     StateMachine<Player>::Reset(this);
     Creature::SetNavigationEnabled(false);
-    navigating = 0;
+    moveMode = 0;
     usedItem = 0;
     qteResult = -1;
     presentationVisible = 1;
@@ -290,7 +290,7 @@ void Player::ResetForMap()
     autoTarget = nullptr;
     externalVelocity = {};
     physicsFlags = 0xf;
-    ResetNavigationPath();
+    ResetNavigationPathNodes();
     SnapToGround();
 }
 
@@ -343,12 +343,12 @@ void Player::SetOrbitRotationEnabled(bool enabled)
 
 bool Player::NavigateTo(const soft3d::Vec3& target, soft3d::Fixed)
 {
-    if (navigating == 0) {
-        navigating = 1;
+    if (moveMode == 0) {
+        moveMode = 1;
     }
     const bool reached = Creature::NavigateTo(target, GetNavigationSpeed());
     if (reached) {
-        navigating = 0;
+        moveMode = 0;
     }
     return reached;
 }
@@ -474,7 +474,7 @@ void Player::SetAction(int32_t action, int32_t direction, bool loop)
 
 void Player::UpdateMovement(soft3d::Fixed speed)
 {
-    if (navigating != 0) {
+    if (moveMode != 0) {
         return;
     }
     soft3d::Vec3 movement;
@@ -568,7 +568,7 @@ void Player::SelectAttackTarget()
         if (distance < 0 || distance > attackRange || distance >= nearest) {
             continue;
         }
-        if (bsp != nullptr && bsp->Trace(position, unit->GetPosition()).startSolid != 0) {
+        if (bsp != nullptr && bsp->TracePerceptionLine(position, unit->GetPosition()).startSolid != 0) {
             continue;
         }
         soft3d::Vec3 delta = soft3d::Subtract(unit->GetPosition(), position);
@@ -710,7 +710,7 @@ bool Player::SelectGunTarget(soft3d::GameUnit* target) const
     }
     const soft3d::Vec3 end = soft3d::Add(position,
         soft3d::Scale(forward, combat->GetPlayerDistance()));
-    return bsp == nullptr || bsp->Trace(position, end).startSolid == 0;
+    return bsp == nullptr || bsp->TracePerceptionLine(position, end).startSolid == 0;
 }
 
 int32_t Player::GetGunDamage(int32_t targetIndex, soft3d::GameUnit* target) const
@@ -758,7 +758,7 @@ int32_t Player::GetAttackDamage(soft3d::GameUnit* target)
         }
         const soft3d::Vec3 clipped = soft3d::Add(start, soft3d::Scale(forward,
             soft3d::SubtractFixed(combat->GetPlayerDistance(), soft3d::fixedOne)));
-        return bsp == nullptr || bsp->Trace(start, clipped).startSolid == 0 ? 125 : 0;
+        return bsp == nullptr || bsp->TracePerceptionLine(start, clipped).startSolid == 0 ? 125 : 0;
     }
     if (GetWeapon() == 3 && attackPhase == 2) {
         int32_t damage = 0;

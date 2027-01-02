@@ -1,3 +1,20 @@
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <condition_variable>
+#include <cstdint>
+#include <iostream>
+#include <memory>
+#include <mutex>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <vector>
+
+#define private public
+#include "soft3d/Units.hpp"
+#undef private
+
 #include "game/Enemy.hpp"
 #include "game/Boss.hpp"
 #include "game/GameSI.hpp"
@@ -11,15 +28,6 @@
 #include "soft3d/Animation.hpp"
 #include "soft3d/AudioData.hpp"
 #include "soft3d/GameUIDlg.hpp"
-
-#include <algorithm>
-#include <array>
-#include <cstdint>
-#include <iostream>
-#include <memory>
-#include <stdexcept>
-#include <string>
-#include <vector>
 
 namespace {
 
@@ -242,7 +250,10 @@ public:
     void ForceDistance(soft3d::Fixed value) { this->playerDistance = value; }
     void ForceFinished(bool value) { this->SetAnimationFinished(value); }
     void ForceStateTime(int16_t value) { this->stateTime = value; }
+    void ForceWaitTimer(int16_t value) { this->waitTimer = value; }
     void ForceVisible(bool value) { this->playerVisible = value ? 1 : 0; }
+    void ForceReachedCurrentPathNode(bool value) { this->reachedCurrentPathNode = value; }
+    bool HasReachedCurrentPathNode() const { return this->reachedCurrentPathNode; }
     void ForceHitCooldown(int16_t value) { this->hitCooldown = value; }
     void ForceGroundCollision(bool value) { this->groundTrace->startSolid = value; }
     void ForceAttackCooldown(int16_t value) { this->attackCooldown = value; }
@@ -270,6 +281,7 @@ public:
     void ForceThrowCooldown(int32_t value) { throwCooldown = value; }
     void ForceStayBoxAttached(int16_t value) { stayBoxAttached = value; }
     void ForceProjectileState(int32_t value) { projectileState = value; }
+    const soft3d::Vec3& GetProjectileStart() const { return projectileStart; }
 };
 
 class BullyDay3Probe final : public VariantProbe<game::BullyDay3> {
@@ -312,8 +324,19 @@ public:
     using VariantProbe<game::Victor>::VariantProbe;
     using game::Victor::BeginLeapAtPlayer;
     using game::Victor::UpdateLeap;
+    bool UpdatePerception() override
+    {
+        if (!forcePerception) return game::Enemy::UpdatePerception();
+        playerVisible = 1;
+        return true;
+    }
     void ForceLeapPhase(int32_t value) { leapPhase = value; }
     void ForceUnitCollision() { unitCollision = true; }
+    soft3d::AudioData* GetPlayedSound() const
+    {
+        return soundInstance != nullptr ? soundInstance->GetData() : nullptr;
+    }
+    bool forcePerception = false;
 };
 
 class SamProbe final : public VariantProbe<game::Sam> {
@@ -326,8 +349,22 @@ class DarkKenProbe final : public VariantProbe<game::DarkKen> {
 public:
     using VariantProbe<game::DarkKen>::VariantProbe;
     using game::DarkKen::ChooseNextRegion;
+    using game::DarkKen::InitializeRegions;
     void ForceAttackCooldown(int16_t value) { attackCooldown = value; }
     void ForceTauntCooldown(int32_t value) { tauntCooldown = value; }
+    void ForceRegionState(int32_t current, const std::array<int32_t, 3>& recent,
+                          const soft3d::Vec3& target)
+    {
+        currentRegion = current;
+        recentRegions = recent;
+        regionTarget = target;
+    }
+    void ForceRegionNeighbors(std::size_t region, const std::array<uint8_t, 15>& values)
+    {
+        regionNeighbors[region] = values;
+    }
+    std::array<int32_t, 3> GetRecentRegions() const { return recentRegions; }
+    int32_t GetCacheLevel() const { return cacheLevel; }
 };
 
 class LordProbe final : public VariantProbe<game::Lord> {
@@ -562,7 +599,10 @@ void TestCommonAiAndPersistence()
     CHECK(enemy.MoveTo({0, 0x40000, 0}) == 1);
     CHECK(enemy.GetMoveMode() == game::EnemyNoMovement && enemy.GetPosition().y == 0x40000);
     CHECK(!enemy.MoveTo({0x100000, 0, 0}));
+    enemy.SetVelocity({1,2,3});
     enemy.SetNavigationEnabled(true);
+    CHECK(enemy.GetMoveMode() == game::EnemyNoMovement);
+    CheckVec(enemy.GetVelocity(), soft3d::Vec3{}, __LINE__);
     CHECK(!enemy.MoveTo({0, 0x40000, 0}));
     enemy.SetNavigationEnabled(false);
     enemy.StopMotion();
@@ -571,6 +611,27 @@ void TestCommonAiAndPersistence()
     enemy.FollowPlayer();
     CHECK(enemy.GetMoveMode() == game::EnemyFollowPlayer);
     CHECK(enemy.SelectAttack() == 0);
+    enemy.SetNavigationEnabled(true);
+    CHECK(enemy.GetMoveMode() == game::EnemyNoMovement);
+    enemy.SetNavigationEnabled(false);
+
+    // Native arrival stores the shared target and clears the shared mode (0x76cb0, 0x76d50).
+    const soft3d::Vec3 arrivalTarget{0x1100,0x2200,0x300};
+    enemy.SetPosition({0x100,0x200,0x300});
+    enemy.ForceState(game::EnemyIdle);
+    enemy.ForceDistance(0x7f000000);
+    enemy.ForceVisible(false);
+    enemy.FollowPlayer();
+    CHECK(enemy.NavigateTo(arrivalTarget, 0x2000));
+    CHECK(enemy.GetMoveMode() == game::EnemyNoMovement);
+    CheckVec(enemy.GetMoveTarget(), arrivalTarget, __LINE__);
+    CheckVec(enemy.GetNavigationTarget(), arrivalTarget, __LINE__);
+    CheckVec(enemy.GetVelocity(), soft3d::Vec3{}, __LINE__);
+    soft3d::Vec3 separatedPlayer = player->GetPosition();
+    separatedPlayer.y = soft3d::AddFixed(separatedPlayer.y, 0x60000);
+    player->SetPosition(separatedPlayer);
+    enemy.UpdateIdle();
+    CHECK(enemy.GetState() == game::EnemyIdle && enemy.GetMoveMode() == game::EnemyNoMovement);
 
     soft3d::OutputDataStream saved;
     enemy.SaveState(saved);
@@ -1469,6 +1530,47 @@ void TestFatMaidProjectile()
     manager->RemoveUnit(&enemy, 2, false);
 }
 
+void TestFatMaidNativeThrowGeometry()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    FatMaidProbe enemy(manager->GetContext(), manager->GetData());
+    PrepareVariant(fixture, enemy, u"r_pangnvyong_a");
+    enemy.SetBsp(nullptr);
+
+    // ARM FatMaid_CanThrowProjectile uses attackRange at 0x92dac, not hitDistance.
+    CHECK(enemy.GetAttackRange() == 0x88000 && enemy.GetHitDistance() == 0x90000);
+    enemy.ForceDistance(0xc0000);
+    CHECK(!enemy.CanThrowProjectile());
+    enemy.ForceDistance(0xcbfff);
+    CHECK(!enemy.CanThrowProjectile());
+    enemy.ForceDistance(0xcc000);
+    CHECK(enemy.CanThrowProjectile());
+    enemy.ForceDistance(0xd0000);
+    CHECK(enemy.CanThrowProjectile());
+    enemy.ForceDistance(0x140001);
+    CHECK(!enemy.CanThrowProjectile());
+
+    enemy.SetPosition({0x100000, -0x20000, 0x30000});
+    player->SetPosition({0x200000, 0x40000, 0x50000});
+    enemy.ForceDistance(0x100000);
+    auto* projectile = enemy.GetProjectileObject();
+    projectile->SetAxisX({0x20000, 0x10000, 0});
+    projectile->SetAxisY({0, 0x18000, 0x8000});
+    projectile->SetAxisZ({0x4000, 0, 0x30000});
+
+    // Native axes at 0x929c4/0x92a10/0x92a58 are X/Y/Z, respectively.
+    enemy.ForceThrowCooldown(16);
+    enemy.UpdateThrow();
+    const soft3d::Vec3 expectedStart{0xbd99a, -0x18001, 0x6e666};
+    CHECK_VEC(enemy.GetProjectileStart(), {expectedStart});
+    enemy.ForceThrowCooldown(21);
+    enemy.UpdateThrow();
+    CHECK(enemy.GetProjectileState() == 1);
+    CHECK_VEC(projectile->GetPosition(), {expectedStart});
+}
+
 void CompleteVariantQte(GameFixture& fixture, bool success)
 {
     auto* player = fixture.scene->GetPlayer();
@@ -1900,6 +2002,44 @@ void TestWormColorsAndAttack()
     CHECK(enemy.GetState() == game::EnemyRemoved);
 }
 
+void TestWormNativeAlertFields()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    WormProbe enemy(manager->GetContext(), manager->GetData());
+    PrepareVariant(fixture, enemy, u"r_bug_a");
+    enemy.SetBsp(nullptr);
+    player->SetPosition({0, 0, 0x40000});
+    enemy.ForceState(game::EnemyAlert);
+    enemy.ForceDistance(0x40000);
+    enemy.Update();
+    CHECK(enemy.IsAttackPathClear());
+
+    // ARM 0x10608/0x10614 select attackRange; 0x10644 clears waitTimer, not attackCooldown.
+    enemy.ForceState(game::EnemyAlert);
+    enemy.ForceDistance(0x40000);
+    enemy.ForceWaitTimer(12);
+    enemy.ForceStateTime(9);
+    enemy.ForceAttackCooldown(37);
+    enemy.UpdateAlert();
+    CHECK(enemy.GetWaitTimer() == -1 && enemy.GetStateTime() == 0);
+    CHECK(enemy.GetAttackCooldown() == 37 && enemy.GetState() == game::EnemyIdle);
+
+    enemy.ForceState(game::EnemyAlert);
+    enemy.ForceDistance(0x80001);
+    enemy.ForceWaitTimer(12);
+    enemy.ForceStateTime(9);
+    enemy.ForceAttackCooldown(37);
+    enemy.UpdateAlert();
+    CHECK(enemy.GetWaitTimer() == 12 && enemy.GetAttackCooldown() == 37);
+
+    // ARM Enemy_Spawn writes only the two path pointers at 0x73148/0x73150.
+    enemy.ForceReachedCurrentPathNode(true);
+    enemy.Spawn({});
+    CHECK(enemy.HasReachedCurrentPathNode());
+}
+
 void TestGhostEncounter()
 {
     GameFixture fixture;
@@ -2011,6 +2151,31 @@ void TestLamperEncounter()
     CHECK(!enemy.IsCollisionEnabled() && enemy.GetBloodLife() == 0);
     enemy.Damage(1);
     CHECK(enemy.GetBloodLife() == 0);
+}
+
+void TestLamperNativeHitCenter()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    VariantProbe<game::Lamper> enemy(manager->GetContext(), manager->GetData());
+    PrepareVariant(fixture, enemy, u"r_lamper_a");
+    enemy.SetPosition({0, 0x100000, 0});
+    enemy.SetLocalBounds({{0, -0x40000, 0}, {0, 0x40000, 0}});
+
+    // Native 0x90c4c subtracts the half height: center Y is 0xc0000 and radius is 0x78000.
+    player->SetPosition({0, 0x80000, 0});
+    enemy.BeginAttack();
+    enemy.ForceStateTime(8);
+    const int32_t health = player->GetHealth();
+    CHECK(enemy.TestAttackHit() && player->GetHealth() == health - 15);
+
+    // The old added-half-height center would hit this player; native misses by 0xc0000 > 0x78000.
+    player->SetPosition({0, 0x180000, 0});
+    enemy.BeginAttack();
+    enemy.ForceStateTime(8);
+    CHECK(!enemy.TestAttackHit() && player->GetHealth() == health - 15);
+    CHECK(!enemy.IsAttackHitDone());
 }
 
 void TestWeedEncounter()
@@ -2228,6 +2393,67 @@ void TestStage12TypesAndResources()
     CHECK(kate->GetSoundResource(1) == kate->GetSoundResource(2));
 }
 
+void TestVictorNativeChaseAndSounds()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    VictorProbe victor(manager->GetContext(), manager->GetData());
+    PrepareVariant(fixture, victor, u"r_victor_a");
+    victor.SetBsp(nullptr);
+    player->SetPosition({0, 0, 0x140000});
+    player->SetCollisionBounds({{-0x10000, -0x10000, 0x130000}, {0x10000, 0x10000, 0x150000}});
+    victor.ForceState(game::EnemyChase);
+    victor.ForceDistance(0x140000);
+    victor.ForceVisible(true);
+    victor.forcePerception = true;
+
+    // ARM 0x132e8 reads the entry mode; base follow clears it, but native still returns before Random.
+    victor.FollowPlayer();
+    manager->SetRandomSeed(2133);
+    victor.UpdateChase();
+    CHECK(*manager->GetRandomState() == 2133);
+    CHECK(victor.GetMoveMode() == game::EnemyNoMovement && victor.GetState() == game::EnemyChase);
+
+    // With mode zero at entry, seed 2133 produces selection 7004 and state 0x1b5c19c4.
+    fixture.scene->GetAudio()->StopAllSounds();
+    manager->SetRandomSeed(2133);
+    victor.UpdateChase();
+    CHECK(*manager->GetRandomState() == 0x1b5c19c4U);
+    CHECK(victor.GetState() == 6 && victor.GetLeapPhase() == 0);
+    CHECK(victor.GetPlayedSound() == victor.GetLeapSound(0));
+
+    fixture.scene->GetAudio()->StopAllSounds();
+    victor.ForceTraceState(true, true);
+    victor.ForceFinished(true);
+    victor.UpdateLeap();
+    CHECK(victor.GetLeapPhase() == 1);
+    CHECK(victor.GetPlayedSound() == victor.GetLeapSound(1));
+
+    victor.ForceTraceState(false, true);
+    victor.UpdateLeap();
+    CHECK(victor.GetLeapPhase() == 1);
+    fixture.scene->GetAudio()->StopAllSounds();
+    victor.ForceTraceState(true, false);
+    victor.UpdateLeap();
+    CHECK(victor.GetLeapPhase() == 2);
+    CHECK(victor.GetPlayedSound() == victor.GetLeapSound(2));
+
+    victor.ForceFinished(true);
+    victor.UpdateLeap();
+    CHECK(victor.GetState() == game::EnemyIdle && victor.GetLeapPhase() == 0);
+    player->SetCollisionBounds({{-0x1000000, -0x1000000, -0x1000000},
+                                {0x1000000, 0x1000000, 0x1000000}});
+    CHECK(victor.BeginLeapAtPlayer(7001));
+    fixture.scene->GetAudio()->StopAllSounds();
+    victor.ForceTraceState(false, false);
+    victor.ForceFinished(true);
+    victor.UpdateLeap();
+    CHECK(victor.GetLeapPhase() == 2);
+    CHECK(victor.GetPlayedSound() == victor.GetLeapSound(2));
+    CHECK(victor.GetLeapSound(2) != victor.GetLeapSound(0));
+}
+
 void TestVictorSamAndPrisoner()
 {
     GameFixture fixture;
@@ -2311,6 +2537,126 @@ void TestVictorSamAndPrisoner()
         prisoner.UpdateDeath();
     }
     CHECK(prisoner.GetState() == game::EnemyRemoved);
+}
+
+void TestDarkKenNativeRegionRules()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    DarkKenProbe dark(manager->GetContext(), manager->GetData());
+    dark.SetManager(manager);
+    dark.SetPlayer(player);
+    dark.Spawn({});
+
+    // Expected values come from Unicorn execution of ARM DarkKen_ChooseNextRegion (0x21c24).
+    auto run = [&](const soft3d::Vec3& enemy, const soft3d::Vec3& playerPosition,
+                   int32_t current, const std::array<int32_t, 3>& recent,
+                   const soft3d::Vec3& initialTarget, const soft3d::Vec3& expectedTarget,
+                   int32_t expectedCurrent, const std::array<int32_t, 3>& expectedRecent) {
+        dark.SetPosition(enemy);
+        player->SetPosition(playerPosition);
+        dark.ForceRegionState(current, recent, initialTarget);
+        dark.ChooseNextRegion();
+        CHECK_VEC(dark.GetRegionTarget(), {expectedTarget});
+        CHECK(dark.GetCurrentRegion() == expectedCurrent);
+        CHECK(dark.GetRecentRegions() == expectedRecent);
+    };
+
+    run({-1633124,359710,-681246}, {-1659771,359698,-1703936}, -1, {-1,-1,-1},
+        {-1633124,359710,-681246}, {589824,359710,2097152}, 1, {-1,-1,-1});
+    run({-1703936,359718,2162688}, {-1638400,359703,-2555904}, -1, {-1,-1,-1},
+        {-1703936,359718,2162688}, {589824,359718,2097152}, 1, {-1,-1,-1});
+
+    run({589824,98304,2097152}, {-2195456,98304,-2359296}, 7, {2,3,4},
+        {11,22,33}, {11,22,33}, 7, {2,3,4});
+    run({-1081344,98304,2097152}, {-2195456,98304,-2359296}, 7, {1,0,-1},
+        {11,22,33}, {11,22,33}, 7, {1,0,-1});
+    run({-1081344,98304,-688128}, {-2195456,98304,-2359296}, -1, {1,0,-1},
+        {11,22,33}, {-1081344,98304,2097152}, 9, {-1,1,0});
+
+    run({-4980736,-1193046,983040}, {-2195456,98304,-2359296}, 7, {2,3,4},
+        {11,22,33}, {589824,-1193046,2097152}, 1, {7,2,3});
+    run({-524288,6636321,-1245184}, {-2195456,98304,-2359296}, 7, {2,3,4},
+        {11,22,33}, {589824,6636321,2097152}, 1, {7,2,3});
+
+    run({-1572864,360448,1310720}, {6553600,360448,0}, 5, {4,3,2},
+        {11,22,33}, {-1081344,360448,425984}, 5, {4,3,2});
+    run({-1572864,360448,1310720}, {6553600,360448,0}, 0x12345680, {-1,-1,-1},
+        {11,22,33}, {11,22,33}, -128, {0x12345680,-1,-1});
+    run({6553600,360448,0}, {-6553600,360448,0}, -1, {-1,-1,-1},
+        {11,22,33}, {11,22,33}, -1, {-1,-1,-1});
+
+    dark.ForceRegionNeighbors(1, {1,2,3,1,2,3,1,2,3,1,2,3,1,2,3});
+    run({-3866624,98304,425984}, {589824,98304,2097152}, 7, {1,2,3},
+        {11,22,33}, {589824,98304,2097152}, 7, {1,2,3});
+}
+
+void TestDarkKenAttackLifecycleAndResources()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    DarkKenProbe dark(manager->GetContext(), manager->GetData());
+    dark.SetManager(manager);
+    dark.SetPlayer(player);
+    dark.Spawn({});
+    CHECK(dark.GetCacheLevel() == 3);
+
+    for (soft3d::Object* gun : {dark.GetGunObject(0), dark.GetGunObject(1)}) {
+        gun->SetAnimation(dark.GetExtraAnimation(0));
+        gun->SetAnimationPlayback(1, true);
+        gun->SetAnimationSpeed(100);
+    }
+    const int32_t primaryTime = dark.GetGunObject(0)->GetAnimationTime();
+    const int32_t secondaryTime = dark.GetGunObject(1)->GetAnimationTime();
+    dark.SetAnimation(nullptr);
+    dark.PostUpdate();
+    CHECK(dark.GetGunObject(0)->GetAnimationTime() == primaryTime);
+    CHECK(dark.GetGunObject(1)->GetAnimationTime() == secondaryTime);
+    dark.SetAnimation(dark.GetExtraAnimation(0), 1, false);
+    dark.PostUpdate();
+    CHECK(dark.GetGunObject(0)->GetAnimationTime() == primaryTime + 100);
+    CHECK(dark.GetGunObject(1)->GetAnimationTime() == secondaryTime + 100);
+
+    dark.SetBsp(nullptr);
+    dark.SetPosition({});
+    dark.SetLocalBounds({{0,0,0}, {0,0x100000,0}});
+    player->SetPosition({0,0,0x10000});
+    player->SetCollisionBounds({{-0x10000,-0x200000,0}, {0x10000,0x200000,0x20000}});
+    player->SetHealth(100);
+    dark.ForceDistance(0x10000);
+    dark.SetDirection(soft3d::Subtract(player->GetPosition(), dark.GetPosition()));
+
+    // ARM Enemy_BeginAttack (0x74cd0) resets both phase halfwords and the hit latch.
+    dark.BeginAttack();
+    CHECK(dark.GetState() == game::EnemyAttack && dark.GetAttackPhase() == 0 &&
+          dark.GetAttackStep() == 0 && !dark.IsAttackHitDone());
+    dark.ForceStateTime(1);
+    CHECK(dark.TestAttackHit());
+    CHECK(dark.IsAttackHitDone() && player->GetHealth() == 65);
+    CHECK(!dark.TestAttackHit() && player->GetHealth() == 65);
+    dark.ForceFinished(true);
+    dark.UpdateAttack();
+    CHECK(dark.GetAttackPhase() == 1 && dark.GetAttackStep() == 1);
+    dark.ForceFinished(true);
+    dark.UpdateAttack();
+    CHECK(dark.GetState() == game::EnemyIdle && dark.GetAttackPhase() == 0 &&
+          dark.GetAttackStep() == 1 && dark.GetAttackCooldown() == 40);
+
+    dark.BeginAttack();
+    CHECK(dark.GetAttackPhase() == 0 && dark.GetAttackStep() == 0 && !dark.IsAttackHitDone());
+    dark.ForceStateTime(1);
+    CHECK(dark.TestAttackHit() && player->GetHealth() == 30);
+    CHECK(!dark.TestAttackHit() && player->GetHealth() == 30);
+
+    const soft3d::Animation* base = dark.GetAnimationResource(0);
+    CHECK(base != nullptr);
+    auto& resources = fixture.engine.GetResourceManager();
+    resources.ClearCache(2);
+    auto* reloaded = resources.GetResource(soft3d::ResourceAnimation, 3,
+        manager->GetData().GetAnimationName(25));
+    CHECK(reloaded != nullptr && reloaded != base);
 }
 
 void TestKateAndDarkKen()
@@ -2821,18 +3167,24 @@ int main()
         Run("stage 10 types and resources", TestStage10TypesAndResources);
         Run("Maid3 and Bully attacks", TestMaid3AndBullyAttacks);
         Run("FatMaid projectile", TestFatMaidProjectile);
+        Run("FatMaid native throw geometry", TestFatMaidNativeThrowGeometry);
         Run("BullyDay3 encounter", TestBullyDay3Encounter);
         Run("BullyDay5 encounter", TestBullyDay5Encounter);
         Run("stage 10 engine frames", TestStage10EngineFrames);
         Run("stage 11 types and resources", TestStage11TypesAndResources);
         Run("Worm colors and attack", TestWormColorsAndAttack);
+        Run("Worm native alert fields", TestWormNativeAlertFields);
         Run("Ghost encounter", TestGhostEncounter);
         Run("Lamper encounter", TestLamperEncounter);
+        Run("Lamper native hit center", TestLamperNativeHitCenter);
         Run("Weed encounter", TestWeedEncounter);
         Run("stage 11 real content", TestStage11RealContent);
         Run("stage 11 engine frames", TestStage11EngineFrames);
         Run("stage 12 types and resources", TestStage12TypesAndResources);
+        Run("Victor native chase and sounds", TestVictorNativeChaseAndSounds);
         Run("Victor, Sam, and Prisoner", TestVictorSamAndPrisoner);
+        Run("DarkKen native region rules", TestDarkKenNativeRegionRules);
+        Run("DarkKen attack lifecycle and resources", TestDarkKenAttackLifecycleAndResources);
         Run("Kate and DarkKen", TestKateAndDarkKen);
         Run("Lord encounter", TestLordEncounter);
         Run("Boss lifecycle", TestBossLifecycle);

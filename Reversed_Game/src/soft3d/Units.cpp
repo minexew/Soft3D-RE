@@ -1221,13 +1221,13 @@ void Creature::SetNavigationVelocity(const Vec3& target, bool applyThreshold)
 
 bool Creature::NavigateTo(const Vec3& target, Fixed radius)
 {
-    navigationTarget = target;
+    moveTarget = target;
     Vec3 destination = position;
     destination.y = target.y;
     const Fixed distance = SquaredLength(Subtract(target, destination));
     if (distance >= 0 && distance < FixedMultiply(radius, radius)) {
         velocity = {};
-        destinationReached = false;
+        moveMode = 0;
         position = destination;
         return true;
     }
@@ -1317,7 +1317,7 @@ void Creature::SetNavigationEnabled(bool enabled)
 {
     navigationEnabled = enabled;
     if (enabled) {
-        destinationReached = false;
+        moveMode = 0;
         velocity = {};
     }
 }
@@ -1376,7 +1376,7 @@ void Creature::SnapToGround()
 
 void Creature::SetNavigationSpeed(Fixed value) { navigationSpeed = value; }
 Fixed Creature::GetNavigationSpeed() const { return navigationSpeed; }
-const Vec3& Creature::GetNavigationTarget() const { return navigationTarget; }
+const Vec3& Creature::GetNavigationTarget() const { return moveTarget; }
 bool Creature::IsNavigationEnabled() const { return navigationEnabled; }
 void Creature::ResetNavigationPathNodes()
 {

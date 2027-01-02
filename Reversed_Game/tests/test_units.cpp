@@ -513,6 +513,25 @@ void TestBspCollision()
     const soft3d::ObjectBounds offsetBounds{{0x20000, 0, 0}, {0x20000, 0, 0}};
     CHECK(bsp->Trace({}, {}, offsetBounds).startSolid);
 
+    // Expected perception fields come from Unicorn execution of ARM Bsp_TracePerceptionLine (0x1eb60).
+    auto checkPerception = [&](const soft3d::Vec3& start, const soft3d::Vec3& end,
+                               const soft3d::Vec3& expectedEnd, bool solid,
+                               const soft3d::Vec3& normal = {}) {
+        const soft3d::BspTraceResult result = bsp->TracePerceptionLine(start, end);
+        CHECK(result.endPosition.x == expectedEnd.x && result.endPosition.y == expectedEnd.y &&
+              result.endPosition.z == expectedEnd.z);
+        CHECK(result.startSolid == solid && !result.brushStartSolid && !result.allSolid);
+        CHECK(result.planeNormal.x == normal.x && result.planeNormal.y == normal.y &&
+              result.planeNormal.z == normal.z);
+        CHECK(result.planeDistance == 0 && result.fraction == 0 && result.sideIndex == 0);
+    };
+    checkPerception({0x8000,0,0}, {0x8000,0,0}, {0x8000,0,0}, true);
+    checkPerception({-0x8000,0,0}, {-0x8000,0,0}, {-0x8000,0,0}, false);
+    checkPerception({-0x20000,0,0}, {0x20000,0,0}, {34816,0,0}, true,
+                    {soft3d::fixedOne,0,0});
+    checkPerception({0x20000,0,0}, {-0x20000,0,0}, {0x20000,0,0}, true);
+    checkPerception({-0x20000,0,0}, {-0x10000,0,0}, {-0x10000,0,0}, false);
+
     const soft3d::BspPathNode* node = bsp->FindNearestPathNode({-0x30000, 0, 0}, {});
     CHECK(node != nullptr && node->position.x == -0x30000);
     CHECK(bsp->GetPathNode(0) == node);
@@ -585,13 +604,24 @@ void TestPhysics()
 
 void TestCreature()
 {
-    soft3d::Creature creature;
+    struct CreatureProbe : soft3d::Creature {
+        void SetMoveMode(int32_t value) { moveMode = value; }
+        int32_t GetMoveMode() const { return moveMode; }
+    };
+    CreatureProbe creature;
     creature.SetPosition({0x100, 0x200, 0x300});
     CHECK(creature.GetUnitType() == 6);
     CHECK(creature.GetNavigationSpeed() == 0x8000);
+    creature.SetMoveMode(2);
     creature.SetNavigationEnabled(true);
-    CHECK(creature.IsNavigationEnabled());
-    CHECK(creature.NavigateTo({0x1100, 0x2200, 0x300}, 0x2000));
+    CHECK(creature.IsNavigationEnabled() && creature.GetMoveMode() == 0);
+    creature.SetMoveMode(1);
+    const soft3d::Vec3 navigationTarget{0x1100,0x2200,0x300};
+    CHECK(creature.NavigateTo(navigationTarget, 0x2000));
+    CHECK(creature.GetMoveMode() == 0);
+    CHECK(creature.GetNavigationTarget().x == navigationTarget.x &&
+          creature.GetNavigationTarget().y == navigationTarget.y &&
+          creature.GetNavigationTarget().z == navigationTarget.z);
     CHECK(creature.GetPosition().x == 0x100 && creature.GetPosition().y == 0x2200 &&
           creature.GetPosition().z == 0x300);
     soft3d::Creature direct;

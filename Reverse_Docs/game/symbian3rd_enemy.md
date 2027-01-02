@@ -54,16 +54,24 @@ documented in `symbian3rd_namedenemies.md`.
 | `0x7ec` | Player-visible latch. |
 | `0x7f0` | Perception range. |
 | `0x7f4` | Knockback-pending flag. |
-| `0x7f8`, `0x7fa`, `0x7fc` | Attack cooldown, attack interval, and stopped/spawn state. |
-| `0x800`, `0x802`, `0x804` | StayBox-attached, StayBox-outside, and `StayBox*`. |
+| `0x7f8`, `0x7fa`, `0x7fc` | Attack cooldown (`int16`), attack interval (`int16`), and stopped/spawn state (**`int32`** at `0x7fc`, not two shorts). |
+| `0x800`, `0x802`, `0x804` | StayBox-attached (`int16`), StayBox-outside (`int16`), and `StayBox*` (pointer at `0x804`). |
 | `0x808` | Configured StayBox return position. |
 | `0x814` | `EnemySpawnRecord*`. |
 | `0x818`, `0x824` | Three default animation and sound pointers. |
 | `0x830`, `0x834` | Spawn-time copies of alert speed and perception range. |
 | `0x838` | Gun-experience reward. |
 
-Relevant inherited fields are navigation-enabled at `0x6c4`, saved animation/time at
-`0x6c8`/`0x6cc`, movement mode at `0x6d0`, and movement target at `0x6d4`.
+Relevant inherited `Creature` fields are navigation-enabled/frozen flag at `0x6c4`, saved animation/time at
+`0x6c8`/`0x6cc`, and the **shared** movement-mode word at `0x6d0` and movement-target `Vec3` at `0x6d4`
+(same storage used by `Creature_NavigateTo`, `Creature_SetNavigationEnabled`, and `Player` scripted
+navigation — see [units `Creature`](../engine/symbian3rd_units.md#creature)). Portable stores both once on
+`soft3d::Creature` (`moveMode`/`moveTarget`) and `Enemy` uses them for `moveMode`/`moveTarget` (`GetMoveMode`,
+`GetMoveTarget`, `FollowPlayer`, `MoveTo`, state handlers) rather than duplicate fields. `Enemy_SetNavigationEnabled`
+(`0x00075840`) wraps the `Creature` setter with saved-animation/`StopMotion`/`waitTimer = -1`/loop-sound side
+effects, whereas `DarkKen_SetNavigationEnabled` (`0x00021af4`, `state <= 14` then direct `Creature` call) and
+`Enemy_Spawn` (`+0x6c4`/`+0x6d0` direct stores) use the `Creature` behavior. `Enemy_SetStopped` (`0x000722b0`)
+stores a 32-bit word at `+0x7fc` and, when stopping, also clears `+0x6d0` and `playerVisible`.
 
 The serialized `EnemyWaypoint` is 0x1c bytes: position, wait time, and direction. The runtime linked
 node is instead 0x24 bytes, adding previous/next pointers at `0x1c`/`0x20`. These are distinct
@@ -133,7 +141,11 @@ The common state values are:
 
 Spawn restores default resources, faces the player, performs spawn placement, enters idle, enables
 collision, resets timers/movement/StayBox flags, restores snapshotted alert/perception
-configuration, and selects normal rendering. The placement trace is copied to **movementTrace** at
+configuration, and selects normal rendering. Spawn directly clears `+0x6c4` and `+0x6d0` and clears
+only the two path-node pointers (`+0x6b8`/`+0x6bc` at `0x73148`/`0x73150`); it does **not** clear
+`reachedCurrentPathNode` (`+0x6c0`), which native `NavigateTo` clears only when `currentPathNode`
+changes (`0x771a0`). Portable `Enemy::Spawn` mirrors this with direct field resets plus
+`ResetNavigationPathNodes()`. The placement trace is copied to **movementTrace** at
 `this+0xe4` (`0x00072f54`), and its `startSolid` at `0xf0` controls snapping from the trace endpoint.
 The final store at `0x00073188` clears that movement-trace flag only. Spawn does not write the
 separate ground trace at `0x11c`/`0x128`. Reset makes the slot available without destroying the pooled

@@ -62,8 +62,12 @@ Those bounds combine current collision bounds with the player's local bounds beh
 worm forward. The offset is `enemyHalfWidth + playerHalfWidth - fixedOne`. Queries exclude the worm
 itself.
 
-`Worm_UpdateAlert` (`0x000105f0`) clears attack cooldown when the player is within `hitDistance` and
-this path is clear. `Worm_SelectAttack` (`0x00010658`) additionally requires normal
+`Worm_UpdateAlert` (`0x000105f0`) stores `0` as 16-bit `strh` into **`waitTimer` (`+0x7e0`)** at `0x10644`
+when `FixedLessEqual(playerDistance, attackRange)` (`+0x704` vs `+0x710` at `0x1061c`; ctor `attackRange`
+is `0x80000` = 8 units while `hitDistance` is `0`) and `Worm_IsAttackPathClear` (reads path-clear byte
+`+0x83c`) are both true. It does **not** write `attackCooldown` (`+0x7f8`). It then calls
+`Enemy_UpdateAlert` (`0x00074a68`) unconditionally at `0x1064c`, so `waitTimer = 0` takes effect inside
+common alert's wait-timer handling on the same frame. `Worm_SelectAttack` (`0x00010658`) additionally requires normal
 stopped/movement/alert state and `playerDistance <= attackRange`; it returns -1 for cooldown and
 does not perform the common BSP visibility check. `Worm_IsAttackPathClear` (`0x00010c74`) simply
 reads the byte.
@@ -141,8 +145,15 @@ healing, darkness, or BSP test. `Lamper_UpdateIdle` (`0x000908d8`) updates perce
 attack, and attacks when the common selector returns positive.
 
 `Lamper_BeginAttack` (`0x00090978`) resembles common entry but does not face the player.
-`Lamper_TestAttackHit` (`0x00090b5c`) tests the enemy position raised by half its local height with
-`Player::IsWithinRadius`, then latches and damages once. State time is sign-extended, but both attack
+`Lamper_TestAttackHit` (`0x00090b5c`) tests a point at `position` **lowered** by half its local Y height:
+copies `position` to stack `Vec3` (`0x90c0c`), computes `halfHeight = (localBounds.maximum.y (+0x28) -
+localBounds.minimum.y (+0x1c)) >> 1` (`FixedShiftRight` `0x90c34`), and applies
+`Fixed_SubtractAssign` to `point.y` at `0x90c4c` (`point.y = position.y - halfHeight`, not `+ halfHeight`).
+It then calls virtual slot `0x6c` on `player` (`0x90c90` -> `Creature_IsWithinRadius` `0x00077a18`, direct
+slot target in Player vtable `0x13db30`) with receiver `player` and `r1 = point`; `Creature_IsWithinRadius`
+reads `hitDistance` from the adjacent word at `center+0x0c` (so `hitDistance` passed as second C++ argument
+by portable `player->IsWithinRadius(point, hitDistance)` supplies that word), then latches and damages once.
+State time is sign-extended, but both attack
 window limits are **zero-extended** by `ldrh` at `0x00090bb0` and `0x00090bd8`; the inclusive upper
 limit therefore spans 0–65535 rather than a signed-short range. The temporary's fourth word receives
 `hitDistance` at `0x00090c68`; the radius query reads that word at `center+0x0c`, rather than using a
@@ -186,7 +197,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p14-w01"></a>**P14-W01** | Type 10/unit type 20, one HP, ATK 5, reward 1 and remaining common constructor stores match. Animation IDs 190–195 preserve empty slot 4; sound IDs 83–87 follow reserved slot 0. Destructors add no variant resource behavior. |
 | <a id="p14-w02"></a>**P14-W02** | Common spawn first, clear path byte, then exactly three draws in speed/scale/colour order. Speed base `0x3333`, scale base `0x10000`, X/Z scale only; colour thresholds 11000/19000 are strict signed `bgt` branches. Texture helper `0x10dd0` iterates every object/material 0 without RNG. |
 | <a id="p14-w03"></a>**P14-W03** | Common update first; paused returns. Otherwise path starts true and rejects Y difference >`0x50000`, start-solid BSP trace, or signed count >0 from bucket 0 then bucket 2. Expanded bounds use player bounds behind player along forward by enemy/player half-width sum minus one; both queries exclude self. Getter reads byte `+0x83c`. |
-| <a id="p14-w04"></a>**P14-W04** | Alert clears cooldown only within hit distance and clear path before common alert. Selection rejects stopped/scripted movement/non-alert/blocked/range, returns -1 only for signed cooldown >0 and does no BSP check. Begin sets KeepDirection and clears StepOffset/UseMoveSlide. Hit query latches only when the last query result is player and does not damage. |
+| <a id="p14-w04"></a>**P14-W04** | Alert writes `strh 0` to `waitTimer` (`+0x7e0`, not cooldown) when `playerDistance <= attackRange` (`+0x710`) and `+0x83c` path-clear byte is nonzero, then always calls common alert. Selection rejects stopped/scripted movement/non-alert/blocked/range, returns -1 only for signed cooldown >0 and does no BSP check. Begin sets KeepDirection and clears StepOffset/UseMoveSlide. Hit query latches only when the last query result is player and does not damage. |
 | <a id="p14-w05"></a>**P14-W05** | Accepted player hit resets motion/physics and returns. Signed 16-bit time increments; exactly 14 performs jump and returns. Before landing clamp `0x12c0`; hit assigns backward X/Z and damages; landing requires time>14, Y velocity<=0 and ground trace, assigns `0x13ec` once and increments count. Finished animation restores idle/cooldown without resetting state time. |
 | <a id="p14-w06"></a>**P14-W06** | Common death first; every finished-animation update subtracts `0x1999` from Y and clears SlideMovement; exact signed-short countdown zero removes through manager. |
 | <a id="p14-g01"></a>**P14-G01** | Both constructors have identical type/configuration stores and set only proximityVoice `+0x840` to -1. Neither initializes proximitySound `+0x83c`; sound loading stores separate index-50 resource there after common slots 45–49. |
@@ -198,7 +209,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p14-l01"></a>**P14-L01** | Type 4/unit type 14, one HP, ATK 15, nonpositional audio and common configuration match. IDs 110–115 and 52–56 match native strides; destructors add nothing. |
 | <a id="p14-l02"></a>**P14-L02** | Custom spawn resets listed core state without common spawn. Final `str [this,#0xf0]` clears **movementTrace.startSolid**, not groundTrace `+0x128`; ground trace remains unchanged.  |
 | <a id="p14-l03"></a>**P14-L03** | Perception recomputes alive/not-hidden-or-FPS/strict distance<range and clears on every rejection. Idle orders perception, ReceivePlayerAttack, positive SelectAttack then BeginAttack. Begin is common entry without facing, slot 3 nonlooping and sound 3. |
-| <a id="p14-l04"></a>**P14-L04** | State time uses `ldrsh`, but both inclusive window limits use `ldrh` zero extension. Portable sign extension diverged for high-bit limits. Center is position plus half local Y height; virtual slot `0x6c` performs the radius query, with hitDistance read from center+`0xc`. Latch/damage once. |
+| <a id="p14-l04"></a>**P14-L04** | State time uses `ldrsh`, but both inclusive window limits use `ldrh` zero extension. Center is `position` minus half local Y height (`point.y = position.y - halfHeight`, `Fixed_SubtractAssign` `0x90c4c`, not plus); virtual slot `0x6c` on `player` performs `Creature_IsWithinRadius`, with `hitDistance` stored at `center+0xc` (`0x90c68`). Latch/damage once. |
 | <a id="p14-l05"></a>**P14-L05** | Collision enabled only around damage query then always disabled. Any nonzero damage wraps health subtraction and calls Die unconditionally, even with positive remaining health; no common eight-frame cooldown. Damage forwards common then clears blood life `+0x758`. |
 | <a id="p14-v01"></a>**P14-V01** | Type 5/unit type 15, 80 HP, ATK 15, chance 500, speeds/delays/range and resource IDs 116–121/58–62 match. Destructors add nothing. |
 | <a id="p14-v02"></a>**P14-V02** | Existing visible latch returns true before every other test. New acquisition requires alive/not-hidden-or-FPS/strict distance<range; rejection does not explicitly clear an already zero field. |

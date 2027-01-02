@@ -120,16 +120,24 @@ not. The portable `Enemy::TestAttackHitVolume` preserves this geometry and the l
 while active and advances in `PostUpdate`.
 
 `FatMaid_UpdateChase` (`0x000925b0`) preserves the common attack/cooldown and navigation behavior
-but adds a ranged throw. Throwing requires distance at least `hitDistance*1.5` and at most 20.0,
-plus a clear trace from the projectile start to the player. A random value above 400/1000 starts
-state 6; otherwise the cooldown is `12 + ((Random()%3072)>>8)`. Only `stopped` invokes `StopMotion`
-at `0x0009260c`; StayBox attachment alone does not stop this override. The later `stayBoxOutside`
-halfword test is at `0x0009268c`.
+but adds a ranged throw. `FatMaid_CanThrowProjectile` (`0x00092d80`) requires `playerDistance` at least
+`FixedMultiply(attackRange, 0x18000)` (`attackRange` at `+0x710` loaded at `0x92dac`, ctor `0x88000` = 8.5,
+so threshold `0xCC000` = 12.75 — **not** `hitDistance` `0x90000` which would give 13.5) and at most
+`projectileRange` (`+0x844`, default `0x140000` = 20.0), plus a clear `Bsp_TracePerceptionLine` (`0x92f1c`)
+from throw start to `player->position`. Throw start (both `CanThrowProjectile` and `UpdateThrow`) is
+`position - projectile->axisX*0x23333 + projectile->axisY*0x1cccc + projectile->axisZ*fixedOne` where
+projectile is `Object*` at `this+0x870` and `axisX`/`axisY`/`axisZ` are `Object` offsets `+0x30`/`+0x3c`/`+0x24`
+(loads `+0x30` at `0x92e54` and `0x929c4`, `+0x3c` at `0x92e98` and `0x92a10`, `+0x24` at `0x92ed8` and
+`0x92a58` — **X, not Z**, in the `-0x23333` term and **Z, not X**, in the `+fixedOne` term). A random value
+above 400/1000 starts state 6; otherwise the cooldown is `12 + ((Random()%3072)>>8)`. Only `stopped`
+invokes `StopMotion` at `0x0009260c`; StayBox attachment alone does not stop this override. The later
+`stayBoxOutside` halfword test is at `0x0009268c`.
 
-`FatMaid_UpdateThrow` (`0x0009292c`) tracks the player through elapsed 16 and releases at 22. The
-start is enemy position minus projectile Z times `0x23333`, plus Y times `0x1cccc`, plus X times
-`fixedOne`. Initial velocity is `normalize(target-start)*0x2cccc`, with Y cleared before
-normalization.
+`FatMaid_UpdateThrow` (`0x0009292c`) tracks the player through elapsed `< 0x11` (0–16) and increments
+`throwCooldown`, releasing at 22 (`0x16`). `vProjectileStart` (`this+0x848`) uses the throw-start formula
+above; `vProjectileTarget` (`+0x854`) copies player `position`. Initial velocity at release is
+`normalize(target-start)*0x2cccc`, with Y cleared before normalization; release plays `aSounds[3]` and sets
+`projectile` position by `FixedVec3_Copy` and animation playback.
 
 `FatMaid_UpdateProjectile` (`0x00092f4c`) moves before collision testing, multiplies all velocity
 axes by `0xf333`, then subtracts `0x1999` from Y. A player hit uses attack power 15 for that call
@@ -289,7 +297,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p13-f01"></a>**P13-F01** | Type 6/configuration, projectile range `0x140000`, independent `ow_shuiguo_a` Object, transform 0/cache 2/no lighting; Spawn clears only throwCooldown and projectileState. Common IDs 122–125/128/129, throw 126, projectile 127; sounds 0/64–68 plus 69. |
 | <a id="p13-f02"></a>**P13-F02** | Dead/paused early paths, perception/state-6 throw before common update, active projectile update afterward; post-update stores actual Object animation result; queue 3 only while active. |
 | <a id="p13-f03"></a>**P13-F03** | Only `stopped` stops motion. MoveTarget precedes stayBoxOutside test; attachment alone does not stop. Throw range/trace, strict `remainder>400`, cooldown arithmetic and navigation order match after correction. |
-| <a id="p13-f04"></a>**P13-F04** | Track player through elapsed<=16, increment, release exactly 22; projectile start uses -Z*0x23333 +Y*0x1cccc +X*one; horizontal normalized velocity*0x2cccc. Range is [hitDistance*1.5,0x140000] with clear trace. |
+| <a id="p13-f04"></a>**P13-F04** | Track player through elapsed<0x11 (0..16), increment, release at 22; throw start on projectileStart and CanThrowProjectile uses position - projectile `axisX` (`+0x30`) *0x23333 + `axisY` (`+0x3c`) *0x1cccc + `axisZ` (`+0x24`) *one; horizontal normalized velocity*0x2cccc. CanThrowProjectile range is `[FixedMultiply(attackRange,0x18000), projectileRange]` (`attackRange` `+0x710`, not `hitDistance` `+0x70c`) with clear `Bsp_TracePerceptionLine` (`0x92f1c`). |
 | <a id="p13-f05"></a>**P13-F05** | Move/damp before collision; player power 15 then restore 25; BSP random order U,V,texture and thresholds <=500/<=555; bucket 0 excludes owner, bucket 2 does not; ending waits for animation result 1. |
 | <a id="p13-f06"></a>**P13-F06** | Receive always returns false; Damage has no effects for every amount. |
 | <a id="p13-d301"></a>**P13-D301** | Type 2/configuration, cache 3/nonpositional audio, second windows 23/25 and alternate 10/14. Spawn loads r_bully_a/dj_bully_b, fake shadow radius 2, player QTE resources and oszv_anjian_a intensity/bounces. Extra animations 97/100–109 and sounds 119–127 match native field order. |

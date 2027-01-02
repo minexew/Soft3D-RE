@@ -375,7 +375,6 @@ private:
     int32_t hurt2Request = 0;
     int32_t hurt3Request = 0;
     int32_t hurt4Request = 0;
-    int32_t navigating = 0;
     int32_t pushing = 0;
     int32_t presentationVisible = 1;
     int32_t fpsActive = 0;

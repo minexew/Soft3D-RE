@@ -354,6 +354,93 @@ int SampleLightFace(const Bsp& bsp, int32_t nodeIndex, const Vec3& start,
     return -1;
 }
 
+BspTraceResult EmptyPerceptionResult()
+{
+    BspTraceResult result{};
+    result.fraction = 0;
+    result.sideIndex = 0;
+    return result;
+}
+
+struct PerceptionCrossing {
+    Vec3 point;
+    const BspPlane* plane = nullptr;
+};
+
+struct PerceptionTraceContext {
+    explicit PerceptionTraceContext(const Bsp& map) : bsp(map) {}
+
+    const Bsp& bsp;
+    Vec3 originalStart;
+    Fixed bestDistance = 0x40000000;
+    BspTraceResult result = EmptyPerceptionResult();
+    std::vector<PerceptionCrossing> crossings;
+};
+
+void TracePerceptionNode(PerceptionTraceContext& context, int32_t nodeIndex,
+                         const Vec3& start, const Vec3& end)
+{
+    if (nodeIndex < 0) {
+        const int32_t leafIndex = -nodeIndex;
+        if (leafIndex < 0 || static_cast<std::size_t>(leafIndex) >= context.bsp.GetLeaves().size()) {
+            return;
+        }
+        const BspLeaf& leaf = context.bsp.GetLeaves()[static_cast<std::size_t>(leafIndex)];
+        if ((leaf.contents & 1) == 0) {
+            return;
+        }
+        const Fixed distance = SquaredLength(Subtract(start, context.originalStart));
+        if (distance >= 0 && distance < context.bestDistance) {
+            context.result.endPosition = start;
+            context.bestDistance = distance;
+        }
+        context.result.startSolid = true;
+        return;
+    }
+    if (static_cast<std::size_t>(nodeIndex) >= context.bsp.GetNodes().size()) {
+        return;
+    }
+    const BspNode& node = context.bsp.GetNodes()[static_cast<std::size_t>(nodeIndex)];
+    if (node.planeIndex >= context.bsp.GetPlanes().size()) {
+        return;
+    }
+    const BspPlane& plane = context.bsp.GetPlanes()[node.planeIndex];
+    const Fixed first = PlaneDistance(plane, start);
+    const Fixed last = PlaneDistance(plane, end);
+    if (first >= 0 && last >= 0) {
+        TracePerceptionNode(context, node.children[0], start, end);
+        return;
+    }
+    if (first < 0 && last < 0) {
+        TracePerceptionNode(context, node.children[1], start, end);
+        return;
+    }
+
+    const Fixed reciprocal = TraceReciprocal(SubtractFixed(first, last));
+    const std::size_t crossingIndex = context.crossings.size();
+    context.crossings.push_back({{}, &plane});
+    if (first >= 0) {
+        const Fixed near = ClampFraction(FixedMultiply(SubtractFixed(first, 0x800), reciprocal));
+        const Vec3 nearPoint = Lerp(start, end, near);
+        context.crossings[crossingIndex].point = nearPoint;
+        TracePerceptionNode(context, node.children[0], start, nearPoint);
+        const Fixed far = ClampFraction(FixedMultiply(AddFixed(first, 0x800), reciprocal));
+        const Vec3 farPoint = Lerp(start, end, far);
+        // Native overwrites the crossing point with the far split before the second recursion.
+        context.crossings[crossingIndex].point = farPoint;
+        TracePerceptionNode(context, node.children[1], farPoint, end);
+    } else {
+        const Fixed near = ClampFraction(FixedMultiply(AddFixed(first, 0x800), reciprocal));
+        const Vec3 nearPoint = Lerp(start, end, near);
+        context.crossings[crossingIndex].point = nearPoint;
+        TracePerceptionNode(context, node.children[1], start, nearPoint);
+        const Fixed far = ClampFraction(FixedMultiply(SubtractFixed(first, 0x800), reciprocal));
+        const Vec3 farPoint = Lerp(start, end, far);
+        context.crossings[crossingIndex].point = farPoint;
+        TracePerceptionNode(context, node.children[0], farPoint, end);
+    }
+}
+
 } // namespace
 
 BspTraceResult Bsp::Trace(const Vec3& startPosition, const Vec3& endPosition,
@@ -399,6 +486,45 @@ BspTraceResult Bsp::Trace(const Vec3& startPosition, const Vec3& endPosition,
         context.result.endPosition = Add(Lerp(startPosition, endPosition, context.result.fraction),
                                          Scale(context.result.planeNormal, 0x51e));
     }
+    return context.result;
+}
+
+BspTraceResult Bsp::TracePerceptionLine(const Vec3& start, const Vec3& end) const
+{
+    if (start.x == end.x && start.y == end.y && start.z == end.z) {
+        BspTraceResult result = EmptyPerceptionResult();
+        result.endPosition = start;
+        const int32_t leaf = FindLeaf(start);
+        result.startSolid = leaf >= 0 && static_cast<std::size_t>(leaf) < GetLeaves().size() &&
+            (GetLeaves()[static_cast<std::size_t>(leaf)].contents & 1) != 0;
+        return result;
+    }
+
+    PerceptionTraceContext context{*this};
+    context.originalStart = start;
+    context.result.endPosition = end;
+    if (GetNodes().empty()) {
+        if (!GetLeaves().empty() && (GetLeaves()[0].contents & 1) != 0) {
+            context.result.startSolid = true;
+            context.result.endPosition = start;
+        }
+    } else {
+        TracePerceptionNode(context, 0, start, end);
+    }
+    if (!context.result.startSolid) {
+        context.result.endPosition = end;
+        return context.result;
+    }
+    for (const PerceptionCrossing& crossing : context.crossings) {
+        if (crossing.point.x == context.result.endPosition.x &&
+            crossing.point.y == context.result.endPosition.y &&
+            crossing.point.z == context.result.endPosition.z) {
+            context.result.planeNormal = crossing.plane->normal;
+            context.result.planeDistance = crossing.plane->distance;
+        }
+    }
+    context.result.endPosition = Add(context.result.endPosition,
+        Scale(context.result.planeNormal, 0x8000));
     return context.result;
 }
 

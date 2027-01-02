@@ -308,6 +308,9 @@ protected:
     void RestoreNavigationEnabled(bool enabled) { navigationEnabled = enabled; }
     void ResetNavigationPathNodes();
 
+    int32_t moveMode = 0;
+    Vec3 moveTarget;
+
 private:
     void SetNavigationVelocity(const Vec3& target, bool applyThreshold = false);
 
@@ -316,8 +319,6 @@ private:
     const BspPathNode* currentPathNode = nullptr;
     bool reachedCurrentPathNode = false;
     bool navigationEnabled = false;
-    bool destinationReached = false;
-    Vec3 navigationTarget;
     Vec3 lastHeardPosition;
     int32_t lastHeardSound = 0;
 };

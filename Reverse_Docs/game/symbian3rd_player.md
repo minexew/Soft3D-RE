@@ -132,7 +132,11 @@ position/right/up/forward, updates hit history, and refreshes gun targets.
 `Player_NavigateTo` (`0x00038ffc`) always passes the player's navigation speed to the Creature
 helper at `0x00039050`; it has no radius parameter and incoming r2 is unused. The portable override
 retains an unnamed radius only for generic interface compatibility. Script command 122 supplies only
-XYZ (`0x00067cb0`). Active navigation starts on the first call and clears on arrival.
+XYZ (`0x00067cb0`). Active navigation sets shared `Creature` mode word `+0x6d0` (`Player` `moveMode`) to
+`1` when it is `0`, and clears `0` on arrival (both `Player_NavigateTo` and `Creature_NavigateTo`).
+`Player_UpdateMovement` returns early while `+0x6d0 != 0`; `Creature_SetNavigationEnabled(true)` also
+clears `+0x6d0`, so `Player_SetNavigationEnabled` (`0x0003cbbc`, which calls the base setter first)
+cancels active scripted navigation on pause entry rather than letting it resume after unpause.
 
 `Player_UpdateMovement` (`0x00039860`) uses camera forward/right and the real control map. Outside
 FPS mode, cached camera axes refresh on action **first-down** edges or camera-instant state, not on
@@ -215,8 +219,9 @@ when weapon > 2 and `gunAttackActive != 0` (`0x0003ba34`–`0x0003ba50`), regard
 rejects BSP occlusion and targets outside the forward cone and faces the nearest accepted enemy.
 Native LOS traces here (`0x0003bc18`), in `Player_IsGunTarget` (`0x0003dae8`), and in weapon-4 phase-2
 damage (`0x0003bf44`) call `Bsp_TracePerceptionLine` (`0x0001eb60`) and test word `result+0xc == 0`;
-portable substitutes `bsp->Trace` (native `Bsp_Trace` `0x11378` brush-clipping semantics) at these sites,
-a documented LOS divergence (`P15-K03`, `../formats/sbp_format.md#collision-trace-entry-points`).
+portable calls `bsp->TracePerceptionLine` at all three sites (`Player::SelectAttackTarget`,
+`Player::SelectGunTarget`, `Player::GetAttackDamage`), matching native solid-leaf traversal rather than
+physics brush clipping (`P15-K03` corrected, `../formats/sbp_format.md#collision-trace-entry-points`).
 Enemy states 16/17 and dying state 15 are excluded. Gun-target refresh at `0x0003db24` filters `Enemy_IsRemoved` (states 16/17) in its outer loop and then
 calls `Player_IsGunTarget` (`0x0003d984`). That function requires weapon 3 and `attackPhase == 2`, calls
 slot `0x68` `IsSegmentInside(position, far)` with `far = position + forward * (2 * nPlayerDistance)` at
@@ -353,7 +358,11 @@ push/hurt/navigation states.
 
 `Player_ResetForMap` (`0x000395dc`) resets transient navigation/combat/QTE/death state but does not
 store health, maximum health, generic `GameUnit` visibility, FPS/hide-return state, or the debug
-healing flag. Its explicit presentation-visible write is independent of generic visibility.
+healing flag. Its explicit presentation-visible write is independent of generic visibility. It also
+calls `Creature_SetNavigationEnabled(false)` (clears `+0x6c4` and `+0x6d0` shared mode), stores `0`
+to `+0x6d0`, and clears only the two path-node pointers (`+0x6b8`/`+0x6bc` at `0x39710`/`0x39718`),
+leaving `reachedCurrentPathNode` (`+0x6c0`) unchanged; portable `Player::ResetForMap` uses
+`ResetNavigationPathNodes()` accordingly.
 `Scene_LoadNextLevel` (`0x0002c900`) is the separate path that directly clears `fpsActive` and
 `hideReturnFPS` before queuing the next episode. Saved-FPS restoration remains persistence scope.
 
@@ -529,7 +538,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p11-b04"></a>**P11-B04** | Only `usedItemHealing` suppresses damage; young flag is never read. Stores attacker then calls Damage(0). |
 | <a id="p11-b05"></a>**P11-B05** | Extended range requires weapon>2 AND gunAttackActive!=0 at `0x3ba34`–`0x3ba50`, otherwise `0xf0000`; no gun-level read. Removed and dying targets are rejected. |
 | <a id="p11-b06"></a>**P11-B06** | Gun refresh outer loop filters `Enemy_IsRemoved` (states 16/17), but `SelectGunTarget` -> `IsSegmentInside` -> `Enemy_QuerySegment` rejects `nState >= 15` and disabled collision, so state-15 targets never enter `gunTargets`. |
-| <a id="p11-b07"></a>**P11-B07** | Reset clears navigating `+0x6d0`; neither reset writes selections. Both constructors initialize selectedNote/selectedItem to -1. |
+| <a id="p11-b07"></a>**P11-B07** | `Player_Reset` clears shared mode word `+0x6d0` (also reached via `Player_ResetAll` `0x38f64`). `Player_ResetForMap` `0x395dc` calls `SetNavigationEnabled(false)` and writes `0` to `+0x6d0`; clears only path pointers `+0x6b8`/`+0x6bc` (`0x39710`/`0x39718`) without touching `+0x6c0`. `Reset`/`ResetAll` do not write selections. Both constructors initialize selectedNote/selectedItem to -1. |
 | <a id="p11-b08"></a>**P11-B08** | Navigation-only branch clears velocity, conditionally updates shadow, clears item-trigger count and returns; no `pushing` store exists. |
 | <a id="p11-b09"></a>**P11-B09** | Serialized word is day-start healthPackDayStart `+0xb30`, loaded back into that field; live manager count is not written by these bodies or native ResetAll. |
 | <a id="p11-t01"></a>**P11-T01** | Output GetSize excludes the stored sentinel; constructing input without it makes the final derived read fail. Debugger first located the same pre-existing error in the older test. |
@@ -553,7 +562,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p11-f03"></a>**P11-F03** | Native player loader itself calls GunFire_LoadTextures for types 3/4; its direct DarkKen type-1 call does not. |
 | <a id="p11-f04"></a>**P11-F04** | Active changed samples preincrement/clamp signed halfword index to 3, shift six interleaved vectors at overflow, then store. Inactive decrements, shifts when signed >0, and clamps below -1. |
 | <a id="p11-t03"></a>**P11-T03** | Cycling the actual three keyframes supplies six changed samples without weakening the native index assertions. |
-| <a id="p11-n01"></a>**P11-N01** | Incoming r2 is never saved/read. Native accepts target only and always passes navigation speed +`0x6b4` to Creature_NavigateTo. First call sets navigating; arrival clears it. |
+| <a id="p11-n01"></a>**P11-N01** | Incoming r2 is never saved/read. Native accepts target only and always passes navigation speed +`0x6b4` to Creature_NavigateTo. First call sets shared `+0x6d0` mode word to 1 when 0; `Player_NavigateTo`/`Creature_NavigateTo` arrival and `SetNavigationEnabled(true)` clear it. |
 | <a id="p11-s01"></a>**P11-S01** | Independently checked all state actions, loop flags, physics masks, attack counters/windows, hurt/death timers, push geometry, QTE/hide/FPS and registration. A/B duplicates differ only in verified action/blend/next-state constants; B2 remains the separately corrected phase-2 case. |
 | <a id="p11-s02"></a>**P11-S02** | Common order is death,hurt1,hurt2,hurt3,hurt4. Hurt4 omits self; Hurt2/3 and Push do not test death; QTE tests death only; Hide/FPS have no damage interrupt; Die returns no next state. |
 | <a id="p11-s03"></a>**P11-S03** | FixedLess is signed `<`, FixedGreater signed `>`. Run accepts push only when either absolute displacement is `<0x20000`, normalized velocity/target dot is `>0x9999`, and earlier gates pass. Push completion uses `!moving||turning` -> Stand and dot<=`0x9999` -> Run. |

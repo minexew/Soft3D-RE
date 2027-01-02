@@ -742,45 +742,54 @@ Perception, target, and line-of-sight traces call **`Bsp_TracePerceptionLine` (`
 `bl` call sites across eight functions (`Kate_Update` `0x1e9b8`/`0x1ea64`, `DarkKen_SelectAttack` `0x211f0`,
 `DarkKen_TestAttackHit` `0x2172c`, `Player_SelectAttackTarget` `0x3bc18`, `Player_GetAttackDamage` weapon-4
 clipped trace `0x3bf44`, `Player_IsGunTarget` `0x3dae8`, `Enemy_UpdatePerception` `0x74544`/`0x74608`,
-`Enemy_SelectAttack` `0x74ca0`, `FatMaid_CanThrowProjectile` `0x92f1c`). Portable currently has no separate
-`Bsp_TracePerceptionLine` method and calls `bsp->Trace` at those sites (`P15-K03`).
+`Enemy_SelectAttack` `0x74ca0`, `FatMaid_CanThrowProjectile` `0x92f1c`). Portable
+`Bsp::TracePerceptionLine` (`Bsp.hpp`, `BspCollision.cpp`) implements this native entry point and is called
+at all 11 sites (`P15-K03` corrected). Physics/camera/navigation/ground traces still call `Bsp::Trace`.
 
 Instruction-verified `Bsp_TracePerceptionLine` behavior:
-- Returns the result struct pointer (`r0 = out`, 48 bytes); callers read the signed 32-bit word at
+- Returns the result struct pointer (`r0 = out`, 48 bytes); the 11 call sites read the 32-bit word at
   `result + 0xc` (`startSolid`) as a hit/no-hit boolean (`0`/`1`).
 - Dispatch uses `FixedVec3_Equal` (`0x00011454`, exact per-component `FixedEqual` `0x000114dc` `cmp`):
   nonzero when all three coordinates are equal.
 - Equal-endpoint point branch `Bsp_TracePerceptionPoint` (`0x0001ebdc`) -> `Bsp_TracePointSolid`
-  (`0x00107210`): zeroes all 48 result bytes (`memset` via `0xa76dc`, so `fraction` stays 0), calls
-  `Bsp_FindLeaf` (`0x001070c8`) on the point itself (not `point + bounds.minimum`), sets word `result+0xc`
-  to `1` iff `(leaf->contents & 1) != 0` (`str` word at `0x00107274`, leaving other solid flags 0), and
-  copies the point into `endPosition` (`+0`). With default zero bounds, portable `Bsp::Trace` returns the
-  same `.startSolid` boolean and `endPosition`; it differs only in leaving `fraction = 1` and setting
-  `brushStartSolid`/`allSolid` flags that `0x1eb60` callers do not read.
-- Line branch calls `Bsp_TraceBounds` (`0x001072b0`) with stack argument root node pointer
-  `[bsp + 0x2aecc]`, which zeroes the result, stores initial `endPosition = end`, and recurses
+  (`0x00107210`): zeroes all 48 result bytes (`fraction = 0`, `sideIndex = 0`, flags 0), calls
+  `Bsp_FindLeaf` (`0x001070c8`) on the point itself, sets word `result+0xc` to `1` iff
+  `(leaf->contents & 1) != 0`, and copies `point` into `endPosition`. No plane-normal nudge is applied on
+  the point branch.
+- Line branch calls `Bsp_TraceBounds` (`0x001072b0`) with root node pointer loaded from `[bsp + 0x2aecc]`
+  (`0x1eba8`–`0x1ebb8`). It zeroes the result (`fraction = 0`, `sideIndex = 0`), sets initial
+  `endPosition = end` and best squared distance `0x40000000`, and recurses
   `Bsp_TraceNodeRecursive` (`0x001074c0`) over BSP split planes:
-  - Internal node (`*node == -1`): plane at `node+0x18`, children `+0x1c` and `+0x20`. Distances are
-    `point[type] + distance` for `type <= 2` and helper `0x81298` for non-axial planes. Same-side segments
-    recurse only the matching child (`+0x1c` when both `d1, d2 >= 0`, `+0x20` when both `< 0`). Crossing
-    segments compute `inv = TraceReciprocal(d1 - d2)` (`0x00109e28`) and overlapping `0x800` (0.125-unit)
-    margin fractions clamped to `[0, 1.0]` (`0x800` and `0x10000` constants with add/sub and multiply
-    helpers), build sub-endpoints via `0x127ffc`, and recurse both child halves.
-  - Leaf: if `(contents & 1) == 0` returns 0 without setting any flag. If `contents & 1` is nonzero, it
-    sets word `result + 0xc` to `1` **unconditionally** (`0x0010758c` `str`), optionally updates
-    `endPosition` from the current sub-segment start when distance metric `0x001296f4` improves on best
-    at `bsp + 0x2af60`, and returns `1`. It **never clips individual brushes** (`ClipBrush` is not called).
-  - After recursion, `Bsp_TraceBounds` leaves `endPosition = end` if `+0xc` is still 0, or nudges
-    `endPosition` along the contact plane normal by `0x8000` when nonzero.
+  - Internal node (`*node == -1`): plane at `node+0x18`, children `+0x1c` and `+0x20`. Same-side segments
+    (`first >= 0 && last >= 0`, or `first < 0 && last < 0`) recurse only child 0 (`+0x1c`) or child 1
+    (`+0x20`) respectively. Crossing segments compute `inv = TraceReciprocal(first - last)` (`0x00109e28`)
+    and `±0x800` (0.125-unit) margin fractions clamped to `[0, 1.0]` and interpolated points. They record
+    a crossing entry holding the plane pointer and near split point, visit the near side's child
+    (`children[0]` when `first >= 0`, else `children[1]`) on `(start, nearPoint)`, **overwrite the crossing
+    point with the far split point** (`first ∓ 0x800`) before recursing the second child's half
+    (`(farPoint, end)`), and return without setting a flag directly.
+  - Leaf: if `(contents & 1) == 0` returns without setting any flag. If `(contents & 1) != 0`, it sets
+    `startSolid` (`result + 0xc`) to `1` **unconditionally**, updates `endPosition` to the current
+    subsegment start only when `FixedVec3_DistanceSquared` (`0x001296f4`) from the original segment start
+    is nonnegative and strictly improves best squared distance, and never calls `ClipBrush`.
+  - After recursion, if `startSolid == 0`, `endPosition` is restored to requested `end`. If `startSolid`
+    is nonzero, `Bsp_TraceBounds` copies `planeNormal`/`planeDistance` from crossings whose stored point
+    equals the selected `endPosition` (later matches in traversal order overwrite earlier ones) and adds
+    `planeNormal * 0x8000` to `endPosition`.
 
-Consequence of substituting `bsp->Trace` (`0x11378` semantics): for `.startSolid` checks the two line paths
-both return a collision boolean, but native `0x1eb60` tests **solid-leaf plane volumes (`contents & 1`)**
-with `±0.125`-unit overlap margins and no brush-hull clipping, whereas `Bsp_Trace` sweeps bounds through
-`TraceNode` (with `+0x50000` = 5-unit non-axial split offset) and clips **individual brushes** (`ClipLeaf`/
-`ClipBrush`), setting `startSolid` when `fraction < 1`. Inside open cavities of `contents & 1` leaves,
-around non-solid brushes, or near diagonal BSP splits they can disagree. In the baseline Lord arena trace
-`SelectAttackTarget` candidates had `ss = 0` (LOS clear), so this gap did not block Lord targeting; it is a
-remaining cross-game perception/LOS divergence (`P15-K03`).
+Portable `Bsp::TracePerceptionLine` maps this traversal onto `BspNode` (`planeIndex`, signed `children`
+indices with node 0 as root and `-nodeIndex` as leaf index), `BspPlane`, and `BspLeaf.contents`, reusing
+the same fixed `PlaneDistance`/`TraceReciprocal`/clamp/interpolation helpers and initializing
+`BspTraceResult.fraction = 0` and `sideIndex = 0` (where `Bsp::Trace` defaults are `fixedOne` and `-1`).
+Null/invalid node, plane, or leaf bounds are guarded as portable safety boundaries. Unlike physics
+`Bsp::Trace` (`0x11378` semantics, `Bsp_Trace`), which sweeps bounds and clips individual brushes with
+`±0x50000` non-axial split handling, `TracePerceptionLine` tests **solid-leaf plane volumes (`contents & 1`)**
+and never clips brushes. The 11 portable call expressions are `Kate::AlertLinkedBully` (2),
+`DarkKen::SelectAttack`, `DarkKen::TestAttackHit`, `Player::SelectAttackTarget`, `Player::SelectGunTarget`
+(native `Player_IsGunTarget`), `Player::GetAttackDamage` (weapon-4 branch), `Enemy::UpdatePerception` (2),
+`Enemy::SelectAttack`, and `FatMaid::CanThrowProjectile` (all read `.startSolid` only, keeping their
+null-`bsp` guards). Disposition and native-differential regression coverage:
+[P15-K03](../status/parity/P15.md#p15-k03).
 
 ## Map-model transforms
 

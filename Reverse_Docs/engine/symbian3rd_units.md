@@ -137,9 +137,9 @@ subclassing `VisUnit` inherit `VisUnit::SubmitRenderables` unless overridden abo
 `VisUnit` sets type 1 and owns an object group, optional alternate shadow object or `FakeShadow`,
 animation state, resource/renderer/audio pointers, and an optional positional `SoundInstance`.
 
-`ObjectGroup` stores count, current LOD, camera depth, objects, and renderer. The transform update
-at `0x000ee190` builds one matrix from object zero's axes and the unit position, writes that matrix
-to every object, and recomputes every object's world bounds before LOD depth is sampled. LOD update
+`ObjectGroup` stores count, current LOD, camera depth, objects, and renderer. `ObjectGroup_UpdateTransforms`
+(`0x000ee190`) builds one matrix from object zero's axes and unit position and copies it plus object zero's
+world bounds to every object (no per-object `Object_UpdateTransform`). LOD update
 (`0x000ee0a8`) starts at 70 fixed-point units and halves the threshold while moving toward object
 zero. In native `VisUnit_SubmitRenderables` (`0x000d9db8`), after `Object_UpdateFrustumVisibility` and
 frustum-culled rejection on `pPrimaryObject` (`this+0x58`), the queue/sort-key branch calls
@@ -324,8 +324,10 @@ and the optional shadow as recovered from their ARM consumers.
 `Creature` sets type 6, navigation speed `0x8000`, and empty path/hearing state. `NavigateTo`
 (`0x00076c94`) does the following:
 
-1. Copies the current position, replaces only its Y with target Y, and compares squared horizontal distance
-   with `radius*radius`. Arrival clears velocity and copies that destination back, preserving current X/Z.
+1. Stores target to shared `+0x6d4` on every call (`0x00076cb4`–`0x00076cc0`), then compares squared distance
+   of `(position.x, target.y, position.z) - target` with `radius*radius`. Arrival (`0x00076d44`–`0x00076d68`)
+   zeroes velocity, clears `+0x6d0` and copies that `(x, target.y, z)` destination back; other returns leave
+   `+0x6d0` unchanged and return 0.
 2. Uses direct movement when the target trace has `startSolid == 0`.
 3. Retries after adding the trace plane normal, but still navigates toward the original target if
    that succeeds.
@@ -361,10 +363,15 @@ weapon-4 heavy attack calls `0x77a18`: `Player_IsGunTarget` (`0x0003d984`) calls
 via `blx` at `0x0003bea8` with explicit `start`/`end` stack vectors (`fp-0x2c` and `fp-0x54`).
 
 `HearSound` (`0x00076aec`) distinguishes position-based and id-based events and clears stale state
-outside range. `SetNavigationEnabled` clears destination state and velocity when enabled.
-`SnapToGround` traces down `0xa0000` and updates previous position. The portable
-`RestoreNavigationEnabled` accessor restores the raw flag without those pause side effects;
-`Enemy_LoadState` uses it after reading the serialized word.
+outside range. `SetNavigationEnabled` (`0x00076a98`) stores normalized enabled to `+0x6c4` (nonzero =
+frozen AI/navigation) and, only when true, clears shared mode `+0x6d0` and velocity `+0xa0`–`+0xa8`
+(`0x00076abc`–`0x00076ae0`). `+0x6d0` is one shared 32-bit mode word (`0` none, `1` move-to-target/player
+navigating, `2` follow-player) and `+0x6d4` one shared `Vec3` target across `Creature`/`Enemy`/`Player`:
+portable owns both as `Creature::moveMode`/`moveTarget` (`GetNavigationTarget()` returns `moveTarget`)
+with no separate `Enemy` or `Player` `navigating` copies. `Player` scripted navigation also uses `+0x6d0`
+([player](../game/symbian3rd_player.md)), so enabling pause cancels it. `SnapToGround` traces down
+`0xa0000` and updates previous position.
+Portable `RestoreNavigationEnabled` restores raw `+0x6c4` without pause side effects (`Enemy_LoadState`).
 
 ## State templates
 
@@ -489,8 +496,8 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p09-a13"></a>**P09-A13** | Clear axis flags/save old position/friction/direction/yaw/movement/restore/step-ground/visual-light/shadow/bounds order. Yaw uses signed halfword and current primary stored axis Z at Object+0x24, not matrix/fallback. Ground and shadow traces remain distinct. |
 | <a id="p09-a14"></a>**P09-A14** | Type 4/flags 0x1e0; destroying suppresses all three queries; alternate loaders return zero; current leaf is native pointer/null while portable uses checked index/sentinel; MoveTowards signed-overflow guard and snap threshold match. |
 | <a id="p09-a15"></a>**P09-A15** | Timer increments as 16 bits, then timer and duration use signed LDRSH for thresholds/equality. Destruction copies object-zero position/X/Y/Z/model matrix to alternate, then selected primary world bounds to collision bounds. |
-| <a id="p09-a16"></a>**P09-A16** | Navigation enable clears destination state/velocity when true; hearing has position versus ID dedupe/clear behavior; snap traces down 0xa0000 into movement trace and updates previous position; query wrappers use virtual hits. |
-| <a id="p09-a17"></a>**P09-A17** | Arrival copies target Y into current position and preserves current X/Z. Direct/retry/fallback paths always normalize/scale; only the final unobstructed next-node branch applies >=0x28f. Target-node X/Z bounds are absolute ±0x11999; start-node and next-node traces retain Y-shrunk path bounds. Current-node arrival clears both Y components and requires distance>=0 and <1.0. |
+| <a id="p09-a16"></a>**P09-A16** | Navigation enable stores +0x6c4 and clears mode +0x6d0 and velocity only when true; hearing has position versus ID dedupe/clear behavior; snap traces down 0xa0000 into movement trace and updates previous position; query wrappers use virtual hits. |
+| <a id="p09-a17"></a>**P09-A17** | Stores target to +0x6d4 each call; arrival clears velocity/+0x6d0 and copies target Y into current position preserving X/Z. Direct/retry/fallback paths always normalize/scale; only final unobstructed next-node branch applies >=0x28f. Target-node X/Z bounds are absolute ±0x11999; start/next-node traces retain Y-shrunk path bounds. Current-node arrival clears both Y components and requires distance>=0 and <1.0. |
 | <a id="p09-a18"></a>**P09-A18** | Native `IsWithinRadius` ignores its third register and compares distance with `center+0x0c`. Its sole native caller is `Lamper_TestAttackHit` (slot `0x6c`, `blx` at `0x90c90`), where `center+0xc` is stack `hitDistance`. Gun `SelectGunTarget` (`0x3d984`) does not call it; it calls slot `0x68` `IsSegmentInside` at `0x3da60`. |
 | <a id="p09-a19"></a>**P09-A19** | Weapon-4 phase-2 branch calls slot `0x68` `IsSegmentInside` (`0x779b0`, `blx` at `0x3bea8`) with explicit stack `start` (`fp-0x2c`) and `end` (`fp-0x54`), then a `nPlayerDistance - 1.0` BSP trace for 125 damage. No adjacent-word read is involved. |
 | <a id="p09-a20"></a>**P09-A20** | Native destruction releases group/shadow/alternate/sound objects and manager subobjects; duplicate constructors inspected independently have matching stores. |

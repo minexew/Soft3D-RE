@@ -64,13 +64,13 @@ Counts below describe exact row labels only. Compound and historical labels rema
 | [P06](P06.md) | 14 | 5 | 1 | 14 | 1 | 1 | 36 |
 | [P07](P07.md) | 9 | 9 | 0 | 4 | 2 | 1 | 25 |
 | [P08](P08.md) | 5 | 27 | 1 | 1 | 2 | 4 | 40 |
-| [P09](P09.md) | 11 | 10 | 0 | 5 | 1 | 3 | 30 |
+| [P09](P09.md) | 10 | 11 | 0 | 5 | 1 | 3 | 30 |
 | [P10](P10.md) | 11 | 4 | 1 | 15 | 0 | 4 | 35 |
 | [P11](P11.md) | 3 | 21 | 0 | 0 | 0 | 18 | 42 |
 | [P12](P12.md) | 4 | 9 | 0 | 0 | 0 | 9 | 22 |
-| [P13](P13.md) | 15 | 12 | 1 | 4 | 0 | 0 | 32 |
-| [P14](P14.md) | 19 | 4 | 1 | 1 | 0 | 0 | 25 |
-| [P15](P15.md) | 18 | 15 | 3 | 1 | 2 | 1 | 40 |
+| [P13](P13.md) | 14 | 13 | 1 | 4 | 0 | 0 | 32 |
+| [P14](P14.md) | 18 | 5 | 1 | 1 | 0 | 0 | 25 |
+| [P15](P15.md) | 17 | 17 | 3 | 1 | 1 | 1 | 40 |
 | [P16](P16.md) | 3 | 49 | 1 | 3 | 0 | 11 | 67 |
 | [P17](P17.md) | 10 | 15 | 1 | 4 | 0 | 0 | 30 |
 | [P18](P18.md) | 17 | 3 | 0 | 8 | 2 | 3 | 33 |
@@ -98,7 +98,6 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P10-C12](P10.md#p10-c12)
 - [P12-I03](P12.md#p12-i03)
 - [P12-I05](P12.md#p12-i05)
-- [P15-K03](P15.md#p15-k03)
 - [P15-B04](P15.md#p15-b04)
 - [P16-A11](P16.md#p16-a11)
 - [P16-A19](P16.md#p16-a19)
@@ -145,6 +144,7 @@ The canonical observations, dispositions, native addresses, tests, and close con
 - [H-UI-COMPLETION-001](../human_validation.md#h-ui-completion-001)
 - [H-GUN-HUD-LOAD-001](../human_validation.md#h-gun-hud-load-001)
 - [H-TALK-KEN-TRANSFORM-001](../human_validation.md#h-talk-ken-transform-001)
+- [H-DARKKEN-REGION-AI-001](../human_validation.md#h-darkken-region-ai-001)
 
 ## Historical session material
 

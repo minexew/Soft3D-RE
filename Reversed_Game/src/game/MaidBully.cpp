@@ -180,18 +180,18 @@ bool FatMaid::CanThrowProjectile() const
     if (player == nullptr || projectile == nullptr) {
         return false;
     }
-    if (playerDistance < soft3d::FixedMultiply(hitDistance, 0x18000) ||
+    if (playerDistance < soft3d::FixedMultiply(attackRange, 0x18000) ||
         playerDistance > projectileRange) {
         return false;
     }
     soft3d::Vec3 start = position;
-    start = soft3d::Subtract(start, soft3d::Scale(projectile->GetAxisZ(), 0x23333));
+    start = soft3d::Subtract(start, soft3d::Scale(projectile->GetAxisX(), 0x23333));
     start = soft3d::Add(start, soft3d::Scale(projectile->GetAxisY(), 0x1cccc));
-    start = soft3d::Add(start, soft3d::Scale(projectile->GetAxisX(), soft3d::fixedOne));
+    start = soft3d::Add(start, soft3d::Scale(projectile->GetAxisZ(), soft3d::fixedOne));
     if (bsp == nullptr) {
         return true;
     }
-    return !bsp->Trace(start, player->GetPosition()).startSolid;
+    return !bsp->TracePerceptionLine(start, player->GetPosition()).startSolid;
 }
 
 void FatMaid::UpdateChase()
@@ -256,18 +256,18 @@ void FatMaid::UpdateThrow()
         SetDirection(soft3d::Subtract(player->GetPosition(), position));
         projectileStart = position;
         projectileStart = soft3d::Subtract(projectileStart,
-            soft3d::Scale(projectile->GetAxisZ(), 0x23333));
+            soft3d::Scale(projectile->GetAxisX(), 0x23333));
         projectileStart = soft3d::Add(projectileStart,
             soft3d::Scale(projectile->GetAxisY(), 0x1cccc));
         projectileStart = soft3d::Add(projectileStart,
-            soft3d::Scale(projectile->GetAxisX(), soft3d::fixedOne));
+            soft3d::Scale(projectile->GetAxisZ(), soft3d::fixedOne));
         projectileTarget = player->GetPosition();
     }
     ++throwCooldown;
     if (throwCooldown == 22 && projectile != nullptr) {
         PlaySound(sounds[3], false);
         projectileState = 1;
-        projectile->SetPosition(projectileStart);
+        projectile->RestorePosition(projectileStart);
         projectileVelocity = soft3d::Subtract(projectileTarget, projectileStart);
         projectileVelocity.y = 0;
         projectileVelocity = soft3d::Scale(soft3d::Normalize(projectileVelocity), 0x2cccc);

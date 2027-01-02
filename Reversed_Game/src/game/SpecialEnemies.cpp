@@ -95,8 +95,8 @@ void Worm::Update()
 
 void Worm::UpdateAlert()
 {
-    if (playerDistance <= hitDistance && attackPathClear) {
-        attackCooldown = 0;
+    if (playerDistance <= attackRange && attackPathClear) {
+        waitTimer = 0;
     }
     Enemy::UpdateAlert();
 }
@@ -386,7 +386,7 @@ bool Lamper::TestAttackHit()
         return false;
     }
     soft3d::Vec3 point = position;
-    point.y = soft3d::AddFixed(point.y,
+    point.y = soft3d::SubtractFixed(point.y,
         soft3d::SubtractFixed(localBounds.maximum.y, localBounds.minimum.y) >> 1);
     const bool hit = player != nullptr && player->IsWithinRadius(point, hitDistance);
     if (hit) {
