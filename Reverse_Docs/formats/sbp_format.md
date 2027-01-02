@@ -295,9 +295,16 @@ Leaf visible-face lists only set face frame marks. After the near child, a node-
 constructed only when its mark equals the current frame, using the node splitting plane for backface
 selection. Marked visible brushes submit their separate face ranges using each face's own plane.
 This two-phase rule prevents unmarked node faces from appearing and prevents leaf-listed faces from
-bypassing their owners. `Bsp_SubmitVisibleEntities` (`0x000fdf5c`) submits each marked visible
-entity once, selecting the opaque queue in the generic reconstruction. Host-specific transparency
-and behavior remain outside the generic BSP layer.
+bypassing their owners. `Bsp_SubmitVisibleEntities` (`0x000fdf5c`) iterates the visible entity pointer array (`Bsp+0x2aea0`,
+count `+0x2ae9c`) and for each entry checks entity render mark `+0x54` against `Bsp+0x70`
+(`frameCounter`); on a match it calls **virtual slot `+0x1c`** (`SubmitRenderables`/`Submit`) with
+`(entity, queues)` and then sets entity `+0x54` to `frameCounter - 1`. The `BspUnit` vtable at
+`0x0015e018` has `BspUnit_Submit` (`0x000fd790`) in slot `+0x1c` (data reference `0x0015e034`): it runs
+`Object_HasTransparency` (any material runtime blend or detail texture) to pick queue 4 with positive
+`Object_GetCameraDepth` or queue 3 with negated depth, after external-transform/frustum-cull gating,
+optional map animation advance, and secondary-vertex installation. Portable `BspUnit`
+(`src/game/MapUnits.cpp`, derived from `BspEntity` and created by `Scene` entity factory) overrides
+`Submit` with this exact rule.
 
 ## Rendering and projection
 
@@ -310,13 +317,37 @@ shows this is the middle of `FakeShadow_Initialize` (`0x000f06e8`), which builds
 XZ shadow ring: there is no function prologue at `0x000f0e20` and the instructions use the enclosing
 function's frame. It must not be created or named as `Bsp::Render`.
 
-`Bsp_RenderFace` (`0x000ff964`) selects face edges and clips/projects them. Face edges greater than
-zero use the first vertex; zero and negative edges use the second. The `iVar3 < 1` branch is
-specific to rendering: `Bsp_BuildFaceLightmapInfo` still treats only negative values as reversed
-when computing lightmap bounds. Faces are backface-culled from the camera-plane distance: distances
-above `0x28f` require flag bit `0x0800` to be clear, while distances below `-0x28f` require it set.
-Eight faces in `menu.sbp` have no texinfo and use the constant `0x00010000` black/depth-1 path
+`Bsp_RenderFace` (`0x000ff964`) is the face-to-`0x30`-byte render-surface builder called from both the
+node traversal and the visible-brush pass; it first rejects faces with `(face->planeSide & 3) != 0`
+(`ldrh [face,#8]` at `0xff980`–`0xff994`; runtime `face+8` halfword comes from SBP face offset `+0xa`,
+verified at `0x10ef58`–`0x10ef5c`, and is `planeSide`). Face edges greater than zero use the first
+vertex; zero and negative edges use the second. The `iVar3 < 1` branch is specific to rendering:
+`Bsp_BuildFaceLightmapInfo` still treats only negative values as reversed when computing lightmap
+bounds. Eight faces in `menu.sbp` have no texinfo and use the constant `0x00010000` black/depth-1 path
 rather than a lightmap lookup.
+
+Backface/plane-side rejection is performed by both callers before `Bsp_RenderFace`, with identical
+thresholds in node traversal (`0x000ff7f0`–`0x000ff8ec`) and the brush pass (`0x000ff098`–`0x000ff11c`):
+a face is submitted only when `(distance < -0x28f && (planeSide & 0x800) != 0)` or
+`(distance > 0x28f && (planeSide & 0x800) == 0)`. The **closed middle band**
+`-0x28f <= distance <= +0x28f` is skipped for both flag senses (`distance == ±0x28f` is skipped;
+rendering requires strict `< -0x28f` or `> +0x28f`). For node-owned faces `distance` is measured on
+the **node splitting plane** (matching `DifferentNodePlaneChunks` and P20-B02), and for brush faces on
+the face's own plane. Portable `Bsp::SubmitFace` applies this exact predicate to both the
+`facingPlane != nullptr` (node) and `facingPlane == nullptr` (brush) paths.
+
+`Bsp_ClipEdge` (`0x00100ba4`) clips polygons against **side frustum planes `0`–`3` only** (plane loop counter exits at index > 3:
+`0x00100bfc cmp #3` / `0x00100c00 bgt`), never against plane 4; portable `ProjectFace`'s
+`planeIndex < 4` loop matches this native range. Plane 4 is used elsewhere: under fog (`[bsp+0x58]`
+fog flag nonzero), `Bsp_RenderFace` (`0x000ffa14`–`0x000ffa6c`) clears bit `0x10` of the incoming
+`planeMask` if `[face+0x14] == 0`, and otherwise, when bit `0x10` is set, calls `0x0010097c`
+(`Bsp_IsFaceOutsidePlane4`) and skips the face when that helper returns nonzero (all edge endpoints
+have frustum plane-4 distance `< 0`; helper returns 0 on the first endpoint with distance `>= 0`).
+Also `Bsp_PrepareRender` stores `Renderer_IsFogEnabled` (`0x00031c34`) result at `bsp+0x58` and sets
+traversal `planeCount` at `bsp+0x5c` to **5 when fog is enabled, 4 otherwise** (`0x000fde88`–`0x000fdea0`),
+while `Bsp_PrepareVisibleNodes` calls `Bsp_TraverseVisibleNodes` with initial `planeMask = 0x1f`
+(`0x000fee74`). Portable `TraverseVisibleNode` still loops `< 4` and does not implement the fog bit-`0x10`
+plane-4 rejection; that fog-scoped integration gap stays open in P20-B09.
 
 Projection uses 16.16 fixed point and the global reciprocal table at `0x00160080`, whose entries are
 `0x40000000 / index` (index zero is `0x7fffffff`). Normalization varies by input range. The
@@ -331,18 +362,71 @@ depthBase = fixed_mul(rotatedNormal.z, reciprocal)
 depth = depthBase + dx * depthX + dy * depthY
 ```
 
-BSP depth is reciprocal: larger values are nearer, and the untextured constant 1 is consequently far
-away. Native `Bsp_RasterizeLightmappedSpans` (`0x00104e14`) contains no depth compare and no framebuffer
-read: it advances `depth` per pixel by a wrapping add of `depthX` from one initial span-start depth and
-unconditionally stores `lightmapColor | ((depth >> 8 & 0xffff) << 16)` on the span nodes built upstream
-by `Bsp_BuildSurfaceSpans`/`Bsp_SortSpans`/`Bsp_BuildSpans` (`0x001019e4`–`0x00102c13`). Visibility and
-overlap ordering are decided by that linked-span occlusion pipeline rather than a per-pixel Z test.
-The portable polygon renderer instead walks each convex face and rejects a new pixel when
-`depth16 <= oldDepth`, not with the forward-Z comparison used by the generic SOJ path. At the start of
-each `Bsp::Render`, it initializes pixels to `0x00010000` (black with the far depth 1), then emits
-current-frame faces. Removing this `oldDepth` guard is not native parity either: faces are visited in
-front-to-back BSP node order without linked-span clipping, so later farther faces overwrite nearer
-floor pixels and leave their smaller `depth16` in the shared buffer.
+BSP depth is reciprocal: larger values are nearer, and the untextured constant `depth16 = 1`
+(`0x00010000`) is consequently far away. `Bsp_RenderSurfaces` (`0x00102c14`) iterates `0x30`-byte
+`BspRenderSurfaceRec` records from `[Bsp+0x80b0]+0x30` to `[Bsp+0x80b8]`, skipping records with null
+`spanList` (`+0x24`). Dispatch on `flags` (u16 at surface `+0`, verified in `0x102c14`–`0x102dc0` raw instructions): bit 7
+calls `0x00102ddc` (`Bsp_FillSpanDepth16One` in Ghidra, which calls `Renderer_WriteDepth16` with value 1
+and writes only the high `depth16=1` halfword, preserving RGB; identical-body sibling `Bsp_FillSpan16`
+at `0x102e50` has 0 xrefs in this binary); bit 6 calls `Bsp_FillSpan32`. Bit 12, or neither bit 12 nor
+bit 6 with missing lightmap source (`pSource` at `+0x20` null or `[pSource+0x14]` null), takes the
+shared fill fallback: `Bsp_EmptyHook` (`0x00102fbc`, genuine no-op) when `[ctx+0x2aac0] != 0`
+(`0x102cbc`–`0x102cd8`), else `Bsp_FillSpan32Fog` (`0x00102f38`, `ctx[0x2a2a8] | 0x10000`) when fog flag
+`[ctx+0x58] != 0` (`0x102ce0`–`0x102cf8`), else `Bsp_FillSpan32` (`0x00102ec4`, full word `0x00010000` via
+`Renderer_WriteColor32`). Remaining records with nonnull lightmap source go to
+`Bsp_RenderLightmappedSurface` (`0x00103188`), which runs
+`Bsp_PrepareLightmap` and `Bsp_BuildLightmapMapping` once for the surface and calls
+`Bsp_RasterizeLightmappedSpans` once for the whole linked span list. Normal frames do not call
+`Renderer_Clear`: native covers unowned pixels through a sentinel surface (flags `0x1000`, key
+`0x7fffffff`) filled with `0x00010000`.
+
+`Bsp_BuildSurfaceSpans` (`0x001019e4`, called from `Bsp_PrepareRender` at `0x000fdf50`) constructs and
+links surface span lists and calls `Bsp_RenderSurfaces` at `0x00101e88`. Active-edge ordering uses
+`Bsp_SortSpans` (`0x00101e94`, called at `0x00101d04`), which inserts an edge record into the linked list
+at `ctx+0x281a8` ordered by the fixed-point key at node `+0x04` (`FixedGreaterEqual`, next links at
+`+0x18`, prev links at `+0x14`), ordering active edges by current X key rather than by depth. Span
+nodes are 16-byte `{int x; int y; int width; next}` records covering half-open `[x, x+width)`. Native
+span visibility is decided upstream by linked-span clipping, sequential surface keys (`surface+4`,
+smaller key primary-ordered frontmost from `Bsp_RenderFace` emission order), and same-key tolerance and
+`depthX` gradient tests — not by a per-pixel larger-`depth16`-wins comparison.
+
+Inside `Bsp_RasterizeLightmappedSpans` (`0x00104e14`, `void (Bsp *ctx, BspRenderSurfaceRec *surface)`),
+there is no framebuffer read, no depth compare, no `depth <= 0` skip, and no color-key test. Per node,
+`dx = (x<<16) - centerX`, `dy = (y<<16) - centerY` (adjusted centers from `ctx+0x2a254/+0x2a258`), initial
+`depth = depthBase + low32(((int64)dx*depthX + (int64)dy*depthY) >> 16)` using `SMULL/SMLAL` single shift,
+then running 32-bit wrapping `depth += depthX` per pixel. It stores unconditionally
+`uint16_t(lightmapPixels[index]) | ((uint32_t(depth) >> 8) << 16)` into framebuffer words, with lightmap
+index `((0xffffffff << S) & (v ASR (16-S))) + (u ASR 16)` into a `uint16` RGB565 array at `ctx+0x2a28c`
+using the single width shift `S` at `ctx+0x2a2a0` (indices in `uint16` elements into this array). The `ctx` ray-coefficient slots `+0x2a264`–`+0x2a278` are ordered `rayUX, rayUY, rayVX, rayVY,
+rayUZ, rayVZ` (six consecutive words; U and V X/Y pairs first, then U and V Z), with `baseU`/`baseV` at `+0x2a27c/+0x2a280` and `maxU`/`maxV` at `+0x2a284/+0x2a288`.
+
+UVs in native `0x00104e14` are interpolated piecewise linearly over 16-pixel chunks rather than
+recomputed exactly per pixel. Current U/V starts clamped to `[0, max]`; the next endpoint computed
+16 pixels ahead uses reciprocal perspective `reciprocalTable[(depth >> 7) & 0xffff] << 3` and is clamped
+to **`[0x10, max]`** (nonzero minimum, distinct from initial clamp), then `stepU = (nextU - curU) ASR 4`
+(and likewise `stepV`). For a tail of `W` pixels (`1 <= W <= 16`), the endpoint is computed `N = W - 1`
+pixels ahead, `invN = reciprocalTable[N << 12] ASR 2` (table byte offset `N << 14`), and
+`stepU = FixedMultiply(endU - U, invN)` (likewise `V`). Native running depth is algebraically identical
+to portable's per-pixel `AccumulateProducts2(dx, depthX, dy, depthY) + depthBase` (`BspRender.cpp:835-837`)
+for valid spans because advancing `dx` by `0x10000` adds exactly `depthX` inside the pre-shift sum.
+
+The portable polygon renderer instead walks each projected convex face and rejects a pixel when
+`depth <= 0` or `depth16 <= oldDepth` (independent per-face passes without native linked-span
+occlusion), computes fresh exact perspective UV per pixel clamped `[0, max]`, and initializes all
+76,800 words to `0x00010000` at render start (matching unowned native sentinel output on unowned pixels).
+Direct native Unicorn execution of the ARM span pipeline (`Bsp_BuildSurfaceSpans` through
+`Bsp_RenderLightmappedSurface`/`0x104e14`, with only lightmap mapping/preparation data injected from
+capture and with exact context ray-slot order above) on current captures measured: whole-frame `depth16`
+identical to portable `bsp_only` on all 76,800 pixels for Lord frames `2462`, `2464`, `2465`, `2468`,
+`2470` (`movieFrameZeroBased` values); on Lord floor-loss pixels (`139` at `2462`, `144` at `2468`) native
+and portable full 32-bit pre-Thing BSP words are bit-identical (0 full-word diffs, 0 selector-90 rescues
+by native `oldPixel`); on paper `oi_xiaoshuo` frames `2251`/`2252`, `0` `depth16` differences on paper
+candidate pixels (8 `depth16` boundary-tie pixels elsewhere on map) and identical candidate pass counts
+(`123` and `17`) using native full `oldPixel` words. Native UV chunk interpolation changes roughly
+1,000 RGB565 words per frame elsewhere versus per-pixel UV but changed 0 of those disputed floor-loss
+words on `2462`/`2468`. Removing portable's `oldDepth` guard is still not native parity (without linked
+span clipping, later faces would overwrite nearer floors), while native linked-span construction and
+16-pixel UV chunking remain structural differences tracked in `P20-B07` and `P20-B10` (`../status/parity/P20.md`).
 
 `FixedMat4_ProjectPointNormalized` (`0x000b42c0`) projects world coordinates through the combined
 view-projection matrix with one signed 64-bit accumulation per output row, then applies the viewport's
@@ -363,13 +447,195 @@ follows these edge-walking rules over the complete convex polygon rather than sa
 areas. Directed full-screen coverage and real replayed plant/camera frames use the native black span
 for uncovered outer-row and outer-column pixels.
 
-The portable renderer uses vectors rather than the original linked-span allocations, but retains the
-recovered clipping, fixed-point depth, palette, and high-16-bit depth behavior. Before extracting
-its side planes, it reconciles the projection X/Y scales with `screenScaleX/Y` and the viewport
-centers. This is a portable integration correction: the ARM camera constructor's angle/aspect
-inconsistency otherwise clips BSP polygons about eight pixels inside each horizontal edge at 320×240
-while the BSP projector still uses the wider scale, exposing stale dialog pixels there. It does not
-use the invalid vtable target or the generic SOJ triangle-depth path for BSP faces.
+`Renderer_BuildClipPlanes` (`0x000cf310`) constructs six `0x10`-byte `{x,y,z,d}` planes at holder
+offsets `+0x00`–`+0x50` directly from `renderer+0x114` combined view-projection (`Multiply(view,
+projection)` computed in `Renderer_UpdateViewProjection` `0x00050e4c` and stored at `Renderer+0x114`),
+without substituting `screenScaleX/Y` ratios into projection matrix entries. Plane combinations in
+order are `m3+m0`, `m3-m0`, `m3-m1`, `m3+m1`, `m3-m2` (all four components multiplied by `0x4000000`
+= `1024.0` fixed before normalization, a positive common scale that leaves direction unchanged up to
+fixed rounding), and `m3+m2`, each normalized by `FixedVec4_NormalizeRobust` (`0x001300cc` — matching
+portable `NormalizePlane` including its `0xb50000` L1 threshold loop shifting `threshold << 1` and
+`shift += 2`). Native `Renderer_ctor` (`0x000b0454`) and positive-depth projection matrix builder
+`Matrix4_SetPerspectiveTanPositiveDepth` (`0x001223ac`) establish `projection` at `Renderer+0xd4` with
+`values[0] = 118667` and `values[5] = 158223` at default 320×240 (`PerspectiveTanMatrixPositiveDepth`).
+
+Portable `BuildClipPlanes` (`src/soft3d/BspRender.cpp`) now builds `Multiply(state.worldToCamera,
+state.projection)` directly with no `projection.values[0]`/`[5]` overwrites. Executing native `0xcf310`
+in Unicorn on captured view-projection matrices confirmed exact 24-word agreement on six planes for
+both Lord frame `2462` and a synthetic state where `projection.values[0]`/`[5]` differ from
+`FixedDivide(screenScaleX/Y, screenCenterX/Y)` ratios; before the fix, the overwrite changed planes 0/1
+normals and shifted plane `distance` by roughly 6 world units (`~0.39M` fixed units on frame `2462`),
+skewing side-plane culling/clipping relative to native (planes 2–5 already matched bit-for-bit).
+Polygon side-plane clipping in both native `Bsp_ClipEdge` and portable `ProjectFace` uses planes `0`–`3`
+only (independent of the traversal/fog plane count described above). Portable `ProjectFace` and
+`RasterizeFace` do not use the invalid vtable target or the generic SOJ forward-Z model comparison.
+
+### Near-floor model-vs-BSP reciprocal margins
+
+Model depth and BSP floor depth are computed by two different original ARM fixed-point paths, and
+both run identically in native code and in portable (verified below by executing native ARM
+instructions in Unicorn on captured inputs, not by assuming they differ):
+
+- Model vertex projection `Viewport_ProjectVertex` (`0x000d77a8`) uses unadjusted viewport centers
+  `(nHalfWidthFixed, nHalfHeightFixed)` = `(160.0, 120.0)` fixed at 320×240, reciprocal ladder scaled
+  `<<10` (vertex `inverseDepth` is a multiple of 1024, so vertex `depth16` is a multiple of **4 LSBs**),
+  then `ComputeAttributeDeltas` (`0x000cdcb8`, `depth20`/`depth12` `>>6` pre-shifts of `third-first` and
+  `second-third` inverse depth, cross-multiplied with screen deltas and scaled by reciprocal `r0`, then
+  `>>6` into `depthX`/`depthY`) and linear `Raster_RasterizeTriangle` edge stepping between those
+  quantized vertices. Model selector 90
+  (`Thing 15`) and selector 95 (`oi_xiaoshuo` paper) compare full 32-bit words as described in
+  [Raster selector table](../engine/symbian3rd_raster.md#scanline-selector-table).
+- BSP lightmapped plane depth (`Bsp_RasterizeLightmappedSpans` `0x00104e14` and portable
+  `Bsp::RasterizeFace` depth formula) evaluates analytic plane depth at adjusted centers `(159.5, 119.5)`
+  (`Renderer+0x1b4/+0x1b8`, `vp+0x20/+0x24`) using `ReciprocalSigned(-PlaneDistance) << 8`
+  (`0x001069a8` magnitude ladder) and two-product `>>16` accumulation plus running `depth += depthX`
+  (`depth16 = depth >> 8`). Native BSP vertex projection `FixedMat4_ProjectPointNormalized`
+  (`0x000b42c0`) also uses the adjusted centers and its own `depth >> 5` ladder (`<<5`).
+
+Physical scene geometry places both target quads close above horizontal floors with zero geometric
+intersection:
+
+- **Thing 15** (`oszm_fu_aa`, script-placed at `(356.2338, -31.7678, 143.5657)` on map `1051`, flat
+  Y-spinning quad) lies at world Y ≈ `-31.7679` above BSP floor face **9** (`zm_fengyin_a`, plane
+  `y = -32.0`) — clearance about **`0.232` world units**. Lighting is off (`shading` 0), color key index 0
+  active (`zm_fu_a` ~26.8% opaque gold texels, ~73.2% key-0 transparent texels that write nothing).
+  In battle `depthBias = 0` (native `Object_Ctor` default 0; command 245 `SetThingZBias` `0x6d06c` is never
+  called for Thing 15 — across all 217 `.sst` scripts it runs only on day1/ep1011 thing 2 and day5/ep1062
+  thing 3 with value `100.0`), queue **3** (`sortKey = -groupDepth`), material-0 blend 0, cull mode 2,
+  selector **90**.
+- **Paper** (`Pickable` `uid=9999`, type `0x1e`, item `1030`, model `oi_xiaoshuo`, texture `zm_shu_a`
+  128×128 key index 0) on map **1063** sits at `position` `(-1184340, -2086083, 20852388)` (Y = `-31.8311`),
+  `0x2b3d` = `11069` fixed units = **`0.1689` world units** above BSP floor face **170** (`bv_diban_am`,
+  plane index 38 `normal=(0,65536,0)`, `distance=0x200000` -> plane `y = -32.0`). Single 4-vertex flat
+  local-Y=0 quad, identity axes, `modelMatrix` constant across Angle 1 and Angle 2, `cullMode=2`,
+  `blendMode=0`, `depthBias=0`, LOD `objectCount=1` (`curObj=0`), queue **3**, selector **95**. Camera
+  position is `(-818098, -1020402, 18100571)` on both Angle frames (16.43 units above floor, ~40.8° view
+  elevation above the paper plane — not a grazing angle).
+
+On current HEAD with `cantkilllord-native-le.s3m` and `day5_flickerpaper.s3m`, zero-based movie frame
+labels (`movieFrameZeroBased`) below are valid visual reproduction frames (Lord movie diverges from the
+original timeline only when Lord damage begins around frame 2608, after these battle frames). Below,
+`oldD16` is the pre-existing floor `depth16` (high halfword of the BSP pixel word) and `newD16` is the
+model rune/paper `depth16` (both are unsigned fixed-point inverse-depth values, so larger means closer).
+The per-pixel decomposition is an exact identity on the real selector-90/95 buffers: every `oldD16 < newD16`
+candidate passes and replaces `oldD16` with higher `newD16`, every `oldD16 > newD16` fails, and each
+`oldD16 == newD16` tie passes iff `oldRGB == 0` (writing RGB without changing `depth16`). Candidates are
+split into BSP-occluded losses (`bspLoss`, all attributed to floor face 9 on these Lord frames) and
+losses to an already-drawn model object (`objectLoss`, never reaching a floor contest):
+
+| Pose (zero-based movie frame) | Floor-face-attributed non-key candidates | Strict `depth16` loss (`oldD16 > newD16`) | `depth16` ties (pass count with `oldRGB==0`) | Strict pass (`oldD16 < newD16`) | Full-word pass / floor loss (candidate and object-loss totals) |
+|---|---:|---:|---:|---:|---:|
+| Lord rune `2462` (face 9) | 295 | 62 (58 at model−floor = −1 LSB, 4 at −2 LSB) | 81 (4 pass) | 152 | 156 pass, 139 floor loss (295 candidates, 0 object loss) |
+| Lord rune `2468` (face 9) | 290 | 36 (all 1 LSB) | 116 (8 pass) | 138 | 146 pass, 144 floor loss (326 candidates incl. 36 object-occluded) |
+| Lord rune `2464` (face 9, clean control) | 314 | 0 | 0 (0 pass) | 314 | 314 pass, 0 floor loss (319 candidates incl. 5 object-occluded) |
+| Paper `2251` (Angle 1, face 170) | 125 | 1 | 2 (1 pass) | 122 | 123 pass, 2 floor loss (125 candidates, 0 object loss) |
+| Paper `2252` (Angle 2, face 170) | 124 | 96 (20/22/30/24 at 1/2/3/4 LSB) | 11 (0 pass) | 17 | 17 pass, 107 floor loss (124 candidates, 0 object loss) |
+
+`target_after != target_before` full-word changed counts equal `156`, `146`, `314`, `123`, `17` and
+`depth16`-changed counts equal `152`, `138`, `314`, `122`, `17` respectively — their differences are
+exactly the 4, 8, 0, 1, 0 same-depth tie passes, confirming every row independently of any simulation.
+Row arithmetic checks out directly: on `2462` drawn `152 + 4 = 156` and floor losses `62 + (81 - 4) = 139`
+(`156 + 139 = 295`); on `2468` drawn `138 + 8 = 146` and floor losses `36 + (116 - 8) = 144`, plus `36`
+object losses giving `146 + 144 + 36 = 326` total non-key candidates; on `2251` and `2252` object losses
+are `0`. Margin decomposition is native: `Viewport_ProjectVertex`'s internal `<<10` reciprocal ladder and
+the BSP plane `ReciprocalSigned` ladder (`<<8` scale, `0x001069a8`) differ in scale and quantization,
+model vertex `depth16` steps in multiples of 4 LSBs, and the 0.5-pixel center offset (`160,120` model
+centers vs `159.5,119.5` BSP centers) plus coarse span deltas shift the effective clearance margin into
+`0..4` LSBs around contour lines. For paper Angle 2 the failed deficits span 1–4 LSBs (96 pixels) plus 11 ties — so comparing
+`depth16` only would rescue only ties (ablation gives 124 and 28 pass on `2251`/`2252`, not full
+coverage), whereas `SetDepthBias` raw `0x80000` (`bias>>8` shift adding `+8` `depth16` LSBs to model
+`inverseDepth`) restores 124/124 on `2252`. Depth bias, cull, shading, and LOD ablations leave baseline
+geometry margins unchanged (`cullMode=0` 123/17, LOD 0 pinned 123/17, shading 0 keeps coverage and
+changes palette brightness only). Native `depthBias` is 0 on both objects, so bias or height changes
+are visual policy choices, not ARM parity.
+
+**Direct native ARM Unicorn confirmation on identical inputs.** Running real ARM code from `out.bin`
+in Unicorn on captured current-HEAD inputs and pre-buffers:
+
+- Native model setup/projection/raster (`Raster_Ctor`, setters, `Viewport_ProjectVertex`,
+  `Raster_PrepareTriangle` `0xca29c`, inner loop `0xc59cc` for Thing 15; selector 95 `0xc6b14` for paper)
+  across 31 Thing 15 frames (`248` triangles, `2,380,800` words) matches portable model output with
+  **0 full-word differences** on every frame, including movie `2462` and `2468` (248/248 deltas match;
+  3,204 scan records match in X/depth/U/V, differing only in unshaded intensity slot 512 vs 0). For paper
+  `2252` native draws **17** with **0** word differences; at `2251` native draws **123** with
+  identical depths (`0` `d16` diffs) and differed from pre-fix portable only in 115 RGB shade words caused
+  by the intensity-clamp discriminator now fixed in `P20-A02`. Production C++ `Raster::RasterizeTriangle`
+  after all raster parity fixes matches all 33 native Unicorn model buffers (31 Thing 15 frames plus
+  paper `2251` and `2252`) with **0 full-word differences** across 2,534,400 words.
+- Native BSP span/lightmap pipeline (`Bsp_BuildSurfaceSpans` through `Bsp_RenderLightmappedSurface`)
+  produces `depth16` with **0** differences from portable `bsp_only` on all 76,800 pixels on all five
+  tested Lord frames (`2462, 2464, 2465, 2468, 2470`), and on all `139` and `144` rune floor-loss pixels
+  native and portable full 32-bit `oldPixel` BSP words are bit-identical with **0** native selector-90
+  rescues. On paper candidates native BSP `depth16` and full-word pass counts match portable exactly
+  (`123` and `17`). All plausible 320×240 Symbian executables checked (S60v3 full Chinese 320px and
+  English/demo 320×240 builds alongside the 240px `out.bin` reference) also have instruction-identical
+  `Bsp_RenderFace` (surface builder), span builders, `Bsp_RasterizeLightmappedSpans` UV path, selector
+  90/95 loops, `ComputeAttributeDeltas`, and `Viewport_ProjectVertex` modulo relocations/struct base
+  offsets — so no 320×240 Symbian binary variant changes these arithmetic outcomes.
+
+#### Angular band structure and Symbian emulator comparison
+
+Camera-perturbation sweeps around these poses explain both the hair-trigger angle changes on portable and
+the clean battle angles observed manually on Symbian. Method: an exact integer forward model of
+`ProjectVertex`, `ComputeAttributeDeltas`, `RasterizeTriangle` edge walking and selector depth tests was
+validated first at zero offset to reproduce `target_after` Thing 15 buffers with **0** word differences
+and `paper_d16` arrays with **0** differences (and pre-fix paper `2251` portable palette words with 0
+differences under portable's pre-fix intensity rule). For each camera-space pitch or yaw rotation about the unchanged camera
+position, model `newD16` is recomputed by that exact walker and floor `oldD16` by the exact analytic BSP
+plane equation above. Because floor RGB is not resampled at shifted poses, no
+assumption is made about `oldRGB`: per-pose full-word loss count is bounded by
+`[strict_loss, strict_loss + tie]`, and poses with `strict_loss == 0` and `tie == 0` have **guaranteed 0
+full-word losses regardless of RGB**. Lord metrics use the baseline face-9 floor-attribution mask; paper
+has no object/shadow losses at either baseline so all non-key paper candidates are used. Pitch/yaw offsets below are degrees in this rotation sweep's
+parameterization; angular widths and separations are convention-independent.
+
+| Pose | Guaranteed `strict_loss >= 40` pitch-offset band (Lord) or `>= 60` (paper) | Guaranteed 0-loss (`strict_loss == 0` and `tie == 0`) pitch-offset band | Local transition separation from pose |
+|---|---|---|---|
+| Lord `2462` (baseline 139 floor loss) | `-2.00°` to `+0.01°` | `+0.12°` to `+2.00°` | `0.12°` to guaranteed 0 loss (0.61 px at focal 289.7 px); `strict_loss == 0` from `+0.06°` |
+| Lord `2468` (baseline 144 floor loss) | `-2.00°` to `-0.01°` | `+0.13°` to `+2.00°` | `0.13°` to guaranteed 0 loss (0.66 px); `strict_loss == 0` from `+0.10°` (≤14 ties at `+0.10°`) |
+| Lord `2464` (baseline 0 floor loss) | `-2.00°` to `-0.24°` | `0.00°` to `+2.00°` | Clean pose inside wide 2.0° clean plateau; heavy band ≥0.24° away on negative side |
+| Paper `2252` Angle 2 (baseline 107 loss, 17 pass) | `-1.50°` to `-0.13°` and `-0.01°` to `+0.02°` (local band `0.03°` wide) | `+0.08°` to `+1.50°` | `0.08°` to guaranteed 100% depth pass (0.40 px); worst-case loss ≤15 from `+0.07°` |
+| Paper `2251` Angle 1 (baseline 2 loss, 123 pass) | `-1.50°` to `-0.07°` (paper `>= 60` band) | `+0.02°` to `+0.05°` and `+0.13°` to `+1.50°` | Angle 1 sits in near-clean band `-0.01°` to `+0.05°` (`0.06°` wide ≈ 0.30 px, worst loss ≤15) |
+
+Pixel equivalents use focal length `screenScaleY / 65536 = 18986777 / 65536 ≈ 289.715` pixels (`0.01°`
+≈ `0.05` screen pixels of aim). Yaw-only perturbation is far less decisive at the rune poses: at `2462`
+pure yaw offsets of `-1°`, `-0.5°`, `0°`, `+0.5°` still have `43`, `72`, `62`, `83` strict `depth16` losses
+respectively, whereas a `0.12°` pitch shift reaches a guaranteed zero-loss plateau. Even within portable's
+own recorded movie timeline, only **2** of the 31 consecutive frames `2450`–`2480` (`2462` and `2468`) have
+pure BSP-floor losses; neighboring frames such as `2464`, `2465`, `2470` have **0** floor losses (their
+5, 17, 85 losses are closer queue-3 model occlusion by Ken/Lord gear, including `r_ken_a` and `ow_qiang_a`).
+
+For **paper Angle 1 → Angle 2** (`2251` → `2252`), camera position changes by `0` and view forward rotates
+by `0.55342°` (~2.80 px aim equivalent). Angle 1 sits on a narrow local near-clean pitch band bounded by
+heavy-loss regimes; a `0.553°` pitch step crosses intervening narrow bands onto the Angle-2 local heavy
+band — explaining why a visually small angle change collapses paper from 123/125 to 17/124 (and other
+Angle-2 runs drop as low as 10/124 on movie frames such as `1906`/`1916`/`1921`).
+
+For **Thing 15 on Symbian emulator**, two points resolve the apparent contradiction with original ARM
+code having the same depth math: (1) `.s3m` movies are a portable diagnostic format and cannot be played
+by the original Symbian executable, so manual angle matching on EKA2L1 compares approximate viewpoints
+rather than identical camera matrices. At ~`0.6` px vertical aim equivalent (`0.12°` pitch) separating
+dropout from guaranteed-clean poses, a manual observer matching the general angle on a 320×240 screen can
+readily be `0.1°`–`0.3°` off the exact movie pitch on the clean side; clean plateaus themselves span
+degrees. Live manual play also differs in camera smoothing/targeting, Lord and Ken positions, rune spin
+phase, and samples poses continuously rather than stopping on exact movie frames. (2) The small flicker
+actually observed on Symbian **at the start while `FakeShadow` overlaps the rune** has a direct ARM-native
+mechanism independent of rune `depth` writes: `FakeShadow` draws black RGB (`0x0000`) in queue 2 without
+writing depth (selector 25, 2-byte store), converting `depth16` tie outcomes through `oldRGB` (ties pass on
+black `0x0000` pixels, fail on non-black floor lightmap) and changing colors visible through the rune's
+73% transparent holes where the shadow itself flickers against the floor. Measured whole-run fake-shadow
+depth-test losses of Thing 15 candidates are tiny (`118` pixels total across 447 Thing-15 render frames),
+consistent with a localized overlap effect rather than the battle floor-margin mechanism.
+
+Cross-binary A320 context: A320 `Viewport_ProjectVertex` (`0x80a22ac4`) uses direct signed division
+`(0x40000000 / (cameraZ >> 2)) << 8` instead of ARM's table ladder `<<10`, shifting A320 model `depth16`
+roughly +1.3–1.5 LSB relative to ARM and moving part of the model margin off 0–2 LSB ties/deficits in an
+experimental renderer. That is an original A320-vs-ARM version difference, not ARM parity; adopting A320
+model projection or adding visual depth bias / raising flat pickups would be an explicit visual-quality
+policy change. Default portable rendering retains faithful ARM behavior (which includes these native
+margins). Remaining native hardware confirmation at an exact controlled pose (Symbian hardware rendered
+frame capture, not playable `.s3m`) and human visual sign-off stay open per
+`../status/human_validation.md` and `../conventions.md`.
 
 ## Lightmap generation and sampling
 
@@ -413,8 +679,13 @@ terms, and derives lightmap UV bases from the camera position and face minima.
 operations and one final shift per component. `Bsp_RasterizeLightmappedSpans` (`0x00104e14`) likewise
 uses one signed 64-bit accumulation for the two X/Y depth products and each lightmap ray before adding
 its base term. Portable BSP rotation, depth and ray expressions retain this single-shift order.
-`Bsp_RasterizeLightmappedSpans` clamps UV to face dimensions, masks V by the rounded-width shift, and
-writes RGB565 in the low 16 bits with reciprocal depth in the high 16 bits.
+`Bsp_RasterizeLightmappedSpans` stores packed words with `lightmap16` (from a `uint16` RGB565 lightmap
+array indexed by `((0xffffffff << S) & (v ASR (16-S))) + (u ASR 16)` using the single width shift `S` at
+`ctx+0x2a2a0`) in the low 16 bits and `depth >> 8` in the high 16 bits, with piecewise-linear UV steps
+over 16-pixel chunks and a fractional tail (`[0,max]` initial clamp, `[0x10,max]` endpoint clamp; see
+[Rendering and projection](#rendering-and-projection)). Its depth initial product uses single-shift
+64-bit accumulation and its running depth is a per-pixel wrapping add of `depthX`; RGB565 values can
+differ from portable's per-pixel UV evaluation while `depth16` stays unchanged.
 
 ### Enemy blood splats
 
@@ -533,8 +804,15 @@ real lamps retain their serialized non-uniform scales and different yaws; the fi
 ## Current BSP regression baselines
 
 The real menu view uses camera `(-66,-22,-43)`, cluster 18, PVS bytes `{1, 248, 47, 254, 31}`, 68
-visible faces, and three queue-3 map models. Exact raw/dummy-presented hashes are `0x5374e20c` and
-`0xdb50b98d`. The loader reaches 100 in exactly 26 calls and accepts arbitrary magic with valid version.
+visible faces, and three queue-3 map models. Exact raw/dummy-presented hashes are `0xdf133232` and
+`0x3dbc5b0d` (updated from `0x5374e20c`/`0xdb50b98d` solely by `Renderer_BuildClipPlanes` `0x000cf310`
+side planes computed from unmodified `worldToCamera * projection`; single-revert A/B item 5 restores
+the old pair and no other change affects it — [P20-B09](../status/parity/P20.md#p20-b09)).
+`TestLightmapAndPVS` one-face pixels (`0x8000001f` at indices 20, 21, 28, 29 and `0x00010000` elsewhere)
+match native Unicorn `0xff964` + `0x1019e4` + `0x104e14` across all 64 full 32-bit words. Its
+`OneFaceChunks` edge table `{(3,0),(3,2),(2,1),(1,0)}` with `faceEdges` `{0,1,2,3}` forms the closed
+cycle `0->3->2->1->0` in both native `0xff964` and portable `ProjectFace` because a `faceEdges` value
+`0` takes the reversed `faceEdge <= 0` branch (native `ble` at `0x000ffb8c`). The loader reaches 100 in exactly 26 calls and accepts arbitrary magic with valid version.
 ## Verification
 
 Verification: [`test_bsp.cpp`](../../Reversed_Game/tests/test_bsp.cpp), [`test_game_scene.cpp`](../../Reversed_Game/tests/test_game_scene.cpp), [`test_bsprender.cpp`](../../Reversed_Game/tests/test_bsprender.cpp); native evidence and dispositions: [P20](../status/parity/P20.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).

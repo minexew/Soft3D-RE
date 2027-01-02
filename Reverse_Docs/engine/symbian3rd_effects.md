@@ -160,6 +160,27 @@ fan with ten triangles using:
 It restores cull 2, zero depth bias, depth writes on, and lighting on. A test rotates the XZ plane
 into view; an unrotated ground plane is correctly edge-on to the default camera.
 
+`FakeShadow` is submitted in queue 2 by `VisUnit_SubmitRenderables` (`0x000d9e78`–`0x000d9ed4`) only when
+shadow is enabled (`+0x5c`) and transform dirty (`+0x5d`), clearing `+0x5d` after submission. Queue 2
+draws before queue-3 units, so `FakeShadow` never Z-blocks a later model through its own depth writes.
+In the render state, `depthTest` and `blendMode` are inherited; in battle they are `depthTest=1` and
+`blendMode=0` with flat black RGB565 color `0x0000`. Under that untextured state (`depthWrite=0`,
+`depthTest=1`, no texture/detail, blend 0) selector index is **25** (`0x000b9d28`): each pixel builds
+`depthWord = ((reciprocalDepth & 0xffffff) >> 8) << 16`, skips the write only when
+`depthWord <u oldPixel` (`0xb9ea0 cmp` / `0xb9ea4 blo`, so full-word unsigned `oldPixel <=u depthWord`),
+and on pass calls `memcpy(dst, flatColorPtr, 2)` (`0xb9ec8`, byte count 2). Only the low RGB565 halfword
+is overwritten; the destination `depth16` halfword is preserved.
+
+`Raster_SetDepthBias` (`0x000ec8ec`) stores `bias >> 8` (`0x12c00` for `0x12c0000`) added to vertex
+`inverseDepth` in `Raster_PrepareTriangle` (`0x000ca29c`), shifting `depthWord` by `0x12c0000`
+(`+0x12c` = `+300` `depth16` LSBs) relative to unbiased geometry. Two effects follow where the shadow
+overlaps a floor-adjacent rune such as Thing 15: on exact `depth16` ties between rune and pre-buffer,
+`oldPixel <=u depthWord` passes if and only if `oldRGB == 0`, so pixels already painted black by the
+shadow (or other black pre-buffer pixels) pass ties that non-black floor lightmap pixels fail; and where
+the shadow itself passes or fails its biased depth test against floor spans as the camera/Lord pose
+changes, the underlying RGB visible through the rune's key-transparent texels and the tie `oldRGB`
+values both change frame to frame without the shadow modifying `depth16`.
+
 ## GunFire
 
 `GunFire` is embedded in the game player in the original, but its renderable behavior is reusable

@@ -323,6 +323,7 @@ public:
 private:
     friend result LoadSbpMapChunks(Bsp*, const char16_t*, const char16_t*, int*);
     friend result LoadS3dStyleResource(Bsp*, const char16_t*, s3dFilePak*);
+    friend struct BspRenderTestAccess;
 
     result LoadNext(const char16_t* directory, const char16_t* fileName, int& progress);
     result LoadSource(const char16_t* directory, const char16_t* fileName);

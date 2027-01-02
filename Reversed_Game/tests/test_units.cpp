@@ -291,7 +291,19 @@ struct TestPhysicUnit : soft3d::PhysicUnit {
 
 struct TestVisUnit : soft3d::VisUnit {
     using soft3d::VisUnit::VisUnit;
+
     soft3d::SoundInstance* GetSoundInstance() const { return soundInstance.get(); }
+
+    void InstallModel(const soft3d::ObjectRes& model, soft3d::Fixed groupDepth)
+    {
+        objectGroup = std::make_unique<ObjectGroup>();
+        auto object = std::make_unique<soft3d::Object>(renderer);
+        object->SetModel(&model);
+        object->SetRenderMode(soft3d::ObjectRenderMode::SecondaryStreams);
+        objectGroup->objects.push_back(std::move(object));
+        objectGroup->cameraDepth = groupDepth;
+        primaryObject = objectGroup->objects.front().get();
+    }
 };
 
 void TestSoundReuse()
@@ -313,6 +325,50 @@ void TestSoundReuse()
     CHECK(instance->GetDistance() == 5 << 16 && instance->GetVolume() == 255);
     CHECK(instance->GetListIndex() >= 0);
     unit.StopSound();
+}
+
+void TestPrimaryMaterialQueueSelection()
+{
+    std::vector<uint8_t> bytes;
+    Append32(bytes, 2);
+    for (unsigned word = 0; word < 26; ++word) Append32(bytes, 0);
+    Append32(bytes, 1);
+    Append32(bytes, 0);
+    Append32(bytes, 0);
+    Append32(bytes, 0);
+    Append32(bytes, 4);
+    Append32(bytes, 1);
+    Append32(bytes, 1);
+    Append32(bytes, 12);
+    Append32(bytes, 3);
+    Append32(bytes, 36);
+    for (unsigned word = 0; word < 9; ++word) Append32(bytes, 0);
+    Append32(bytes, 6);
+    Append32(bytes, 6);
+    Append16(bytes, 0);
+    Append16(bytes, 1);
+    Append16(bytes, 2);
+    for (unsigned word = 0; word < 6; ++word) Append32(bytes, 0);
+    soft3d::ObjectRes model;
+    CHECK(model.ParseSoj(bytes.data()) == soft3d::S3D_OK);
+    CHECK(model.GetObjects().size() == 2);
+
+    soft3d::Renderer renderer(8, 8);
+    TestVisUnit unit(nullptr, 3, &renderer);
+    constexpr soft3d::Fixed groupDepth = 0x34567;
+    unit.InstallModel(model, groupDepth);
+    soft3d::Object* primary = unit.GetObject(0);
+    primary->SetMaterialBlendMode(1, 1);
+    soft3d::RenderQueues queues;
+    unit.SubmitRenderables(queues);
+    CHECK(queues.GetCount(3) == 1 && queues.GetCount(4) == 0);
+    CHECK(primary->sortKey == -groupDepth);
+
+    queues.Clear();
+    primary->SetMaterialBlendMode(0, 2);
+    unit.SubmitRenderables(queues);
+    CHECK(queues.GetCount(3) == 0 && queues.GetCount(4) == 1);
+    CHECK(primary->sortKey == groupDepth);
 }
 
 void TestManager()
@@ -632,6 +688,8 @@ void TestRealResources()
     CHECK(visual.GetObject(0)->GetAnimationTime() == visual.GetAnimation()->GetStartTime() &&
           visual.GetObject(1)->GetAnimationTime() == visual.GetAnimation()->GetStartTime());
     visual.SetPosition({0x10000, 0x20000, 0x30000});
+    const soft3d::Fixed alternateDepthBias = visual.GetObject(1)->GetDepthBias();
+    const bool alternateLighting = visual.GetObject(1)->IsLightingEnabled();
     visual.SetDepthBias(0x12345);
     visual.SetLightingEnabled(false);
     soft3d::Matrix4 lodView = soft3d::Matrix4::Identity();
@@ -641,10 +699,10 @@ void TestRealResources()
     CHECK(visual.GetCurrentObjectIndex() == 1);
     CHECK(visual.GetObject(0) != nullptr && visual.GetObject(1) != nullptr);
     CHECK(visual.GetObject(0)->GetModelMatrix().values[12] == 0x10000);
-    CHECK(visual.GetObject(0)->GetDepthBias() == 0x12345 &&
-          visual.GetObject(1)->GetDepthBias() == 0x12345);
-    CHECK(!visual.GetObject(0)->IsLightingEnabled() &&
-          !visual.GetObject(1)->IsLightingEnabled());
+    CHECK(visual.GetObject(0)->GetDepthBias() == 0x12345);
+    CHECK(visual.GetObject(1)->GetDepthBias() == alternateDepthBias);
+    CHECK(!visual.GetObject(0)->IsLightingEnabled());
+    CHECK(visual.GetObject(1)->IsLightingEnabled() == alternateLighting);
     const soft3d::Vec3 expectedForward = soft3d::Normalize({0x10000, 0, 0x10000});
     visual.SetDirection({0x10000, 0, 0x10000});
     visual.EnableShadow(true);
@@ -739,6 +797,7 @@ int main()
         TestManager();
         TestStateMachine();
         TestSoundReuse();
+        TestPrimaryMaterialQueueSelection();
         TestBspCollision();
         TestPhysics();
         TestCreature();

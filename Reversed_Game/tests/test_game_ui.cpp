@@ -2099,9 +2099,9 @@ void TestExactRendering()
     // Failure pre-increments its counter (ARM 0x5a8d8-0x5a8e8), so the subtitle frame after
     // the first index-0 failure uses index 1 in the native 0,1,1,2,2,3,3 sequence.
     constexpr std::array<uint32_t, 13> expected = {
-        0x792f4515U, 0x9705cd1dU, 0x7fde026dU, 0x059d8e8dU,
-        0xd0f0ff0dU, 0x6a4fff85U, 0x8aa8bf5U, 0x5dcdb875U,
-        0x984d70e5U, 0x727b19fdU, 0xe6374345U, 0xb4291cb5U, 0xbed9d55U,
+        0x792f4515U, 0xe7836f65U, 0xdf7f1715U, 0xddd76815U,
+        0xe862a7f5U, 0x797fdd1dU, 0x85e143cdU, 0x9e2694edU,
+        0xc9b6175dU, 0x727b19fdU, 0xe6374345U, 0xb4291cb5U, 0x0bed9d55U,
     };
     bool hashesMatch = true;
     for (std::size_t index = 0; index < hashes.size(); ++index) {

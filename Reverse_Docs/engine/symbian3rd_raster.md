@@ -45,11 +45,22 @@ and additions for each coordinate. `Renderer_ProjectPoint` and `Object_GetCamera
 native multiply/add sequences and retain per-product truncation.
 
 `Renderer_ctor` (`0x000b0454`) establishes native initial state before Camera installation: identity
-model/view, `PerspectiveTanMatrix(0x400, descriptorAspect, 0x10000, 0x8c0000)` projection, cull mode
-2, lighting and ambient-only disabled, material directional scale `0x8000`, zero object/animated/
-minimum intensities, and reset light parameters with global direction `(0,0,1)` and scale 1. Portable
-construction now derives the same projection from width/height and applies those defaults. Synthetic
-tests that intentionally use identity projection or another cull/lighting mode set it explicitly.
+model/view, projection from `Matrix4_SetPerspectiveTanPositiveDepth` (`0x001223ac`, angle `0x400`,
+descriptor aspect, near `0x10000`, far `0x8c0000`) stored at `Renderer+0xd4`, cull mode 2, lighting and
+ambient-only disabled, material directional scale `0x8000`, zero object/animated/minimum intensities,
+and reset light parameters with global direction `(0,0,1)` and scale 1. Executing `0x1223ac` in
+Unicorn with `angle=0x400`, `aspect=87381` (`FixedDivide(320<<16,240<<16)`), near `0x10000`, far
+`0x8c0000` produces `[118667,0,0,0, 0,158223,0,0, 0,0,66007,65536, 0,0,-66007,0]` (`PerspectiveTanMatrixPositiveDepth`
+in portable `Fixed.cpp`), matching the runtime projection in battle captures. It is the positive-depth
+builder, distinct from negative-depth `Matrix4_SetPerspectiveTanNegativeDepth` (`0x00122674`). Native `Camera` never pushes a different projection onto the renderer:
+`Camera_UpdateProjectionEmpty` (`0x000fd510`) is a pure
+thunk to the shared empty body `0x000fd544` (`BspUnit_UpdateEmpty`) called only from `Camera_Ctor`
+(`0xfcf2c`) and `Camera_CtorDuplicate` (`0xfc8a4`), and `Camera_SetProjection` (`0x000fd138`, which
+contains a call to `0x1223ac` at `0xfd410`) has **0 xrefs**. Portable `Renderer` construction also uses
+`PerspectiveTanMatrixPositiveDepth(0x400, aspectRatio, fixedOne, 0x8c0000)` (`Renderer.cpp`), and
+portable `Camera::ApplyProjection` pushes the equivalent positive-depth matrix to `Renderer`, giving
+the same runtime `Renderer+0xd4` projection values. Synthetic tests that intentionally use identity
+projection or another cull/lighting mode set it explicitly.
 
 The transformed clip record is 0x34 bytes:
 
@@ -109,9 +120,12 @@ reciprocal-table interpolation. Clip bit 1 is left, bit 2 right, bit 4 top (`scr
 bottom (`screenY > bottom`). Screen X/Y interpolation rounds with `0x8000`; reciprocal depth, UVs, and
 intensity use fixed-point multiplication without that rounding.
 
-`Renderer_CheckTriangleWinding` (`0x000b4a6c`) computes a signed 32-bit area, rejects zero area,
-culls negative area in mode 1, and culls positive area in mode 2. Mode 0 renders both windings.
-Arithmetic wraps as on ARM.
+`Renderer_CheckTriangleWinding` (`0x000b4a6c`) computes signed 32-bit area
+`(y0-y1)*(x0-x2) - (y0-y2)*(x0-x1)` from projected integer screen coordinates, rejects coincident
+vertex pairs (`x0==x1 && y0==y1` or `x0==x2 && y0==y2`) and zero area, stores `area` at `raster+0x1f4`
+(offset 500), culls negative area in mode 1 (keeps positive), and culls positive area in mode 2 (keeps
+negative). Mode 0 renders both windings. Arithmetic wraps as on ARM; portable `TriangleArea` and
+`ClipAndRasterizeTriangle` use the same formula and `cullMode` comparisons.
 
 Culling is decided once per source triangle. Without near clipping, ARM tests the original projected
 triangle before screen clipping. Near clipping defers the test to the first three vertices of the
@@ -125,6 +139,28 @@ uses unadjusted halves, while point projection and near intersections use adjust
 clipping uses the configured left/right/top/bottom rather than assuming a zero-origin full-screen
 viewport. Synthetic tests cover a negative origin and propagation from camera to renderer; all
 original full-screen hashes remain unchanged.
+
+Exact center and reciprocal contrast between model and BSP projection (all native):
+`Viewport_SetBounds` (`0x000d75e0`) writes integer `nHalfWidth`/`nHalfHeight` at `+0x10/+0x14`
+(`width>>1`, `height>>1`), fixed `nHalfWidthFixed`/`nHalfHeightFixed` at `+0x18/+0x1c`
+(`(width>>1)<<16`, `(height>>1)<<16` = `(160.0, 120.0)` fixed at 320×240), and adjusted
+`nCenterXFixed`/`nCenterYFixed` at `+0x20/+0x24` (`(left<<16) + nHalfWidthFixed - 0x8000` and
+likewise Y = `(159.5, 119.5)` fixed at 320×240 origin 0). Model `Viewport_ProjectVertex` (`0xd77a8`)
+multiplies by integer `nHalfWidth`/`nHalfHeight` and adds/subtracts **`nHalfWidthFixed`/`nHalfHeightFixed`
+at `+0x18/+0x1c` (`(160,120)`)**, with reciprocal ladder output scaled by `0x400` (`lsl #0xa` at
+`0xd783c`, i.e. `<<10`, sign-corrected with `rsbne` at `0xd7844`), so vertex `inverseDepth` is a
+multiple of `1024` and vertex `depth16` is a multiple of **4 LSBs**. Native `Viewport_ProjectVertex`
+matched portable `ProjectVertex` on 2,000/2,000 random and extreme cases in Unicorn. By contrast, BSP
+point projection `FixedMat4_ProjectPointNormalized` (`0x000b42c0`) loads four words from
+`Renderer+0x1ac` = viewport `+0x18` (`nHalfWidthFixed` scale at `vp+0x18/+0x1c`, centers at `vp+0x20/+0x24`
+= **`nCenterXFixed`/`nCenterYFixed` `(159.5,119.5)`**), uses reciprocal table value with `depth` clamped
+`>= 0x10000` then `depth >> 5` ladder and `<<5` (`lsl #5` at `0xb43ac`), and stores `reciprocal >> 8` at
+output `+8` (`0xb445c`). BSP plane depth rays likewise use adjusted centers copied from
+`Renderer+0x1b4/+0x1b8` (`vp+0x20/+0x24`) and plane `ReciprocalSigned` (`0x001069a8`, magnitude ladder
+thresholds `0x10000..0x4000000` and `<<8` depth scale) — a different reciprocal ladder/scale and a
+0.5-pixel center offset from model `Viewport_ProjectVertex`. Both are original ARM arithmetic; on
+identical captured inputs native BSP `depth16` matched portable `Bsp::RasterizeFace` depth on every
+disputed rune and paper candidate pixel (see [SBP rendering](../formats/sbp_format.md#rendering-and-projection)).
 
 ## SOJ material state
 
@@ -185,25 +221,127 @@ v = fixedMultiply((normalY >> 1) + 0x8000, textureFixedHeight)
 
 ## Fixed-point triangle and span walking
 
-`Raster_PrepareTriangle` (`0x000ca29c`) adds the depth bias (`input bias >> 8`) to the reciprocal-depth
-fields, then clamps the integer palette-intensity fields at `+0x1c/+0x34/+0x4c` to at least `0x200`.
-The clipped-polygon path instead clamps fixed intensity at record `+0x30` before conversion.
-`Raster_SelectEdgeOrder` (`0x000ca600`) chooses the edge ordering from signed area and Y ordering. The
-clipped-polygon path uses `Raster_PrepareClippedPolygon` (`0x000cba40`),
-`Raster_SelectPolygonExtrema` (`0x000cbd38`), and `Raster_RasterizePolygon` (`0x000cc24c`).
+`Raster_PrepareTriangle` (`0x000ca29c`) adds the stored depth bias (`input bias >> 8` from
+`Raster_SetDepthBias` `0x000ec8ec`, held at `raster+0x1e58`) to the three reciprocal-depth fields, then
+clamps the three **integer** palette-intensity fields at `raster+0x1c`, `+0x34`, `+0x4c` (stride `0x18`
+bytes per vertex slot; field offsets `+0x1c/+0x34/+0x4c` from `Raster*`) to at least `0x200`
+(`0xca324`–`0xca388`). For native direct triangles these slots were already converted from fixed
+intensity by `FixedToInt` (`asr #16` via `0x000b58ec`) in `Renderer_ClipAndRasterizeTriangle` (`0xb2d54`,
+unclipped branch) and in the fan loop of `Renderer_ClipPolygonAndRasterize` (`0xd6268`), so direct-path
+intensity is `max(sourceFixed >> 16, 0x200)`. `Raster_PrepareTriangle` optionally recomputes `area`
+when `param_2` (`recomputeArea`, `r1`) is nonzero (`0xd6268` fan calls pass `r1 = 1`; unclipped `0xb2d54`
+passes `r1 = 0` reusing `raster+0x1f4` from `CheckTriangleWinding`), then calls
+`Raster_SelectEdgeOrder` (`0x000ca600`) and `Raster_RasterizeTriangle` (`0x000ca800`).
 
-`Raster_ComputeAttributeDeltas` (`0x000cdcb8`) computes affine X/Y deltas for reciprocal depth, U,
-V, and palette intensity. It uses the reciprocal table and fixed shifts/wrapping; there is no
-perspective divide in the SOJ UV inner loops. BSP lightmapping is the separate perspective-correct
-implementation.
+`Raster_PrepareClippedPolygon` (`0x000cba40`) adds depth bias at `Raster* + i*0x34 + 0x60` and clamps
+**fixed-point** intensity at **`Raster* + i*0x34 + 0x84`** to `0x200` (`0xcbaf4`–`0xcbb88`; polygon
+record array base `raster+0x60`, stride `0x34` = 52 bytes, intensity field `+0x24` from record base).
+`Raster_RasterizePolygon` (`0x000cc24c`, after `Raster_SelectPolygonExtrema` `0x000cbd38`) then converts
+that Fixed intensity with `FixedToInt` (`bl 0xb58ec` at `0xcc4e8` and `0xcd208`), yielding
+`max(sourceFixed, 0x200) >> 16` (minimum integer intensity `0`, palette shade level `0`, before the
+ordinary emitter's separate negative clamp), and emits scanlines through the same `Raster_SetupEdge`
+(`0x000ce170`) and `Raster_EmitScanline` (`0x000ce27c`) used by triangles. Both `Raster_PrepareTriangle`
+and `Raster_PrepareClippedPolygon` select from the **same** 100-entry descriptor table at `0x0015b650`
+(literal-pool globals at `0xca5fc` and `0xcbd34` both contain `0x0015b650`).
+
+Which native intensity path runs is chosen in `Renderer_ClipPolygonAndRasterize` (`0x000d6268`) by
+`sVar1`, the polygon vertex count **after near clipping and before screen clipping**, plus the unclipped
+flag branch in `Renderer_ClipAndRasterizeTriangle` (`0xb2d54`):
+- Original triangle with no clipping flags (`uVar` clip flags all zero in `0xb2d54`): direct unclipped
+  `Raster_PrepareTriangle` path (`max(src>>16, 0x200)`).
+- `flags != 0` and `sVar1 == 3` (screen-clipped original triangle, or near-clipped polygon still size 3):
+  polygon-walker path via `Raster_PrepareClippedPolygon` (`max(src, 0x200) >> 16` intensity).
+- `sVar1 > 3` (near clipping produced >3 vertices): native fans `(v0, v_i, v_{i+1})` for
+  `i = 1..postScreenCount-2` with **no per-fan cull** (`CheckTriangleWinding` ran once before screen
+  clipping on the first three near-clipped vertices) and calls `Raster_PrepareTriangle(raster, 1)` on
+  each fan triangle -> direct integer `max(src>>16, 0x200)` path even for fan triangles.
+
+Portable mapping (`src/soft3d/Renderer.cpp`, `src/soft3d/Raster.cpp`): `ClipAndRasterizeTriangle`
+captures `preScreenSize = polygon.size()` immediately before `ClipScreenEdges` and calls
+`RasterizePolygon(polygon, flags == 0 || preScreenSize > 3)`; `RasterizePolygon` passes
+`!directTriangle` as `Raster::RasterizeTriangle`'s `originalClippedPolygon` parameter. Thus direct
+triangles (`flags == 0` unclipped and `preScreenSize > 3` fans) use `max(source->intensity >> 16, 0x200)`
+while native polygon-walker cases use `max(source->intensity, 0x200) >> 16`. Native Unicorn execution
+of real paper `oi_xiaoshuo` selector-95 triangles confirmed the direct branch: at frame `2251`
+(intensity 0 before clamp) native produces palette level `0x200>>8 = 2` and exact 32-bit words
+(`max(src>>16, 0x200)` matched native Unicorn output with 0 word differences on both paper frames
+`2251` and `2252`, whereas the former portable `polygon.size()==3` discriminator gave 115 RGB565-only
+differences at `2251` and identical depth/coverage `123/125` and `17/124`).
+
+Producer clamps also explain why lit selector 85 (`0x000c4a18`) retains an `intensity <= 0` raw-index branch
+(P20-A04/P20-A08): native **polygon** path's Fixed `0x200` floor followed by `FixedToInt` (`>>16`) converts any clamped
+fixed intensity in `[0x200, 0xffff]` to integer `0`, which `Raster_EmitScanline` (clamps only values `< 0`) forwards as
+`0` to selector 85; native **direct** path's post-shift `0x200` integer clamp guarantees integer intensity `>=512`, so
+selector 85 never receives nonpositive intensity from native direct producer calls. Direct `DrawSpan` tests that feed
+scan-record intensity `0` exercise the inner loop directly and remain valid independent of producer clamps.
+
+`Raster_ComputeAttributeDeltas` (`0x000cdcb8`) computes affine X/Y deltas for reciprocal depth, U, V,
+and palette intensity from the original vertex order and signed `area` at `raster+0x1f4` (`param_1` is
+`Raster*`). It uses the reciprocal table and fixed shifts/wrapping (`smull` 64-bit products with one
+`>>16` and post-shifts on products; input `depth`/`u`/`v` differences use `asr #6` and intensity uses `asr #4`,
+with result shifts `>>6` (depth/U/V) and `>>8` (intensity); `u20` and `v20` both compute
+`WrapNegate(WrapSubtract(first, third) >> 6)` (`sub` `first - third`, `asr #6`, `rsb #0` at `0xcde08`–`0xcde18`
+and `0xcde64`–`0xcde74`), while `depth20`/`i20` form `third - first` before shifting and `12` terms form
+`second - third` before shifting); there is no perspective divide in the SOJ UV inner loops. BSP lightmapping is the separate
+perspective-correct implementation. Native output struct at `raster+0x1dd8` stores the X gradient
+group first then Y group: `depthX` `+0x00`, `uX` `+0x04`, `vX` `+0x08`, `intensityX` `+0x0c`, then
+`depthY` `+0x10`, `uY` `+0x14`, `vY` `+0x18`, `intensityY` `+0x1c` (vertex slots at `raster+8` stride
+`0x18` words: `x` int `+0`, `y` int `+4`, `invD` `+8`, `u` `+0xc`, `v` `+0x10`, integer intensity `+0x14`).
+
+Native `ReciprocalArea` / reciprocal multiplier register `r0` has an original positive-area quirk at
+`0xcdcd8`–`0xcdd44` (`XBB-400` REWRITE vs A320):
+1. Sign mask `r2 = area asr #31` (`0xffffffff` if negative else `0`); magnitude `r0 = (area ^ r2) - r2`.
+2. Ladder on magnitude (`0xffff0000` test then 8/4/2/1 shifts, final `lsr #0x10` only when initial
+   magnitude had high halfword nonzero): when `magnitude < 0x10000`, `r0` stays `magnitude` itself and
+   `normalization = 16`; otherwise `r0` becomes normalized table index `idx` and `normalization` is
+   `0..15`. Shift for table value is `0x12 - normalization` (i.e. `18 - normalization`).
+3. `r4 = table[idx] >> (0x12 - normalization)` (`0xcdd38`–`0xcdd3c`), then `teq r2, #0` and
+   `rsbne r0, r4, #0` at `0xcdd40`/`0xcdd44` overwrite `r0` with `-r4` **only when `area < 0`**.
+   When `area >= 0`, `rsbne` is skipped and **`r0` stays `idx` (the small ladder magnitude/index value
+   itself, `0` for `area == 0`) rather than `r4`**. Using a small linear index such as `1007` as the
+   multiplier in `smull` produces non-planar, near-random affine gradients on positive-area triangles.
+
+A320 `0x80a1200c` instead computes `0x10000000 / area` with signed `div` (`0x80a12044`, `mflo $t3` at
+`0x80a12048` immediately after — hardware interlock stalls `mflo`, not a branch delay slot — and `bnez`/`break 0,7`
+zero-divisor trap at `0x80a1204c`–`0x80a12054`), applying sign via `negu`/`xor`/`movz`: proper signed reciprocal on
+both area signs, trapping on `area == 0` where ARM returns `r0 = 0` (callers reject `area == 0` before calling).
+
+Orchestrator Unicorn execution of native `0xcdcb8` over **1,011** raw uint32 `area` values confirmed
+`r0 = (area < 0 ? -r4 : idx)` with **0 mismatches** (including `area == 0` -> all deltas 0). A separate
+native-vs-portable 120-triangle differential (flat color, shading/texture off) differed on **47 cases
+and 15,679 pixels** before the fix (every mismatch positive-area) and on **0 cases / 0 pixels** after
+making portable `ReciprocalArea` return `static_cast<int32_t>(magnitude)` (ladder `magnitude` already
+equals `idx`) when `area >= 0`. Exposure scope: `cullMode == 2` unclipped triangles always pass with
+`area < 0`; `cullMode == 1` keeps positive area (0 shipped SOJ materials use `cullMode == 1`); shipped
+`cullMode == 0` materials are **3** out of 883 across 742 `.soj` files (`cullMode` byte `+0x0b` in SOJ
+material record: 880 materials mode 2, 3 mode 0 — `oi_hongbaoshi_aa` mat 0, `oi_huibaoshi_aa` mat 0, and
+`oszm_shugui_ba` mat 0); `externalTransformEnabled` also forces runtime `cullMode = 0`; and
+near-clipped `sVar1 > 3` fan triangles bypass re-culling so fan triangles with `area > 0` reach
+`Raster_ComputeAttributeDeltas` from any material. Both reported target objects are outside positive
+`area`: Thing 15's 248 captured raster triangles all have areas in `-564..-226`, and paper's two
+triangles have areas `-134`/`-115` (or `-115`/`-134`), so this parity fix is target-inert for their
+dropouts. Disposition tracked in `P20-A02` (`../status/parity/P20.md#p20-a02`).
+
+Portable `ReciprocalArea` (`src/soft3d/Raster.cpp:63`) now returns the ladder `magnitude` (`idx`) for `area >= 0`
+(and `-r4` wrapped for `area < 0`, `0` at `area == 0`), matching native `r0` on all 1,011 tested areas; `v20` in
+`ComputeAttributeDeltas` (`Raster.cpp:261`) also uses `WrapNegate(WrapSubtract(first.v, third.v) >> 6)` like `u20`,
+fixing a 1-LSB input-truncation difference when `first.v - third.v` is not a multiple of 64 (caught by exact 8-field
+native Unicorn delta comparisons and also visible on negative-area triangles with non-64-multiple UVs). After these
+fixes plus the direct/polygon intensity discriminator fix, production `Raster::RasterizeTriangle` executed directly
+on native-projected captured inputs and real STX textures matches native Unicorn output words with **0** differences
+across 33 cases: all 31 Thing 15 frames and both paper frames `2251`/`2252` (`2,534,400` framebuffer words).
 
 `Raster_SetupEdge` (`0x000ce170`) and `Raster_ComputeEdgeStep` (`0x000c93ac`) calculate an integer X
 step and a nonnegative remainder using floor division. Each emitted span starts at the current
 integer edge positions. `Raster_EmitScanline` (`0x000ce27c`) advances X and all attributes after
 emitting the row. After adding `errorStep`, a negative error uses the base X step; a nonnegative error
-uses X step + 1 and subtracts the edge height from the error. The inner-loop pixel count is
-`rightX - leftX`; zero and negative counts emit nothing, and the right edge is excluded. The ordinary
-emitter clamps negative scan-record intensity to zero before selector calls.
+uses X step + 1 and subtracts the edge height from the error. The positive inner-loop pixel count is `rightX - leftX`; zero and negative counts emit nothing, and
+the right edge is excluded. The emitter stores **`leftX - rightX`** (signed negative span width) in
+scan-record field `+0` (`rsb r3, r3, r1` at `0xca8fc` storing `[leftEdge]` minus `[rightEdge]` at
+`0xca900`), with left destination pixel pointer at record `+4`; selectors read field `+0` and `+4`
+(e.g. selector 90 at `0xc5a1c`–`0xc5a2c`) and derive the positive iteration count from them. The
+ordinary emitter (`Raster_EmitScanline` `0x000ce27c`) clamps negative scan-record intensity to zero
+(writing `0` when value `< 0`) while storing scan-record field `+0x14`.
 
 ARM selects edge tables using both the original signed area and the Y-order swaps, including
 dedicated flat-top/flat-bottom cases. The portable sorter must therefore determine left/right span
@@ -214,8 +352,8 @@ interpolation still uses the original vertex order and original area.
 Each scan record is 0x18 bytes:
 
 ```text
-s32 rightX
-u32 *destination
+s32 leftMinusRightX    // leftX - rightX, signed negative span width (stored at record +0)
+u32 *destination       // left destination pixel (record +4)
 s32 reciprocalDepth
 s32 u
 s32 v
@@ -269,6 +407,20 @@ test/write paths construct the masked packed-depth word. The optimized textured-
 (`0x000c3b24`) and 85 (`0x000c4a18`) instead use a signed comparison against that masked word.
 A near reciprocal such as `0x9bbc00` is negative under this comparison and does not replace a
 positive older pixel; this native boundary is covered by the selector regressions.
+
+Selectors **90** (`0x000c59cc`, textured, color key, depth test+write, no detail/shading blend offset:
+Thing 15) and **95** (`0x000c6b14`, selector 90 group plus shading 5: lit paper `oi_xiaoshuo`) build
+`depthWord = ((reciprocalDepth & 0xffffff) >> 8) << 16` so the low 16 bits are zero, then compare
+unsigned full words: selector 90 executes `cmp r2, r3` / `blo` skip at `0xc5b74`/`0xc5b78` (pass iff
+`oldPixel <=u depthWord`), and selector 95 executes `cmp r2, r3` / `blo` skip at `0xc6cc8`/`0xc6ccc`.
+Selector 90 then compares the sampled serialized texel byte against the transparent key byte
+(`0xc5bec`–`0xc5bf0` skip to advance); a key texel writes neither color nor depth. Consequently any
+exact `depth16` tie (`oldD16 == newD16`) passes **if and only if** the pre-buffer RGB565 `oldRGB` is
+`0x0000`, while every `oldD16 > newD16` pixel fails regardless of RGB and every `oldD16 < newD16` pixel
+passes regardless of RGB. Near-floor rune and paper artifacts therefore decompose exactly into strict
+`depth16` deficits, zero-RGB tie passes, and nonzero-RGB tie failures; measured decompositions and
+native Unicorn confirmation are tabulated in
+[SBP near-floor reciprocal margins](../formats/sbp_format.md#near-floor-model-vs-bsp-reciprocal-margins).
 
 Color-key paths compare the serialized texture index with STX's transparent index before palette
 lookup. Detail paths sample the secondary texture at the same computed offset and use its byte as

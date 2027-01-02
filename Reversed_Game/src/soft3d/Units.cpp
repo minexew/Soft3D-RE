@@ -263,7 +263,7 @@ void VisUnit::SetMaterialIntensityBounce(Fixed minimum, Fixed maximum, int32_t p
 
 void VisUnit::SetDepthBias(Fixed bias)
 {
-    for (std::size_t index = 0; index < 2; ++index) {
+    for (std::size_t index = 0; index < 1; ++index) {
         if (Object* object = GetObject(index)) {
             object->SetDepthBias(bias);
         }
@@ -272,7 +272,7 @@ void VisUnit::SetDepthBias(Fixed bias)
 
 void VisUnit::SetLightingEnabled(bool enabled)
 {
-    for (std::size_t index = 0; index < 2; ++index) {
+    for (std::size_t index = 0; index < 1; ++index) {
         if (Object* object = GetObject(index)) {
             object->SetLightingEnabled(enabled);
         }
@@ -640,9 +640,10 @@ void VisUnit::SubmitRenderables(RenderQueues& queues)
     if (primaryObject->IsFrustumCulled()) {
         return;
     }
-    primaryObject->sortKey = primaryObject->HasTransparency() ? primaryObject->GetCameraDepth()
-                                                               : -primaryObject->GetCameraDepth();
-    queues.Submit(primaryObject, primaryObject->HasTransparency() ? 4 : 3);
+    const bool transparent = primaryObject->GetMaterialBlendMode(0) != 0;
+    const Fixed depth = objectGroup != nullptr ? objectGroup->cameraDepth : primaryObject->GetCameraDepth();
+    primaryObject->sortKey = transparent ? depth : -depth;
+    queues.Submit(primaryObject, transparent ? 4 : 3);
     if (shadowEnabled && shadowTransformDirty) {
         if (shadowObject != nullptr) {
             queues.Submit(shadowObject.get(), 2);

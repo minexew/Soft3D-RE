@@ -37,9 +37,14 @@ at `0x000a65b4` is named `VidImpl_Ctor`; `0x000a6378` is the instruction-for-ins
 `VidImpl_CtorDuplicate`. Their 141-instruction bodies have the same semantics; PC-relative call/branch
 encodings and literal-pool locations differ, so “byte-for-byte identical” would be inaccurate.
 
-`GameEngine_Init` passes the renderer and screen-blitter pointers to the UI through `SetUiRenderer`
-(`0x0001dbbc`) and `SetUiScreenDescriptor` (`0x00049728`). Those names are accurate as simple field
-setters, but they do not themselves render anything.
+`GameEngine_Init` stores the renderer pointer (`GameEngine+0x94`) at UI field `+0x08` through
+`Object_SetRenderer` (`0x0001dbbc`, body `*(param_1+8) = param_2`) and the screen-blitter pointer
+(`GameEngine+0x98`) at UI field `+0x0c` through `SetUiScreenDescriptor` (`0x00049728`, body
+`*(param_1+0x0c) = param_2`). Neither body renders anything. `0x0001dbbc` is not UI-specific despite
+its former `SetUiRenderer` label: most of its 21 direct code callers pass `Object*` pointers (for
+example `Lord_Spawn`, `Player_Ctor`, `Sword_Ctor`, `Bsp_LoadModels`), and `+0x08` is `Object::pRenderer`
+in the `Object` layout. Ghidra renames its name to `Object_SetRenderer` with typed prototype and plate
+comment (`SetUiScreenDescriptor` keeps its name and has an offset-exact plate comment).
 
 ## Platform video lifecycle
 

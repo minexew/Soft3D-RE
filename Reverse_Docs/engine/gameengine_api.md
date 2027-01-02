@@ -181,8 +181,19 @@ Renderable *entries[100]
 ```
 
 Queues 0–5 are scene layers. Queue 6 is the overlay/UI queue. `RenderQueues_Submit` (`0x0001e044`)
-accepts counts 0–99 and drops entries once the count reaches 100. It has no native queue-index bounds
-check; the portable invalid-index rejection is a safety boundary.
+inserts `entries[count] = renderable` and increments `count` while `count < 100` and drops further
+entries once `count` reaches 100. It has neither a native queue-index bounds check nor a null-pointer
+check on `renderable` (callers pass valid object pointers; `Sword_SubmitRenderables` passes its shadow
+slot directly); portable invalid-index rejection and `RenderQueues::Submit` boolean return are host
+boundaries.
+
+`GameEngine_SubmitRenderables` (`0x000709e4`) calls `Scene_SubmitRenderables` (`0x0002f088`) on
+`scene` (`GameEngine+0xa4`) when `inGame` (`GameEngine+0xca30`) is nonzero, then unconditionally calls
+`RenderQueues_Submit` with the UI manager (`GameEngine+0xca28`) and queue index **6** at `0x00070a64`.
+Raw instructions store constant `1` in the local flag at `[fp-0x14]` (`0x70a1c`); although `[scene+0x38]`
+(`day`) is compared with `1` at `0x70a30`, the `bne #0x70a48` at `0x70a40` always jumps to the queue-6
+submit block, making the `b #0x70a68` skip at `0x70a44` unreachable (Ghidra correctly marks `0x70a44` an
+unreachable block). There is no `day > 1` suppression of queue-6 UI submission.
 
 `RenderQueues_SortFrameQueues` (`0x000f37c4`) calls the native
 quickSort for queues **0, 1, 3, 4, 5, and 6 only**. Queue 2 deliberately retains submission order,
@@ -208,8 +219,8 @@ GameEngine::SubmitRenderables
         Renderer_DrawIndexed(Textured) / Renderer_DrawSequential
           Renderer_TransformVertex(Streams)
           Renderer_ClipAndRasterizeTriangle
-            Raster_PrepareTriangle
-            Raster_RasterizeTriangle
+            Raster_PrepareTriangle -> Raster_RasterizeTriangle (direct / >3 fan paths)
+            or Raster_PrepareClippedPolygon -> Raster_RasterizePolygon (sVar1==3 polygon path)
               current RGB565/depth texture
   Renderer_Present
     Raster_Present

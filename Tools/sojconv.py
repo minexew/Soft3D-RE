@@ -91,8 +91,11 @@ class Material:
     red: int = 255
     green: int = 255
     blue: int = 255
-    blend_mode: int = 0
-    texture_selector: int = 0
+    # SOJ material byte 11 is runtime cullMode (ObjectRes.cpp); word at +0x0c holds blendMode
+    # in its low halfword or 0xff to select a detail texture. MTL directive tokens
+    # s3d_blend / s3d_texture_selector keep historical names for round-trip compatibility.
+    cull_mode: int = 0
+    blend_selector: int = 0
     has_texture: int = 0
     packed_name: list = field(default_factory=lambda: pack_name(""))
     unknown28: int = 0
@@ -108,7 +111,7 @@ class Material:
 
     @property
     def has_detail_texture(self):
-        return (self.texture_selector & 0xffff) == 0xff
+        return (self.blend_selector & 0xffff) == 0xff
 
     def write_mtl(self, output):
         print(f"newmtl {self.name}", file=output)
@@ -120,8 +123,8 @@ class Material:
         print(f"s3d_rgb8 {self.red} {self.green} {self.blue}", file=output)
         print(f"s3d_unknown00 {self.unknown00}", file=output)
         print(f"s3d_unknown04 {self.unknown04}", file=output)
-        print(f"s3d_blend {self.blend_mode}", file=output)
-        print(f"s3d_texture_selector {self.texture_selector}", file=output)
+        print(f"s3d_blend {self.cull_mode}", file=output)
+        print(f"s3d_texture_selector {self.blend_selector}", file=output)
         print(f"s3d_has_texture {self.has_texture}", file=output)
         print("s3d_packed_name " + " ".join(f"{word:#x}" for word in self.packed_name), file=output)
         print(f"s3d_unknown28 {self.unknown28}", file=output)
@@ -133,8 +136,8 @@ class Material:
     def serialize(self):
         return struct.pack(
             "<iiBBBBiI4iiiII", self.unknown00, self.unknown04,
-            self.red, self.green, self.blue, self.blend_mode,
-            self.texture_selector, self.has_texture, *self.packed_name,
+            self.red, self.green, self.blue, self.cull_mode,
+            self.blend_selector, self.has_texture, *self.packed_name,
             self.unknown28, self.unknown2c, self.texcoord_first, self.texcoord_second)
 
 
@@ -226,8 +229,8 @@ class Model:
             values = struct.unpack("<iiBBBBiI4iiiII", reader.take(52))
             material = Material(
                 name=f"material_{index}", unknown00=values[0], unknown04=values[1],
-                red=values[2], green=values[3], blue=values[4], blend_mode=values[5],
-                texture_selector=values[6], has_texture=values[7],
+                red=values[2], green=values[3], blue=values[4], cull_mode=values[5],
+                blend_selector=values[6], has_texture=values[7],
                 packed_name=list(values[8:12]), unknown28=values[12], unknown2c=values[13],
                 texcoord_first=values[14], texcoord_second=values[15])
             if material.texture_name:
@@ -477,7 +480,7 @@ def parse_mtl(path):
             current.packed_name = pack_name(Path(values[0]).stem)
             current.has_texture = 1
         elif command == "map_Kd_detail":
-            current.texture_selector = 0xff
+            current.blend_selector = 0xff
         elif command == "s3d_rgb8":
             current.red, current.green, current.blue = map(parse_int, values)
         elif command == "s3d_unknown00":
@@ -485,9 +488,9 @@ def parse_mtl(path):
         elif command == "s3d_unknown04":
             current.unknown04 = parse_int(values[0])
         elif command == "s3d_blend":
-            current.blend_mode = parse_int(values[0])
+            current.cull_mode = parse_int(values[0])
         elif command == "s3d_texture_selector":
-            current.texture_selector = parse_int(values[0])
+            current.blend_selector = parse_int(values[0])
         elif command == "s3d_has_texture":
             current.has_texture = parse_int(values[0])
         elif command == "s3d_packed_name":

@@ -431,17 +431,22 @@ the selected actions.
 Exact FNV-1a dummy-presented frame baselines are:
 
 ```text
-hud            792f4515    event          9705cd1d
-simple         7fde026d    choice         059d8e8d
-timed          d0f0ff0d    qte            6a4fff85
-qte_failure    08aa8bf5    subtitle       5dcdb875
-hide           984d70e5    menu           727b19fd
+hud            792f4515    event          e7836f65
+simple         df7f1715    choice         ddd76815
+timed          e862a7f5    qte            797fdd1d
+qte_failure    85e143cd    subtitle       9e2694ed
+hide           c9b6175d    menu           727b19fd
 inventory      e6374345    item_actions   b4291cb5
 item_examine   bed9d55     map            52acd2f5
 about          73d4e91d
 mapOtherOrientation  a8606f15
 ```
 
+`event` through `hide` changed from `9705cd1d`, `7fde026d`, `059d8e8d`, `d0f0ff0d`, `6a4fff85`,
+`08aa8bf5`, `5dcdb875`, `984d70e5` solely from native `v20` post-shift negation parity (`0xcde64`–`0xcde74`,
+[P20-A02](../status/parity/P20.md#p20-a02)); single-revert A/B item 2 restores all eight old values and
+`hud`, `menu`, `inventory`, `item_actions`, `item_examine`, `map`, `mapOtherOrientation` and `about` are
+unchanged.
 `TestExactRendering` waits for the initial transition to finish (`transitionStage == 0`,
 `transitionTimer == 0` per the outer `0x59808`–`0x59818` gate) before capturing; each `FrameHash()` runs
 one `RunFrames(1)` and hashes dummy presented pixels. `subtitle` is captured after `SetSubtitle(true, 24)`

@@ -150,7 +150,7 @@ private:
                                         std::vector<uint32_t>* stageOrder = nullptr);
     void ClipAndRasterizeTriangle(const Vertex& first, const Vertex& second,
                                   const Vertex& third);
-    void RasterizePolygon(const std::vector<Vertex>& polygon);
+    void RasterizePolygon(const std::vector<Vertex>& polygon, bool directTriangle);
 };
 
 } // namespace soft3d

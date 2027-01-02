@@ -812,6 +812,16 @@ void TestSwordConstructionAndCulling()
     sword.SubmitRenderables(queues);
     CHECK(!sword.GetObject()->IsFrustumCulled());
     CHECK(queues.GetCount(3) == 1 && queues.GetCount(2) == 1);
+    const soft3d::Fixed swordDepth = sword.GetObject()->GetCameraDepth();
+    CHECK(sword.GetObject()->sortKey == -swordDepth);
+
+    // Sword always uses queue 3; only material-0 blend controls the sign of its sort key.
+    sword.GetObject()->SetMaterialBlendMode(0, 1);
+    queues.Clear();
+    sword.SubmitRenderables(queues);
+    CHECK(sword.GetObject()->sortKey == swordDepth);
+    CHECK(queues.GetCount(3) == 1 && queues.GetCount(4) == 0 && queues.GetCount(2) == 1);
+    sword.GetObject()->SetMaterialBlendMode(0, 0);
     queues.Clear();
     sword.GetObject()->SetRenderMode(soft3d::ObjectRenderMode::Normal);
     sword.SetPosition({0, 0, 0x40000000});
@@ -1088,10 +1098,10 @@ void TestEngineInputAndFrames()
     const uint32_t qte = fixture.FrameHash();
     CHECK(player->GetCurrentStateId() == game::PlayerQTE);
     CHECK(stand == 0xcfbb654dU);
-    CHECK(run == 0x6e792fadU);
+    CHECK(run == 0x12b687adU);
     CHECK(attack == 0x5628ef7dU);
     CHECK(hurt == 0x77d055e5U);
-    CHECK(qte == 0x68153badU);
+    CHECK(qte == 0xb22c0fadU);
 
     auto& controls = fixture.engine.GetControlMap();
     auto& input = fixture.engine.GetInput();

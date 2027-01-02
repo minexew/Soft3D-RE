@@ -103,6 +103,35 @@ pointers at `0x7c`, and six host context pointers at `0x17c`–`0x190`.
 
 The original result writer has no count bound. The portable result is capped at 64 hits.
 
+Queue submission coverage across the binary is closed: `RenderQueues_Submit` (`0x0001e044`) has exactly
+21 direct `bl` call sites in 12 functions, no tail `b` branches to it, and no data/vtable words holding
+its address, and its backward direct-branch call closure reaches 18 functions in total. `GameUnitManager_SubmitUnits`
+(`0x000f03b4`, called by `MyGameUnitMgr_SubmitRenderables` at `0x45434`) iterates all 8 buckets and calls
+virtual slot `+0x1c` only for units with `nVisible != 0` (matching portable `SubmitUnits` `unit->visible`).
+Of the 12 direct `RenderQueues_Submit` callers, four are UI/manager paths: `GameEngine_SubmitRenderables`
+(`0x709e4`, UI manager queue 6 always), `MyGameUnitMgr_SubmitRenderables` (`0x45414`, lensflare records at
+`this+0x2e0` stride `0x74` for `index < [this+0x2dc]` all to queue 6 with no per-record active filter),
+`AboutDlg_PrepareModelRenderer` (`0x4b78c`, dialog model to queue 3 at `0x4bbbc`), and
+`GameUIDlg_PrepareItemModels` (`0x5f388`, item models to queue 3 at `0x5f66c` and `0x5fa8c`). The eight
+unit/model direct callers are `VisUnit_SubmitRenderables` (`0xd9db8`), `Sword_SubmitRenderables`
+(`0x287e4`), `Things_SubmitRenderables` (`0x32990`, queue-3 direct call only for `pAlternateObject` when
+`nDestroying != 0`; normal path calls `VisUnit_SubmitRenderables` at `0x32a14`), `BspUnit_Submit`
+(`0xfd790`), `Player_SubmitRenderables` (`0x3b7b4`, direct queue-5 call only for `gunFire` with
+`nFramesRemaining > 0`; delegates body to `VisUnit` and sword via vtable `+0x1c`), `Lord_SubmitRenderables`
+(`0x1d7ec`, `Enemy_SubmitRenderables` then `pSword` queue 3 when `nEquipmentStage < 3` and `pShield`
+queue 3 when `nEquipmentStage < 2`, copying object-0 `nObjectIntensity` into each), `DarkKen_SubmitRenderables`
+(`0x219f4`, `Enemy_SubmitRenderables` then `pGun` queue 3 and `pGunSecondary` queue 2 after gun frustum
+check), and `FatMaid_SubmitRenderables` (`0x92d30`, `Enemy_SubmitRenderables` then `pProjectile` queue 3
+when `nProjectileState != 0`). Remaining non-empty submit overrides call other submitters rather than
+`RenderQueues_Submit` directly: `Enemy_SubmitRenderables` (`0x75800`, `nState != 0x11` then `VisUnit`),
+`BullyDay3_SubmitRenderables` (`0x8ecb0`, `Enemy` plus `pQteObject` virtual slot `+0x1c` only when
+`nState == 7` and `nQtePhase == 1`), and `BullyDay5_SubmitRenderables` (`0x247e4`, `Enemy` plus `pSaw`
+virtual slot `+0x1c`). Empty/no-op submit bodies (`GameUnit_SubmitRenderables` `0x26d4c`,
+`Trap_SubmitRenderables` `0x26984`, `Ghost_SubmitRenderables` `0x8f49c`, and `LightTrigger` `0x52b24`,
+`HideTrigger` `0x5486c`, `CameraTrigger` `0x78048`, `ItemTrigger` `0x8efd4`, `TalkTrigger` `0x93738`
+trigger submitters) return immediately and match portable empty submission. All portable classes
+subclassing `VisUnit` inherit `VisUnit::SubmitRenderables` unless overridden above.
+
 ## `VisUnit`
 
 `VisUnit` sets type 1 and owns an object group, optional alternate shadow object or `FakeShadow`,
@@ -112,20 +141,38 @@ animation state, resource/renderer/audio pointers, and an optional positional `S
 at `0x000ee190` builds one matrix from object zero's axes and the unit position, writes that matrix
 to every object, and recomputes every object's world bounds before LOD depth is sampled. LOD update
 (`0x000ee0a8`) starts at 70 fixed-point units and halves the threshold while moving toward object
-zero. Submission selects queue 3 with negated depth or queue 4 with positive depth. In native
-`VisUnit_SubmitRenderables` (`0x000d9db8`) the queue/sort-key branch calls `0x00028ea4` on `pPrimaryObject`
-(`this+0x58`), which returns word `+0x28` of the material-0 runtime object (`[obj+0x58]`, null-checked)
-or 0 when material 0 is absent. `ObjectMaterial_BindDescriptor` (`0x000ec410`) initializes runtime
-`+0x28` from SOJ descriptor `blendMode` (`+0x10`), and runtime updates can change it (for example the
-3→2→1 destruction transitions); it is **not** `ObjectGroup_GetCameraDepth` despite that historical
-Ghidra label (`0x000da4c4` on `objectGroup` at `this+0x54` supplies camera depth). Native takes queue 4
-with positive depth (`object0+4`) when material-0 runtime `blendMode != 0` and queue 3 with negated
-depth otherwise (`0x000d9e10`–`0x000d9e74`). Portable `VisUnit::SubmitRenderables` currently branches
-on `Object::HasTransparency()` (`Units.cpp:734`), which is true for **any** material with `blendMode != 0`
-or any non-null `detailTextures[i]`, rather than material-0 runtime blend alone — a remaining native
-divergence for multi-material or detail-textured objects. Single-material opaque models (such as
-`oszm_fu_aa`, material-0 blend 0, no detail texture) take queue 3 under both rules. A shadow is
-submitted in queue 2 only when enabled (`+0x5c`) and dirty (`+0x5d`), then `+0x5d` clears.
+zero. In native `VisUnit_SubmitRenderables` (`0x000d9db8`), after `Object_UpdateFrustumVisibility` and
+frustum-culled rejection on `pPrimaryObject` (`this+0x58`), the queue/sort-key branch calls
+`Object_GetMaterial0BlendMode` (`0x00028ea4`, `bl` at `0xd9e0c`) on `pPrimaryObject`. That helper reads
+`ObjectMaterial.nRenderBlendMode` (`+0x28`) of material 0 (`[obj->pMaterials + 0x28]` where
+`obj->pMaterials` is `Object+0x58`), returning 0 when `pMaterials` is null (`0x28ebc`–`0x28ed0`).
+`ObjectMaterial_BindDescriptor` (`0x000ec410`) initializes `nRenderBlendMode` from SOJ descriptor
+blend word `+0x10` (`param_1[10]` = byte offset `0x28`), and `ObjectMaterial_SetBlendMode` (`0x00014624`)
+updates it at runtime (for example destruction blend transitions); it is not STX color-key transparency
+and not `ObjectGroup_GetCameraDepth` (`0x000da4c4`, which returns `objectGroup->cameraDepth` at
+`ObjectGroup+0x08` — Ghidra formerly had a duplicate name at `0x28ea4`, now renamed and re-prototyped).
+When material-0 runtime blend is 0, native stores `sortKey = -groupCameraDepth` at `object0+4` and
+submits `pPrimaryObject` to queue **3** (`0xd9e28`–`0xd9e44`); when nonzero it stores positive
+`groupCameraDepth` and submits to queue **4** (`0xd9e5c`–`0xd9e74`). `groupCameraDepth` comes from
+`ObjectGroup_GetCameraDepth(objectGroup)` on `objectGroup` (`this+0x54`), not from a fresh per-pixel
+recompute at submit time. A shadow is submitted in queue 2 only when enabled (`+0x5c`) and dirty (`+0x5d`),
+preferring `shadowObject` (`+0x60`) else `fakeShadow` (`+0x64`), then `+0x5d` clears
+(`0xd9e78`–`0xd9ed4`).
+
+Portable `VisUnit::SubmitRenderables` (`src/soft3d/Units.cpp`) applies this same material-0 predicate
+(`primaryObject->GetMaterialBlendMode(0) != 0`, reading `materialStates[0].blendMode` runtime state via
+`Object.cpp:500-505`/`816-820`) and `objectGroup->cameraDepth`, setting `sortKey = transparent ? depth
+: -depth` and queue `transparent ? 4 : 3`, while keeping the existing shadow block. This differs from
+`BspUnit_Submit` (`0x000fd790`) and `BspUnit::Submit` (`src/game/MapUnits.cpp`), which natively use full
+`Object_HasTransparency` (any material blend or detail texture) and `Object_GetCameraDepth` — that
+`BspUnit` behavior already matched and is unchanged. `Sword_SubmitRenderables` (`0x000287e4`) also calls
+`0x00028ea4` for the `sortKey` sign (`+Object_GetCameraDepth` when blend != 0, `-Object_GetCameraDepth`
+otherwise) but always submits primary to queue **3** and shadow to queue **2** (`0x28874`/`0x2889c`/
+`0x288b0`); portable `Sword::SubmitRenderables` uses the same material-0 predicate for `sortKey` while
+retaining queue 3/2 (`P11-A02` in [P11](../status/parity/P11.md#p11-a02)). Single-material opaque models
+(such as `oszm_fu_aa` and `oi_xiaoshuo`, material-0 runtime blend 0 and no detail texture) take queue 3
+with negative depth key under both old and new portable rules, so this systemic parity fix is inert
+for the two target artifacts.
 
 `VisUnit_LoadObjects` (`0x000d9374`) allocates the group only when absent, clears old objects, and
 selects object zero as the primary pointer. Existing current-LOD/depth fields survive until the next
@@ -146,12 +193,17 @@ Primary and secondary bounds refresh from object zero at `0x000d987c` and `0x000
 only **slot 0**: index starts at 0 and the loop test is `cmp r3, #0x0; bgt exit` (`0x000d9ffc`–`0x000da004`,
 `0x000dc0a0`–`0x000dc0a8`), so only `i = 0` runs before `i = 1` exits. Each fetches `ObjectGroup_GetObject`
 (`0x00010ec8`) slot 0, null-checks it, and calls `Object_SetDepthBias` (`0x000da4f4`) or
-`Object_SetLightingEnabled` (`0x00031cfc`). A320 (`VisUnit_SetDepthBias` `0x80a78594`,
-`VisUnit_SetLightingEnabled` `0x80a76984`) instead loops `slti v0, a2, 3` over slots 0–2. This is a real
-ARM↔A320 version delta, and ARM is authoritative: ARM touches slot 0 only. Portable
-`VisUnit::SetDepthBias`/`SetLightingEnabled` currently loop `index < 2` and `test_units.cpp` asserts both
-slots 0 and 1 change — a remaining divergence from ARM slot-0-only behavior, not an intentional safety
-guard (native already null-checks slot 0).
+`Object_SetLightingEnabled` (`0x00031cfc`). The narrow bound matters because `ObjectGroup` is a 20-byte
+(`0x14`) struct laid out as `nCount` at `+0x00`, `nCurrent` at `+0x04`, `cameraDepth` at `+0x08`, inline
+single-slot `aObjects[1]` at `+0x0c`, and `pRenderer` (`Renderer*`) at `+0x10`, and
+`ObjectGroup_GetObject` (`0x00010ec8`) simply returns `aObjects[index]` with **no bounds check**: native
+`GetObject(group, 1)` would read `+0x10` and return `pRenderer` reinterpreted as `Object*`
+(`GetCurrentObject` `0x000da484` likewise indexes `aObjects[nCurrent]` unchecked). Portable loops
+`index < 1` match ARM slot-0-only writes. A320 (`VisUnit_SetDepthBias` `0x80a78594`,
+`VisUnit_SetLightingEnabled` `0x80a76984`) instead loops `slti v0, a2, 3` over slots 0–2 — a genuine
+ARM↔A320 version delta where ARM is authoritative for Symbian parity. Portable
+`VisUnit::SetDepthBias`/`SetLightingEnabled` (`Units.cpp`) use `index < 1` and `test_units.cpp` checks
+slot 0 updated while slot 1 retains its pre-set depth bias and lighting state.
 
 Direct one-shot sounds return voice -1. Positional sound uses `SoundInstance` and removal by its
 list index, not its mixer voice. `VisUnit_StopSound` (`0x000da37c`) preserves that distinction.
@@ -415,7 +467,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p09-a07"></a>**P09-A07** | Native stores argument 3 into `this+8`, tests target enabled byte, and may invoke target virtual slot `0x0c` with argument 2. Only data/vtable references were found. |
 | <a id="p09-a08"></a>**P09-A08** | Group allocation occurs only when absent; reload clears objects but retains current LOD/depth until update. Name construction is ineffective. Main Things animation accepts null/missing resource, applies it with direction=loop=1, and returns zero. Native null clear sets animation null/time 0 and restores primary model bounds without changing direction, loop or pause; the group helper subsequently clears pause. Opcode 228 still sets speed, but playback with null leaves direction/loop unchanged. |
 | <a id="p09-a09"></a>**P09-A09** | Build/transpose object-zero axis matrix, add position, update every matrix and world bound, sample depth, then select LOD. Direction and animation bounds use object zero; rendering/post-update use current primary. |
-| <a id="p09-a10"></a>**P09-A10** | Native animation handling does not force time zero: playback sets native start/end and the final helper clears pause. On ARM, `SetDepthBias` (`0xd9fdc`) and `SetLightingEnabled` (`0xdc07c`) each process **slot 0 only** (`cmp i, #0; bgt`); A320 processes slots 0–2 (`slti i, 3`). Portable currently loops `index < 2`, diverging from ARM. |
+| <a id="p09-a10"></a>**P09-A10** | Native animation handling does not force time zero: playback sets native start/end and the final helper clears pause. On ARM, `SetDepthBias` (`0xd9fdc`) and `SetLightingEnabled` (`0xdc07c`) each process **slot 0 only** (`cmp i, #0; bgt`); A320 processes slots 0–2 (`slti i, 3`). Slot access goes through unchecked `ObjectGroup_GetObject` (`aObjects` inline at `ObjectGroup+0x0c`, `pRenderer` at `+0x10`), so native index 1 would alias `pRenderer`. |
 | <a id="p09-a11"></a>**P09-A11** | Existing positional instance receives direct data/looping stores; Initialize is new-allocation-only. Stop uses list index for positional sound and voice for direct sound. Position update requires listIndex!=-1 and nonnull manager. |
 | <a id="p09-a12"></a>**P09-A12** | Near-zero uses signed <=0x28f and optional Y bit 9; per-axis candidate order X,Y(if enabled),Z; all-blocked/partial rules, scale-by-100/normalize/original length; at most five traces, remaining -= hit fraction, slide multiplier 0x1028f. |
 | <a id="p09-a13"></a>**P09-A13** | Clear axis flags/save old position/friction/direction/yaw/movement/restore/step-ground/visual-light/shadow/bounds order. Yaw uses signed halfword and current primary stored axis Z at Object+0x24, not matrix/fallback. Ground and shadow traces remain distinct. |
@@ -426,3 +478,4 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p09-a18"></a>**P09-A18** | Native `IsWithinRadius` ignores its third register and compares distance with `center+0x0c`. Its sole native caller is `Lamper_TestAttackHit` (slot `0x6c`, `blx` at `0x90c90`), where `center+0xc` is stack `hitDistance`. Gun `SelectGunTarget` (`0x3d984`) does not call it; it calls slot `0x68` `IsSegmentInside` at `0x3da60`. |
 | <a id="p09-a19"></a>**P09-A19** | Weapon-4 phase-2 branch calls slot `0x68` `IsSegmentInside` (`0x779b0`, `blx` at `0x3bea8`) with explicit stack `start` (`fp-0x2c`) and `end` (`fp-0x54`), then a `nPlayerDistance - 1.0` BSP trace for 125 damage. No adjacent-word read is involved. |
 | <a id="p09-a20"></a>**P09-A20** | Native destruction releases group/shadow/alternate/sound objects and manager subobjects; duplicate constructors inspected independently have matching stores. |
+| <a id="p09-a21"></a>**P09-A21** | After nonnull primary, `Object_UpdateFrustumVisibility` (`0x0001e110`, `bl` at `0x000d9de8`) and rejection of culled byte at `Object+0x68`, calls `Object_GetMaterial0BlendMode` (`0x00028ea4`, `bl` at `0xd9e0c`) on `pPrimaryObject` (`this+0x58`): reads material-0 `ObjectMaterial.nRenderBlendMode` at `+0x28` (`0` if `pMaterials` null). When 0, loads cached `objectGroup->cameraDepth` via `ObjectGroup_GetCameraDepth` (`0x000da4c4`, `bl` at `0xd9e28`, on `objectGroup` at `this+0x54`), stores `sortKey = -cameraDepth` (`rsb` at `0xd9e2c`, `str` at `[object0+4]` `0xd9e30`), and submits to queue 3 (`0xd9e40`–`0xd9e44`). When nonzero, stores `+cameraDepth` (`0xd9e60`) and submits to queue 4 (`0xd9e70`–`0xd9e74`). Shadow block (`0xd9e78`–`0xd9ed4`) submits queue 2 only if enabled (`+0x5c`) and dirty (`+0x5d`), choosing `shadowObject` (`+0x60`) when nonnull else `fakeShadow` (`+0x64`), then clears `+0x5d`. |

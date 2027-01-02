@@ -220,7 +220,7 @@ Renderer::Renderer(int rendererWidth, int rendererHeight)
 {
     viewport.SetBounds(0, 0, static_cast<uint32_t>(width), static_cast<uint32_t>(height));
     const Fixed aspectRatio = FixedDivide(ShiftLeftFixed(width, 16), ShiftLeftFixed(height, 16));
-    projectionMatrix = PerspectiveTanMatrix(0x400, aspectRatio, fixedOne, 0x8c0000);
+    projectionMatrix = PerspectiveTanMatrixPositiveDepth(0x400, aspectRatio, fixedOne, 0x8c0000);
     viewProjectionMatrix = Multiply(viewMatrix, projectionMatrix);
     frameTexture.Resize(static_cast<uint32_t>(width), static_cast<uint32_t>(height), 2);
     raster.SetCurrentTexture(&frameTexture);
@@ -478,7 +478,7 @@ void Renderer::ProjectVertex(Vertex& vertex) const
     vertex.inverseDepth = reciprocal;
 }
 
-void Renderer::RasterizePolygon(const std::vector<Vertex>& polygon)
+void Renderer::RasterizePolygon(const std::vector<Vertex>& polygon, bool directTriangle)
 {
     if (polygon.size() < 3) {
         return;
@@ -501,7 +501,7 @@ void Renderer::RasterizePolygon(const std::vector<Vertex>& polygon)
             result.intensity = source.intensity;
             return result;
         };
-        raster.RasterizeTriangle(copy(first), copy(second), copy(third), polygon.size() == 3);
+        raster.RasterizeTriangle(copy(first), copy(second), copy(third), !directTriangle);
     }
 }
 
@@ -585,8 +585,9 @@ void Renderer::ClipAndRasterizeTriangle(const Vertex& first, const Vertex& secon
     if (area == 0 || (cullMode == 1 && area < 0) || (cullMode == 2 && area > 0)) {
         return;
     }
+    const std::size_t preScreenSize = polygon.size();
     polygon = ClipScreenEdges(polygon, flags);
-    RasterizePolygon(polygon);
+    RasterizePolygon(polygon, flags == 0 || preScreenSize > 3);
 }
 
 void Renderer::DrawSequential(const SojVertices& vertices, uint32_t primitiveType,

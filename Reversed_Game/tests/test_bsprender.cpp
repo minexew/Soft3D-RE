@@ -14,6 +14,50 @@
 #include <string>
 #include <vector>
 
+namespace soft3d {
+
+struct BspRenderTestAccess {
+    static void SubmitFace(Bsp& bsp, uint32_t index, uint32_t planeMask,
+                           const BspPlane* facingPlane)
+    {
+        bsp.SubmitFace(index, planeMask, facingPlane);
+    }
+
+    static void ResetVisibility(Bsp& bsp)
+    {
+        bsp.visibleFaces.clear();
+        bsp.visibleFacePlaneMasks.clear();
+        bsp.visibleFaceFlags.assign(bsp.faces.size(), 0);
+    }
+
+    static void ConfigureSingleFace(Bsp& bsp, int16_t planeSide)
+    {
+        bsp.faces.assign(1, BspFace{});
+        bsp.faces[0].planeSide = planeSide;
+        bsp.planes.assign(1, BspPlane{});
+        bsp.planes[0].type = 1;
+        bsp.planes[0].distance = 0;
+        ResetVisibility(bsp);
+    }
+
+    static void SetStoredPlaneType(Bsp& bsp, uint32_t type)
+    {
+        bsp.planes[0].type = type;
+    }
+
+    static void SetCameraDistance(Bsp& bsp, Fixed distance)
+    {
+        bsp.renderState.cameraPosition = {0, distance, 0};
+    }
+
+    static const std::vector<BspPlane>& ClipPlanes(const Bsp& bsp)
+    {
+        return bsp.renderState.clipPlanes;
+    }
+};
+
+} // namespace soft3d
+
 namespace {
 
 void Check(bool condition, int line)
@@ -209,7 +253,8 @@ Chunks OneFaceChunks()
     AppendVertex(chunks[soft3d::SbpVertices], 1, 0, 2);
     AppendVertex(chunks[soft3d::SbpVertices], 1, 1, 2);
     AppendVertex(chunks[soft3d::SbpVertices], 0, 1, 2);
-    chunks[soft3d::SbpEdges] = Record16({0, 1, 1, 2, 2, 3, 3, 0});
+    // With faceEdges {0,1,2,3} and the reversed faceEdge <= 0 branch, this gives cycle 0->3->2->1->0.
+    chunks[soft3d::SbpEdges] = Record16({3, 0, 3, 2, 2, 1, 1, 0});
     chunks[soft3d::SbpFaceEdges] = Record32({0, 1, 2, 3});
     chunks[soft3d::SbpPlanes] = Plane(0, 0, -1, 2);
     AppendFloat(chunks[soft3d::SbpTexInfo], 1);
@@ -400,7 +445,11 @@ void TestLightmapAndPVS()
     renderer.Clear(0);
     soft3d::Bsp bsp(&renderer, &manager);
     CHECK(soft3d::LoadSbpMapChunks(&bsp, u".\\common\\", u"test.sbp", nullptr) == soft3d::S3D_OK);
-    bsp.PrepareRender(RenderState(8, 8));
+    soft3d::BspRenderState state = RenderState(8, 8);
+    // Native angle=0x800 at aspect 1 gives diagonal 0x10000 (same Z row as angle=0x400).
+    state.projection.values[0] = 0x10000;
+    state.projection.values[5] = 0x10000;
+    bsp.PrepareRender(state);
     CHECK(bsp.GetCurrentCluster() == 0);
     CHECK(bsp.GetDecompressedPVS() == std::vector<uint8_t>({1}));
     CHECK(bsp.GetVisibleFaces() == std::vector<uint32_t>({0}));
@@ -409,7 +458,8 @@ void TestLightmapAndPVS()
     CHECK(std::all_of(lightmap.begin(), lightmap.end(), [](uint16_t color) { return color == 31; }));
     bsp.Render();
     const uint32_t* pixels = reinterpret_cast<const uint32_t*>(renderer.GetCurrentTexture()->GetPixels());
-    const std::array<int, 10> lightmapped = {4, 5, 6, 7, 13, 14, 15, 22, 23, 31};
+    // Native 0x104e14 emits spans (x=4,y=2,width=2) and (x=4,y=3,width=2).
+    const std::array<int, 4> lightmapped = {20, 21, 28, 29};
     for (int index = 0; index < 8 * 8; ++index) {
         const bool covered = std::find(lightmapped.begin(), lightmapped.end(), index) != lightmapped.end();
         CHECK(pixels[index] == (covered ? 0x8000001f : 0x00010000));
@@ -720,6 +770,120 @@ void TestRealStyleResource()
 #endif
 }
 
+void TestSubmitFaceDeadzone()
+{
+    soft3d::Renderer renderer(8, 8);
+    soft3d::s3dResManager manager;
+    soft3d::Bsp bsp(&renderer, &manager);
+    const std::array<soft3d::Fixed, 7> distances = {
+        -0x290, -0x28f, -0x28e, 0, 0x28e, 0x28f, 0x290,
+    };
+    for (const bool useFacingPlane : {false, true}) {
+        for (const int16_t planeSide : {int16_t(0), int16_t(0x800), int16_t(1)}) {
+            soft3d::BspRenderTestAccess::ConfigureSingleFace(bsp, planeSide);
+            soft3d::BspPlane facing;
+            facing.type = 1;
+            facing.distance = 0;
+            for (const soft3d::Fixed distance : distances) {
+                soft3d::BspRenderTestAccess::ResetVisibility(bsp);
+                soft3d::BspRenderTestAccess::SetCameraDistance(bsp, distance);
+                soft3d::BspRenderTestAccess::SubmitFace(
+                    bsp, 0, 0x1f, useFacingPlane ? &facing : nullptr);
+                const bool visible = planeSide == 0
+                    ? distance > 0x28f
+                    : planeSide == 0x800 && distance < -0x28f;
+                const std::vector<uint32_t> expected = visible
+                    ? std::vector<uint32_t>{0} : std::vector<uint32_t>{};
+                CHECK(bsp.GetVisibleFaces() == expected);
+            }
+        }
+    }
+
+    // Stored plane type 0 reads point.x (=0, deadzone); explicit facingPlane type 1 reads point.y (-0x290).
+    soft3d::BspRenderTestAccess::ConfigureSingleFace(bsp, 0x800);
+    soft3d::BspRenderTestAccess::SetStoredPlaneType(bsp, 0);
+    soft3d::BspPlane nodePlane;
+    nodePlane.type = 1;
+    nodePlane.distance = 0;
+    soft3d::BspRenderTestAccess::SetCameraDistance(bsp, -0x290);
+    soft3d::BspRenderTestAccess::SubmitFace(bsp, 0, 0x1f, nullptr);
+    CHECK(bsp.GetVisibleFaces().empty());
+    soft3d::BspRenderTestAccess::ResetVisibility(bsp);
+    soft3d::BspRenderTestAccess::SubmitFace(bsp, 0, 0x1f, &nodePlane);
+    CHECK(bsp.GetVisibleFaces() == std::vector<uint32_t>{0});
+}
+
+void CheckNativeClipPlanes(const soft3d::BspRenderState& state,
+                           const std::array<soft3d::BspPlane, 6>& expected)
+{
+    soft3d::Renderer renderer(8, 8);
+    soft3d::s3dResManager manager;
+    soft3d::Bsp bsp(&renderer, &manager);
+    bsp.PrepareRender(state);
+    const auto& actual = soft3d::BspRenderTestAccess::ClipPlanes(bsp);
+    CHECK(actual.size() == expected.size());
+    for (std::size_t index = 0; index < expected.size(); ++index) {
+        CHECK(actual[index].normal.x == expected[index].normal.x);
+        CHECK(actual[index].normal.y == expected[index].normal.y);
+        CHECK(actual[index].normal.z == expected[index].normal.z);
+        CHECK(actual[index].distance == expected[index].distance);
+        CHECK(actual[index].type == 3);
+    }
+}
+
+void TestNativeClipPlanes()
+{
+    {
+        soft3d::BspRenderState state;
+        state.worldToCamera.values = {
+            -1569, -44288, -48302, 0, 0, 48327, -44290, 0,
+            65532, -1060, -1156, 0, -8687708, 17900336, 19489050, 65536,
+        };
+        state.projection.values = {
+            118667, 0, 0, 0, 0, 158223, 0, 0,
+            0, 0, 66007, 65536, 0, 0, -66007, 0,
+        };
+        state.screenScaleX = 18183604;
+        state.screenScaleY = 18986777;
+        state.screenCenterX = 10485760;
+        state.screenCenterY = 7864320;
+        const std::array<soft3d::BspPlane, 6> expected = {{
+            {{-24723, -21410, 56800}, 1816654, 3, 0},
+            {{-21976, -21410, -57919}, 17025298, 3, 0},
+            {{22427, -61581, 537}, -9077420, 3, 0},
+            {{-59385, 27692, -1422}, 23989207, 3, 0},
+            {{48306, 44281, 1249}, -10280177, 3, 0},
+            {{-48305, -44293, -1157}, 19456955, 3, 0},
+        }};
+        CheckNativeClipPlanes(state, expected);
+    }
+    {
+        soft3d::BspRenderState state;
+        state.worldToCamera.values = {
+            -1569, -44288, -48302, 0, 0, 48327, -44290, 0,
+            65532, -1060, -1156, 0, -8556636, 17802032, 19554586, 65536,
+        };
+        // Native uses projection 100000/140000, not the screen ratios 125000/158333.
+        state.projection.values = {
+            100000, 0, 0, 0, 0, 140000, 0, 0,
+            0, 0, 66007, 65536, 0, 0, -66007, 0,
+        };
+        state.screenScaleX = 20000000;
+        state.screenScaleY = 19000000;
+        state.screenCenterX = 10485760;
+        state.screenCenterY = 7864320;
+        const std::array<soft3d::BspPlane, 6> expected = {{
+            {{-27787, -24276, 54172}, 3561632, 3, 0},
+            {{-25162, -24276, -55440}, 17873936, 3, 0},
+            {{19629, -62536, 470}, -7831207, 3, 0},
+            {{-60579, 24986, -1451}, 24409160, 3, 0},
+            {{48306, 44281, 1249}, -10345557, 3, 0},
+            {{-48305, -44293, -1157}, 19522494, 3, 0},
+        }};
+        CheckNativeClipPlanes(state, expected);
+    }
+}
+
 struct FactoryContext {
     soft3d::Bsp* bsp = nullptr;
     int submittedModels = 0;
@@ -800,10 +964,10 @@ void TestRealMenuRender()
     const uint32_t frameHash = HashPixels(frame, 320 * 240);
     engine.GetRenderer().Present();
     CHECK(engine.GetVideo().Update());
-    CHECK(dummy->GetPresentedPixels().size() == 320 * 240);
     const uint32_t presentedHash = HashPixels(dummy->GetPresentedPixels().data(), 320 * 240);
-    CHECK(frameHash == 0x5374e20c);
-    CHECK(presentedHash == 0xdb50b98d);
+    CHECK(dummy->GetPresentedPixels().size() == 320 * 240);
+    CHECK(frameHash == 0xdf133232U);
+    CHECK(presentedHash == 0x3dbc5b0dU);
 #endif
 }
 
@@ -820,6 +984,8 @@ int main()
         TestLightIntensitySampling();
         TestReciprocalDepthOcclusion();
         TestFaceVisibility();
+        TestSubmitFaceDeadzone();
+        TestNativeClipPlanes();
         TestNativeSpanEdges();
         TestSingleAccumulationDepth();
         TestRealStyleResource();

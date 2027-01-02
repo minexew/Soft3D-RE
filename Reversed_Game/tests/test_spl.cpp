@@ -367,10 +367,10 @@ void TestRealMenuBackdrop()
     const uint32_t secondHash = HashPixels(frame, 320 * 240);
     const uint32_t secondPresentedHash = HashPixels(dummy->GetPresentedPixels().data(), 320 * 240);
     CHECK(covered == 76800);
-    CHECK(firstHash == 0xfea21ef3);
-    CHECK(firstPresentedHash == 0x468bb645);
-    CHECK(secondHash == 0x6b342eae);
-    CHECK(secondPresentedHash == 0xd334b74d);
+    CHECK(firstHash == 0xe2552a89U);
+    CHECK(firstPresentedHash == 0x60b66375U);
+    CHECK(secondHash == 0xd69a6b51U);
+    CHECK(secondPresentedHash == 0xef543015U);
     CHECK(secondHash != firstHash);
     for (int index = 2; index < 120; ++index) {
         CHECK(engine.RunFrame());
@@ -388,8 +388,8 @@ void TestRealMenuBackdrop()
     CHECK(engine.GetMenuBackdrop()->GetBsp().GetFrameCounter() == 120);
     CHECK(engine.GetMenuBackdrop()->GetBsp().GetVisibleFaces().size() == 52);
     CHECK(engine.GetRenderQueues().GetCount(3) == 3);
-    CHECK(finalHash == 0xfcd0d7a6);
-    CHECK(finalPresentedHash == 0x66ad6e3d);
+    CHECK(finalHash == 0x03039be6U);
+    CHECK(finalPresentedHash == 0xd5c4210dU);
     CHECK(finalHash != firstHash && finalHash != secondHash);
     for (int index = 120; index < 484; ++index) {
         CHECK(engine.RunFrame());

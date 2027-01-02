@@ -12,6 +12,8 @@
 namespace soft3d {
 
 struct RasterTestAccess {
+    using Vertex = Raster::Vertex;
+    using AttributeDeltas = Raster::AttributeDeltas;
     static void DrawPixel(Raster& raster, int32_t y, int32_t leftX, int32_t rightX,
                           Fixed depth, int32_t intensity)
     {
@@ -25,6 +27,13 @@ struct RasterTestAccess {
         right.intensity = intensity;
         const Raster::AttributeDeltas deltas{};
         raster.DrawSpan(y, left, right, deltas);
+    }
+
+    static Raster::AttributeDeltas ComputeAttributeDeltas(const Raster& raster,
+        const Raster::Vertex& first, const Raster::Vertex& second, const Raster::Vertex& third,
+        int32_t area)
+    {
+        return raster.ComputeAttributeDeltas(first, second, third, area);
     }
 
     static std::array<int32_t, 8> AdvanceFour()
@@ -54,9 +63,10 @@ struct RendererTestAccess {
         return renderer.ClipScreenEdges(polygon, flags, &stageOrder);
     }
 
-    static void RasterizePolygon(Renderer& renderer, const std::vector<Renderer::Vertex>& polygon)
+    static void RasterizePolygon(Renderer& renderer, const std::vector<Renderer::Vertex>& polygon,
+                                 bool directTriangle)
     {
-        renderer.RasterizePolygon(polygon);
+        renderer.RasterizePolygon(polygon, directTriangle);
     }
 
     static Renderer::Vertex TransformVertex(Renderer& renderer, const soft3d::SojVertices& vertices,
@@ -415,8 +425,15 @@ void TestHomogeneousVertexDepth()
 
 void TestNativeRendererDefaults()
 {
+    Renderer nativeProjection(320, 240);
+    const std::array<soft3d::Fixed, 16> nativeMatrix = {
+        118667, 0, 0, 0, 0, 158223, 0, 0,
+        0, 0, 66007, 65536, 0, 0, -66007, 0,
+    };
+    CHECK(nativeProjection.GetProjectionMatrix().values == nativeMatrix);
+
     Renderer renderer(8, 8);
-    const soft3d::Matrix4 expected = soft3d::PerspectiveTanMatrix(
+    const soft3d::Matrix4 expected = soft3d::PerspectiveTanMatrixPositiveDepth(
         0x400, soft3d::fixedOne, soft3d::fixedOne, 0x8c0000);
     CHECK(renderer.GetProjectionMatrix().values == expected.values);
     CHECK(renderer.GetViewProjectionMatrix().values == expected.values);
@@ -763,8 +780,8 @@ void TestClippedPolygonIntensityClamp()
         vertex.inverseDepth = 0x1000;
         vertex.intensity = 0x8000;
     }
-    // XBB-397: fixed 0x8000 survives the original clamp, then converts to level 0.
-    soft3d::RendererTestAccess::RasterizePolygon(original, polygon);
+    // XBB-397: Raster_PrepareClippedPolygon clamps fixed 0x8000 before integer conversion.
+    soft3d::RendererTestAccess::RasterizePolygon(original, polygon, false);
     CHECK(Pixel(original, 1, 2) == 0x001007e0U);
 
     Renderer fan(6, 6);
@@ -777,9 +794,157 @@ void TestClippedPolygonIntensityClamp()
     polygon.back().y = 1;
     polygon.back().inverseDepth = 0x1000;
     polygon.back().intensity = 0x8000;
-    // XBB-395: a larger near-clipped fan instead clamps integer intensity to 0x200.
-    soft3d::RendererTestAccess::RasterizePolygon(fan, polygon);
+    // XBB-395: the fan uses Raster_PrepareTriangle, which clamps integer intensity to 0x200.
+    soft3d::RendererTestAccess::RasterizePolygon(fan, polygon, true);
     CHECK(Pixel(fan, 1, 2) == 0x00101002U);
+
+    for (const soft3d::Fixed intensity : {0x8000, 0}) {
+        Renderer direct(6, 6);
+        direct.Clear(0);
+        direct.GetRaster().SetTexture(texture.get());
+        direct.GetRaster().SetTextureEnabled(true);
+        direct.GetRaster().SetShadingEnabled(true);
+        std::vector<soft3d::Renderer::Vertex> triangle(3);
+        triangle[0].x = 1;
+        triangle[0].y = 1;
+        triangle[1].x = 1;
+        triangle[1].y = 4;
+        triangle[2].x = 4;
+        triangle[2].y = 4;
+        for (auto& vertex : triangle) {
+            vertex.inverseDepth = 0x1000;
+            vertex.intensity = intensity;
+        }
+        // Unclipped triangles use Raster_PrepareTriangle: integer conversion precedes the 0x200 clamp.
+        soft3d::RendererTestAccess::RasterizePolygon(direct, triangle, true);
+        CHECK(Pixel(direct, 1, 2) == 0x00101002U);
+    }
+}
+
+void TestNativeAttributeDeltas()
+{
+    struct DeltaCase {
+        std::array<soft3d::RasterTestAccess::Vertex, 3> vertices;
+        int32_t area;
+        soft3d::RasterTestAccess::AttributeDeltas expected;
+    };
+    const auto make = [](std::array<soft3d::RasterTestAccess::Vertex, 3> vertices, int32_t area,
+                         soft3d::RasterTestAccess::AttributeDeltas expected) {
+        return DeltaCase{vertices, area, expected};
+    };
+    const std::array<DeltaCase, 7> cases = {
+        make({soft3d::RasterTestAccess::Vertex{13, 40, 8437397, -57383, 17763, 32768},
+              soft3d::RasterTestAccess::Vertex{46, 48, 5076579, 25213, 185672, 32768},
+              soft3d::RasterTestAccess::Vertex{11, 9, 7684341, 161715, -87463, 32768}},
+             1007, {-414, 118, 16, -28, 16, 11, 0, 0}),
+        make({soft3d::RasterTestAccess::Vertex{100, 50, 90000, 1000, 2000, 512},
+              soft3d::RasterTestAccess::Vertex{101, 57, 92000, 1500, 5000, 768},
+              soft3d::RasterTestAccess::Vertex{104, 52, 91000, 3000, 1000, 640}},
+             26, {0, 0, 0, 0, -1, 0, 0, 0}),
+        make({soft3d::RasterTestAccess::Vertex{0, 0, 100000, 0, 0, 512},
+              soft3d::RasterTestAccess::Vertex{300, 900, 120000, 40000, 20000, 1024},
+              soft3d::RasterTestAccess::Vertex{1200, 150, 140000, 80000, 5000, 2048}},
+             1035000, {7953, 2882, 15904, 5783, 372, 5427, 314, 37}),
+        make({soft3d::RasterTestAccess::Vertex{190, 60, 220000, 20000, -5000, 1100},
+              soft3d::RasterTestAccess::Vertex{50, 40, 200000, -1000, 3000, 700},
+              soft3d::RasterTestAccess::Vertex{90, 180, 250000, 7000, 50000, 2000}},
+             18800, {126, 434, 194, 19, -145, 483, 2, 11}),
+        make({soft3d::RasterTestAccess::Vertex{153, 80, 305152, 0, -2097152, 512},
+              soft3d::RasterTestAccess::Vertex{174, 85, 311296, 2129920, -2097152, 1024},
+              soft3d::RasterTestAccess::Vertex{144, 92, 321536, 0, 0, 512}},
+             -297, {-28, 1344, 86057, 64543, -35306, 148283, 20, 15}),
+        make({soft3d::RasterTestAccess::Vertex{300, 900, 120000, 40000, 20000, 1024},
+              soft3d::RasterTestAccess::Vertex{0, 0, 100000, 0, 0, 512},
+              soft3d::RasterTestAccess::Vertex{1200, 150, 140000, 80000, 5000, 2048}},
+             -1035000, {31, 11, 63, 23, 1, 21, 1, 0}),
+        make({soft3d::RasterTestAccess::Vertex{10, 10, 65536, 0, 0, 512},
+              soft3d::RasterTestAccess::Vertex{10, 10, 65536, 0, 0, 512},
+              soft3d::RasterTestAccess::Vertex{10, 10, 65536, 0, 0, 512}},
+             0, {0, 0, 0, 0, 0, 0, 0, 0}),
+    };
+    soft3d::Raster raster(64, 64);
+    for (const auto& test : cases) {
+        const auto actual = soft3d::RasterTestAccess::ComputeAttributeDeltas(
+            raster, test.vertices[0], test.vertices[1], test.vertices[2], test.area);
+
+        CHECK(actual.depthX == test.expected.depthX);
+        CHECK(actual.depthY == test.expected.depthY);
+        CHECK(actual.uX == test.expected.uX);
+        CHECK(actual.uY == test.expected.uY);
+        CHECK(actual.vX == test.expected.vX);
+        CHECK(actual.vY == test.expected.vY);
+        CHECK(actual.intensityX == test.expected.intensityX);
+        CHECK(actual.intensityY == test.expected.intensityY);
+    }
+}
+
+void TestPositiveAreaNativePixels()
+{
+    Renderer renderer(64, 64);
+    auto& raster = renderer.GetRaster();
+    raster.SetDepthTestEnabled(true);
+    raster.SetDepthWriteEnabled(true);
+    raster.SetTextureEnabled(false);
+    raster.SetShadingEnabled(false);
+    raster.SetBlendMode(0);
+    raster.SetFlatColor(0xf800);
+    auto* pixels = reinterpret_cast<uint32_t*>(renderer.GetCurrentTexture()->GetPixels());
+    std::fill_n(pixels, 64 * 64, 0x00010000U);
+    const soft3d::RasterVertex first{soft3d::ShiftLeftFixed(13, 16), soft3d::ShiftLeftFixed(40, 16),
+        8437397, -57383, 17763, 32768};
+    const soft3d::RasterVertex second{soft3d::ShiftLeftFixed(46, 16), soft3d::ShiftLeftFixed(48, 16),
+        5076579, 25213, 185672, 32768};
+    const soft3d::RasterVertex third{soft3d::ShiftLeftFixed(11, 16), soft3d::ShiftLeftFixed(9, 16),
+        7684341, 161715, -87463, 32768};
+    raster.RasterizeTriangle(first, second, third, false);
+
+    const std::array<std::array<int, 3>, 37> extents = {{
+        {11, 12, 12}, {12, 12, 13}, {13, 12, 14}, {14, 12, 15}, {15, 12, 16},
+        {16, 12, 17}, {17, 12, 18}, {18, 12, 19}, {19, 12, 19}, {20, 12, 20},
+        {21, 12, 21}, {22, 12, 22}, {23, 12, 23}, {24, 12, 24}, {25, 13, 25},
+        {26, 13, 26}, {27, 13, 27}, {28, 13, 28}, {29, 13, 28}, {30, 13, 29},
+        {31, 13, 30}, {32, 13, 31}, {33, 13, 32}, {34, 13, 33}, {35, 13, 34},
+        {36, 13, 35}, {37, 13, 36}, {38, 13, 37}, {39, 13, 37}, {40, 13, 38},
+        {41, 18, 39}, {42, 22, 40}, {43, 26, 41}, {44, 30, 42}, {45, 34, 43},
+        {46, 38, 44}, {47, 42, 45},
+    }};
+    int nonBackground = 0;
+    for (int y = 0; y < 64; ++y) {
+        for (int x = 0; x < 64; ++x) {
+            bool covered = false;
+            for (const auto& row : extents) {
+                if (row[0] == y) {
+                    covered = x >= row[1] && x <= row[2];
+                    break;
+                }
+            }
+            const uint32_t word = pixels[y * 64 + x];
+            if (!covered) {
+                CHECK(word == 0x00010000U);
+            } else {
+                ++nonBackground;
+            }
+        }
+    }
+    CHECK(nonBackground == 504);
+
+    struct Spot {
+        int x;
+        int y;
+        uint32_t expected;
+    };
+    const std::array<Spot, 20> spots = {{
+        {12, 11, 0x7540f800U}, {16, 17, 0x753cf800U}, {18, 20, 0x753af800U},
+        {13, 23, 0x7544f800U}, {14, 25, 0x7543f800U}, {26, 26, 0x7530f800U},
+        {22, 28, 0x7537f800U}, {15, 30, 0x7544f800U}, {23, 31, 0x7537f800U},
+        {30, 32, 0x752cf800U}, {16, 34, 0x7544f800U}, {20, 35, 0x753ef800U},
+        {23, 36, 0x7539f800U}, {25, 37, 0x7537f800U}, {26, 38, 0x7536f800U},
+        {26, 39, 0x7536f800U}, {26, 40, 0x80a9f800U}, {30, 41, 0x80a3f800U},
+        {37, 42, 0x8098f800U}, {35, 44, 0x809cf800U},
+    }};
+    for (const auto& spot : spots) {
+        CHECK(pixels[spot.y * 64 + spot.x] == spot.expected);
+    }
 }
 
 void TestEdgeAdvanceSequence()
@@ -907,6 +1072,8 @@ int main()
         TestFlatBlends();
         TestTextureKeyLightingAndDetail();
         TestClippedPolygonIntensityClamp();
+        TestNativeAttributeDeltas();
+        TestPositiveAreaNativePixels();
         TestSpecializedDepthComparison();
         TestHomogeneousVertexDepth();
         TestNativeRendererDefaults();

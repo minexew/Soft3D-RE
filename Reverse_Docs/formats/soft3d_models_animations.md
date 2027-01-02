@@ -344,10 +344,20 @@ all 16-bit patterns producing the same table indices as the portable bit-preserv
 restores identity position/axes and unit axis lengths; portable `Object::ResetTransform` implements
 it and Worm uses it before randomized X/Z scaling.
 
-Each `ObjectMaterial` is 0x48 bytes: descriptor, packed name, primary/detail texture and resource
-pointers, blend selector, U/V scroll, intensity minimum/maximum/current/speed, and resource manager.
-U/V are at `+0x2c/+0x30`, intensity minimum/maximum/current/speed at `+0x34/+0x38/+0x3c/+0x40`, and
-the manager at `+0x44`. `ObjectMaterial_SetIntensityBounce` (`0x000ed5bc`) resets current intensity
+Each `ObjectMaterial` is 0x48 bytes with Ghidra-verified layout: `pDescriptor` at `+0x00`,
+`aPackedTextureName[4]` at `+0x04`–`+0x13`, `pTexture`/`pTextureResource` at `+0x14/+0x18`,
+`pDetailTexture`/`pDetailTextureResource` at `+0x1c/+0x20`, word `dwBlendMode` at `+0x24` (zeroed by
+constructors), runtime render blend **`nRenderBlendMode` at `+0x28`** (initialized by
+`ObjectMaterial_BindDescriptor` `0x000ec410` from SOJ descriptor word `+0x10` via `param_1[10]`, written
+by `ObjectMaterial_SetBlendMode` `0x00014624`, and read by `Object_RenderNormal` for
+`Renderer_SetBlendMode`/`depthWrite` and by `Object_GetMaterial0BlendMode` `0x00028ea4`), `nTextureU`/
+`nTextureV` at `+0x2c/+0x30`, intensity minimum/maximum/current/speed at `+0x34/+0x38/+0x3c/+0x40`, and
+resource manager `pResourceManager` at `+0x44`. In `Object_RenderNormal` (`0x000eaf94`), native calls
+`Renderer_SetMaterialIntensity` (`0xeb23c`, `Fixed_Copy` into `Renderer+0x1a364`) and
+`Renderer_SetTextureOffset` (`0xeb2e4`) **before** `ObjectMaterial_Update` (`0xeb2ec`) and draws
+afterward via `Renderer_DrawIndexed` (`0xeb414` to `0x000b1404`, which transforms via single-accumulation
+`Renderer_TransformVertex` `0xb20d4`): drawing therefore consumes the latched pre-update `nRenderBlendMode`, `nIntensity`, and `nTextureU/V` values, while `ObjectMaterial_Update` advances stored
+state for subsequent use. `ObjectMaterial_SetIntensityBounce` (`0x000ed5bc`) resets current intensity
 to `0x1999` and computes speed from `(maximum-minimum)/period`; zero period disables it. These
 offsets also define the four material words serialized by `VisUnit_SaveState`; earlier Ghidra
 layouts shifted those names and omitted the manager.
@@ -394,6 +404,15 @@ this conversion. `# s3d_v_origin bottom|top` records the choice; reimport invert
 then recovers fixed-point texel coordinates by multiplying normalized fixed-point values by texture
 dimensions. The real archive test uses actual STX dimensions and verifies byte-exact reimport when
 raw UV metadata is present.
+
+In `sojconv.py`'s 52-byte serialized SOJ material record (`<iiBBBBiI4iiiII`), internal dataclass
+fields use engine-accurate names `cull_mode` and `blend_selector`: `cull_mode` is file byte `11`
+(`0x0b`, `cullMode` per `ObjectRes.cpp` `ParseObject` `input[3]`, with modes 0 both windings, 1 rejects
+negative area, 2 rejects positive area), and `blend_selector` is the 32-bit word at file offset `12`
+(`0x0c`) whose low halfword is runtime `blendMode` or `0x00ff` requesting a detail texture (then runtime
+`blendMode` becomes 0 and `hasDetailTexture` is set). For MTL round-trip compatibility the emitted and
+parsed directive strings keep their historical tokens: `s3d_blend` carries `cull_mode` and
+`s3d_texture_selector` carries `blend_selector` (byte-identical reimport is unchanged).
 
 OBJ and MTL custom comments/directives preserve unknown material fields, raw RGB8 colors, packed
 names, detail-texture selection, texture-coordinate modes, vertex colors, matrix-palette indices,

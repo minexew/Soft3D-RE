@@ -333,9 +333,13 @@ trigger, episode, or `Scene` state-machine implementation is required.
 
 ## Current SPL regression baselines
 
-The first menu frame has full 76,800-pixel depth coverage. With native combined-matrix projection
-and black sentinel spans, raw/presented hashes are `0xfea21ef3`/`0x468bb645` for frame 1,
-`0x6b342eae`/`0xd334b74d` for frame 2, and `0xfcd0d7a6`/`0x66ad6e3d` for frame 120. Frames 52 and
+The first menu frame has full 76,800-pixel depth coverage. With native combined-matrix projection,
+black sentinel spans and native `Renderer_BuildClipPlanes` (`0x000cf310`) side planes from unmodified
+`worldToCamera * projection`, raw/presented hashes are `0xe2552a89`/`0x60b66375` for frame 1,
+`0xd69a6b51`/`0xef543015` for frame 2, and `0x03039be6`/`0xd5c4210d` for frame 120 (previously
+`0xfea21ef3`/`0x468bb645`, `0x6b342eae`/`0xd334b74d`, `0xfcd0d7a6`/`0x66ad6e3d` before removing the
+`projection.values[0]/[5]` overwrite; single-revert A/B item 5 restores all six old values and every
+other change leaves them untouched — see [P20-B09](../status/parity/P20.md#p20-b09)). Frames 52 and
 86 select 61 and 51 faces and submit three models; frame 484 selects 44 faces and submits two.
 ## Verification
 

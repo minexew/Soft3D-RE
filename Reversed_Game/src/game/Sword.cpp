@@ -217,7 +217,7 @@ void Sword::SubmitRenderables(soft3d::RenderQueues& queues)
         return;
     }
     const soft3d::Fixed depth = primary->GetCameraDepth();
-    primary->sortKey = primary->HasTransparency() ? depth : -depth;
+    primary->sortKey = primary->GetMaterialBlendMode(0) != 0 ? depth : -depth;
     queues.Submit(primary, 3);
     queues.Submit(shadow, 2);
 }

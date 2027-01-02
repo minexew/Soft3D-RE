@@ -194,14 +194,7 @@ BspPlane NormalizePlane(std::array<Fixed, 4> values)
 
 std::vector<BspPlane> BuildClipPlanes(const BspRenderState& state)
 {
-    Matrix4 projection = state.projection;
-    if (state.screenCenterX != 0) {
-        projection.values[0] = FixedDivide(state.screenScaleX, state.screenCenterX);
-    }
-    if (state.screenCenterY != 0) {
-        projection.values[5] = FixedDivide(state.screenScaleY, state.screenCenterY);
-    }
-    const Matrix4& matrix = Multiply(state.worldToCamera, projection);
+    const Matrix4& matrix = Multiply(state.worldToCamera, state.projection);
     std::vector<BspPlane> planes;
     planes.reserve(6);
     planes.push_back(NormalizePlane({
@@ -437,7 +430,8 @@ void Bsp::SubmitFace(uint32_t index, uint32_t planeMask, const BspPlane* facingP
     }
     const BspPlane& plane = facingPlane != nullptr ? *facingPlane : planes[face.planeIndex];
     const Fixed distance = PlaneDistance(plane, renderState.cameraPosition);
-    if ((distance > 0x28f && (face.planeSide & 0x800) != 0) ||
+    if ((distance >= -0x28f && distance <= 0x28f) ||
+        (distance > 0x28f && (face.planeSide & 0x800) != 0) ||
         (distance < -0x28f && (face.planeSide & 0x800) == 0)) {
         return;
     }

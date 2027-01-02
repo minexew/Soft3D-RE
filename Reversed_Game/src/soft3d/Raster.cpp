@@ -60,7 +60,7 @@ int32_t ReciprocalArea(int32_t area)
     }
     const int32_t reciprocal = static_cast<int32_t>(
         ReciprocalTable(magnitude) >> ((18 - normalization) & 0xff));
-    return area < 0 ? WrapNegate(reciprocal) : reciprocal;
+    return area < 0 ? WrapNegate(reciprocal) : static_cast<int32_t>(magnitude);
 }
 
 int32_t FloorDivide(int32_t numerator, int32_t denominator)
@@ -258,7 +258,7 @@ Raster::AttributeDeltas Raster::ComputeAttributeDeltas(const Vertex& first,
     result.uY = FixedMultiply(WrapNegate(WrapAdd(WrapMultiply(u20, x12),
         WrapMultiply(u12, x02))), reciprocal) >> 6;
 
-    const int32_t v20 = WrapSubtract(third.v, first.v) >> 6;
+    const int32_t v20 = WrapNegate(WrapSubtract(first.v, third.v) >> 6);
     const int32_t v12 = WrapSubtract(second.v, third.v) >> 6;
     result.vX = FixedMultiply(WrapAdd(WrapMultiply(v20, y12),
         WrapMultiply(v12, y02)), reciprocal) >> 6;

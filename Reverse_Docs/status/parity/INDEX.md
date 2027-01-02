@@ -28,8 +28,8 @@ Current parity and validation routing is indexed in `../portable_parity_ledger.m
 | [P07-B](P07.md) | `GameSI.*`; all 218 records, context pointers, argument/return conversions, unknown-command behavior | `game_scene`, `game_integration`, every game fixture | [25](P07.md#audit-rows) |
 | [P08-A](P08.md) | `Scene.*`; day/episode/map lifecycle, doors, fades, titles, environment/listener, authorization integration | `game_scene`, `game_integration`, app new-game smoke | [40](P08.md#audit-rows) |
 | [P08-B](P08.md) | `CameraController.*`, `MenuBackdrop.*`; eight game modes, triggers, orbit/SPL, menu path | `game_camera`, `soft3d_spl`, `game_scene` | [40](P08.md#audit-rows) |
-| [P09-A](P09.md) | `Units.*`, `StateMachine.hpp`; messaging, manager buckets, visual/physics/creature bases, state order | `soft3d_units`, real map-2019 movement | [29](P09.md#audit-rows) |
-| [P09-B](P09.md) | `Bsp.*`, `BspCollision.cpp`; collision, ground, brushes, path nodes/edges, dynamic-light queries | `soft3d_bsp`, `soft3d_units`, `soft3d_bsp_render` | [29](P09.md#audit-rows) |
+| [P09-A](P09.md) | `Units.*`, `StateMachine.hpp`; messaging, manager buckets, visual/physics/creature bases, state order | `soft3d_units`, real map-2019 movement | [30](P09.md#audit-rows) |
+| [P09-B](P09.md) | `Bsp.*`, `BspCollision.cpp`; collision, ground, brushes, path nodes/edges, dynamic-light queries | `soft3d_bsp`, `soft3d_units`, `soft3d_bsp_render` | [30](P09.md#audit-rows) |
 | [P10-A](P10.md) | `MapUnits.*`; all Things variants, BspUnit, ElectricSaw, Trap, StayBox, lensflare submission | `game_mapunits`, real maps 2008/2009/2019 | [35](P10.md#audit-rows) |
 | [P10-B](P10.md) | `Triggers.*`; all nine interaction trigger classes and interaction state | `game_triggers`, `game_scene`, `game_save` | [35](P10.md#audit-rows) |
 | [P10-C](P10.md) | `MyGameUnitMgr.*` entity factory, map finalization, item spawning, update ordering, door states | `game_data`, `game_mapunits`, `game_triggers` | [35](P10.md#audit-rows) |
@@ -46,8 +46,8 @@ Current parity and validation routing is indexed in `../portable_parity_ledger.m
 | [P19-A](P19.md) | `Object.*`, `ObjectRes.*`, `Animation.*`; streams/bones/materials/transforms/bounds/SAI | `soft3d_engine`, `soft3d_effects`, exact animation boundaries | [16](P19.md#audit-rows) |
 | [P19-B](P19.md) | `Texture.*`, `TextureTarget.*`, `TextureRes.*`; loading, resize, tiling, ownership | `soft3d_sdk_resource`, `soft3d_effects` | [5](P19.md#audit-rows) |
 | [P19-C](P19.md) | `Renderer.*`, `Renderable.*`, `Effects.*`; queues/state, projection, Lensflare/BillboardGroup/FakeShadow/GunFire | `soft3d_effects`, `soft3d_raster`, real map 2009 | [16](P19.md#audit-rows) |
-| [P20-A](P20.md) | `Raster.*`, `BasicShader.*`; clipping, selectors, winding, lighting/depth/blending, presentation | `soft3d_raster`, `soft3d_shaders` | [8](P20.md#audit-rows) |
-| [P20-B](P20.md) | `BspRender.cpp`, `BspEffects.cpp`, `Bsp.*` rendering portions; PVS/lightmaps/styles/blood/dynamic lights | `soft3d_bsp_render`, exact blood/lightmap pixels | [10](P20.md#audit-rows) |
+| [P20-A](P20.md) | `Raster.*`, `BasicShader.*`; clipping, selectors, winding, lighting/depth/blending, presentation | `soft3d_raster`, `soft3d_shaders` | [9](P20.md#audit-rows) |
+| [P20-B](P20.md) | `BspRender.cpp`, `BspEffects.cpp`, `Bsp.*` rendering portions; PVS/lightmaps/styles/blood/dynamic lights | `soft3d_bsp_render`, exact blood/lightmap pixels | [11](P20.md#audit-rows) |
 | [P20-C](P20.md) | `PresentationShaders.*`; all six effects, orientation, history, terminal states | `soft3d_shaders`, scene ending/game-over frames | [8](P20.md#audit-rows) |
 | [P21-A](P21.md) | `AudioDevice.*`, `AudioManager.*`, `SoundInstance.*`, `AudioData.*`; dummy `DummyAudioBackend.*`; SDL `SdlAudioBackend.*` | `soft3d_audio`, `game_scene`, `seven_days_audio_smoke` | [13](P21.md#p21-a) |
 | [P21-B](P21.md) | `License.*`, `PlatformServices.hpp`, dummy/Test services, SDL `SdlVibrationBackend.*` | `game_license`, `game_scene`, `seven_days_movie`, app smoke | [15](P21.md#audit-rows) |
@@ -64,7 +64,7 @@ Counts below describe exact row labels only. Compound and historical labels rema
 | [P06](P06.md) | 14 | 5 | 1 | 14 | 1 | 1 | 36 |
 | [P07](P07.md) | 9 | 9 | 0 | 4 | 2 | 1 | 25 |
 | [P08](P08.md) | 5 | 27 | 1 | 1 | 2 | 4 | 40 |
-| [P09](P09.md) | 11 | 8 | 0 | 5 | 2 | 3 | 29 |
+| [P09](P09.md) | 11 | 10 | 0 | 5 | 1 | 3 | 30 |
 | [P10](P10.md) | 11 | 4 | 1 | 15 | 0 | 4 | 35 |
 | [P11](P11.md) | 3 | 20 | 0 | 0 | 0 | 19 | 42 |
 | [P12](P12.md) | 4 | 9 | 0 | 0 | 0 | 9 | 22 |
@@ -75,7 +75,7 @@ Counts below describe exact row labels only. Compound and historical labels rema
 | [P17](P17.md) | 10 | 15 | 1 | 4 | 0 | 0 | 30 |
 | [P18](P18.md) | 17 | 2 | 0 | 9 | 2 | 3 | 33 |
 | [P19](P19.md) | 10 | 15 | 0 | 12 | 0 | 0 | 37 |
-| [P20](P20.md) | 7 | 10 | 0 | 6 | 3 | 0 | 26 |
+| [P20](P20.md) | 6 | 12 | 0 | 6 | 4 | 0 | 28 |
 | [P21](P21.md) | 15 | 7 | 0 | 7 | 5 | 0 | 34 |
 | [PA](replay.md) | 1 | 0 | 0 | 0 | 0 | 1 | 2 |
 
@@ -95,7 +95,6 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P08-A19](P08.md#p08-a19)
 - [P08-B16](P08.md#p08-b16)
 - [P09-A07](P09.md#p09-a07)
-- [P09-A10](P09.md#p09-a10)
 - [P10-C12](P10.md#p10-c12)
 - [P12-I03](P12.md#p12-i03)
 - [P12-I05](P12.md#p12-i05)
@@ -108,6 +107,7 @@ Each link identifies the single canonical row containing the address, exact disp
 - [P18-S31](P18.md#p18-s31)
 - [P20-B08](P20.md#p20-b08)
 - [P20-B09](P20.md#p20-b09)
+- [P20-B10](P20.md#p20-b10)
 - [P20-C08](P20.md#p20-c08)
 - [P21-A13](P21.md#p21-a13)
 - [P21-B08](P21.md#p21-b08)
@@ -128,6 +128,8 @@ The canonical observations, dispositions, native addresses, tests, and close con
 - [D2-B004](../human_validation.md#d2-b004)
 - [D2-B005](../human_validation.md#d2-b005)
 - [H-GRAPHICS-001](../human_validation.md#h-graphics-001)
+- [H-LORD-ARENA-001](../human_validation.md#h-lord-arena-001)
+- [H-PAPER-FLOOR-001](../human_validation.md#h-paper-floor-001)
 - [H-PERSIST-001](../human_validation.md#h-persist-001)
 - [H-LICENSE-2009](../human_validation.md#h-license-2009)
 - [H-CAMERA-INPUT-001](../human_validation.md#h-camera-input-001)

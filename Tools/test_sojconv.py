@@ -32,7 +32,7 @@ def make_model():
     materials = [
         sojconv.Material(
             name="test_1", unknown00=0x10000, unknown04=-20,
-            red=12, green=34, blue=56, blend_mode=2, texture_selector=0xff,
+            red=12, green=34, blue=56, cull_mode=2, blend_selector=0xff,
             has_texture=1, packed_name=sojconv.pack_name("test_1"),
             unknown28=0x30000, unknown2c=-400, texcoord_first=1,
             texcoord_second=0),

@@ -497,14 +497,17 @@ Exact default dummy-presented FNV-1a hashes over 320×240 XRGB pixels are:
 
 ```text
 stand  0xcfbb654d
-run    0x6e792fad
+run    0x12b687ad
 attack 0x5628ef7d
 hurt   0x77d055e5
-QTE    0x68153bad
+QTE    0xb22c0fad
 ```
 
-These frames include the HUD and the native CameraSpot/orbit-clipping, ground/movement-trace,
-slide-dispatch, and global directional-scale behavior. They are not human-playthrough evidence.
+`run` and `QTE` changed from `0x6e792fad` and `0x68153bad` solely from native `v20` post-shift
+negation parity (`WrapNegate((first.v - third.v) >> 6)` at `0xcde64`/`0xcde6c`/`0xcde74`,
+[P20-A02](../status/parity/P20.md#p20-a02)); single-revert A/B item 2 restores both old values, and
+`stand`, `attack` and `hurt` are unaffected. These frames include the HUD and the native
+CameraSpot/orbit-clipping, ground/movement-trace, slide-dispatch, and global directional-scale behavior. They are not human-playthrough evidence.
 ## Verification
 
 Verification: [`test_game_player.cpp`](../../Reversed_Game/tests/test_game_player.cpp); native evidence and dispositions: [P11](../status/parity/P11.md); current matrix: [recorded baseline](../status/human_validation.md#recorded-reproduction-baseline).
@@ -516,7 +519,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | ID | Scoped native behavior and branches |
 |---|---|
 | <a id="p11-a01"></a>**P11-A01** | Both constructors store signed halfword history index -1 at `+0x6e`, clear active, create inverted bounds, and initialize four interleaved point pairs. |
-| <a id="p11-a02"></a>**P11-A02** | Calls `Object_UpdateFrustumVisibility` at `0x28810`, rejects nonzero culled byte, then computes signed sort depth and submits queues 3/2. |
+| <a id="p11-a02"></a>**P11-A02** | Calls `Object_UpdateFrustumVisibility` (`0x0001e110`) via `bl` at `0x00028814` on primary (`Sword+0xc8`), rejects nonzero culled byte at `Object+0x68` (`0x28820`–`0x2882c`). Computes depth via `Object_GetCameraDepth` (`0x000ebfc8`, `bl` at `0x28838`) and material-0 runtime blend via `Object_GetMaterial0BlendMode` (`0x00028ea4`, `bl` at `0x28848`). Blend 0 stores `sortKey = -depth` at `primary+4` (`0x28864`) and submits primary to queue 3 (`mov r2,#3` at `0x28874`, `bl RenderQueues_Submit` at `0x28878`); nonzero blend stores `sortKey = +depth` (`0x2888c`) and still submits primary to queue **3** (`mov r2,#3` at `0x2889c`, `bl` at `0x288a0` — Sword never uses queue 4). Then submits shadow (`Sword+0xcc`) to queue 2 (`0x288ac`–`0x288b4`) unconditionally; `RenderQueues_Submit` (`0x0001e044`) has no null check and inserts while count < 100. |
 | <a id="p11-a03"></a>**P11-A03** | Changed first point computes normalized `(first-previous)*10`, expands current/history points, preincrements/clamps 3; inactive decrements/clamps -1. Native history is four interleaved `{first,second}` pairs at `+0xdc`, stride 24. |
 | <a id="p11-a04"></a>**P11-A04** | Lord always loads base action 12/name 34. Event clear: type-3 player action 12/name 34 and sword type-3 action 12/name 77 at `Sword+0x22c`. Event set: type-4 player action 12/name 40 and sword type-4 action 12/name 85 at `Sword+0x26c` (`0x3b17c`). |
 | <a id="p11-a05"></a>**P11-A05** | Loads selected player type 3/4 action 12/name 36, copies existing sword action 0 to action 12, and never writes base-player action 12. |
