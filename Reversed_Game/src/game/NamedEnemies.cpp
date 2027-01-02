@@ -723,10 +723,9 @@ void DarkKen::Update()
     }
     if (gun != nullptr && gunSecondary != nullptr && GetObject(0) != nullptr) {
         for (soft3d::Object* object : {gun.get(), gunSecondary.get()}) {
-            object->SetPosition(position);
-            object->SetAxisX(GetObject(0)->GetAxisX());
-            object->SetAxisY(GetObject(0)->GetAxisY());
-            object->SetAxisZ(GetObject(0)->GetAxisZ());
+            object->RestorePosition(position);
+            object->RestoreAxes(GetObject(0)->GetAxisZ(), GetObject(0)->GetAxisX(),
+                                GetObject(0)->GetAxisY());
         }
         gun->UpdateTransform();
         gunSecondary->SetModelMatrix(gun->GetModelMatrix());

@@ -287,8 +287,8 @@ class TalkTrigger final : public soft3d::GameUnit {
 public:
     struct Camera {
         int32_t actorId = 0;
-        soft3d::Vec3 target;
-        soft3d::Vec3 axisX;
+        soft3d::Vec3 position;
+        soft3d::Vec3 direction;
     };
 
     struct Line {
@@ -307,7 +307,7 @@ public:
     void SetEnabledState(bool enabled) { this->enabled = enabled ? 1 : 0; }
     void SetFadeAtEnd(bool value) { fadeAtEnd = value ? 1 : 0; }
     void SetCameraPosition(const soft3d::Vec3& value) { cameraPosition = value; }
-    void AddCamera(int32_t actorId, const soft3d::Vec3& target, const soft3d::Vec3& axisX);
+    void AddCamera(int32_t actorId, const soft3d::Vec3& position, const soft3d::Vec3& direction);
     void AddLine(int16_t textId, uint8_t duration, int8_t cameraIndex);
     void Update() override;
     void SaveState(soft3d::OutputStream& stream) const override;
@@ -326,7 +326,6 @@ public:
     const std::vector<Line>& GetLines() const { return lines; }
 
 private:
-    void BeginDialogue();
     void StartDialogue();
     bool AdvanceDialogue();
     void FinishDialogue();

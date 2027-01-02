@@ -66,14 +66,14 @@ Counts below describe exact row labels only. Compound and historical labels rema
 | [P08](P08.md) | 5 | 27 | 1 | 1 | 2 | 4 | 40 |
 | [P09](P09.md) | 11 | 10 | 0 | 5 | 1 | 3 | 30 |
 | [P10](P10.md) | 11 | 4 | 1 | 15 | 0 | 4 | 35 |
-| [P11](P11.md) | 3 | 20 | 0 | 0 | 0 | 19 | 42 |
+| [P11](P11.md) | 3 | 21 | 0 | 0 | 0 | 18 | 42 |
 | [P12](P12.md) | 4 | 9 | 0 | 0 | 0 | 9 | 22 |
 | [P13](P13.md) | 15 | 12 | 1 | 4 | 0 | 0 | 32 |
 | [P14](P14.md) | 19 | 4 | 1 | 1 | 0 | 0 | 25 |
-| [P15](P15.md) | 20 | 13 | 3 | 1 | 2 | 1 | 40 |
+| [P15](P15.md) | 18 | 15 | 3 | 1 | 2 | 1 | 40 |
 | [P16](P16.md) | 3 | 49 | 1 | 3 | 0 | 11 | 67 |
 | [P17](P17.md) | 10 | 15 | 1 | 4 | 0 | 0 | 30 |
-| [P18](P18.md) | 17 | 2 | 0 | 9 | 2 | 3 | 33 |
+| [P18](P18.md) | 17 | 3 | 0 | 8 | 2 | 3 | 33 |
 | [P19](P19.md) | 10 | 15 | 0 | 12 | 0 | 0 | 37 |
 | [P20](P20.md) | 6 | 12 | 0 | 6 | 4 | 0 | 28 |
 | [P21](P21.md) | 15 | 7 | 0 | 7 | 5 | 0 | 34 |
@@ -144,6 +144,7 @@ The canonical observations, dispositions, native addresses, tests, and close con
 - [H-LICENSE-SMS-UI-001](../human_validation.md#h-license-sms-ui-001)
 - [H-UI-COMPLETION-001](../human_validation.md#h-ui-completion-001)
 - [H-GUN-HUD-LOAD-001](../human_validation.md#h-gun-hud-load-001)
+- [H-TALK-KEN-TRANSFORM-001](../human_validation.md#h-talk-ken-transform-001)
 
 ## Historical session material
 

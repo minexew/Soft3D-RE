@@ -282,42 +282,100 @@ Item persistence (`0x0008f284`/`0x0008f308`) appends enabled and all eight signe
 | `0xa0`, `0xa4`, `0xa8` | Current-line pointer, line index, and write-only line-advance state |
 | `0xac`, `0xb0`, `0xb4` | Player, controls, and GameUI pointers |
 
-A camera record is 0x1c bytes: `{int32 actorId; Vec3 target; Vec3 axisX}`. Actor -1 selects the
-player; other IDs select bucket-2 things. A line record is four bytes: `{int16 textId; uint8
-duration; int8 cameraIndex}`.
+A camera record is 0x1c (28) bytes: `{int32 actorId; Vec3 position; Vec3 direction}` (`position` at
+`+0x04`, `direction` at `+0x10`). Actor `-1` selects the player (`pPlayer` at `+0xac`); other IDs
+select bucket-2 units via `GameUnitManager_FindUnit` (`0x000ef854`). `position` is the actor's
+placement position at dialogue start and the fixed camera's look-at base (`+Y 0x10000`);
+`direction` is the actor's facing vector passed to `SetDirection`. A line record is four bytes:
+`{int16 textId; uint8 duration; int8 cameraIndex}`. Both vector headers at `+0x6c` and `+0x7c` are
+16-byte `{nCount, nCapacity, nGrowth, pData}` records whose `At` helpers (`0x0009521c` camera,
+`0x00095128` line) grow `nCount` to `index+1` when needed and never shrink it. Ghidra names the
+record helpers `TalkCameraRecord_*` and `TalkCameraVector_*` (28-byte stride) versus
+`TalkLineVector_*` (4-byte stride); `TalkCameraRecord_Ctor` (`0x00094c18`) zeroes only the two Vec3
+fields and leaves `actorId` uninitialized.
 
-`TalkTrigger_Update` (`0x00093b70`) shows prompt 5 only nearby with no attacking enemy. A new
-interaction requires prompt-active, running==0, active==0, an action-5 click, and navigation to be
-disabled; the entry gate has no phase test. It writes native suppression value 1 to controls
-6, 7, and 1–4, sets running, timer 6, and starts a black five-frame fade-out. At timer zero,
-`TalkTrigger_StartDialogue` (`0x000941ac`):
+`TalkTrigger_Update` (`0x00093b70`) shows prompt 5 and sets player `nAttacksDisabled` (`Player+0x800`)
+to 1 when overlapping the query bounds (`vptr+0x18`, using `collisionBounds` at `+0x30` or translated
+`pushLocalBounds` when `nPushing` at `Player+0x988` is nonzero) with no attacking enemy; otherwise it
+clears an active prompt and attack-disable. A new interaction requires prompt-active, running==0,
+active==0, `ControlMap_IsActionClicked(controls, 5, false, true)` (`0x00053dc0`), and player
+`nNavigationEnabled` (`+0x6c4`) == 0; the entry gate has no phase test. It calls
+`ControlMap_SetActionDisabled` (`0x00053250`, writes 32-bit disabled words at `ControlMap+8+4*action`)
+with `1` for controls 6, 7, 1, 2, 3, 4 in that order, sets running=1 and timer=6, starts fade-out
+`FadeShader_StartFade(1, 0, 5, 1)` (`0x000e3370`), and returns immediately. While `running != 0 &&
+active == 0`, positive timer decrements by one and returns, and timer==0 calls `StartDialogue` and
+returns. At timer zero, `TalkTrigger_StartDialogue` (`0x000941ac`):
 
-1. Sets active, clears line index/phase/completed, snapshots every actor position into its camera
-   target, applies the record's axis X through the visual virtual slot, and updates the actor.
-2. Freezes the camera and selects fixed mode at the trigger's camera position, looking at the
-   selected camera target plus Y `0x10000`.
-3. Closes any old dialog, opens the first line as a simple message, clears input, sets timer 6, and
-   starts a five-frame fade-in.
-4. Adds five to a nonzero first-line duration with byte wrapping. No other Talk consumer of duration
-   exists in this build.
+1. Sets `nActive` (`+0x94`) to 1, clears line index/phase/completed (`+0xa4`/`+0x98`/`+0x9c`) and
+   write-only `nLineAdvanceState` (`+0xa8`, never read anywhere in this binary). For each camera it
+   builds a stack copy of the 28-byte record (`0x00094c54`), resolves `actor` (`pPlayer` for
+   `actorId == -1`, else bucket-2 `FindUnit` with no native null check on the result), copies
+   `record.position` into `actor->position` (`GameUnit+0xc`) via `FixedVec3_Copy` (dst `actor+0xc`,
+   src `record+4`), calls virtual slot `+0x3c` = `SetDirection` (`VisUnit_SetDirection` for both
+   `Player` and `Things` vtables) with `record.direction` (`record+0x10`), and calls virtual slot
+   `+0x20` = `Update()` (`Player_Update` or `Things_Update`). `cameras` vector elements are never
+   written back. `SetDirection` rebuilds orthonormal forward/right/up axes scaled by prior axis
+   lengths (or preserves axes for horizontal `abs(x), abs(z) < 0x28f`); it is not `SetAxisX` (slot
+   `+0x40`), which would overwrite a single axis and its length unnormalized.
+2. Sets `pCurrentLine = TalkLineVector_At(lines, 0)` (no native empty guard; growable `At` on empty
+   `lines` grows `nCount` to 1 with uninitialized new record bytes; portable guards empty `lines` as
+   a malformed-state safety boundary), reads `cCameraIndex` (signed byte), computes `lookTarget =
+   cameras[cameraIndex].position` with Y `+0x10000` from the unmodified vector element, freezes the
+   camera (`CameraController_SetFrozen(ctrl, 1)` at `0x00079d14`), and selects fixed mode via
+   `CameraController_SetFixedMode(ctrl, &cameraPosition, lookTarget - cameraPosition, 0, 0)`
+   (`0x0007bb24`) followed by `CameraController_Update(ctrl, NULL, 0)` (`0x0007a1ac`).
+3. Closes any old dialog (`GameUI_CloseDialog` `0x0005ded4`) and calls `GameUI_ShowSimpleMessage`
+   (`0x0005e0d0`, two args `(pGameUi, textId)`): when `nMenuOpen == 0` it resets the dialog, sets
+   `nDialogActive=1` and pauses the unit manager (`MyGameUnitMgr_SetPaused(..., true)`), stores
+   `textId`, and sets `nDialogKind=3`, `nDialogResult=-1`. Portable `ui->ShowMessage(textId, 3)` is
+   this kind-3 simple message. Then `ControlMap_ClearKey` (`0x00053228`), `nTimer = 6`, and fade-in
+   `FadeShader_StartFade(0, 0, 5, 1)` run.
+4. Adds five to a nonzero `lines[0].bDuration` (through `pCurrentLine`, mutating the vector element)
+   with byte wrapping. No other Talk consumer of duration exists in this build.
 
-While active in phase 0, the timer first counts down to zero, then the trigger waits for the dialog
-to become inactive. `TalkTrigger_AdvanceDialogue` (`0x00094544`) selects and opens the next line,
-returning false, or returns true after the final line. Finalization enters phase 1, sets timer 6,
-starts fade-out, and decrements to 5 in that same update.
+While active in phase 0, positive timer decrements by one and returns; for signed `timer <= 0`
+(`ble` at `0x00093f4c`) it calls growable `TalkLineVector_At(lines, nLineIndex)` (discarded result;
+only side effect is growing `lines` on out-of-range index) and checks `GameUI_IsDialogActive`
+(`0x00054fd0`). When the dialog is inactive it calls `TalkTrigger_AdvanceDialogue` (`0x00094544`):
+that increments `nLineIndex`; if `< lines.Size()` it sets `nLineAdvanceState=0` and `pCurrentLine`,
+aims the fixed camera (`SetFixedMode`/`Update`) at `cameras[line.cameraIndex].position + (0,0x10000,0)`,
+reopens `ShowSimpleMessage` after `GameUI_CloseDialog`, and returns false; otherwise it returns true
+with no other side effects (it never changes `nPhase` or `nTimer`). When `AdvanceDialogue` returns
+true, `Update` sets `nPhase=1`, stores `nTimer=6`, starts fade-out `FadeShader_StartFade(1, 0, 5, 1)`,
+and branches straight to the epilogue at `0x0009403c` — `nTimer` stays **6** on that transition tick
+(no decrement). Phase 1 decrements positive timer by one and calls `FinishDialogue` at timer zero.
 
 At phase-1 zero, `TalkTrigger_FinishDialogue` (`0x000946d8`) unfreezes the camera, resets the
-scene's **camera-warmup counter**, requests an immediate camera update, closes the dialog, and
-clears input. Without fade-at-end it writes native zero to restore the dialogue controls and
-immediately sets completed. Otherwise phase 2 sets timer 6, starts fade-in, and completes at zero.
-The active word is set at dialogue start and cleared at completion; the completed word is a separate
-latch. `TalkTrigger_SetEnabled` (`0x00093afc`) hides an active prompt on disable and always resets
-line index and timer, but does not reset active/completed state.
+scene's **camera-warmup counter** (`Scene+0x1af8`) to zero, sets `bInstant` via
+`CameraController_SetInstant(ctrl, 1)` and runs `CameraController_Update`, closes the dialog, and
+clears input. It stores `phase=2` first; without fade-at-end it writes native zero via
+`ControlMap_SetActionDisabled` to restore controls 6, 7, 1–4 and immediately sets `nRunning=0`,
+`nActive=0`, `nPhase=0`, `nCompleted=1` (`nTimer` is left at 0). Otherwise phase 2 sets timer 6,
+starts fade-in, and completes at zero (`Update` phase-2 timer-zero branch restores those six controls
+to 0 and stores `nRunning=0, nActive=0, nPhase=0, nCompleted=1`). The active word is set at dialogue
+start and cleared at completion; the completed word is a separate latch. `TalkTrigger_IsPromptActive`
+(`0x00093758`, non-virtual, unreferenced in this build) returns `nPromptActive` (`+0x8c`) != 0.
+`TalkTrigger_SetEnabled` (`0x00093afc`) hides an active prompt UI via `GameUI_SetInteractionPrompt(-1)`
+on disable without itself clearing `nPromptActive` or `nAttacksDisabled` (the next disabled `Update`
+pass clears them when `nPromptActive != 0`), and always resets line index and timer, but does not
+reset running/active/phase/completed state.
 
-Talk persistence (`0x000948c0`/`0x00094a68`) stores enabled, fade-at-end, camera position, camera
-count and each `{actorId,target,axisX}`, then line count and each line as three 32-bit values in the
-order `{duration,textId,cameraIndex}`. Runtime prompt/running/active/phase/completion/current-line
-state is excluded.
+Talk persistence (`TalkTrigger_SaveState` `0x000948c0` / `TalkTrigger_LoadState` `0x00094a68`) starts
+with `GameUnit_SaveState`/`LoadState`, then stores BE int32 enabled, BE int32 fade-at-end, and BE Vec3
+`cameraPosition`. It writes/reads the BE int32 camera count and each camera record in the stream order
+**`{int32 actorId (+0), Vec3 direction (+0x10), Vec3 position (+4)}` — direction Vec3 before position
+Vec3 on the stream**, even though `position` precedes `direction` in memory (`0x00094964`/`0x00094988`/
+`0x000949a8` writes and `0x00094b0c`/`0x00094b2c`/`0x00094b4c` reads). Then it writes/reads the BE int32
+line count and each line as three BE int32 values `{duration (+2 zero-extended byte), textId (+0
+sign-extended halfword), cameraIndex (+3 sign-extended byte)}` (verified `ldrb`/`ldrsh`/`ldrsb` and
+`strb`/`strh`/`strb`). Runtime `nTimer` and prompt/running/active/phase/completion/line-index/
+current-line state are excluded (`nEnabled` and `nFadeAtEnd` are stored). Native `LoadState` reads
+through growable `At(i)` without clearing/shrinking an existing vector (an already larger `nCount`
+retains extra tail elements) and skips loops on negative counts; portable's negative-count rejection,
+resizing to `count`, and bounds guards are intentional malformed-input safety differences, and its
+stream order must still match native for valid records. Portable `SaveState`/`LoadState` also use the
+portable BE stream helpers (`OutputStream::WriteInt32`/`WriteVec3` corresponding to `WriteInt32BE`/
+`WriteVec3BE`).
 
 `MyGameUnitMgr_Update` (`0x0004519c`) updates every Talk trigger before its pause gate. An unpaused
 normal unit pass updates Talk a second time; a paused pass updates only bucket 1 and Item triggers
@@ -373,8 +431,8 @@ All handlers use the standard argument array/count/output convention.
 | 171 | `GameSI_EnableItemTrigger` `0x69ca0` | Uses the untyped bucket-4 result without a native null/type check, then directly calls `ItemTrigger_SetEnabled` to write the normalized Boolean to `+0x54`. A missing ID causes an invalid native store. |
 | 172 | `GameSI_AddTalkTrigger` `0x69d10` | Short ID, six fixed bounds values, fade-at-end boolean. |
 | 173 | `GameSI_SetTalkTriggerCameraPosition` `0x69e34` | Sets fixed camera XYZ. |
-| 174 | `GameSI_AddTalkTriggerCamera` `0x69eec` | ID, short actor ID, target XYZ, axis-X XYZ. |
-| 175 | `GameSI_AddTalkTriggerLine` `0x6a020` | ID, short text ID, unsigned-byte duration, signed-byte camera index. |
+| 174 | `GameSI_AddTalkTriggerCamera` `0x69eec` | Short trigger ID, short actor ID (`-1` player, else bucket-2 thing), actor position XYZ (`GetFixed` args 2–4 to record `+4`), facing direction XYZ (`GetFixed` args 5–7 to record `+0x10` for `SetDirection`); no native null check on trigger `FindUnit`. |
+| 175 | `GameSI_AddTalkTriggerLine` `0x6a020` | Short ID, text ID (`GetShort` to `int16`), duration (`GetShort` low byte to `uint8`), camera index (`GetShort` low byte to `int8`); no native null check on trigger `FindUnit`. |
 | 176 | `GameSI_IsTalkTriggerActive` `0x6a0cc` | Returns the active word; missing IDs return false. |
 | 177 | `GameSI_IsTalkTriggerCompleted` `0x6a14c` | Returns the completed latch; missing IDs return false. |
 | 178 | `GameSI_EnableTalkTrigger` `0x6a1d8` | Sets enabled and resets line index/timer. |
@@ -411,7 +469,7 @@ These scoped native-behavior records belong to the parity rows in `../status/par
 | <a id="p10-b04"></a>**P10-B04** | Prompt 3 is combat-suppressed only with zero options. Camera override compares all components, freezes/normalizes/updates/hides on entry, then restores freeze/warmup/instant/visibility on any nonpending result before storing result+1. Enabled setter always clears both camera vectors. Seven words persist: enabled/count/four options/title. |
 | <a id="p10-b05"></a>**P10-B05** | Hidden/FPS/dead/disabled paths clear active prompt/attack state. Mask -1 enters only with no attacking enemy; other masks use title 24/options 3,4 or busy text 25. EnterHide leaves dialog-active unchanged. Enabled, two vectors, prompt/dialog and mask persist; angular limits do not. |
 | <a id="p10-b06"></a>**P10-B06** | Eight slots start -1; AddItem takes the first signed-negative slot and stops. Update registers itself while enabled and overlapping, with no death check. AcceptsItem scans all eight; persistence stores enabled then eight 32-bit IDs. |
-| <a id="p10-b07"></a>**P10-B07** | Entry checks prompt, active==0, running==0, action-5 and navigation==0; native has no phase test there. Start snapshots actors, sets axis/updates, fixes camera, opens first line, adds five to nonzero byte duration. Advance/final phases, control restoration and persistence field/narrowing order match. |
+| <a id="p10-b07"></a>**P10-B07** | Entry checks prompt-active, active==0, running==0, action-5 click (`primaryOnly=0`, `respectActionGate=1`) and player `nNavigationEnabled(+0x6c4)==0`; native has no phase test there and writes `ControlMap_SetActionDisabled` 1 to actions 6,7,1,2,3,4, `running=1`, `timer=6`, fade-out `(1,0,5,1)` then returns. `StartDialogue` (`0x941ac`) does NOT snapshot actor positions into camera records: for each stack camera copy it copies `position(+4)` into `GameUnit.position(+0xc)` of `pPlayer` (`actorId==-1`) or bucket-2 `FindUnit(actorId)`, calls virtual `+0x3c` `SetDirection(direction at +0x10)` then virtual `+0x20` `Update()`, and never mutates `cameras` elements. It then aims frozen fixed mode at `cameras[cameraIndex].position + (0,0x10000,0)`, opens first line via 2-arg `GameUI_ShowSimpleMessage` (`0x5e0d0`, kind 3, pauses units), clears input, sets `timer=6`, starts fade-in `(0,0,5,1)`, and adds 5 to nonzero byte duration with wrap. Phase-0 timer counts down while `>0`; at signed `timer<=0` with inactive dialog `AdvanceDialogue` (`0x94544`) advances lines without touching actors/timer/phase. On last line `Update` sets `phase=1`, `timer=6`, starts fade-out `(1,0,5,1)` and exits with `timer` still 6 (no `--timer` on that tick). `FinishDialogue` (`0x946d8`) sets warmup `Scene+0x1af8=0`, `SetInstant(1)` + `Update`, restores controls to disabled=0 and completes immediately only when `fadeAtEnd==0` (else `phase=2`, `timer=6`, fade-in). Stream camera order is `{actorId(+0) BE32, direction(+0x10) Vec3BE, position(+4) Vec3BE}` (direction before position, unlike memory offsets), lines are `{duration, textId, cameraIndex}` BE32 words. |
 | <a id="p10-b08"></a>**P10-B08** | Frozen controller returns. Entry applies mode, saves only at trigger count zero, appends and clears outside. Exit with <=1 restores snapshot; top-of-stack exit restores previous mode; non-top exit only unlinks. Mode 5 loads a 64-capacity SPL collection. Persistence order is mode/two vectors/time/snap/pathSpeed/active/outside/targetMode. |
 | <a id="p10-b09"></a>**P10-B09** | On ordinary collision overlap, obtains renderer and selects normalized(player position-trigger position) when usePlayerDirection is nonzero, else stored direction. Loads three entity pairs and six signed brush shorts. Persistence writes 32-bit direction-source word then XYZ; position is not serialized. |
 | <a id="p10-b10"></a>**P10-B10** | Listed post/message/submit bodies have no semantic calls/stores. Destructors release native vector/path storage where present; other classes only run GameUnit teardown. Constructor/destructor duplicates differ only in ABI deletion path, not game state. |

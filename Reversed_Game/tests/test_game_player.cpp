@@ -1,11 +1,17 @@
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+#define private public
+#include "soft3d/Renderable.hpp"
+#undef private
+
 #include "game/GameSI.hpp"
 #include "game/Player.hpp"
 #include "game/Scene.hpp"
 #include "platform/dummy/DummyVideoBackend.hpp"
 
-#include <algorithm>
-#include <array>
-#include <cstdint>
 #include <cstring>
 #include <iostream>
 #include <memory>
@@ -723,6 +729,57 @@ void TestRecoveredPlayerApis()
     CHECK(mutableObject->GetAxisLengthX() == 0x20000);
     CHECK(mutableObject->GetAxisLengthY() == soft3d::fixedOne);
     CHECK(mutableObject->GetAxisLengthZ() == 0x30000);
+
+    player->PrepareWeapon(fixture.scene->GetUnitManager()->GetData(), 1);
+    player->SetWeapon(1);
+    auto* sword = player->GetSword();
+    auto* primary = sword->GetObject();
+    CHECK(primary != nullptr);
+    soft3d::RenderQueues swordQueues;
+    sword->SubmitRenderables(swordQueues);
+    CHECK(swordQueues.GetCount(2) == 1);
+    auto* shadow = static_cast<soft3d::Object*>(swordQueues.queues[2].entries[0]);
+    CHECK(shadow != nullptr);
+
+    primary->SetAxisX({0x20000, 0, 0});
+    primary->SetAxisY({0, 0x18000, 0});
+    primary->SetAxisZ({0, 0, 0x30000});
+    shadow->SetAxisX({0x28000, 0, 0});
+    shadow->SetAxisY({0, 0x14000, 0});
+    shadow->SetAxisZ({0, 0, 0x38000});
+    const std::array<soft3d::Fixed, 3> primaryLengths{primary->GetAxisLengthX(),
+        primary->GetAxisLengthY(), primary->GetAxisLengthZ()};
+    const std::array<soft3d::Fixed, 3> shadowLengths{shadow->GetAxisLengthX(),
+        shadow->GetAxisLengthY(), shadow->GetAxisLengthZ()};
+    const soft3d::Vec3 primaryInitialY = primary->GetAxisY();
+    const soft3d::Vec3 primaryInitialZ = primary->GetAxisZ();
+    const soft3d::Vec3 shadowInitialY = shadow->GetAxisY();
+    const soft3d::Vec3 shadowInitialZ = shadow->GetAxisZ();
+    const soft3d::Vec3 right{0x40000, 0, 0};
+    const soft3d::Vec3 up{0, 0x50000, 0};
+    const soft3d::Vec3 forward{0, 0, 0x60000};
+
+    const auto vecEq = [](const soft3d::Vec3& a, const soft3d::Vec3& b) {
+        return a.x == b.x && a.y == b.y && a.z == b.z;
+    };
+    sword->SetRight(right);
+    CHECK(vecEq(primary->GetAxisX(), right) && vecEq(shadow->GetAxisX(), right));
+    CHECK(vecEq(primary->GetAxisY(), primaryInitialY) && vecEq(primary->GetAxisZ(), primaryInitialZ));
+    CHECK(vecEq(shadow->GetAxisY(), shadowInitialY) && vecEq(shadow->GetAxisZ(), shadowInitialZ));
+    sword->SetUp(up);
+    CHECK(vecEq(primary->GetAxisY(), up) && vecEq(shadow->GetAxisY(), up));
+    CHECK(vecEq(primary->GetAxisX(), right) && vecEq(primary->GetAxisZ(), primaryInitialZ));
+    CHECK(vecEq(shadow->GetAxisX(), right) && vecEq(shadow->GetAxisZ(), shadowInitialZ));
+    sword->SetForward(forward);
+    CHECK(vecEq(primary->GetAxisZ(), forward) && vecEq(shadow->GetAxisZ(), forward));
+    CHECK(vecEq(primary->GetAxisX(), right) && vecEq(primary->GetAxisY(), up));
+    CHECK(vecEq(shadow->GetAxisX(), right) && vecEq(shadow->GetAxisY(), up));
+    CHECK(primary->GetAxisLengthX() == primaryLengths[0] &&
+          primary->GetAxisLengthY() == primaryLengths[1] &&
+          primary->GetAxisLengthZ() == primaryLengths[2]);
+    CHECK(shadow->GetAxisLengthX() == shadowLengths[0] &&
+          shadow->GetAxisLengthY() == shadowLengths[1] &&
+          shadow->GetAxisLengthZ() == shadowLengths[2]);
     fixture.RunFrames(1);
 }
 

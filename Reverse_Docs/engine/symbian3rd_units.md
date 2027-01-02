@@ -180,11 +180,27 @@ update. The multi-entry loader constructs LOD names but passes the original name
 those constructed names have no effect. Portable groups use vectors rather than reproducing the
 original fixed-allocation overflow risk.
 
-`SetDirection` (`0x000d98c0`) operates on object zero even when another LOD is selected. It keeps
-existing axes for `abs(x) < 0x28f && abs(z) < 0x28f`; otherwise it flattens Y, normalizes forward, and
-constructs right/up/forward axes. The separate axis setters use the current primary object, copy the
-vector, and recompute its length. Animation is applied to every group object and the optional shadow
-object. The group call at `0x000d98ac` clears pause after setting playback; it has no additional
+`SetDirection` (`0x000d98c0`, virtual slot `+0x3c` on `VisUnit`/`Player`/`Things` vtables) operates on
+group object zero (`ObjectGroup_GetObject(group, 0)` via `this+0x54`) even when another LOD is
+selected. It keeps existing axes for `abs(x) < 0x28f && abs(z) < 0x28f` (strict `<` via `FixedLess` at
+`0x0001de6c`) and in that branch only calls `Object_UpdateTransform` on object zero (and on the shadow
+object when enabled and nonnull). Otherwise it flattens `forward.y = 0`, normalizes forward, sets
+`worldUp = (0, 0x10000, 0)`, computes `right = Normalize(Cross(worldUp, forward))` (`Cross` `0x00127ec0`
+is `A × B` with `A = worldUp`, `B = forward`, so `forward = (1,0,0)` gives `right = (0,0,-1)`),
+normalizes `right`, and writes `obj0->axisX` (`Object+0x30`) = `right * axisLengthX (+0x48)`, `obj0->axisY`
+(`+0x3c`) = `worldUp * axisLengthY (+0x4c)`, `obj0->axisZ` (`+0x24`) = `forward * axisLengthZ (+0x50)`
+using the prior object-zero lengths without rewriting `+0x48`/`+0x4c`/`+0x50`, then calls
+`Object_UpdateTransform` on object zero. Shadow axes (when `bShadowEnabled` byte at `VisUnit+0x5c` and
+`pShadowObject` at `+0x60` are nonnull) are scaled from the same right/up/forward by **group object
+zero's** `nAxisLength*` values, followed by `Object_UpdateTransform(shadow)`. `RestoreAxes` argument
+order is `(axisZ, axisX, axisY)` = `(Z, X, Y)`. The separate axis setters (`VisUnit_SetAxisX`
+`0x000118c0` = slot `+0x40`, `SetAxisY` `0x00011868` = `+0x44`, `SetAxisZ` `0x00011810` = `+0x48`) use
+`pPrimaryObject` (`this+0x58`), copy the raw unnormalized vector into one axis (`+0x30`/`+0x3c`/`+0x24`),
+store `FixedVec3_Length(arg)` into its matching `nAxisLength*` (`+0x48`/`+0x4c`/`+0x50`), leave the other
+axes untouched, and do **not** call `Object_UpdateTransform` themselves. They have zero direct code
+callers and exactly one indirect caller function in native game code: `MyGameUnitMgr_AddThing`
+(`0x00044b74`, `blx` at `0x00044f64`/`0x00044f84`/`0x00044fa4`) during spawn axis+scale setup. Animation
+is applied to every group object and the optional shadow object. The group call at `0x000d98ac` clears pause after setting playback; it has no additional
 animation-time write. `Object_SetAnimation` itself resets time to zero when clearing a null animation
 and leaves direction, looping and pause unchanged; the group pause clear still follows. Portable code
 clears its logical matrix-palette container on null rather than retaining the native stale allocation.

@@ -2451,6 +2451,41 @@ void TestKateAndDarkKen()
         if (!fixture.scene->GetAudio()->GetDevice().IsVoiceFinished(voice)) ++activeVoices;
     }
     CHECK(activeVoices == 1);
+
+    {
+        DarkKenProbe syncDark(manager->GetContext(), manager->GetData());
+        syncDark.SetManager(manager);
+        syncDark.SetPlayer(player);
+        syncDark.Spawn({});
+        auto* body = syncDark.GetObject(0);
+        auto* gun = syncDark.GetGunObject(0);
+        auto* secondary = syncDark.GetGunObject(1);
+        body->SetAxisX({0x20000, 0, 0});
+        body->SetAxisY({0, 0x10000, 0});
+        body->SetAxisZ({0, 0, 0x30000});
+        gun->SetAxisX({0x18000, 0, 0});
+        gun->SetAxisY({0, 0x28000, 0});
+        gun->SetAxisZ({0, 0, 0x38000});
+        secondary->SetAxisX({0x14000, 0, 0});
+        secondary->SetAxisY({0, 0x24000, 0});
+        secondary->SetAxisZ({0, 0, 0x34000});
+        const std::array<soft3d::Fixed, 3> gunLengths{gun->GetAxisLengthX(),
+            gun->GetAxisLengthY(), gun->GetAxisLengthZ()};
+        const std::array<soft3d::Fixed, 3> secondaryLengths{secondary->GetAxisLengthX(),
+            secondary->GetAxisLengthY(), secondary->GetAxisLengthZ()};
+        syncDark.Update();
+        for (soft3d::Object* object : {gun, secondary}) {
+            CHECK_VEC(object->GetAxisX(), {body->GetAxisX()});
+            CHECK_VEC(object->GetAxisY(), {body->GetAxisY()});
+            CHECK_VEC(object->GetAxisZ(), {body->GetAxisZ()});
+            CHECK_VEC(object->GetPosition(), {syncDark.GetPosition()});
+        }
+        CHECK(gun->GetAxisLengthX() == gunLengths[0] && gun->GetAxisLengthY() == gunLengths[1] &&
+              gun->GetAxisLengthZ() == gunLengths[2]);
+        CHECK(secondary->GetAxisLengthX() == secondaryLengths[0] &&
+              secondary->GetAxisLengthY() == secondaryLengths[1] &&
+              secondary->GetAxisLengthZ() == secondaryLengths[2]);
+    }
 }
 
 void TestLordEncounter()
@@ -2585,6 +2620,43 @@ void TestLordEncounter()
     player->SetVisible(false);
     lord.RestorePlayerAndCamera();
     CHECK(!player->IsVisible() && player->IsPresentationVisible());
+
+    {
+        LordProbe syncLord(manager->GetContext(), manager->GetData());
+        syncLord.SetManager(manager);
+        syncLord.SetPlayer(player);
+        syncLord.Spawn({});
+        CHECK(syncLord.GetEquipmentStage() == 0);
+        auto* body = syncLord.GetObject(0);
+        auto* sword = syncLord.GetSwordObject();
+        auto* shield = syncLord.GetShieldObject();
+        body->SetAxisX({0x20000, 0, 0});
+        body->SetAxisY({0, 0x10000, 0});
+        body->SetAxisZ({0, 0, 0x30000});
+        sword->SetAxisX({0x18000, 0, 0});
+        sword->SetAxisY({0, 0x28000, 0});
+        sword->SetAxisZ({0, 0, 0x38000});
+        shield->SetAxisX({0x14000, 0, 0});
+        shield->SetAxisY({0, 0x24000, 0});
+        shield->SetAxisZ({0, 0, 0x34000});
+        const std::array<soft3d::Fixed, 3> swordLengths{sword->GetAxisLengthX(),
+            sword->GetAxisLengthY(), sword->GetAxisLengthZ()};
+        const std::array<soft3d::Fixed, 3> shieldLengths{shield->GetAxisLengthX(),
+            shield->GetAxisLengthY(), shield->GetAxisLengthZ()};
+        syncLord.Update();
+        for (soft3d::Object* object : {sword, shield}) {
+            CHECK_VEC(object->GetAxisX(), {body->GetAxisX()});
+            CHECK_VEC(object->GetAxisY(), {body->GetAxisY()});
+            CHECK_VEC(object->GetAxisZ(), {body->GetAxisZ()});
+            CHECK_VEC(object->GetPosition(), {syncLord.GetPosition()});
+        }
+        CHECK(sword->GetAxisLengthX() == swordLengths[0] &&
+              sword->GetAxisLengthY() == swordLengths[1] &&
+              sword->GetAxisLengthZ() == swordLengths[2]);
+        CHECK(shield->GetAxisLengthX() == shieldLengths[0] &&
+              shield->GetAxisLengthY() == shieldLengths[1] &&
+              shield->GetAxisLengthZ() == shieldLengths[2]);
+    }
 }
 
 void TestBossLifecycle()

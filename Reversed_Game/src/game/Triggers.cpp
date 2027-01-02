@@ -850,10 +850,10 @@ void TalkTrigger::SetEnabled(bool value)
     timer = 0;
 }
 
-void TalkTrigger::AddCamera(int32_t actorId, const soft3d::Vec3& target,
-                            const soft3d::Vec3& axisX)
+void TalkTrigger::AddCamera(int32_t actorId, const soft3d::Vec3& position,
+                            const soft3d::Vec3& direction)
 {
-    cameras.push_back({actorId, target, axisX});
+    cameras.push_back({actorId, position, direction});
 }
 
 void TalkTrigger::AddLine(int16_t textId, uint8_t duration, int8_t cameraIndex)
@@ -879,8 +879,8 @@ void TalkTrigger::SetLineCamera(int32_t cameraIndex)
     if (static_cast<std::size_t>(cameraIndex) >= cameras.size()) {
         cameras.resize(static_cast<std::size_t>(cameraIndex) + 1);
     }
-    const soft3d::Vec3 target = cameras[static_cast<std::size_t>(cameraIndex)].target;
-    const soft3d::Vec3 lookTarget{target.x, soft3d::AddFixed(target.y, 0x10000), target.z};
+    const soft3d::Vec3 position = cameras[static_cast<std::size_t>(cameraIndex)].position;
+    const soft3d::Vec3 lookTarget{position.x, soft3d::AddFixed(position.y, 0x10000), position.z};
     CameraController* camera = scene->GetCameraController();
     camera->SetMode(CameraController::FixedMode, cameraPosition,
                     soft3d::Subtract(lookTarget, cameraPosition), 0, nullptr, 0, false, 0);
@@ -893,7 +893,7 @@ void TalkTrigger::StartDialogue()
     lineIndex = 0;
     phase = 0;
     completed = 0;
-    for (Camera& camera : cameras) {
+    for (const Camera& camera : cameras) {
         soft3d::VisUnit* actor = nullptr;
         if (camera.actorId == -1) {
             actor = player;
@@ -901,8 +901,8 @@ void TalkTrigger::StartDialogue()
             actor = dynamic_cast<soft3d::VisUnit*>(manager->FindUnit(2, camera.actorId));
         }
         if (actor != nullptr) {
-            camera.target = actor->GetPosition();
-            actor->SetAxisX(camera.axisX);
+            actor->SetPosition(camera.position);
+            actor->SetDirection(camera.direction);
             actor->Update();
         }
     }
@@ -1019,13 +1019,12 @@ void TalkTrigger::Update()
     if (active != 0 && phase == 0) {
         if (timer > 0) {
             --timer;
-        } else if (timer == 0 && ui != nullptr && !ui->IsDialogActive() && AdvanceDialogue()) {
+        } else if (ui != nullptr && !ui->IsDialogActive() && AdvanceDialogue()) {
             phase = 1;
             timer = 6;
             if (scene != nullptr) {
                 scene->GetFadeShader()->StartFade(1, 0, 5, 1);
             }
-            --timer;
         }
         return;
     }
@@ -1058,8 +1057,8 @@ void TalkTrigger::SaveState(soft3d::OutputStream& stream) const
     stream.WriteInt32(static_cast<int32_t>(cameras.size()));
     for (const Camera& camera : cameras) {
         stream.WriteInt32(camera.actorId);
-        soft3d::WriteVec3(stream, camera.target);
-        soft3d::WriteVec3(stream, camera.axisX);
+        soft3d::WriteVec3(stream, camera.direction);
+        soft3d::WriteVec3(stream, camera.position);
     }
     stream.WriteInt32(static_cast<int32_t>(lines.size()));
     for (const Line& line : lines) {
@@ -1083,8 +1082,8 @@ void TalkTrigger::LoadState(soft3d::InputStream& stream)
     cameras.resize(static_cast<std::size_t>(count));
     for (Camera& camera : cameras) {
         stream.ReadInt32(camera.actorId);
-        soft3d::ReadVec3(stream, camera.target);
-        soft3d::ReadVec3(stream, camera.axisX);
+        soft3d::ReadVec3(stream, camera.direction);
+        soft3d::ReadVec3(stream, camera.position);
     }
     stream.ReadInt32(count);
     if (count < 0) {

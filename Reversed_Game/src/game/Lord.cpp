@@ -198,11 +198,10 @@ void Lord::Spawn(const soft3d::Vec3& value)
     encounterPhase = 1;
 
     for (soft3d::Object* object : {sword.get(), shield.get()}) {
-        object->SetPosition(position);
+        object->RestorePosition(position);
         if (GetObject(0) != nullptr) {
-            object->SetAxisX(GetObject(0)->GetAxisX());
-            object->SetAxisY(GetObject(0)->GetAxisY());
-            object->SetAxisZ(GetObject(0)->GetAxisZ());
+            object->RestoreAxes(GetObject(0)->GetAxisZ(), GetObject(0)->GetAxisX(),
+                                GetObject(0)->GetAxisY());
         }
         object->UpdateTransform();
     }
@@ -678,11 +677,10 @@ void Lord::Update()
     for (soft3d::Object* object : {sword.get(), shield.get()}) {
         if ((object == sword.get() && equipmentStage >= 3) ||
             (object == shield.get() && equipmentStage >= 2)) continue;
-        object->SetPosition(position);
+        object->RestorePosition(position);
         if (GetObject(0) != nullptr) {
-            object->SetAxisX(GetObject(0)->GetAxisX());
-            object->SetAxisY(GetObject(0)->GetAxisY());
-            object->SetAxisZ(GetObject(0)->GetAxisZ());
+            object->RestoreAxes(GetObject(0)->GetAxisZ(), GetObject(0)->GetAxisX(),
+                                GetObject(0)->GetAxisY());
         }
         object->UpdateTransform();
     }

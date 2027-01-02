@@ -809,6 +809,45 @@ void TestItemTriggerAliasErrors()
     ExpectItemTriggerError(fixture, 999);
 }
 
+void CheckVec3(const soft3d::Vec3& actual, const soft3d::Vec3& expected)
+{
+    CHECK(actual.x == expected.x && actual.y == expected.y && actual.z == expected.z);
+}
+
+void CheckUnitTransform(soft3d::VisUnit* actor, const soft3d::Vec3& position,
+                        const soft3d::Vec3& axisX, const soft3d::Vec3& axisY,
+                        const soft3d::Vec3& axisZ, soft3d::Fixed lengthX = soft3d::fixedOne,
+                        soft3d::Fixed lengthY = soft3d::fixedOne,
+                        soft3d::Fixed lengthZ = soft3d::fixedOne)
+{
+    CHECK(actor != nullptr);
+    CheckVec3(actor->GetPosition(), position);
+    soft3d::Object* object = actor->GetObject(0);
+    CHECK(object != nullptr);
+    CheckVec3(object->GetAxisX(), axisX);
+    CheckVec3(object->GetAxisY(), axisY);
+    CheckVec3(object->GetAxisZ(), axisZ);
+    CHECK(object->GetAxisLengthX() == lengthX && object->GetAxisLengthY() == lengthY &&
+          object->GetAxisLengthZ() == lengthZ);
+    const auto& matrix = object->GetModelMatrix().values;
+    for (int index = 0; index < 3; ++index) {
+        CHECK(matrix[index] == (&axisX.x)[index]);
+        CHECK(matrix[4 + index] == (&axisY.x)[index]);
+        CHECK(matrix[8 + index] == (&axisZ.x)[index]);
+        CHECK(matrix[12 + index] == (&position.x)[index]);
+    }
+    CHECK(matrix[3] == 0 && matrix[7] == 0 && matrix[11] == 0 && matrix[15] == soft3d::fixedOne);
+}
+
+void CheckCameraLookAt(game::CameraController* camera, const soft3d::Vec3& position,
+                       const soft3d::Vec3& target)
+{
+    CHECK(camera->GetMode() == game::CameraController::FixedMode);
+    CheckVec3(camera->GetPosition(), position);
+    CheckVec3(camera->GetTarget(), target);
+    CheckVec3(camera->GetDirection(), soft3d::Subtract(target, position));
+}
+
 void TestTalkTrigger()
 {
     GameFixture fixture;
@@ -828,13 +867,21 @@ void TestTalkTrigger()
         Argument::Fixed(0x40000), Argument::Fixed(0x50000)});
     fixture.Execute(174, {Argument::Short(70), Argument::Short(-1),
         Argument::Fixed(9), Argument::Fixed(9), Argument::Fixed(9),
-        Argument::Fixed(0), Argument::Fixed(0x10000), Argument::Fixed(0)});
+        Argument::Fixed(0x10000), Argument::Fixed(0), Argument::Fixed(0)});
     fixture.Execute(175, {Argument::Short(70), Argument::Short(301), Argument::Short(7),
         Argument::Short(0)});
     fixture.Execute(175, {Argument::Short(70), Argument::Short(302), Argument::Short(0),
         Argument::Short(0)});
     CHECK(trigger->GetCameraPosition().z == 0x50000 && trigger->GetCameras().size() == 1);
     CHECK(trigger->GetLines()[0].textId == 301 && trigger->GetLines()[0].duration == 7);
+
+    auto* player = fixture.scene->GetPlayer();
+    player->SetPosition({1, 2, 3});
+    auto* playerObject = player->GetObject(0);
+    CHECK(playerObject != nullptr);
+    playerObject->SetAxisX({0x20000, 0, 0});
+    playerObject->SetAxisY({0, 0x18000, 0});
+    playerObject->SetAxisZ({0, 0, 0x30000});
 
     manager->Update();
     CHECK(trigger->IsPromptActive() && fixture.Ui().GetInteractionPrompt() == 5);
@@ -853,10 +900,13 @@ void TestTalkTrigger()
     CHECK(fixture.Ui().GetDialogTextId() == 301 && fixture.Execute(176, {Argument::Short(70)}, true) == 1);
     CHECK(fixture.scene->GetCameraController()->IsFrozen());
     CHECK(fixture.scene->GetCameraController()->GetPosition().x == 0x30000);
-    CHECK(trigger->GetCameras()[0].target.x == fixture.scene->GetPlayer()->GetPosition().x);
-    CHECK(trigger->GetCameras()[0].target.x != 9);
+    CheckVec3(trigger->GetCameras()[0].position, {9, 9, 9});
+    CheckVec3(trigger->GetCameras()[0].direction, {0x10000, 0, 0});
+    CheckUnitTransform(player, {9, 9, 9}, {0, 0, -0x20000}, {0, 0x18000, 0},
+                       {0x30000, 0, 0}, 0x20000, 0x18000, 0x30000);
+    CheckCameraLookAt(fixture.scene->GetCameraController(), {0x30000, 0x40000, 0x50000},
+                      {9, 9 + 0x10000, 9});
     CHECK(trigger->GetLines()[0].duration == 12);
-    CHECK(fixture.scene->GetPlayer()->GetObject(0)->GetAxisX().y == 0x10000);
     for (int update = 0; update < 6; ++update) manager->Update();
     CHECK(trigger->GetTimer() == 0 && fixture.Ui().IsDialogActive());
     fixture.Ui().CloseDialog();
@@ -865,10 +915,11 @@ void TestTalkTrigger()
     CHECK(!trigger->IsCompleted());
     fixture.Ui().CloseDialog();
     manager->Update();
-    CHECK(trigger->GetPhase() == 1 && trigger->GetTimer() == 4);
+    CHECK(trigger->GetPhase() == 1 && trigger->GetTimer() == 5);
     manager->Update();
+    CHECK(trigger->GetPhase() == 1 && trigger->GetTimer() == 3);
     manager->Update();
-    CHECK(trigger->GetPhase() == 1 && trigger->GetTimer() == 0);
+    CHECK(trigger->GetPhase() == 1 && trigger->GetTimer() == 1);
     manager->Update();
     CHECK(!trigger->IsActive() && trigger->IsCompleted() && trigger->GetPhase() == 0);
     CHECK(fixture.Execute(177, {Argument::Short(70)}, true) == 1);
@@ -880,6 +931,8 @@ void TestTalkTrigger()
     CheckSecondSave(*trigger, restored);
     CHECK(restored.GetLines().size() == 2 && restored.GetLines()[0].duration == 12);
     CHECK(restored.GetLines()[1].textId == 302 && restored.GetCameras()[0].actorId == -1);
+    CheckVec3(restored.GetCameras()[0].position, {9, 9, 9});
+    CheckVec3(restored.GetCameras()[0].direction, {0x10000, 0, 0});
     CHECK(!restored.IsActive() && !restored.IsCompleted() && !restored.IsPromptActive());
     fixture.Execute(178, {Argument::Short(70), Argument::Bool(false)});
     CHECK(!trigger->IsEnabled() && trigger->GetLineIndex() == 0 && trigger->GetTimer() == 0);
@@ -910,13 +963,136 @@ void TestTalkTriggerFadeAtEnd()
     for (int update = 0; update < 6; ++update) trigger->Update();
     fixture.Ui().CloseDialog();
     trigger->Update();
-    CHECK(trigger->GetPhase() == 1 && trigger->GetTimer() == 5);
+    CHECK(trigger->GetPhase() == 1 && trigger->GetTimer() == 6);
     for (int update = 0; update < 6; ++update) trigger->Update();
+    CHECK(trigger->GetPhase() == 1 && trigger->GetTimer() == 0 && trigger->IsActive());
+    trigger->Update();
     CHECK(trigger->GetPhase() == 2 && trigger->GetTimer() == 6 && trigger->IsActive());
     CHECK(!trigger->IsCompleted() && !fixture.scene->GetCameraController()->IsFrozen());
-    for (int update = 0; update < 7; ++update) trigger->Update();
+    for (int update = 0; update < 6; ++update) trigger->Update();
+    CHECK(trigger->GetPhase() == 2 && trigger->GetTimer() == 0 && trigger->IsActive());
+    trigger->Update();
     CHECK(!trigger->IsActive() && trigger->IsCompleted() && trigger->GetPhase() == 0);
     fixture.Execute(179, {Argument::Short(71)});
+}
+
+void TestTalkTriggerNativeSaveLayout()
+{
+    game::TalkTrigger trigger;
+    trigger.SetUnitId(70);
+    trigger.SetFadeAtEnd(true);
+    trigger.SetCameraPosition({1, 2, 3});
+    const soft3d::Vec3 direction0{0x11121314, 0x15161718, 0x191a1b1c};
+    const soft3d::Vec3 position0{0x04030201, 0x05060708, 0x090a0b0c};
+    const soft3d::Vec3 direction1{0x31323334, 0x35363738, 0x393a3b3c};
+    const soft3d::Vec3 position1{0x21222324, 0x25262728, 0x292a2b2c};
+    trigger.AddCamera(-1, position0, direction0);
+    trigger.AddCamera(1, position1, direction1);
+    trigger.AddLine(0x1234, 0x56, -2);
+
+    soft3d::OutputDataStream saved;
+    trigger.SaveState(saved);
+    std::array<int32_t, 42> expected{};
+    expected[0] = 0x28;
+    expected[1] = 70;
+    expected[2] = 1;
+    expected[18] = 1;
+    expected[19] = 1;
+    expected[20] = 1;
+    expected[21] = 2;
+    expected[22] = 3;
+    expected[23] = 2;
+    expected[24] = -1;
+    expected[25] = direction0.x;
+    expected[26] = direction0.y;
+    expected[27] = direction0.z;
+    expected[28] = position0.x;
+    expected[29] = position0.y;
+    expected[30] = position0.z;
+    expected[31] = 1;
+    expected[32] = direction1.x;
+    expected[33] = direction1.y;
+    expected[34] = direction1.z;
+    expected[35] = position1.x;
+    expected[36] = position1.y;
+    expected[37] = position1.z;
+    expected[38] = 1;
+    expected[39] = 0x56;
+    expected[40] = 0x1234;
+    expected[41] = -2;
+
+    CHECK(saved.GetSize() == static_cast<int32_t>(expected.size() * sizeof(int32_t)));
+    soft3d::InputDataStream input;
+    input.SetData(saved.GetData(), saved.GetSize());
+    std::array<int32_t, 42> actual{};
+    for (int32_t& value : actual) {
+        input.ReadInt32(value);
+    }
+    CHECK(actual == expected);
+    const uint8_t* bytes = saved.GetData();
+    CHECK(bytes[28 * sizeof(int32_t)] == 0x04 && bytes[28 * sizeof(int32_t) + 1] == 0x03 &&
+          bytes[28 * sizeof(int32_t) + 2] == 0x02 && bytes[28 * sizeof(int32_t) + 3] == 0x01);
+
+    game::TalkTrigger restored;
+    soft3d::InputDataStream nativeInput;
+    nativeInput.SetData(saved.GetData(), saved.GetSize());
+    int32_t type = 0;
+    nativeInput.ReadInt32(type);
+    restored.LoadState(nativeInput);
+    CHECK(type == 0x28 && restored.GetUnitId() == 70 && restored.GetFadeAtEnd());
+    CheckVec3(restored.GetCameraPosition(), {1, 2, 3});
+    CHECK(restored.GetCameras().size() == 2 && restored.GetCameras()[0].actorId == -1 &&
+          restored.GetCameras()[1].actorId == 1);
+    CheckVec3(restored.GetCameras()[0].position, position0);
+    CheckVec3(restored.GetCameras()[0].direction, direction0);
+    CheckVec3(restored.GetCameras()[1].position, position1);
+    CheckVec3(restored.GetCameras()[1].direction, direction1);
+    CHECK(restored.GetLines().size() == 1 && restored.GetLines()[0].duration == 0x56 &&
+          restored.GetLines()[0].textId == 0x1234 && restored.GetLines()[0].cameraIndex == -2);
+    soft3d::OutputDataStream second;
+    restored.SaveState(second);
+    CHECK(second.GetSize() == saved.GetSize());
+    CHECK(std::memcmp(second.GetData(), saved.GetData(), saved.GetSize()) == 0);
+}
+
+void TestTalkTriggerDiagonalCamera()
+{
+    GameFixture fixture;
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* frank = manager->AddThing(1, 0, -1, true, u"r_frank_stand_a", {},
+        {0x10000, 0, 0}, {0, 0x10000, 0}, {0, 0, 0x10000});
+    CHECK(frank != nullptr);
+    const soft3d::ObjectBounds bounds{{-0x10000, -0x10000, -0x10000},
+                                      {0x10000, 0x10000, 0x10000}};
+    auto* trigger = manager->AddTalkTrigger(72, bounds, false);
+    CHECK(trigger != nullptr);
+    const soft3d::Vec3 cameraPosition{-3437802, -135036, 12081378};
+    const soft3d::Vec3 kenPosition{-3014249, -619859, 11869690};
+    const soft3d::Vec3 frankPosition{-2793354, -628935, 12117862};
+    const soft3d::Vec3 direction{0x10000, 0, 0x10000};
+    trigger->SetCameraPosition(cameraPosition);
+    trigger->AddCamera(-1, kenPosition, direction);
+    trigger->AddCamera(1, frankPosition, direction);
+    trigger->AddLine(125, 0, 1);
+    auto* player = fixture.scene->GetPlayer();
+    player->SetPosition({1, 2, 3});
+    player->SetCollisionBounds(bounds);
+    player->SetNavigationEnabled(false);
+    trigger->Update();
+    fixture.Click();
+    trigger->Update();
+    for (int update = 0; update < 7; ++update) trigger->Update();
+    CHECK(trigger->IsActive() && trigger->GetLines()[0].cameraIndex == 1);
+    CheckUnitTransform(player, kenPosition, {46342, 0, -46343}, {0, 0x10000, 0},
+                       {46340, 0, 46340});
+    CheckUnitTransform(frank, frankPosition, {46342, 0, -46343}, {0, 0x10000, 0},
+                       {46340, 0, 46340});
+    CheckVec3(trigger->GetCameras()[0].position, kenPosition);
+    CheckVec3(trigger->GetCameras()[1].position, frankPosition);
+    CheckVec3(trigger->GetCameras()[0].direction, direction);
+    CheckVec3(trigger->GetCameras()[1].direction, direction);
+    CheckCameraLookAt(fixture.scene->GetCameraController(), cameraPosition,
+                      {-2793354, -563399, 12117862});
 }
 
 void TestCameraAndLightPersistence()
@@ -954,6 +1130,100 @@ void LoadRealMap(GameFixture& fixture, int mapId)
     CHECK(fixture.scene->IsMapLoaded());
     fixture.RunFrames(2);
     CHECK(fixture.scene->GetUnitManager()->IsMapReady());
+}
+
+void LoadRealDayMap(GameFixture& fixture, int day, int mapId, const char16_t* scriptName)
+{
+    fixture.engine.StartNewGame();
+    fixture.scene->GetLicense()->SetCheckPolicy(game::LicenseCheckPolicy::OfflineAuthorized);
+    CHECK(fixture.scene->LoadDay(day) == soft3d::S3D_OK);
+    fixture.RunFrames(57);
+    auto& script = fixture.engine.GetScriptEngine();
+    script.Unload();
+    CHECK(script.LoadFromPak(scriptName, fixture.engine.GetResourceManager().GetFilePak()) ==
+          soft3d::S3D_OK);
+    script.Start();
+    CHECK(fixture.scene->LoadMap(mapId) == 0);
+    for (int frame = 0; frame < 100 && !fixture.scene->IsMapLoaded(); ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->IsMapLoaded());
+    for (int frame = 0; frame < 100 && !fixture.scene->GetUnitManager()->IsMapReady(); ++frame) {
+        fixture.RunFrames(1);
+    }
+    CHECK(fixture.scene->GetUnitManager()->IsMapReady());
+}
+
+void TestRealTalkTriggerTransform()
+{
+    GameFixture fixture;
+    LoadRealDayMap(fixture, 5, 2056, u".\\day5\\ep2056");
+    auto* manager = fixture.scene->GetUnitManager();
+    auto* player = fixture.scene->GetPlayer();
+    for (int frame = 0; frame < 100 && manager->FindUnit(4, 2) == nullptr; ++frame) {
+        fixture.RunFrames(1);
+    }
+    auto* trigger = dynamic_cast<game::TalkTrigger*>(manager->FindUnit(4, 2));
+    auto* frank = dynamic_cast<soft3d::VisUnit*>(manager->FindUnit(2, 1));
+    CHECK(trigger != nullptr && frank != nullptr);
+    const soft3d::Vec3 cameraPosition{-3228211, -200114, 12335507};
+    const soft3d::Vec3 kenPosition{-3366807, -624151, 11491259};
+    const soft3d::Vec3 frankPosition{-2908061, -631432, 11505657};
+    const soft3d::Vec3 direction{0x10000, 0, 0};
+    const soft3d::Vec3 inside{-45 * soft3d::fixedOne, -13 * soft3d::fixedOne,
+                              175 * soft3d::fixedOne};
+    player->SetPosition(inside);
+    player->SetCollisionBounds(soft3d::Translate(player->GetLocalBounds(), inside));
+    player->SetNavigationEnabled(false);
+    for (int frame = 0; frame < 32 && !trigger->IsActive(); ++frame) {
+        fixture.Click();
+        fixture.RunFrames(1);
+    }
+    CHECK(trigger->IsActive());
+    CHECK(trigger->GetCameras().size() == 2 && trigger->GetLines()[0].cameraIndex == 0);
+    CheckUnitTransform(player, kenPosition, {0, 0, -0x10000}, {0, 0x10000, 0},
+                       {0x10000, 0, 0});
+    CheckUnitTransform(frank, frankPosition, {0, 0, -0x10000}, {0, 0x10000, 0},
+                       {0x10000, 0, 0});
+    CheckVec3(trigger->GetCameras()[0].position, kenPosition);
+    CheckVec3(trigger->GetCameras()[1].position, frankPosition);
+    CheckVec3(trigger->GetCameras()[0].direction, direction);
+    CheckVec3(trigger->GetCameras()[1].direction, direction);
+    CheckCameraLookAt(fixture.scene->GetCameraController(), cameraPosition,
+                      {-3366807, -558615, 11491259});
+
+    for (int frame = 0; frame < 1500 && !trigger->IsCompleted(); ++frame) {
+        if (fixture.Ui().IsDialogActive()) {
+            fixture.Click();
+        }
+        fixture.RunFrames(1);
+    }
+    CHECK(trigger->IsCompleted());
+    CheckUnitTransform(player, kenPosition, {0, 0, -0x10000}, {0, 0x10000, 0},
+                       {0x10000, 0, 0});
+    CheckVec3(trigger->GetCameras()[0].position, kenPosition);
+    CheckVec3(trigger->GetCameras()[1].position, frankPosition);
+    CheckVec3(trigger->GetCameras()[0].direction, direction);
+    CheckVec3(trigger->GetCameras()[1].direction, direction);
+
+    fixture.engine.GetInput().KeyDown(soft3d::Key::Up);
+    fixture.RunFrames(2);
+    const soft3d::Vec3& velocity = player->GetVelocity();
+    CHECK(soft3d::AbsFixed(velocity.x) >= 0x28f || soft3d::AbsFixed(velocity.z) >= 0x28f);
+    const soft3d::Object* movedObject = player->GetObject(0);
+    CHECK(movedObject != nullptr && movedObject->GetAxisLengthX() == soft3d::fixedOne &&
+          movedObject->GetAxisLengthY() == soft3d::fixedOne &&
+          movedObject->GetAxisLengthZ() == soft3d::fixedOne);
+    CHECK(soft3d::AbsFixed(soft3d::Dot(movedObject->GetAxisX(), movedObject->GetAxisZ())) <= 0x28f);
+    const auto& matrix = movedObject->GetModelMatrix().values;
+    for (int index = 0; index < 3; ++index) {
+        CHECK(matrix[index] == (&movedObject->GetAxisX().x)[index]);
+        CHECK(matrix[4 + index] == (&movedObject->GetAxisY().x)[index]);
+        CHECK(matrix[8 + index] == (&movedObject->GetAxisZ().x)[index]);
+        CHECK(matrix[12 + index] == (&player->GetPosition().x)[index]);
+    }
+    fixture.engine.GetInput().KeyUp(soft3d::Key::Up);
+    fixture.RunFrames(1);
 }
 
 void TestRealMapItems()
@@ -1133,7 +1403,10 @@ int main()
         TestItemTriggerAliasErrors();
         TestTalkTrigger();
         TestTalkTriggerFadeAtEnd();
+        TestTalkTriggerNativeSaveLayout();
+        TestTalkTriggerDiagonalCamera();
         TestCameraAndLightPersistence();
+        TestRealTalkTriggerTransform();
         TestRealMapItems();
         TestStage7EngineIntegration();
         TestRealStartupControlAndPickup();

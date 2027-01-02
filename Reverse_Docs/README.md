@@ -44,7 +44,7 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`engine/symbian3rd_raster.md`](engine/symbian3rd_raster.md) | ~17 KiB | Software renderer, clipping, materials, and scanline selectors. |
 | [`engine/symbian3rd_shaders.md`](engine/symbian3rd_shaders.md) | ~13 KiB | Presentation shaders and exact color/history behavior. |
 | [`engine/symbian3rd_streams.md`](engine/symbian3rd_streams.md) | ~16 KiB | Streams, endian rules, and generic state serialization. |
-| [`engine/symbian3rd_units.md`](engine/symbian3rd_units.md) | ~28 KiB | Messaging, units, state machines, physics, and BSP queries. |
+| [`engine/symbian3rd_units.md`](engine/symbian3rd_units.md) | ~39 KiB | Messaging, units, state machines, physics, and BSP queries. |
 | [`engine/symbian3rd_video.md`](engine/symbian3rd_video.md) | ~24 KiB | Video lifecycle, presentation, timing, and SDL boundary. |
 
 ## 7 Days game layer
@@ -65,7 +65,7 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`game/symbian3rd_player.md`](game/symbian3rd_player.md) | ~44.1 KiB | Player, Sword, states, combat, QTE, inventory, and commands. |
 | [`game/symbian3rd_savegame.md`](game/symbian3rd_savegame.md) | ~14.9 KiB | Save slots, scene/unit streams, sidecars, and reconstruction. |
 | [`game/symbian3rd_specialenemies.md`](game/symbian3rd_specialenemies.md) | ~17 KiB | Worm, Ghost, Lamper, and Weed. |
-| [`game/symbian3rd_triggers.md`](game/symbian3rd_triggers.md) | ~27 KiB | All interaction trigger classes and persistence. |
+| [`game/symbian3rd_triggers.md`](game/symbian3rd_triggers.md) | ~35 KiB | All interaction trigger classes and persistence. |
 
 ## Binary analysis and lineage
 
@@ -98,7 +98,7 @@ is not current technical guidance; active documents do not depend on it for curr
 | [`status/portable_parity_ledger.md`](status/portable_parity_ledger.md) | ~0.8 KiB | Current parity, validation, and historical-handoff routing. |
 | [`status/refactoring_polish_roadmap.md`](status/refactoring_polish_roadmap.md) | ~23 KiB | Remaining tasks, exits, gates, and execution order. |
 | [`status/parity/INDEX.md`](status/parity/INDEX.md) | ~12.2 KiB | Parity coverage, disposition roll-up, and open-item routing. |
-| [`status/human_validation.md`](status/human_validation.md) | ~43.1 KiB | Human protocol, reproduction/test baseline, and current issue states. |
+| [`status/human_validation.md`](status/human_validation.md) | ~51 KiB | Human protocol, reproduction/test baseline, and current issue states. |
 | [`status/walkthrough_checklist.md`](status/walkthrough_checklist.md) | ~42 KiB | Human-only walkthrough, extras, branches, and regression checklist. |
 | [`status/validation_limits.md`](status/validation_limits.md) | ~2.1 KiB | Canonical limits on automated and human validation claims. |
 

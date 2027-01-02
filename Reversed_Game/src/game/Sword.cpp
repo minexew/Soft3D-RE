@@ -149,24 +149,24 @@ void Sword::SetPosition(const soft3d::Vec3& value)
 void Sword::SetRight(const soft3d::Vec3& value)
 {
     if (primary != nullptr) {
-        primary->SetAxisX(value);
-        shadow->SetAxisX(value);
+        primary->RestoreAxes(primary->GetAxisZ(), value, primary->GetAxisY());
+        shadow->RestoreAxes(shadow->GetAxisZ(), value, shadow->GetAxisY());
     }
 }
 
 void Sword::SetUp(const soft3d::Vec3& value)
 {
     if (primary != nullptr) {
-        primary->SetAxisY(value);
-        shadow->SetAxisY(value);
+        primary->RestoreAxes(primary->GetAxisZ(), primary->GetAxisX(), value);
+        shadow->RestoreAxes(shadow->GetAxisZ(), shadow->GetAxisX(), value);
     }
 }
 
 void Sword::SetForward(const soft3d::Vec3& value)
 {
     if (primary != nullptr) {
-        primary->SetAxisZ(value);
-        shadow->SetAxisZ(value);
+        primary->RestoreAxes(value, primary->GetAxisX(), primary->GetAxisY());
+        shadow->RestoreAxes(value, shadow->GetAxisX(), shadow->GetAxisY());
     }
 }
 
